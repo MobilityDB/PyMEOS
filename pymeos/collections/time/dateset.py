@@ -13,6 +13,8 @@ from pymeos_cffi import (
     dateset_end_value,
     dateset_in,
     dateset_make,
+    dateset_scale,
+    dateset_shift,
     dateset_shift_scale,
     dateset_start_value,
     dateset_value_n,
@@ -188,7 +190,7 @@ class DateSet(Set[date], TimeCollection[date]):
             A new :class:`DateSpanSet` instance
 
         MEOS Functions:
-            dateset_shift_scale
+            dateset_shift
         """
         return self.shift_scale(shift=delta)
 
@@ -209,7 +211,7 @@ class DateSet(Set[date], TimeCollection[date]):
             A new :class:`DateSet` instance
 
         MEOS Functions:
-            dateset_shift_scale
+            dateset_scale
         """
         return self.shift_scale(duration=duration)
 
@@ -235,12 +237,17 @@ class DateSet(Set[date], TimeCollection[date]):
             A new :class:`DateSet` instance
 
         MEOS Functions:
-            dateset_shift_scale
+            dateset_shift, dateset_scale, dateset_shift_scale
         """
         assert shift is not None or duration is not None, "shift and scale deltas must not be both None"
         shift_days = whole_days(shift) if shift is not None else 0
         width_days = whole_days(duration) if duration is not None else 0
-        tss = dateset_shift_scale(self._inner, shift_days, width_days, shift is not None, duration is not None)
+        if shift is None:
+            tss = dateset_scale(self._inner, width_days)
+        elif duration is None:
+            tss = dateset_shift(self._inner, shift_days)
+        else:
+            tss = dateset_shift_scale(self._inner, shift_days, width_days)
         return DateSet(_inner=tss)
 
     # ------------------------- Topological Operations ------------------------

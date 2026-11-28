@@ -15,6 +15,8 @@ from pymeos_cffi import (
     intspan_in,
     intspan_lower,
     intspan_make,
+    intspan_scale,
+    intspan_shift,
     intspan_shift_scale,
     intspan_to_floatspan,
     intspan_upper,
@@ -167,7 +169,7 @@ class IntSpan(Span[int]):
             A new ``IntSpan`` instance
 
         MEOS Functions:
-            intspan_shift_scale
+            intspan_shift
         """
         return self.shift_scale(delta, None)
 
@@ -183,7 +185,7 @@ class IntSpan(Span[int]):
             A new ``IntSpan`` instance
 
         MEOS Functions:
-            intspan_shift_scale
+            intspan_scale
         """
         return self.shift_scale(None, width)
 
@@ -200,11 +202,15 @@ class IntSpan(Span[int]):
             A new ``IntSpan`` instance
 
         MEOS Functions:
-            intspan_shift_scale
+            intspan_shift, intspan_scale, intspan_shift_scale
         """
-        d = delta if delta is not None else 0
-        w = width if width is not None else 0
-        modified = intspan_shift_scale(self._inner, d, w, delta is not None, width is not None)
+        assert delta is not None or width is not None, "shift and scale deltas must not be both None"
+        if delta is None:
+            modified = intspan_scale(self._inner, width)
+        elif width is None:
+            modified = intspan_shift(self._inner, delta)
+        else:
+            modified = intspan_shift_scale(self._inner, delta, width)
         return IntSpan(_inner=modified)
 
     # ------------------------- Topological Operations --------------------------------

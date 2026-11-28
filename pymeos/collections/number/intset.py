@@ -11,6 +11,8 @@ from pymeos_cffi import (
     intset_end_value,
     intset_in,
     intset_make,
+    intset_scale,
+    intset_shift,
     intset_shift_scale,
     intset_start_value,
     intset_value_n,
@@ -162,7 +164,7 @@ class IntSet(Set[int]):
             A new :class:`IntSet` instance
 
         MEOS Functions:
-            intset_shift_scale
+            intset_shift
         """
         return self.shift_scale(delta, None)
 
@@ -178,7 +180,7 @@ class IntSet(Set[int]):
             A new :class:`IntSet` instance
 
         MEOS Functions:
-            intset_shift_scale
+            intset_scale
         """
         return self.shift_scale(None, width)
 
@@ -196,9 +198,16 @@ class IntSet(Set[int]):
             A new :class:`IntSet` instance
 
         MEOS Functions:
-            intset_shift_scale
+            intset_shift, intset_scale, intset_shift_scale
         """
-        return IntSet(_inner=intset_shift_scale(self._inner, delta, width, delta is not None, width is not None))
+        assert delta is not None or width is not None, "shift and scale deltas must not be both None"
+        if delta is None:
+            modified = intset_scale(self._inner, width)
+        elif width is None:
+            modified = intset_shift(self._inner, delta)
+        else:
+            modified = intset_shift_scale(self._inner, delta, width)
+        return IntSet(_inner=modified)
 
     # ------------------------- Topological Operations --------------------------------
 

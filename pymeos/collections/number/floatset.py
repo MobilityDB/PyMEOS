@@ -9,6 +9,8 @@ from pymeos_cffi import (
     floatset_end_value,
     floatset_in,
     floatset_make,
+    floatset_scale,
+    floatset_shift,
     floatset_shift_scale,
     floatset_start_value,
     floatset_value_n,
@@ -163,7 +165,7 @@ class FloatSet(Set[float]):
             A new :class:`FloatSet` instance
 
         MEOS Functions:
-            floatset_shift_scale
+            floatset_shift
         """
         return self.shift_scale(delta, None)
 
@@ -179,7 +181,7 @@ class FloatSet(Set[float]):
             A new :class:`FloatSet` instance
 
         MEOS Functions:
-            floatset_shift_scale
+            floatset_scale
         """
         return self.shift_scale(None, new_width)
 
@@ -196,11 +198,16 @@ class FloatSet(Set[float]):
             A new :class:`FloatSet` instance
 
         MEOS Functions:
-            floatset_shift_scale
+            floatset_shift, floatset_scale, floatset_shift_scale
         """
-        return FloatSet(
-            _inner=floatset_shift_scale(self._inner, delta, new_width, delta is not None, new_width is not None)
-        )
+        assert delta is not None or new_width is not None, "shift and scale deltas must not be both None"
+        if delta is None:
+            modified = floatset_scale(self._inner, new_width)
+        elif new_width is None:
+            modified = floatset_shift(self._inner, delta)
+        else:
+            modified = floatset_shift_scale(self._inner, delta, new_width)
+        return FloatSet(_inner=modified)
 
     # ------------------------- Topological Operations --------------------------------
 
