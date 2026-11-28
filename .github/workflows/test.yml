@@ -34,8 +34,11 @@ jobs:
     outputs:
       meos_branch: ${{ steps.meos_branch.outputs.meos_branch }}
     steps:
+      - name: Name the initial branch of the checkout's repository
+        # actions/checkout runs git init, which prints a hint while it is unset
+        run: git config --global init.defaultBranch master
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Derive MEOS branch from package version
         id: meos_branch
@@ -60,7 +63,7 @@ jobs:
           build-libmeos: "true"
 
       - name: Upload the catalog
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: meos-idl
           path: ${{ steps.provision.outputs.catalog-path }}
@@ -84,8 +87,11 @@ jobs:
         exclude: ${{ github.event_name == 'pull_request' && fromJSON('[{"os":"macos-15-intel","python-version":"3.11"},{"os":"macos-15-intel","python-version":"3.12"},{"os":"macos-15-intel","python-version":"3.13"},{"os":"macos-15","python-version":"3.10"},{"os":"macos-15","python-version":"3.11"},{"os":"macos-15","python-version":"3.12"}]') || fromJSON('[]') }}
 
     steps:
+      - name: Name the initial branch of the checkout's repository
+        # actions/checkout runs git init, which prints a hint while it is unset
+        run: git config --global init.defaultBranch master
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # The CFFI cdef covers every optional MEOS family, so libmeos is built
       # with all of them: on Linux by the provision-meos action, from the same
@@ -97,11 +103,9 @@ jobs:
           mobilitydb-ref: ${{ needs.catalog.outputs.meos_branch }}
           build-libmeos: "true"
 
-      - name: Get dependencies from homebrew (cache)
-        uses: tecolicom/actions-use-homebrew-tools@v1
+      - name: Get dependencies from homebrew
         if: runner.os == 'macOS'
-        with:
-          tools: cmake libpq proj json-c
+        run: brew install cmake libpq proj json-c
 
       # The raster family links GDAL. Homebrew's GDAL links Apache Arrow for its Arrow and
       # Parquet drivers, and pyarrow's bundled Arrow then binds to that copy and fails to load,
@@ -120,7 +124,7 @@ jobs:
       - name: Restore the GDAL build (macOS)
         id: gdal-cache
         if: runner.os == 'macOS'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.gdal.outputs.prefix }}
           key: gdal-${{ steps.gdal.outputs.version }}-proj-${{ steps.gdal.outputs.proj }}-${{ matrix.os }}
@@ -162,7 +166,7 @@ jobs:
           sudo make install
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: "pip"
@@ -178,7 +182,7 @@ jobs:
             || git clone --branch ${{ needs.catalog.outputs.meos_branch }} --depth 1 https://github.com/MobilityDB/PyMEOS-CFFI
 
       - name: Download the catalog
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: meos-idl
           path: PyMEOS-CFFI/builder
