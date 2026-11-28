@@ -70,3 +70,8 @@ parquet = [
 
 [tool.setuptools.dynamic]
 version = { attr = "pymeos.__version__" }
+
+# The suite is tests/; a source tree CI places beside the package (provision-meos's
+# MobilityDB checkout) is not collected
+[tool.pytest.ini_options]
+testpaths = ["tests"]
