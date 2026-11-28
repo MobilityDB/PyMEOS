@@ -1,7 +1,8 @@
 import pytest
-from pymeos_cffi import meos_get_datestyle, meos_get_intervalstyle
+from pymeos_cffi import meos_full_version, meos_get_datestyle, meos_get_intervalstyle, meos_version
 
-from pymeos import pymeos_initialize
+import pymeos
+from pymeos import pymeos_full_version, pymeos_initialize, pymeos_version
 from tests.conftest import TestPyMEOS
 
 
@@ -36,3 +37,16 @@ class TestPyMEOSInitialize(TestPyMEOS):
             assert meos_get_intervalstyle() == interval_style
         finally:
             pymeos_initialize("UTC", interval_style=previous)
+
+
+# The binding answers its own version under its own name, and the MEOS it links
+# under MEOS's name; laid out as #TestPyMEOSInitialize.
+class TestPyMEOSVersion(TestPyMEOS):
+    def test_version(self):
+        assert pymeos_version() == f"PyMEOS {pymeos.__version__}"
+
+    def test_meos_version(self):
+        assert meos_version().startswith("MEOS ")
+
+    def test_full_version(self):
+        assert pymeos_full_version() == f"{pymeos_version()}, {meos_full_version()}"

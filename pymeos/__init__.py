@@ -37,6 +37,9 @@ __all__ = [
     # initialization
     "pymeos_initialize",
     "pymeos_finalize",
+    # version
+    "pymeos_version",
+    "pymeos_full_version",
     # boxes
     "Box",
     "TBox",
