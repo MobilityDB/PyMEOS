@@ -11,6 +11,8 @@ from pymeos_cffi import (
     int_to_spanset,
     intersection_spanset_int,
     intspanset_in,
+    intspanset_scale,
+    intspanset_shift,
     intspanset_shift_scale,
     intspanset_to_floatspanset,
     intspanset_width,
@@ -196,7 +198,7 @@ class IntSpanSet(SpanSet[int]):
             A new ``IntSpanSet`` instance
 
         MEOS Functions:
-            intspanset_shift_scale
+            intspanset_shift
         """
         return self.shift_scale(delta, None)
 
@@ -212,7 +214,7 @@ class IntSpanSet(SpanSet[int]):
             A new ``IntSpanSet`` instance
 
         MEOS Functions:
-            intspanset_shift_scale
+            intspanset_scale
         """
         return self.shift_scale(None, width)
 
@@ -229,11 +231,15 @@ class IntSpanSet(SpanSet[int]):
             A new ``IntSpanSet`` instance
 
         MEOS Functions:
-            intspanset_shift_scale
+            intspanset_shift, intspanset_scale, intspanset_shift_scale
         """
-        d = delta if delta is not None else 0
-        w = width if width is not None else 0
-        modified = intspanset_shift_scale(self._inner, d, w, delta is not None, width is not None)
+        assert delta is not None or width is not None, "shift and scale deltas must not be both None"
+        if delta is None:
+            modified = intspanset_scale(self._inner, width)
+        elif width is None:
+            modified = intspanset_shift(self._inner, delta)
+        else:
+            modified = intspanset_shift_scale(self._inner, delta, width)
         return IntSpanSet(_inner=modified)
 
     # ------------------------- Topological Operations --------------------------------

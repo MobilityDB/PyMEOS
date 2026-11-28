@@ -20,6 +20,8 @@ from pymeos_cffi import (
     datespanset_end_date,
     datespanset_in,
     datespanset_num_dates,
+    datespanset_scale,
+    datespanset_shift,
     datespanset_shift_scale,
     datespanset_start_date,
     datespanset_to_tstzspanset,
@@ -272,7 +274,7 @@ class DateSpanSet(SpanSet[date], TimeCollection[date]):
             A new :class:`DateSpanSet` instance
 
         MEOS Functions:
-            datespanset_shift_scale
+            datespanset_shift
         """
         return self.shift_scale(shift=delta)
 
@@ -293,7 +295,7 @@ class DateSpanSet(SpanSet[date], TimeCollection[date]):
             A new :class:`DateSpanSet` instance
 
         MEOS Functions:
-            datespanset_shift_scale
+            datespanset_scale
         """
         return self.shift_scale(duration=duration)
 
@@ -319,14 +321,19 @@ class DateSpanSet(SpanSet[date], TimeCollection[date]):
             A new :class:`DateSpanSet` instance
 
         MEOS Functions:
-            datespanset_shift_scale
+            datespanset_shift, datespanset_scale, datespanset_shift_scale
         """
         assert shift is not None or duration is not None, "shift and scale deltas must not be both None"
 
         shift_days = whole_days(shift) if shift is not None else 0
         width_days = whole_days(duration) if duration is not None else 0
 
-        modified = datespanset_shift_scale(self._inner, shift_days, width_days, shift is not None, duration is not None)
+        if shift is None:
+            modified = datespanset_scale(self._inner, width_days)
+        elif duration is None:
+            modified = datespanset_shift(self._inner, shift_days)
+        else:
+            modified = datespanset_shift_scale(self._inner, shift_days, width_days)
         return DateSpanSet(_inner=modified)
 
     # ------------------------- Topological Operations ------------------------
