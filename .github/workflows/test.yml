@@ -197,8 +197,7 @@ jobs:
         shell: bash
         run: |
           cd PyMEOS-CFFI
-          python ./builder/build_header.py builder/meos-idl.json \
-            ${{ matrix.ld_prefix }}/lib/${{ runner.os == 'macOS' && 'libmeos.dylib' || 'libmeos.so' }} builder/meos.h
+          python ./builder/build_header.py builder/meos-idl.json builder/meos.h
           python ./builder/build_pymeos_functions.py
           pip install .
 
