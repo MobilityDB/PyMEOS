@@ -35,12 +35,14 @@ class TQuadbinRegularMixin:
         """Generated regular ``always_equal``.
 
         MEOS Functions:
-            always_eq_h3index_th3index, always_eq_quadbin_tquadbin, always_eq_s2cell_ts2cell, always_eq_th3index_h3index, always_eq_th3index_th3index, always_eq_tquadbin_quadbin, always_eq_tquadbin_tquadbin, always_eq_ts2cell_s2cell, always_eq_ts2cell_ts2cell
+            always_eq_h3index_th3index, always_eq_h3indexset_th3index, always_eq_quadbin_tquadbin, always_eq_quadbinset_tquadbin, always_eq_s2cell_ts2cell, always_eq_s2cellset_ts2cell, always_eq_th3index_h3index, always_eq_th3index_h3indexset, always_eq_th3index_th3index, always_eq_tquadbin_quadbin, always_eq_tquadbin_quadbinset, always_eq_tquadbin_tquadbin, always_eq_ts2cell_s2cell, always_eq_ts2cell_s2cellset, always_eq_ts2cell_ts2cell
         """
         from ..tquadbin import TQuadbin
 
         if isinstance(other, Quadbin):
             result = always_eq_tquadbin_quadbin(self._inner, other._inner)
+        elif isinstance(other, QuadbinSet):
+            result = always_eq_tquadbin_quadbinset(self._inner, other._inner)
         elif isinstance(other, TQuadbin):
             result = always_eq_tquadbin_tquadbin(self._inner, other._inner)
         else:
