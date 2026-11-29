@@ -6,7 +6,7 @@ from typing import TypeVar, overload
 from pymeos_cffi import *
 
 from ..collections import *
-from ..temporal import Temporal, TInstant, TInterpolation, TSequence, TSequenceSet
+from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 
 Self = TypeVar("Self", bound="TBool")
 
@@ -496,7 +496,7 @@ class TBoolSeq(TSequence[bool, "TBool", "TBoolInst", "TBoolSeq", "TBoolSeqSet"],
         instant_list: list[str | TBoolInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.STEPWISE,
+        interpolation: str = "Step",
         normalize: bool = True,
         _inner=None,
     ):

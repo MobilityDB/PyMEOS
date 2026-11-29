@@ -135,7 +135,6 @@ __all__ = [
     "S2Cell",
     "S2CellSet",
     # extras
-    "TInterpolation",
     # aggregators
     "TemporalInstantCountAggregator",
     "TemporalPeriodCountAggregator",

@@ -11,7 +11,6 @@ from pymeos import (
     TFloat,
     TGeogPoint,
     TInt,
-    TInterpolation,
     TS2Cell,
     TS2CellInst,
     TS2CellSeq,
@@ -215,7 +214,7 @@ class TestTS2CellAccessors(TestTS2Cell):
     tcs = TS2CellSeq(TS)
 
     def test_interpolation(self):
-        assert self.tcs.interpolation() == TInterpolation.STEPWISE
+        assert self.tcs.interpolation() == "Step"
 
     def test_bounding_box(self):
         assert isinstance(self.tcs.bounding_box(), STBox)

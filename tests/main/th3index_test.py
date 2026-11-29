@@ -15,7 +15,6 @@ from pymeos import (
     TH3IndexSeq,
     TH3IndexSeqSet,
     TInt,
-    TInterpolation,
     TsTzSet,
     TsTzSpan,
     TsTzSpanSet,
@@ -212,7 +211,7 @@ class TestTH3IndexAccessors(TestTH3Index):
     tcs = TH3IndexSeq(TS)
 
     def test_interpolation(self):
-        assert self.tcs.interpolation() == TInterpolation.STEPWISE
+        assert self.tcs.interpolation() == "Step"
 
     def test_bounding_box(self):
         assert isinstance(self.tcs.bounding_box(), STBox)

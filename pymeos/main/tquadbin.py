@@ -7,7 +7,7 @@ from pymeos_cffi import *
 
 from ..collections import *
 from ..collections.cell import Quadbin
-from ..temporal import Temporal, TInstant, TInterpolation, TSequence, TSequenceSet
+from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 from ._generated.tquadbin_methods import TQuadbinRegularMixin
 from .tcellindex import TCellIndex
 
@@ -221,7 +221,7 @@ class TQuadbinSeq(
         instant_list: list[str | TQuadbinInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.STEPWISE,
+        interpolation: str = "Step",
         normalize: bool = True,
         _inner=None,
     ):

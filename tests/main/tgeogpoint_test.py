@@ -23,7 +23,6 @@ from pymeos import (
     TGeomPointInst,
     TGeomPointSeq,
     TGeomPointSeqSet,
-    TInterpolation,
     TsTzSet,
     TsTzSpan,
     TsTzSpanSet,
@@ -55,17 +54,17 @@ class TestTGeogPointConstructors(TestTGeogPoint):
             (
                 TGeogPointInst("Point(1.5 1.5)@2019-09-01"),
                 TGeogPointInst,
-                TInterpolation.NONE,
+                "None",
             ),
             (
                 TGeogPointSeq("{Point(1.5 1.5)@2019-09-01, Point(2.5 2.5)@2019-09-02}"),
                 TGeogPointSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
             ),
             (
                 TGeogPointSeq("[Point(1.5 1.5)@2019-09-01, Point(2.5 2.5)@2019-09-02]"),
                 TGeogPointSeq,
-                TInterpolation.LINEAR,
+                "Linear",
             ),
             (
                 TGeogPointSeqSet(
@@ -73,7 +72,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                     "[Point(1.5 1.5)@2019-09-03, Point(1.5 1.5)@2019-09-05]}"
                 ),
                 TGeogPointSeqSet,
-                TInterpolation.LINEAR,
+                "Linear",
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -86,21 +85,21 @@ class TestTGeogPointConstructors(TestTGeogPoint):
     @pytest.mark.parametrize(
         "source, type, interpolation",
         [
-            (datetime(2000, 1, 1), TGeogPointInst, TInterpolation.NONE),
+            (datetime(2000, 1, 1), TGeogPointInst, "None"),
             (
                 TsTzSet("{2019-09-01, 2019-09-02}"),
                 TGeogPointSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
             ),
             (
                 TsTzSpan("[2019-09-01, 2019-09-02]"),
                 TGeogPointSeq,
-                TInterpolation.LINEAR,
+                "Linear",
             ),
             (
                 TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}"),
                 TGeogPointSeqSet,
-                TInterpolation.LINEAR,
+                "Linear",
             ),
         ],
         ids=["Instant", "Sequence", "Discrete Sequence", "SequenceSet"],
@@ -116,25 +115,25 @@ class TestTGeogPointConstructors(TestTGeogPoint):
             (
                 "Point(1 1)@2019-09-01",
                 TGeogPointInst,
-                TInterpolation.NONE,
+                "None",
                 "POINT(1 1)@2019-09-01 00:00:00+00",
             ),
             (
                 "{Point(1 1)@2019-09-01, Point(2 2)@2019-09-02}",
                 TGeogPointSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
                 "{POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-02 00:00:00+00}",
             ),
             (
                 "[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]",
                 TGeogPointSeq,
-                TInterpolation.LINEAR,
+                "Linear",
                 "[POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-02 00:00:00+00]",
             ),
             (
                 "{[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02],[Point(1 1)@2019-09-03, Point(1 1)@2019-09-05]}",
                 TGeogPointSeqSet,
-                TInterpolation.LINEAR,
+                "Linear",
                 "{[POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-02 00:00:00+00], "
                 "[POINT(1 1)@2019-09-03 00:00:00+00, POINT(1 1)@2019-09-05 00:00:00+00]}",
             ),
@@ -189,13 +188,13 @@ class TestTGeogPointConstructors(TestTGeogPoint):
         [
             (
                 ["Point(1 1)@2019-09-01", "Point(2 2)@2019-09-03"],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 "{POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00}",
             ),
             (
                 ["Point(1 1)@2019-09-01", "Point(2 2)@2019-09-03"],
-                TInterpolation.LINEAR,
+                "Linear",
                 False,
                 "[POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00]",
             ),
@@ -204,7 +203,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                     TGeogPointInst("Point(1 1)@2019-09-01"),
                     TGeogPointInst("Point(2 2)@2019-09-03"),
                 ],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 "{POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00}",
             ),
@@ -213,19 +212,19 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                     TGeogPointInst("Point(1 1)@2019-09-01"),
                     TGeogPointInst("Point(2 2)@2019-09-03"),
                 ],
-                TInterpolation.LINEAR,
+                "Linear",
                 False,
                 "[POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00]",
             ),
             (
                 ["Point(1 1)@2019-09-01", TGeogPointInst("Point(2 2)@2019-09-03")],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 "{POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00}",
             ),
             (
                 ["Point(1 1)@2019-09-01", TGeogPointInst("Point(2 2)@2019-09-03")],
-                TInterpolation.LINEAR,
+                "Linear",
                 False,
                 "[POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00]",
             ),
@@ -235,7 +234,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                     "Point(0.5 0)@2019-09-02",
                     "Point(1 0)@2019-09-03",
                 ],
-                TInterpolation.LINEAR,
+                "Linear",
                 True,
                 "[POINT(0 0)@2019-09-01 00:00:00+00, POINT(1 0)@2019-09-03 00:00:00+00]",
             ),
@@ -245,7 +244,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                     TGeogPointInst("Point(0.5 0)@2019-09-02"),
                     TGeogPointInst("Point(1 0)@2019-09-03"),
                 ],
-                TInterpolation.LINEAR,
+                "Linear",
                 True,
                 "[POINT(0 0)@2019-09-01 00:00:00+00, POINT(1 0)@2019-09-03 00:00:00+00]",
             ),
@@ -255,7 +254,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                     "Point(0.5 0)@2019-09-02",
                     TGeogPointInst("Point(1 0)@2019-09-03"),
                 ],
-                TInterpolation.LINEAR,
+                "Linear",
                 True,
                 "[POINT(0 0)@2019-09-01 00:00:00+00, POINT(1 0)@2019-09-03 00:00:00+00]",
             ),
@@ -296,7 +295,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                         TGeogPointInst("POINT(5 5)@2000-01-02"),
                         TGeogPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     None,
                 ),
                 TGeogPointSeqSet("Interp=Step;{[POINT(1 1)@2000-01-01, POINT(5 5)@2000-01-02, POINT(6 6)@2000-01-05]}"),
@@ -308,7 +307,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                         TGeogPointInst("POINT(5 5)@2000-01-02"),
                         TGeogPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     None,
                     200000.0,
                 ),
@@ -323,7 +322,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                         TGeogPointInst("POINT(5 5)@2000-01-02"),
                         TGeogPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     timedelta(days=2),
                 ),
                 TGeogPointSeqSet(
@@ -337,7 +336,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                         TGeogPointInst("POINT(5 5)@2000-01-02"),
                         TGeogPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     timedelta(days=2),
                     200000.0,
                 ),
@@ -352,7 +351,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                         TGeogPointInst("POINT(5 5)@2000-01-02"),
                         TGeogPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.LINEAR,
+                    "Linear",
                     None,
                 ),
                 TGeogPointSeqSet("{[POINT(1 1)@2000-01-01, POINT(5 5)@2000-01-02, POINT(6 6)@2000-01-05]}"),
@@ -364,7 +363,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                         TGeogPointInst("POINT(5 5)@2000-01-02"),
                         TGeogPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.LINEAR,
+                    "Linear",
                     None,
                     200000.0,
                 ),
@@ -377,7 +376,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                         TGeogPointInst("POINT(5 5)@2000-01-02"),
                         TGeogPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.LINEAR,
+                    "Linear",
                     timedelta(days=2),
                 ),
                 TGeogPointSeqSet("{[POINT(1 1)@2000-01-01, POINT(5 5)@2000-01-02], [POINT(6 6)@2000-01-05]}"),
@@ -389,7 +388,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
                         TGeogPointInst("POINT(5 5)@2000-01-02"),
                         TGeogPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.LINEAR,
+                    "Linear",
                     timedelta(days=2),
                     200000.0,
                 ),
@@ -413,7 +412,7 @@ class TestTGeogPointConstructors(TestTGeogPoint):
     @pytest.mark.parametrize(
         "params",
         [
-            {"interpolation": TInterpolation.DISCRETE},
+            {"interpolation": "Discrete"},
         ],
         ids=[
             "Discrete Interpolation",
@@ -811,10 +810,10 @@ class TestTGeogPointAccessors(TestTGeogPoint):
     @pytest.mark.parametrize(
         "temporal, expected",
         [
-            (tpi, TInterpolation.NONE),
-            (tpds, TInterpolation.DISCRETE),
-            (tps, TInterpolation.LINEAR),
-            (tpss, TInterpolation.LINEAR),
+            (tpi, "None"),
+            (tpds, "Discrete"),
+            (tps, "Linear"),
+            (tpss, "Linear"),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -1512,22 +1511,22 @@ class TestTGeogPointTransformations(TestTGeogPoint):
         [
             (
                 TGeogPointInst("Point(1 1)@2019-09-01"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeogPointSeq("[Point(1 1)@2019-09-01]"),
             ),
             (
                 TGeogPointSeq("{Point(1 1)@2019-09-01, Point(2 2)@2019-09-02}"),
-                TInterpolation.DISCRETE,
+                "Discrete",
                 TGeogPointSeq("{Point(1 1)@2019-09-01, Point(2 2)@2019-09-02}"),
             ),
             (
                 TGeogPointSeq("[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeogPointSeq("[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]"),
             ),
             (
                 TGeogPointSeqSet("{[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]}"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeogPointSeq("[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]"),
             ),
         ],
@@ -1543,22 +1542,22 @@ class TestTGeogPointTransformations(TestTGeogPoint):
         [
             (
                 TGeogPointInst("Point(1 1)@2019-09-01"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeogPointSeqSet("{[Point(1 1)@2019-09-01]}"),
             ),
             (
                 TGeogPointSeq("{Point(1 1)@2019-09-01, Point(2 2)@2019-09-02}"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeogPointSeqSet("{[Point(1 1)@2019-09-01], [Point(2 2)@2019-09-02]}"),
             ),
             (
                 TGeogPointSeq("[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeogPointSeqSet("{[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]}"),
             ),
             (
                 TGeogPointSeqSet("{[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]}"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeogPointSeqSet("{[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]}"),
             ),
         ],
@@ -1572,51 +1571,51 @@ class TestTGeogPointTransformations(TestTGeogPoint):
     @pytest.mark.parametrize(
         "temporal, interpolation, expected",
         [
-            (tpi, TInterpolation.DISCRETE, TGeogPointSeq("{Point(1 1)@2019-09-01}")),
-            (tpds, TInterpolation.DISCRETE, tpds),
-            (tps_d, TInterpolation.DISCRETE, TGeogPointSeq("{Point(1 1)@2019-09-01}")),
+            (tpi, "Discrete", TGeogPointSeq("{Point(1 1)@2019-09-01}")),
+            (tpds, "Discrete", tpds),
+            (tps_d, "Discrete", TGeogPointSeq("{Point(1 1)@2019-09-01}")),
             (
                 tpss_d,
-                TInterpolation.DISCRETE,
+                "Discrete",
                 TGeogPointSeq("{Point(1 1)@2019-09-01,Point(2 2)@2019-09-03}"),
             ),
             (
                 tpi,
-                TInterpolation.STEPWISE,
+                "Step",
                 TGeogPointSeq("Interp=Step;[Point(1 1)@2019-09-01]"),
             ),
             (
                 tpds,
-                TInterpolation.STEPWISE,
+                "Step",
                 TGeogPointSeqSet("Interp=Step;{[Point(1 1)@2019-09-01], [Point(2 2)@2019-09-02]}"),
             ),
             (
                 tps_s,
-                TInterpolation.STEPWISE,
+                "Step",
                 TGeogPointSeq("Interp=Step;[Point(1 1)@2019-09-01, Point(1 1)@2019-09-02]"),
             ),
             (
                 tpss_s,
-                TInterpolation.STEPWISE,
+                "Step",
                 TGeogPointSeqSet(
                     "Interp=Step;{[Point(1 1)@2019-09-01, Point(1 1)@2019-09-02],"
                     "[Point(2 2)@2019-09-03, Point(2 2)@2019-09-05]}"
                 ),
             ),
-            (tpi, TInterpolation.LINEAR, TGeogPointSeq("[Point(1 1)@2019-09-01]")),
+            (tpi, "Linear", TGeogPointSeq("[Point(1 1)@2019-09-01]")),
             (
                 tpds,
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeogPointSeqSet("{[Point(1 1)@2019-09-01], [Point(2 2)@2019-09-02]}"),
             ),
             (
                 tps_l,
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeogPointSeqSet("{[Point(1 1)@2019-09-01, Point(1 1)@2019-09-02), [Point(2 2)@2019-09-02]}"),
             ),
             (
                 tpss_l,
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeogPointSeqSet(
                     "{[Point(1 1)@2019-09-01, Point(1 1)@2019-09-02),"
                     "[Point(2 2)@2019-09-02],[Point(1 1)@2019-09-03, Point(1 1)@2019-09-05]}"

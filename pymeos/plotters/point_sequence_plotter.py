@@ -1,7 +1,6 @@
 import matplotlib.pyplot as plt
 
 from ..main import TPointInst, TPointSeq
-from ..temporal import TInterpolation
 
 
 class TemporalPointSequencePlotter:
@@ -38,7 +37,7 @@ class TemporalPointSequencePlotter:
         linear = False
         if isinstance(sequence, list):
             plot_func = base.scatter
-        elif sequence.interpolation() == TInterpolation.LINEAR:
+        elif sequence.interpolation() == "Linear":
             plot_func = base.plot
             linear = True
         else:

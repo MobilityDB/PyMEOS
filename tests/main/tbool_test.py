@@ -9,7 +9,6 @@ from pymeos import (
     TBoolInst,
     TBoolSeq,
     TBoolSeqSet,
-    TInterpolation,
     TIntInst,
     TIntSeq,
     TIntSeqSet,
@@ -33,21 +32,21 @@ class TestTBoolConstructors(TestTBool):
     @pytest.mark.parametrize(
         "source, type, interpolation",
         [
-            (TIntInst("1@2019-09-01"), TBoolInst, TInterpolation.NONE),
+            (TIntInst("1@2019-09-01"), TBoolInst, "None"),
             (
                 TIntSeq("{1@2019-09-01, 0@2019-09-02}"),
                 TBoolSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
             ),
             (
                 TIntSeq("[1@2019-09-01, 0@2019-09-02]"),
                 TBoolSeq,
-                TInterpolation.STEPWISE,
+                "Step",
             ),
             (
                 TIntSeqSet("{[1@2019-09-01, 0@2019-09-02],[1@2019-09-03, 1@2019-09-05]}"),
                 TBoolSeqSet,
-                TInterpolation.STEPWISE,
+                "Step",
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -60,17 +59,17 @@ class TestTBoolConstructors(TestTBool):
     @pytest.mark.parametrize(
         "source, type, interpolation",
         [
-            (datetime(2000, 1, 1), TBoolInst, TInterpolation.NONE),
+            (datetime(2000, 1, 1), TBoolInst, "None"),
             (
                 TsTzSet("{2019-09-01, 2019-09-02}"),
                 TBoolSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
             ),
-            (TsTzSpan("[2019-09-01, 2019-09-02]"), TBoolSeq, TInterpolation.STEPWISE),
+            (TsTzSpan("[2019-09-01, 2019-09-02]"), TBoolSeq, "Step"),
             (
                 TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}"),
                 TBoolSeqSet,
-                TInterpolation.STEPWISE,
+                "Step",
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -86,25 +85,25 @@ class TestTBoolConstructors(TestTBool):
             (
                 "True@2019-09-01",
                 TBoolInst,
-                TInterpolation.NONE,
+                "None",
                 "t@2019-09-01 00:00:00+00",
             ),
             (
                 "{True@2019-09-01, False@2019-09-02}",
                 TBoolSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
                 "{t@2019-09-01 00:00:00+00, f@2019-09-02 00:00:00+00}",
             ),
             (
                 "[True@2019-09-01, False@2019-09-02]",
                 TBoolSeq,
-                TInterpolation.STEPWISE,
+                "Step",
                 "[t@2019-09-01 00:00:00+00, f@2019-09-02 00:00:00+00]",
             ),
             (
                 "{[True@2019-09-01, False@2019-09-02],[True@2019-09-03, True@2019-09-05]}",
                 TBoolSeqSet,
-                TInterpolation.STEPWISE,
+                "Step",
                 "{[t@2019-09-01 00:00:00+00, f@2019-09-02 00:00:00+00], "
                 "[t@2019-09-03 00:00:00+00, t@2019-09-05 00:00:00+00]}",
             ),
@@ -159,43 +158,43 @@ class TestTBoolConstructors(TestTBool):
         [
             (
                 ["True@2019-09-01", "False@2019-09-03"],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 "{t@2019-09-01 00:00:00+00, f@2019-09-03 00:00:00+00}",
             ),
             (
                 ["True@2019-09-01", "False@2019-09-03"],
-                TInterpolation.STEPWISE,
+                "Step",
                 False,
                 "[t@2019-09-01 00:00:00+00, f@2019-09-03 00:00:00+00]",
             ),
             (
                 [TBoolInst("True@2019-09-01"), TBoolInst("False@2019-09-03")],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 "{t@2019-09-01 00:00:00+00, f@2019-09-03 00:00:00+00}",
             ),
             (
                 [TBoolInst("True@2019-09-01"), TBoolInst("False@2019-09-03")],
-                TInterpolation.STEPWISE,
+                "Step",
                 False,
                 "[t@2019-09-01 00:00:00+00, f@2019-09-03 00:00:00+00]",
             ),
             (
                 ["True@2019-09-01", TBoolInst("False@2019-09-03")],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 "{t@2019-09-01 00:00:00+00, f@2019-09-03 00:00:00+00}",
             ),
             (
                 ["True@2019-09-01", TBoolInst("False@2019-09-03")],
-                TInterpolation.STEPWISE,
+                "Step",
                 False,
                 "[t@2019-09-01 00:00:00+00, f@2019-09-03 00:00:00+00]",
             ),
             (
                 ["True@2019-09-01", "True@2019-09-02", "False@2019-09-03"],
-                TInterpolation.STEPWISE,
+                "Step",
                 True,
                 "[t@2019-09-01 00:00:00+00, f@2019-09-03 00:00:00+00]",
             ),
@@ -205,13 +204,13 @@ class TestTBoolConstructors(TestTBool):
                     TBoolInst("True@2019-09-02"),
                     TBoolInst("False@2019-09-03"),
                 ],
-                TInterpolation.STEPWISE,
+                "Step",
                 True,
                 "[t@2019-09-01 00:00:00+00, f@2019-09-03 00:00:00+00]",
             ),
             (
                 ["True@2019-09-01", "True@2019-09-02", TBoolInst("False@2019-09-03")],
-                TInterpolation.STEPWISE,
+                "Step",
                 True,
                 "[t@2019-09-01 00:00:00+00, f@2019-09-03 00:00:00+00]",
             ),
@@ -252,7 +251,7 @@ class TestTBoolConstructors(TestTBool):
                         TBoolInst("False@2000-01-02"),
                         TBoolInst("False@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     None,
                 ),
                 TBoolSeqSet("{[True@2000-01-01, False@2000-01-02, False@2000-01-05]}"),
@@ -264,7 +263,7 @@ class TestTBoolConstructors(TestTBool):
                         TBoolInst("False@2000-01-02"),
                         TBoolInst("False@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     timedelta(days=2),
                 ),
                 TBoolSeqSet("{[True@2000-01-01, False@2000-01-02], [False@2000-01-05]}"),
@@ -278,9 +277,9 @@ class TestTBoolConstructors(TestTBool):
     @pytest.mark.parametrize(
         "params",
         [
-            {"interpolation": TInterpolation.STEPWISE, "max_distance": 2},
-            {"interpolation": TInterpolation.LINEAR},
-            {"interpolation": TInterpolation.DISCRETE},
+            {"interpolation": "Step", "max_distance": 2},
+            {"interpolation": "Linear"},
+            {"interpolation": "Discrete"},
         ],
         ids=[
             "Max Distance",
@@ -529,10 +528,10 @@ class TestTBoolAccessors(TestTBool):
     @pytest.mark.parametrize(
         "temporal, expected",
         [
-            (tbi, TInterpolation.NONE),
-            (tbds, TInterpolation.DISCRETE),
-            (tbs, TInterpolation.STEPWISE),
-            (tbss, TInterpolation.STEPWISE),
+            (tbi, "None"),
+            (tbds, "Discrete"),
+            (tbs, "Step"),
+            (tbss, "Step"),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -941,22 +940,22 @@ class TestTBoolTransformations(TestTBool):
         [
             (
                 TBoolInst("True@2019-09-01"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TBoolSeq("[True@2019-09-01]"),
             ),
             (
                 TBoolSeq("{True@2019-09-01, False@2019-09-02}"),
-                TInterpolation.DISCRETE,
+                "Discrete",
                 TBoolSeq("{True@2019-09-01, False@2019-09-02}"),
             ),
             (
                 TBoolSeq("[True@2019-09-01, False@2019-09-02]"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TBoolSeq("[True@2019-09-01, False@2019-09-02]"),
             ),
             (
                 TBoolSeqSet("{[True@2019-09-01, False@2019-09-02]}"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TBoolSeq("[True@2019-09-01, False@2019-09-02]"),
             ),
         ],
@@ -972,22 +971,22 @@ class TestTBoolTransformations(TestTBool):
         [
             (
                 TBoolInst("True@2019-09-01"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TBoolSeqSet("{[True@2019-09-01]}"),
             ),
             (
                 TBoolSeq("{True@2019-09-01, False@2019-09-02}"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TBoolSeqSet("{[True@2019-09-01], [False@2019-09-02]}"),
             ),
             (
                 TBoolSeq("[True@2019-09-01, False@2019-09-02]"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TBoolSeqSet("{[True@2019-09-01, False@2019-09-02]}"),
             ),
             (
                 TBoolSeqSet("{[True@2019-09-01, False@2019-09-02]}"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TBoolSeqSet("{[True@2019-09-01, False@2019-09-02]}"),
             ),
         ],

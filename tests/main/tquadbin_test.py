@@ -11,7 +11,6 @@ from pymeos import (
     TFloat,
     TGeomPoint,
     TInt,
-    TInterpolation,
     TQuadbin,
     TQuadbinInst,
     TQuadbinSeq,
@@ -217,7 +216,7 @@ class TestTQuadbinAccessors(TestTQuadbin):
     tcs = TQuadbinSeq(TS)
 
     def test_interpolation(self):
-        assert self.tcs.interpolation() == TInterpolation.STEPWISE
+        assert self.tcs.interpolation() == "Step"
 
     def test_bounding_box(self):
         assert isinstance(self.tcs.bounding_box(), STBox)

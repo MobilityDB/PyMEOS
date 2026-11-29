@@ -4,10 +4,10 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Generic, TypeVar
 
 from pymeos_cffi import *
+from pymeos_cffi import interptype_from_string
 
 from ..collections import *
 from ..mixins import TComparable, TTemporallyEquatable
-from .interpolation import TInterpolation
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -55,7 +55,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
     2. ``TFloatSeq`` for ``TFloatSeqSet``.
     """
 
-    DefaultInterpolation: TInterpolation = TInterpolation.STEPWISE
+    DefaultInterpolation: str = "Step"
     """
     Default interpolation of the class.
     """
@@ -296,7 +296,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         """
         return TsTzSpan(_inner=temporal_to_tstzspan(self._inner))
 
-    def interpolation(self) -> TInterpolation:
+    def interpolation(self) -> str:
         """
         Returns the interpolation of `self`
 
@@ -304,7 +304,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
             temporal_interpolation
         """
         val = temporal_interp(self._inner)
-        return TInterpolation.from_string(val)
+        return val
 
     @abstractmethod
     def value_set(self) -> set[TBase]:
@@ -546,7 +546,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         return temporal_hash(self._inner)
 
     # ------------------------- Transformations -------------------------------
-    def set_interpolation(self: Self, interpolation: TInterpolation) -> Self:
+    def set_interpolation(self: Self, interpolation: str) -> Self:
         """
         Returns a new :class:`Temporal` object equal to `self` with the given
         interpolation.
@@ -554,7 +554,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         MEOS Functions:
             temporal_set_interpolation
         """
-        new_temp = temporal_set_interp(self._inner, interpolation)
+        new_temp = temporal_set_interp(self._inner, interptype_from_string(interpolation))
         return Temporal._factory(new_temp)
 
     def shift_time(self, delta: timedelta) -> Self:
@@ -612,7 +612,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         self,
         duration: str | timedelta,
         start: str | datetime | None = None,
-        interpolation: TInterpolation | None = None,
+        interpolation: str | None = None,
     ) -> TG:
         """
         Returns a new :class:`Temporal` downsampled with respect to ``duration``.
@@ -642,7 +642,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
             intrp = self.interpolation()
         else:
             intrp = interpolation
-        result = temporal_tsample(self._inner, dt, st, intrp)
+        result = temporal_tsample(self._inner, dt, st, interptype_from_string(intrp))
         return Temporal._factory(result)
 
     def temporal_precision(
@@ -686,24 +686,24 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         inst = temporal_as_tinstant(self._inner)
         return Temporal._factory(inst)
 
-    def to_sequence(self, interpolation: TInterpolation) -> TS:
+    def to_sequence(self, interpolation: str) -> TS:
         """
         Converts `self` into a :class:`TSequence`.
 
         MEOS Functions:
             temporal_to_sequence
         """
-        seq = temporal_as_tsequence(self._inner, interpolation)
+        seq = temporal_as_tsequence(self._inner, interptype_from_string(interpolation))
         return Temporal._factory(seq)
 
-    def to_sequenceset(self, interpolation: TInterpolation) -> TSS:
+    def to_sequenceset(self, interpolation: str) -> TSS:
         """
         Returns `self` as a :class:`TSequenceSet`.
 
         MEOS Functions:
             temporal_as_tsequenceset
         """
-        ss = temporal_as_tsequenceset(self._inner, interpolation)
+        ss = temporal_as_tsequenceset(self._inner, interptype_from_string(interpolation))
         return Temporal._factory(ss)
 
     def to_dataframe(self) -> pd.DataFrame:
@@ -721,7 +721,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         instant: TInstant[TBase],
         max_dist: float | None = 0.0,
         max_time: timedelta | None = None,
-        default_interpolation: TInterpolation = TInterpolation.NONE,
+        default_interpolation: str = "None",
     ) -> TG:
         """
         Returns a new :class:`Temporal` object equal to `self` with `instant`
@@ -742,9 +742,11 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         else:
             interv = timedelta_to_interval(max_time)
         interpolation = self.interpolation()
-        if interpolation == TInterpolation.NONE:
+        if interpolation == "None":
             interpolation = self.DefaultInterpolation
-        new_inner = temporal_append_tinstant(self._inner, instant._inner, interpolation, max_dist, interv, False)
+        new_inner = temporal_append_tinstant(
+            self._inner, instant._inner, interptype_from_string(interpolation), max_dist, interv, False
+        )
         return Temporal._factory(new_inner)
 
     def append_sequence(self, sequence: TSequence[TBase]) -> TG:

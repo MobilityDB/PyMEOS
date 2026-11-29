@@ -4,10 +4,11 @@ from abc import ABC
 from typing import TYPE_CHECKING, TypeVar, overload
 
 from pymeos_cffi import *
+from pymeos_cffi import interptype_from_string
 
 from ..collections import *
 from ..mixins import TSimplifiable, TTemporallyComparable
-from ..temporal import Temporal, TInstant, TInterpolation, TSequence, TSequenceSet
+from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 from .tnumber import TNumber
 
 if TYPE_CHECKING:
@@ -27,7 +28,7 @@ class TFloat(
     _mobilitydb_name = "tfloat"
 
     BaseClass = float
-    DefaultInterpolation = TInterpolation.LINEAR
+    DefaultInterpolation = "Linear"
 
     _parse_function = tfloat_in
 
@@ -36,7 +37,7 @@ class TFloat(
     def from_base_temporal(
         value: float,
         base: Temporal,
-        interpolation: TInterpolation = TInterpolation.LINEAR,
+        interpolation: str = "Linear",
     ) -> TFloat:
         """
         Returns a new temporal float with the value `value` and the temporal
@@ -66,14 +67,14 @@ class TFloat(
 
     @staticmethod
     @overload
-    def from_base_time(value: float, base: TsTzSpan, interpolation: TInterpolation = None) -> TFloatSeq: ...
+    def from_base_time(value: float, base: TsTzSpan, interpolation: str = None) -> TFloatSeq: ...
 
     @staticmethod
     @overload
-    def from_base_time(value: float, base: TsTzSpanSet, interpolation: TInterpolation = None) -> TFloatSeqSet: ...
+    def from_base_time(value: float, base: TsTzSpanSet, interpolation: str = None) -> TFloatSeqSet: ...
 
     @staticmethod
-    def from_base_time(value: float, base: Time, interpolation: TInterpolation = None) -> TFloat:
+    def from_base_time(value: float, base: Time, interpolation: str = None) -> TFloat:
         """
         Returns a new temporal float with the value `value` and the temporal
         frame of `base`.
@@ -95,9 +96,13 @@ class TFloat(
         elif isinstance(base, TsTzSet):
             return TFloatSeq(_inner=tfloatseq_from_base_tstzset(value, base._inner))
         elif isinstance(base, TsTzSpan):
-            return TFloatSeq(_inner=tfloatseq_from_base_tstzspan(value, base._inner, interpolation))
+            return TFloatSeq(
+                _inner=tfloatseq_from_base_tstzspan(value, base._inner, interptype_from_string(interpolation))
+            )
         elif isinstance(base, TsTzSpanSet):
-            return TFloatSeqSet(_inner=tfloatseqset_from_base_tstzspanset(value, base._inner, interpolation))
+            return TFloatSeqSet(
+                _inner=tfloatseqset_from_base_tstzspanset(value, base._inner, interptype_from_string(interpolation))
+            )
         raise TypeError(f"Operation not supported with type {base.__class__}")
 
     @classmethod
@@ -170,7 +175,7 @@ class TFloat(
         """
         from ..factory import _TemporalFactory
 
-        if self.interpolation() == TInterpolation.LINEAR:
+        if self.interpolation() == "Linear":
             raise ValueError("Cannot convert a temporal float with linear interpolation to a temporal integer")
         return _TemporalFactory.create_temporal(tfloat_to_tint(self._inner))
 
@@ -1002,7 +1007,7 @@ class TFloatSeq(TSequence[float, "TFloat", "TFloatInst", "TFloatSeq", "TFloatSeq
         instant_list: list[str | TFloatInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.LINEAR,
+        interpolation: str = "Linear",
         normalize: bool = True,
         _inner=None,
     ):

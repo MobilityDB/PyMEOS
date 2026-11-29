@@ -17,7 +17,7 @@ from pymeos_cffi import (
 from ..boxes import Box
 from ..collections import Time, TsTzSet, TsTzSpan, TsTzSpanSet
 from ..main import TIntSeq, TIntSeqSet
-from ..temporal import Temporal, TInterpolation
+from ..temporal import Temporal
 from .aggregator import BaseAggregator
 
 
@@ -39,7 +39,7 @@ class TemporalInstantCountAggregator(BaseAggregator[datetime | TsTzSet | Tempora
             state = timestamptz_tcount_transfn(state, datetime_to_timestamptz(temporal))
         elif isinstance(temporal, TsTzSet):
             state = tstzset_tcount_transfn(state, temporal._inner)
-        elif isinstance(temporal, Temporal) and temporal.interpolation() == TInterpolation.DISCRETE:
+        elif isinstance(temporal, Temporal) and temporal.interpolation() == "Discrete":
             state = temporal_tcount_transfn(state, temporal._inner)
         else:
             cls._error(temporal)
@@ -64,7 +64,7 @@ class TemporalPeriodCountAggregator(BaseAggregator[TsTzSpan | TsTzSpanSet | Temp
             state = tstzspan_tcount_transfn(state, temporal._inner)
         elif isinstance(temporal, TsTzSpanSet):
             state = tstzspanset_tcount_transfn(state, temporal._inner)
-        elif isinstance(temporal, Temporal) and temporal.interpolation() != TInterpolation.DISCRETE:
+        elif isinstance(temporal, Temporal) and temporal.interpolation() != "Discrete":
             state = temporal_tcount_transfn(state, temporal._inner)
         else:
             cls._error(temporal)

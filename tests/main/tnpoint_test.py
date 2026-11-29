@@ -8,7 +8,6 @@ from pymeos import (
     NpointSet,
     Nsegment,
     TFloat,
-    TInterpolation,
     TNpoint,
     TNpointInst,
     TNpointSeq,
@@ -36,10 +35,10 @@ class TestTNpointConstructors(TestTNpoint):
     @pytest.mark.parametrize(
         "source, type, interpolation",
         [
-            (tpi, TNpointInst, TInterpolation.NONE),
-            (tpds, TNpointSeq, TInterpolation.DISCRETE),
-            (tps, TNpointSeq, TInterpolation.LINEAR),
-            (tpss, TNpointSeqSet, TInterpolation.LINEAR),
+            (tpi, TNpointInst, "None"),
+            (tpds, TNpointSeq, "Discrete"),
+            (tps, TNpointSeq, "Linear"),
+            (tpss, TNpointSeqSet, "Linear"),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -300,7 +299,7 @@ class TestTNpointValueFunctions(TestTNpoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_time_constructor(self, base, expected):
-        assert TNpoint.from_base_time(self.value, base, TInterpolation.LINEAR) == expected
+        assert TNpoint.from_base_time(self.value, base, "Linear") == expected
 
     def test_from_base_temporal_constructor(self):
         assert TNpoint.from_base_temporal(self.value, self.tss) == TNpointSeqSet(

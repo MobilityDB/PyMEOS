@@ -18,7 +18,6 @@ from pymeos import (
     TFloatSeq,
     TFloatSeqSet,
     TInt,
-    TInterpolation,
     TIntInst,
     TIntSeq,
     TIntSeqSet,
@@ -42,21 +41,21 @@ class TestTIntConstructors(TestTInt):
     @pytest.mark.parametrize(
         "source, type, interpolation",
         [
-            (TFloatInst("1.5@2019-09-01"), TIntInst, TInterpolation.NONE),
+            (TFloatInst("1.5@2019-09-01"), TIntInst, "None"),
             (
                 TFloatSeq("{1.5@2019-09-01, 0.5@2019-09-02}"),
                 TIntSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
             ),
             (
                 TFloatSeq("[1.5@2019-09-01, 0.5@2019-09-02]"),
                 TIntSeq,
-                TInterpolation.STEPWISE,
+                "Step",
             ),
             (
                 TFloatSeqSet("{[1.5@2019-09-01, 0.5@2019-09-02],[1.5@2019-09-03, 1.5@2019-09-05]}"),
                 TIntSeqSet,
-                TInterpolation.STEPWISE,
+                "Step",
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -69,17 +68,17 @@ class TestTIntConstructors(TestTInt):
     @pytest.mark.parametrize(
         "source, type, interpolation",
         [
-            (datetime(2000, 1, 1), TIntInst, TInterpolation.NONE),
+            (datetime(2000, 1, 1), TIntInst, "None"),
             (
                 TsTzSet("{2019-09-01, 2019-09-02}"),
                 TIntSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
             ),
-            (TsTzSpan("[2019-09-01, 2019-09-02]"), TIntSeq, TInterpolation.STEPWISE),
+            (TsTzSpan("[2019-09-01, 2019-09-02]"), TIntSeq, "Step"),
             (
                 TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}"),
                 TIntSeqSet,
-                TInterpolation.STEPWISE,
+                "Step",
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -92,23 +91,23 @@ class TestTIntConstructors(TestTInt):
     @pytest.mark.parametrize(
         "source, type, interpolation, expected",
         [
-            ("1@2019-09-01", TIntInst, TInterpolation.NONE, "1@2019-09-01 00:00:00+00"),
+            ("1@2019-09-01", TIntInst, "None", "1@2019-09-01 00:00:00+00"),
             (
                 "{1@2019-09-01, 2@2019-09-02}",
                 TIntSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
                 "{1@2019-09-01 00:00:00+00, 2@2019-09-02 00:00:00+00}",
             ),
             (
                 "[1@2019-09-01, 2@2019-09-02]",
                 TIntSeq,
-                TInterpolation.STEPWISE,
+                "Step",
                 "[1@2019-09-01 00:00:00+00, 2@2019-09-02 00:00:00+00]",
             ),
             (
                 "{[1@2019-09-01, 2@2019-09-02],[1@2019-09-03, 1@2019-09-05]}",
                 TIntSeqSet,
-                TInterpolation.STEPWISE,
+                "Step",
                 "{[1@2019-09-01 00:00:00+00, 2@2019-09-02 00:00:00+00], "
                 "[1@2019-09-03 00:00:00+00, 1@2019-09-05 00:00:00+00]}",
             ),
@@ -162,43 +161,43 @@ class TestTIntConstructors(TestTInt):
         [
             (
                 ["1@2019-09-01", "2@2019-09-03"],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 "{1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00}",
             ),
             (
                 ["1@2019-09-01", "2@2019-09-03"],
-                TInterpolation.STEPWISE,
+                "Step",
                 False,
                 "[1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00]",
             ),
             (
                 [TIntInst("1@2019-09-01"), TIntInst("2@2019-09-03")],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 "{1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00}",
             ),
             (
                 [TIntInst("1@2019-09-01"), TIntInst("2@2019-09-03")],
-                TInterpolation.STEPWISE,
+                "Step",
                 False,
                 "[1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00]",
             ),
             (
                 ["1@2019-09-01", TIntInst("2@2019-09-03")],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 "{1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00}",
             ),
             (
                 ["1@2019-09-01", TIntInst("2@2019-09-03")],
-                TInterpolation.STEPWISE,
+                "Step",
                 False,
                 "[1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00]",
             ),
             (
                 ["1@2019-09-01", "1@2019-09-02", "2@2019-09-03"],
-                TInterpolation.STEPWISE,
+                "Step",
                 True,
                 "[1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00]",
             ),
@@ -208,13 +207,13 @@ class TestTIntConstructors(TestTInt):
                     TIntInst("1@2019-09-02"),
                     TIntInst("2@2019-09-03"),
                 ],
-                TInterpolation.STEPWISE,
+                "Step",
                 True,
                 "[1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00]",
             ),
             (
                 ["1@2019-09-01", "1@2019-09-02", TIntInst("2@2019-09-03")],
-                TInterpolation.STEPWISE,
+                "Step",
                 True,
                 "[1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00]",
             ),
@@ -255,7 +254,7 @@ class TestTIntConstructors(TestTInt):
                         TIntInst("5@2000-01-02"),
                         TIntInst("6@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     None,
                 ),
                 TIntSeqSet("Interp=Step;{[1@2000-01-01, 5@2000-01-02, 6@2000-01-05]}"),
@@ -267,7 +266,7 @@ class TestTIntConstructors(TestTInt):
                         TIntInst("5@2000-01-02"),
                         TIntInst("6@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     None,
                     2.0,
                 ),
@@ -280,7 +279,7 @@ class TestTIntConstructors(TestTInt):
                         TIntInst("5@2000-01-02"),
                         TIntInst("6@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     timedelta(days=2),
                 ),
                 TIntSeqSet("Interp=Step;{[1@2000-01-01, 5@2000-01-02], [6@2000-01-05]}"),
@@ -292,7 +291,7 @@ class TestTIntConstructors(TestTInt):
                         TIntInst("5@2000-01-02"),
                         TIntInst("6@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     timedelta(days=2),
                     2.0,
                 ),
@@ -312,8 +311,8 @@ class TestTIntConstructors(TestTInt):
     @pytest.mark.parametrize(
         "params",
         [
-            {"interpolation": TInterpolation.LINEAR},
-            {"interpolation": TInterpolation.DISCRETE},
+            {"interpolation": "Linear"},
+            {"interpolation": "Discrete"},
         ],
         ids=[
             "Linear Interpolation",
@@ -605,10 +604,10 @@ class TestTIntAccessors(TestTInt):
     @pytest.mark.parametrize(
         "temporal, expected",
         [
-            (tii, TInterpolation.NONE),
-            (tids, TInterpolation.DISCRETE),
-            (tis, TInterpolation.STEPWISE),
-            (tiss, TInterpolation.STEPWISE),
+            (tii, "None"),
+            (tids, "Discrete"),
+            (tis, "Step"),
+            (tiss, "Step"),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -1057,22 +1056,22 @@ class TestTIntTransformations(TestTInt):
         [
             (
                 TIntInst("1@2019-09-01"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TIntSeq("[1@2019-09-01]"),
             ),
             (
                 TIntSeq("{1@2019-09-01, 2@2019-09-02}"),
-                TInterpolation.DISCRETE,
+                "Discrete",
                 TIntSeq("{1@2019-09-01, 2@2019-09-02}"),
             ),
             (
                 TIntSeq("[1@2019-09-01, 2@2019-09-02]"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TIntSeq("[1@2019-09-01, 2@2019-09-02]"),
             ),
             (
                 TIntSeqSet("{[1@2019-09-01, 2@2019-09-02]}"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TIntSeq("[1@2019-09-01, 2@2019-09-02]"),
             ),
         ],
@@ -1088,22 +1087,22 @@ class TestTIntTransformations(TestTInt):
         [
             (
                 TIntInst("1@2019-09-01"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TIntSeqSet("{[1@2019-09-01]}"),
             ),
             (
                 TIntSeq("{1@2019-09-01, 2@2019-09-02}"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TIntSeqSet("{[1@2019-09-01], [2@2019-09-02]}"),
             ),
             (
                 TIntSeq("[1@2019-09-01, 2@2019-09-02]"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TIntSeqSet("{[1@2019-09-01, 2@2019-09-02]}"),
             ),
             (
                 TIntSeqSet("{[1@2019-09-01, 2@2019-09-02]}"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TIntSeqSet("{[1@2019-09-01, 2@2019-09-02]}"),
             ),
         ],
@@ -1117,18 +1116,18 @@ class TestTIntTransformations(TestTInt):
     @pytest.mark.parametrize(
         "temporal, interpolation, expected",
         [
-            (tii, TInterpolation.DISCRETE, TIntSeq("{1@2019-09-01}")),
-            (tids, TInterpolation.DISCRETE, tids),
-            (tis_d, TInterpolation.DISCRETE, TIntSeq("{1@2019-09-01}")),
-            (tiss_d, TInterpolation.DISCRETE, TIntSeq("{1@2019-09-01,2@2019-09-03}")),
-            (tii, TInterpolation.STEPWISE, TIntSeq("[1@2019-09-01]")),
+            (tii, "Discrete", TIntSeq("{1@2019-09-01}")),
+            (tids, "Discrete", tids),
+            (tis_d, "Discrete", TIntSeq("{1@2019-09-01}")),
+            (tiss_d, "Discrete", TIntSeq("{1@2019-09-01,2@2019-09-03}")),
+            (tii, "Step", TIntSeq("[1@2019-09-01]")),
             (
                 tids,
-                TInterpolation.STEPWISE,
+                "Step",
                 TIntSeqSet("{[1@2019-09-01], [2@2019-09-02]}"),
             ),
-            (tis, TInterpolation.STEPWISE, tis),
-            (tiss, TInterpolation.STEPWISE, tiss),
+            (tis, "Step", tis),
+            (tiss, "Step", tiss),
         ],
         ids=[
             "Instant to discrete",

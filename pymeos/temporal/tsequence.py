@@ -4,8 +4,8 @@ from abc import ABC
 from typing import Any, TypeVar
 
 from pymeos_cffi import *
+from pymeos_cffi import interptype_from_string
 
-from .interpolation import TInterpolation
 from .temporal import Temporal
 
 TBase = TypeVar("TBase")
@@ -30,7 +30,7 @@ class TSequence(Temporal[TBase, TG, TI, TS, TSS], ABC):
         instant_list: list[str | Any] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.LINEAR,
+        interpolation: str = "Linear",
         normalize: bool = True,
         _inner=None,
     ):
@@ -50,7 +50,7 @@ class TSequence(Temporal[TBase, TG, TI, TS, TSS], ABC):
                 self._instants,
                 lower_inc,
                 upper_inc,
-                interpolation.value,
+                interptype_from_string(interpolation),
                 normalize,
             )
 
@@ -60,7 +60,7 @@ class TSequence(Temporal[TBase, TG, TI, TS, TSS], ABC):
         instant_list: list[str | Any] | None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.LINEAR,
+        interpolation: str = "Linear",
         normalize: bool = True,
     ) -> Self:
         """
