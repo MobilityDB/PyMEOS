@@ -5,8 +5,9 @@ from datetime import timedelta
 from typing import TYPE_CHECKING, Any, TypeVar
 
 from pymeos_cffi import *
+from pymeos_cffi import interptype_from_string
 
-from .temporal import Temporal, TInterpolation, import_pandas
+from .temporal import Temporal, import_pandas
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -70,13 +71,15 @@ class TSequenceSet(Temporal[TBase, TG, TI, TS, TSS], ABC):
     def from_instants_with_gaps(
         cls,
         instants: list[TI],
-        interpolation: TInterpolation,
+        interpolation: str,
         max_time: timedelta = None,
         max_distance: float = 0.0,
     ):
         instant_inners = [x._inner for x in instants]
         interval = timedelta_to_interval(max_time) if max_time is not None else None
-        return cls(_inner=tsequenceset_make_gaps(instant_inners, interpolation, interval, max_distance))
+        return cls(
+            _inner=tsequenceset_make_gaps(instant_inners, interptype_from_string(interpolation), interval, max_distance)
+        )
 
     # ------------------------- Accessors -------------------------------------
     def num_sequences(self) -> int:

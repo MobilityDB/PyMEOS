@@ -5,11 +5,12 @@ from typing import TYPE_CHECKING, TypeVar, overload
 
 import shapely.geometry.base as shpb
 from pymeos_cffi import *
+from pymeos_cffi import interptype_from_string
 
 from ..collections import *
 from ..collections.pose import Pose, PoseSet
 from ..mixins import TSpatialIO, TTemporallyComparable
-from ..temporal import Temporal, TInstant, TInterpolation, TSequence, TSequenceSet
+from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 from ._generated.tpose_methods import TPoseRegularMixin
 from .tfloat import TFloat
 from .tpoint import TPoint
@@ -70,14 +71,14 @@ class TPose(
 
     @staticmethod
     @overload
-    def from_base_time(value: Pose, base: TsTzSpan, interpolation: TInterpolation = None) -> TPoseSeq: ...
+    def from_base_time(value: Pose, base: TsTzSpan, interpolation: str = None) -> TPoseSeq: ...
 
     @staticmethod
     @overload
-    def from_base_time(value: Pose, base: TsTzSpanSet, interpolation: TInterpolation = None) -> TPoseSeqSet: ...
+    def from_base_time(value: Pose, base: TsTzSpanSet, interpolation: str = None) -> TPoseSeqSet: ...
 
     @staticmethod
-    def from_base_time(value: Pose, base: Time, interpolation: TInterpolation = None) -> TPose:
+    def from_base_time(value: Pose, base: Time, interpolation: str = None) -> TPose:
         """
         Create a temporal pose from a pose and a time object.
 
@@ -98,9 +99,15 @@ class TPose(
         elif isinstance(base, TsTzSet):
             return TPoseSeq(_inner=tposeseq_from_base_tstzset(value._inner, base._inner))
         elif isinstance(base, TsTzSpan):
-            return TPoseSeq(_inner=tposeseq_from_base_tstzspan(value._inner, base._inner, interpolation))
+            return TPoseSeq(
+                _inner=tposeseq_from_base_tstzspan(value._inner, base._inner, interptype_from_string(interpolation))
+            )
         elif isinstance(base, TsTzSpanSet):
-            return TPoseSeqSet(_inner=tposeseqset_from_base_tstzspanset(value._inner, base._inner, interpolation))
+            return TPoseSeqSet(
+                _inner=tposeseqset_from_base_tstzspanset(
+                    value._inner, base._inner, interptype_from_string(interpolation)
+                )
+            )
         raise TypeError(f"Operation not supported with type {base.__class__}")
 
     @classmethod
@@ -486,7 +493,7 @@ class TPoseSeq(TSequence[Pose, "TPose", "TPoseInst", "TPoseSeq", "TPoseSeqSet"],
         instant_list: list[str | TPoseInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.LINEAR,
+        interpolation: str = "Linear",
         normalize: bool = True,
         _inner=None,
     ):

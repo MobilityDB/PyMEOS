@@ -2,7 +2,7 @@ from functools import partial
 
 import matplotlib.pyplot as plt
 
-from ..temporal import TInstant, TInterpolation, TSequence
+from ..temporal import TInstant, TSequence
 
 
 class TemporalSequencePlotter:
@@ -39,9 +39,9 @@ class TemporalSequencePlotter:
         if isinstance(sequence, list):
             plot_func = base.scatter
             show_markers = False
-        elif sequence.interpolation() == TInterpolation.LINEAR:
+        elif sequence.interpolation() == "Linear":
             plot_func = base.plot
-        elif sequence.interpolation() == TInterpolation.STEPWISE:
+        elif sequence.interpolation() == "Step":
             plot_func = partial(base.step, where="post")
         else:
             plot_func = base.scatter

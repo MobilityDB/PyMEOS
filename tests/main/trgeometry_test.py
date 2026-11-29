@@ -7,7 +7,6 @@ from shapely import Point, Polygon
 
 from pymeos import (
     Pose,
-    TInterpolation,
     TPoseInst,
     TPoseSeq,
     TRgeometry,
@@ -117,7 +116,7 @@ class TestTRgeometryAccessors(TestTRgeometry):
     trs = TRgeometry.from_geometry_tpose(geometry, tps)
 
     def test_interpolation(self):
-        assert self.trs.interpolation() == TInterpolation.LINEAR
+        assert self.trs.interpolation() == "Linear"
 
     def test_start_value(self):
         assert self.trs.start_value() is not None

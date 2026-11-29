@@ -5,11 +5,12 @@ from typing import TYPE_CHECKING, TypeVar, overload
 
 import shapely.geometry.base as shp
 from pymeos_cffi import *
+from pymeos_cffi import interptype_from_string
 
 from ..collections import *
 from ..collections.npoint import Npoint, Nsegment
 from ..mixins import TSpatialIO, TTemporallyComparable
-from ..temporal import Temporal, TInstant, TInterpolation, TSequence, TSequenceSet
+from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 from ._generated.tnpoint_methods import TNpointRegularMixin
 
 if TYPE_CHECKING:
@@ -71,14 +72,14 @@ class TNpoint(
 
     @staticmethod
     @overload
-    def from_base_time(value: Npoint, base: TsTzSpan, interpolation: TInterpolation = None) -> TNpointSeq: ...
+    def from_base_time(value: Npoint, base: TsTzSpan, interpolation: str = None) -> TNpointSeq: ...
 
     @staticmethod
     @overload
-    def from_base_time(value: Npoint, base: TsTzSpanSet, interpolation: TInterpolation = None) -> TNpointSeqSet: ...
+    def from_base_time(value: Npoint, base: TsTzSpanSet, interpolation: str = None) -> TNpointSeqSet: ...
 
     @staticmethod
-    def from_base_time(value: Npoint, base: Time, interpolation: TInterpolation = None) -> TNpoint:
+    def from_base_time(value: Npoint, base: Time, interpolation: str = None) -> TNpoint:
         """
         Create a temporal network point from a network point and a time object.
 
@@ -99,9 +100,15 @@ class TNpoint(
         elif isinstance(base, TsTzSet):
             return TNpointSeq(_inner=tnpointseq_from_base_tstzset(value._inner, base._inner))
         elif isinstance(base, TsTzSpan):
-            return TNpointSeq(_inner=tnpointseq_from_base_tstzspan(value._inner, base._inner, interpolation))
+            return TNpointSeq(
+                _inner=tnpointseq_from_base_tstzspan(value._inner, base._inner, interptype_from_string(interpolation))
+            )
         elif isinstance(base, TsTzSpanSet):
-            return TNpointSeqSet(_inner=tnpointseqset_from_base_tstzspanset(value._inner, base._inner, interpolation))
+            return TNpointSeqSet(
+                _inner=tnpointseqset_from_base_tstzspanset(
+                    value._inner, base._inner, interptype_from_string(interpolation)
+                )
+            )
         raise TypeError(f"Operation not supported with type {base.__class__}")
 
     @classmethod
@@ -492,7 +499,7 @@ class TNpointSeq(
         instant_list: list[str | TNpointInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.LINEAR,
+        interpolation: str = "Linear",
         normalize: bool = True,
         _inner=None,
     ):

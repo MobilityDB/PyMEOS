@@ -26,7 +26,6 @@ from pymeos import (
     TGeomPointInst,
     TGeomPointSeq,
     TGeomPointSeqSet,
-    TInterpolation,
     TsTzSet,
     TsTzSpan,
     TsTzSpanSet,
@@ -56,21 +55,21 @@ class TestTGeomPointConstructors(TestTGeomPoint):
     @pytest.mark.parametrize(
         "source, type, interpolation",
         [
-            (TFloatInst("1.5@2019-09-01"), TGeomPointInst, TInterpolation.NONE),
+            (TFloatInst("1.5@2019-09-01"), TGeomPointInst, "None"),
             (
                 TFloatSeq("{1.5@2019-09-01, 0.5@2019-09-02}"),
                 TGeomPointSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
             ),
             (
                 TFloatSeq("[1.5@2019-09-01, 0.5@2019-09-02]"),
                 TGeomPointSeq,
-                TInterpolation.LINEAR,
+                "Linear",
             ),
             (
                 TFloatSeqSet("{[1.5@2019-09-01, 0.5@2019-09-02],[1.5@2019-09-03, 1.5@2019-09-05]}"),
                 TGeomPointSeqSet,
-                TInterpolation.LINEAR,
+                "Linear",
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -83,21 +82,21 @@ class TestTGeomPointConstructors(TestTGeomPoint):
     @pytest.mark.parametrize(
         "source, type, interpolation",
         [
-            (datetime(2000, 1, 1), TGeomPointInst, TInterpolation.NONE),
+            (datetime(2000, 1, 1), TGeomPointInst, "None"),
             (
                 TsTzSet("{2019-09-01, 2019-09-02}"),
                 TGeomPointSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
             ),
             (
                 TsTzSpan("[2019-09-01, 2019-09-02]"),
                 TGeomPointSeq,
-                TInterpolation.LINEAR,
+                "Linear",
             ),
             (
                 TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}"),
                 TGeomPointSeqSet,
-                TInterpolation.LINEAR,
+                "Linear",
             ),
         ],
         ids=["Instant", "Sequence", "Discrete Sequence", "SequenceSet"],
@@ -113,25 +112,25 @@ class TestTGeomPointConstructors(TestTGeomPoint):
             (
                 "Point(1 1)@2019-09-01",
                 TGeomPointInst,
-                TInterpolation.NONE,
+                "None",
                 "POINT(1 1)@2019-09-01 00:00:00+00",
             ),
             (
                 "{Point(1 1)@2019-09-01, Point(2 2)@2019-09-02}",
                 TGeomPointSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
                 "{POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-02 00:00:00+00}",
             ),
             (
                 "[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]",
                 TGeomPointSeq,
-                TInterpolation.LINEAR,
+                "Linear",
                 "[POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-02 00:00:00+00]",
             ),
             (
                 "{[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02],[Point(1 1)@2019-09-03, Point(1 1)@2019-09-05]}",
                 TGeomPointSeqSet,
-                TInterpolation.LINEAR,
+                "Linear",
                 "{[POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-02 00:00:00+00], "
                 "[POINT(1 1)@2019-09-03 00:00:00+00, POINT(1 1)@2019-09-05 00:00:00+00]}",
             ),
@@ -186,13 +185,13 @@ class TestTGeomPointConstructors(TestTGeomPoint):
         [
             (
                 ["Point(1 1)@2019-09-01", "Point(2 2)@2019-09-03"],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 "{POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00}",
             ),
             (
                 ["Point(1 1)@2019-09-01", "Point(2 2)@2019-09-03"],
-                TInterpolation.LINEAR,
+                "Linear",
                 False,
                 "[POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00]",
             ),
@@ -201,7 +200,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
                     TGeomPointInst("Point(1 1)@2019-09-01"),
                     TGeomPointInst("Point(2 2)@2019-09-03"),
                 ],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 "{POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00}",
             ),
@@ -210,19 +209,19 @@ class TestTGeomPointConstructors(TestTGeomPoint):
                     TGeomPointInst("Point(1 1)@2019-09-01"),
                     TGeomPointInst("Point(2 2)@2019-09-03"),
                 ],
-                TInterpolation.LINEAR,
+                "Linear",
                 False,
                 "[POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00]",
             ),
             (
                 ["Point(1 1)@2019-09-01", TGeomPointInst("Point(2 2)@2019-09-03")],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 "{POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00}",
             ),
             (
                 ["Point(1 1)@2019-09-01", TGeomPointInst("Point(2 2)@2019-09-03")],
-                TInterpolation.LINEAR,
+                "Linear",
                 False,
                 "[POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00]",
             ),
@@ -232,7 +231,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
                     "Point(1.5 1.5)@2019-09-02",
                     "Point(2 2)@2019-09-03",
                 ],
-                TInterpolation.LINEAR,
+                "Linear",
                 True,
                 "[POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00]",
             ),
@@ -242,7 +241,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
                     TGeomPointInst("Point(1.5 1.5)@2019-09-02"),
                     TGeomPointInst("Point(2 2)@2019-09-03"),
                 ],
-                TInterpolation.LINEAR,
+                "Linear",
                 True,
                 "[POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00]",
             ),
@@ -252,7 +251,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
                     "Point(1.5 1.5)@2019-09-02",
                     TGeomPointInst("Point(2 2)@2019-09-03"),
                 ],
-                TInterpolation.LINEAR,
+                "Linear",
                 True,
                 "[POINT(1 1)@2019-09-01 00:00:00+00, POINT(2 2)@2019-09-03 00:00:00+00]",
             ),
@@ -293,7 +292,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
                         TGeomPointInst("POINT(5 5)@2000-01-02"),
                         TGeomPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     None,
                 ),
                 TGeomPointSeqSet("Interp=Step;{[POINT(1 1)@2000-01-01, POINT(5 5)@2000-01-02, POINT(6 6)@2000-01-05]}"),
@@ -305,7 +304,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
                         TGeomPointInst("POINT(5 5)@2000-01-02"),
                         TGeomPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     None,
                     2.0,
                 ),
@@ -320,7 +319,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
                         TGeomPointInst("POINT(5 5)@2000-01-02"),
                         TGeomPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     timedelta(days=2),
                 ),
                 TGeomPointSeqSet(
@@ -334,7 +333,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
                         TGeomPointInst("POINT(5 5)@2000-01-02"),
                         TGeomPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     timedelta(days=2),
                     2.0,
                 ),
@@ -349,7 +348,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
                         TGeomPointInst("POINT(5 5)@2000-01-02"),
                         TGeomPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.LINEAR,
+                    "Linear",
                     None,
                 ),
                 TGeomPointSeqSet("{[POINT(1 1)@2000-01-01, POINT(5 5)@2000-01-02, POINT(6 6)@2000-01-05]}"),
@@ -361,7 +360,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
                         TGeomPointInst("POINT(5 5)@2000-01-02"),
                         TGeomPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.LINEAR,
+                    "Linear",
                     None,
                     2.0,
                 ),
@@ -374,7 +373,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
                         TGeomPointInst("POINT(5 5)@2000-01-02"),
                         TGeomPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.LINEAR,
+                    "Linear",
                     timedelta(days=2),
                 ),
                 TGeomPointSeqSet("{[POINT(1 1)@2000-01-01, POINT(5 5)@2000-01-02], [POINT(6 6)@2000-01-05]}"),
@@ -386,7 +385,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
                         TGeomPointInst("POINT(5 5)@2000-01-02"),
                         TGeomPointInst("POINT(6 6)@2000-01-05"),
                     ],
-                    TInterpolation.LINEAR,
+                    "Linear",
                     timedelta(days=2),
                     2.0,
                 ),
@@ -410,7 +409,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
     @pytest.mark.parametrize(
         "params",
         [
-            {"interpolation": TInterpolation.DISCRETE},
+            {"interpolation": "Discrete"},
         ],
         ids=[
             "Discrete Interpolation",
@@ -487,7 +486,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
             z=[1, 2],
             srid=5676,
             upper_inc=True,
-            interpolation=TInterpolation.STEPWISE,
+            interpolation="Step",
         )
         assert tp == TGeomPointSeq(
             "SRID=5676;Interp=Step;[POINT Z(1 1 1)@2019-09-01 00:00:00+00, POINT Z(2 2 2)@2019-09-02 00:00:00+00]"
@@ -837,10 +836,10 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
     @pytest.mark.parametrize(
         "temporal, expected",
         [
-            (tpi, TInterpolation.NONE),
-            (tpds, TInterpolation.DISCRETE),
-            (tps, TInterpolation.LINEAR),
-            (tpss, TInterpolation.LINEAR),
+            (tpi, "None"),
+            (tpds, "Discrete"),
+            (tps, "Linear"),
+            (tpss, "Linear"),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -1588,22 +1587,22 @@ class TestTGeomPointTransformations(TestTGeomPoint):
         [
             (
                 TGeomPointInst("Point(1 1)@2019-09-01"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeomPointSeq("[Point(1 1)@2019-09-01]"),
             ),
             (
                 TGeomPointSeq("{Point(1 1)@2019-09-01, Point(2 2)@2019-09-02}"),
-                TInterpolation.DISCRETE,
+                "Discrete",
                 TGeomPointSeq("{Point(1 1)@2019-09-01, Point(2 2)@2019-09-02}"),
             ),
             (
                 TGeomPointSeq("[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeomPointSeq("[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]"),
             ),
             (
                 TGeomPointSeqSet("{[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]}"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeomPointSeq("[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]"),
             ),
         ],
@@ -1619,22 +1618,22 @@ class TestTGeomPointTransformations(TestTGeomPoint):
         [
             (
                 TGeomPointInst("Point(1 1)@2019-09-01"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeomPointSeqSet("{[Point(1 1)@2019-09-01]}"),
             ),
             (
                 TGeomPointSeq("{Point(1 1)@2019-09-01, Point(2 2)@2019-09-02}"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeomPointSeqSet("{[Point(1 1)@2019-09-01], [Point(2 2)@2019-09-02]}"),
             ),
             (
                 TGeomPointSeq("[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeomPointSeqSet("{[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]}"),
             ),
             (
                 TGeomPointSeqSet("{[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]}"),
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeomPointSeqSet("{[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]}"),
             ),
         ],
@@ -1648,51 +1647,51 @@ class TestTGeomPointTransformations(TestTGeomPoint):
     @pytest.mark.parametrize(
         "temporal, interpolation, expected",
         [
-            (tpi, TInterpolation.DISCRETE, TGeomPointSeq("{Point(1 1)@2019-09-01}")),
-            (tpds, TInterpolation.DISCRETE, tpds),
-            (tps_d, TInterpolation.DISCRETE, TGeomPointSeq("{Point(1 1)@2019-09-01}")),
+            (tpi, "Discrete", TGeomPointSeq("{Point(1 1)@2019-09-01}")),
+            (tpds, "Discrete", tpds),
+            (tps_d, "Discrete", TGeomPointSeq("{Point(1 1)@2019-09-01}")),
             (
                 tpss_d,
-                TInterpolation.DISCRETE,
+                "Discrete",
                 TGeomPointSeq("{Point(1 1)@2019-09-01,Point(2 2)@2019-09-03}"),
             ),
             (
                 tpi,
-                TInterpolation.STEPWISE,
+                "Step",
                 TGeomPointSeq("Interp=Step;[Point(1 1)@2019-09-01]"),
             ),
             (
                 tpds,
-                TInterpolation.STEPWISE,
+                "Step",
                 TGeomPointSeqSet("Interp=Step;{[Point(1 1)@2019-09-01], [Point(2 2)@2019-09-02]}"),
             ),
             (
                 tps_s,
-                TInterpolation.STEPWISE,
+                "Step",
                 TGeomPointSeq("Interp=Step;[Point(1 1)@2019-09-01, Point(1 1)@2019-09-02]"),
             ),
             (
                 tpss_s,
-                TInterpolation.STEPWISE,
+                "Step",
                 TGeomPointSeqSet(
                     "Interp=Step;{[Point(1 1)@2019-09-01, Point(1 1)@2019-09-02],"
                     "[Point(2 2)@2019-09-03, Point(2 2)@2019-09-05]}"
                 ),
             ),
-            (tpi, TInterpolation.LINEAR, TGeomPointSeq("[Point(1 1)@2019-09-01]")),
+            (tpi, "Linear", TGeomPointSeq("[Point(1 1)@2019-09-01]")),
             (
                 tpds,
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeomPointSeqSet("{[Point(1 1)@2019-09-01], [Point(2 2)@2019-09-02]}"),
             ),
             (
                 tps_l,
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeomPointSeqSet("{[Point(1 1)@2019-09-01, Point(1 1)@2019-09-02), [Point(2 2)@2019-09-02]}"),
             ),
             (
                 tpss_l,
-                TInterpolation.LINEAR,
+                "Linear",
                 TGeomPointSeqSet(
                     "{[Point(1 1)@2019-09-01, Point(1 1)@2019-09-02),"
                     "[Point(2 2)@2019-09-02],[Point(1 1)@2019-09-03, Point(1 1)@2019-09-05]}"

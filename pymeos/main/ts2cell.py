@@ -7,7 +7,7 @@ from pymeos_cffi import *
 
 from ..collections import *
 from ..collections.cell import S2Cell
-from ..temporal import Temporal, TInstant, TInterpolation, TSequence, TSequenceSet
+from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 from ._generated.ts2cell_methods import TS2CellRegularMixin
 from .tcellindex import TCellIndex
 
@@ -221,7 +221,7 @@ class TS2CellSeq(
         instant_list: list[str | TS2CellInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.STEPWISE,
+        interpolation: str = "Step",
         normalize: bool = True,
         _inner=None,
     ):

@@ -7,7 +7,7 @@ from pymeos_cffi import *
 
 from ..collections import *
 from ..collections.cell import H3Index
-from ..temporal import Temporal, TInstant, TInterpolation, TSequence, TSequenceSet
+from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 from ._generated.th3index_methods import TH3IndexRegularMixin
 from .tcellindex import TCellIndex
 
@@ -221,7 +221,7 @@ class TH3IndexSeq(
         instant_list: list[str | TH3IndexInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.STEPWISE,
+        interpolation: str = "Step",
         normalize: bool = True,
         _inner=None,
     ):

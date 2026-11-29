@@ -12,7 +12,6 @@ from pymeos import (
     TCbufferInst,
     TCbufferSeq,
     TCbufferSeqSet,
-    TInterpolation,
     TsTzSet,
     TsTzSpan,
     TsTzSpanSet,
@@ -82,7 +81,7 @@ class TestTCbufferAccessors(TestTCbuffer):
     tcs = TCbufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
 
     def test_interpolation(self):
-        assert self.tcs.interpolation() == TInterpolation.LINEAR
+        assert self.tcs.interpolation() == "Linear"
 
     def test_srid(self):
         assert isinstance(self.tcs.srid(), int)
@@ -220,7 +219,7 @@ class TestTCbufferValueFunctions(TestTCbuffer):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_time_constructor(self, base, expected):
-        assert TCbuffer.from_base_time(self.value, base, TInterpolation.LINEAR) == expected
+        assert TCbuffer.from_base_time(self.value, base, "Linear") == expected
 
     def test_from_base_temporal_constructor(self):
         assert TCbuffer.from_base_temporal(self.value, self.tss) == TCbufferSeqSet(

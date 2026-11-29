@@ -5,11 +5,12 @@ from typing import TYPE_CHECKING, TypeVar
 
 import shapely.geometry.base as shpb
 from pymeos_cffi import *
+from pymeos_cffi import interptype_from_string
 
 from ..collections import *
 from ..collections.pose import Pose
 from ..mixins import TSpatialIO, TTemporallyComparable
-from ..temporal import Temporal, TInstant, TInterpolation, TSequence, TSequenceSet
+from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 from ._generated.trgeometry_methods import TRgeometryRegularMixin
 from .tfloat import TFloat
 from .tpoint import TPoint
@@ -470,7 +471,7 @@ class TRgeometry(
         result = tspatial_transform(self._inner, srid)
         return Temporal._factory(result)
 
-    def set_interpolation(self: Self, interpolation: TInterpolation) -> Self:
+    def set_interpolation(self: Self, interpolation: str) -> Self:
         """
         Returns a new :class:`TRgeometry` with the given interpolation.
 
@@ -483,7 +484,7 @@ class TRgeometry(
         MEOS Functions:
             temporal_set_interp
         """
-        result = temporal_set_interp(self._inner, interpolation.value)
+        result = temporal_set_interp(self._inner, interptype_from_string(interpolation))
         return Temporal._factory(result)
 
     def append_instant(
@@ -508,7 +509,9 @@ class TRgeometry(
         """
         interp = self.interpolation()
         mt = timedelta_to_interval(max_time) if max_time is not None else None
-        result = temporal_append_tinstant(self._inner, instant._inner, interp.value, max_dist, mt, False)
+        result = temporal_append_tinstant(
+            self._inner, instant._inner, interptype_from_string(interp), max_dist, mt, False
+        )
         return Temporal._factory(result)
 
     def append_sequence(self: Self, sequence: TRgeometrySeq) -> TRgeometry:
@@ -786,7 +789,7 @@ class TRgeometrySeq(
         instant_list: list[str | TRgeometryInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.LINEAR,
+        interpolation: str = "Linear",
         normalize: bool = True,
         _inner=None,
     ):

@@ -10,10 +10,11 @@ from typing import (
 import shapely.geometry as shp
 import shapely.geometry.base as shpb
 from pymeos_cffi import *
+from pymeos_cffi import interptype_from_string
 
 from ..collections import *
 from ..mixins import TSimplifiable, TSpatialIO
-from ..temporal import Temporal, TInstant, TInterpolation, TSequence, TSequenceSet
+from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 from ._generated.tgeogpoint_methods import TGeogPointRegularMixin
 from ._generated.tgeompoint_methods import TGeomPointRegularMixin
 from .tbool import TBool
@@ -48,7 +49,7 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
     Abstract class for temporal points.
     """
 
-    DefaultInterpolation = TInterpolation.LINEAR
+    DefaultInterpolation = "Linear"
 
     # ------------------------- Constructors ----------------------------------
     def __init__(self, _inner) -> None:
@@ -867,7 +868,7 @@ class TPointSeq(TSequence[shpb.BaseGeometry, TG, TI, TS, TSS], TPoint[TG, TI, TS
         srid: int = 0,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.LINEAR,
+        interpolation: str = "Linear",
         normalize: bool = True,
     ) -> Self:
         """
@@ -906,7 +907,7 @@ class TPointSeq(TSequence[shpb.BaseGeometry, TG, TI, TS, TSS], TPoint[TG, TI, TS
             issubclass(cls, TGeogPoint),
             lower_inc,
             upper_inc,
-            interpolation,
+            interptype_from_string(interpolation),
             normalize,
         )
         return _TemporalFactory.create_temporal(result)
@@ -1026,20 +1027,18 @@ class TGeomPoint(
 
     @staticmethod
     @overload
-    def from_base_time(
-        value: shpb.BaseGeometry, base: TsTzSpan, interpolation: TInterpolation = None
-    ) -> TGeomPointSeq: ...
+    def from_base_time(value: shpb.BaseGeometry, base: TsTzSpan, interpolation: str = None) -> TGeomPointSeq: ...
 
     @staticmethod
     @overload
     def from_base_time(
         value: shpb.BaseGeometry,
         base: TsTzSpanSet,
-        interpolation: TInterpolation = None,
+        interpolation: str = None,
     ) -> TGeomPointSeqSet: ...
 
     @staticmethod
-    def from_base_time(value: shpb.BaseGeometry, base: Time, interpolation: TInterpolation = None) -> TGeomPoint:
+    def from_base_time(value: shpb.BaseGeometry, base: Time, interpolation: str = None) -> TGeomPoint:
         """
         Creates a temporal geometric point from a base geometry and a time value.
 
@@ -1061,9 +1060,13 @@ class TGeomPoint(
         elif isinstance(base, TsTzSet):
             return TGeomPointSeq(_inner=tpointseq_from_base_tstzset(gs, base._inner))
         elif isinstance(base, TsTzSpan):
-            return TGeomPointSeq(_inner=tpointseq_from_base_tstzspan(gs, base._inner, interpolation))
+            return TGeomPointSeq(
+                _inner=tpointseq_from_base_tstzspan(gs, base._inner, interptype_from_string(interpolation))
+            )
         elif isinstance(base, TsTzSpanSet):
-            return TGeomPointSeqSet(_inner=tpointseqset_from_base_tstzspanset(gs, base._inner, interpolation))
+            return TGeomPointSeqSet(
+                _inner=tpointseqset_from_base_tstzspanset(gs, base._inner, interptype_from_string(interpolation))
+            )
         raise TypeError(f"Operation not supported with type {base.__class__}")
 
     @classmethod
@@ -1209,32 +1212,26 @@ class TGeogPoint(
 
     @staticmethod
     @overload
-    def from_base_time(
-        value: shpb.BaseGeometry, base: datetime, interpolation: TInterpolation = None
-    ) -> TGeogPointInst: ...
+    def from_base_time(value: shpb.BaseGeometry, base: datetime, interpolation: str = None) -> TGeogPointInst: ...
 
     @staticmethod
     @overload
-    def from_base_time(
-        value: shpb.BaseGeometry, base: TsTzSet, interpolation: TInterpolation = None
-    ) -> TGeogPointSeq: ...
+    def from_base_time(value: shpb.BaseGeometry, base: TsTzSet, interpolation: str = None) -> TGeogPointSeq: ...
 
     @staticmethod
     @overload
-    def from_base_time(
-        value: shpb.BaseGeometry, base: TsTzSpan, interpolation: TInterpolation = None
-    ) -> TGeogPointSeq: ...
+    def from_base_time(value: shpb.BaseGeometry, base: TsTzSpan, interpolation: str = None) -> TGeogPointSeq: ...
 
     @staticmethod
     @overload
     def from_base_time(
         value: shpb.BaseGeometry,
         base: TsTzSpanSet,
-        interpolation: TInterpolation = None,
+        interpolation: str = None,
     ) -> TGeogPointSeqSet: ...
 
     @staticmethod
-    def from_base_time(value: shpb.BaseGeometry, base: Time, interpolation: TInterpolation = None) -> TGeogPoint:
+    def from_base_time(value: shpb.BaseGeometry, base: Time, interpolation: str = None) -> TGeogPoint:
         """
         Creates a temporal geographic point from a base geometry and a time object.
 
@@ -1256,9 +1253,13 @@ class TGeogPoint(
         elif isinstance(base, TsTzSet):
             return TGeogPointSeq(_inner=tpointseq_from_base_tstzset(gs, base._inner))
         elif isinstance(base, TsTzSpan):
-            return TGeogPointSeq(_inner=tpointseq_from_base_tstzspan(gs, base._inner, interpolation))
+            return TGeogPointSeq(
+                _inner=tpointseq_from_base_tstzspan(gs, base._inner, interptype_from_string(interpolation))
+            )
         elif isinstance(base, TsTzSpanSet):
-            return TGeogPointSeqSet(_inner=tpointseqset_from_base_tstzspanset(gs, base._inner, interpolation))
+            return TGeogPointSeqSet(
+                _inner=tpointseqset_from_base_tstzspanset(gs, base._inner, interptype_from_string(interpolation))
+            )
         raise TypeError(f"Operation not supported with type {base.__class__}")
 
     @classmethod
@@ -1430,7 +1431,7 @@ class TGeomPointSeq(
         instant_list: list[str | TGeomPointInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.LINEAR,
+        interpolation: str = "Linear",
         normalize: bool = True,
         _inner=None,
     ):
@@ -1462,7 +1463,7 @@ class TGeogPointSeq(
         instant_list: list[str | TGeogPointInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.LINEAR,
+        interpolation: str = "Linear",
         normalize: bool = True,
         _inner=None,
     ):

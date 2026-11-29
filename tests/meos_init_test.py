@@ -6,7 +6,7 @@ from pymeos import pymeos_full_version, pymeos_initialize, pymeos_version
 from tests.conftest import TestPyMEOS
 
 
-# Laid out as #TestTInterpolation; each test restores the styles it changes, since
+# Laid out as #TestInterpolationText; each test restores the styles it changes, since
 # every other test runs under the styles conftest initializes.
 class TestPyMEOSInitialize(TestPyMEOS):
     @pytest.mark.parametrize(

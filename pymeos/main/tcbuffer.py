@@ -5,11 +5,12 @@ from typing import TYPE_CHECKING, TypeVar, overload
 
 import shapely.geometry.base as shpb
 from pymeos_cffi import *
+from pymeos_cffi import interptype_from_string
 
 from ..collections import *
 from ..collections.cbuffer import Cbuffer, CbufferSet
 from ..mixins import TSpatialIO, TTemporallyComparable
-from ..temporal import Temporal, TInstant, TInterpolation, TSequence, TSequenceSet
+from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 from ._generated.tcbuffer_methods import TCbufferRegularMixin
 from .tfloat import TFloat
 from .tpoint import TPoint
@@ -332,14 +333,14 @@ class TCbuffer(
 
     @staticmethod
     @overload
-    def from_base_time(value: Cbuffer, base: TsTzSpan, interpolation: TInterpolation = None) -> TCbufferSeq: ...
+    def from_base_time(value: Cbuffer, base: TsTzSpan, interpolation: str = None) -> TCbufferSeq: ...
 
     @staticmethod
     @overload
-    def from_base_time(value: Cbuffer, base: TsTzSpanSet, interpolation: TInterpolation = None) -> TCbufferSeqSet: ...
+    def from_base_time(value: Cbuffer, base: TsTzSpanSet, interpolation: str = None) -> TCbufferSeqSet: ...
 
     @staticmethod
-    def from_base_time(value: Cbuffer, base: Time, interpolation: TInterpolation = None) -> TCbuffer:
+    def from_base_time(value: Cbuffer, base: Time, interpolation: str = None) -> TCbuffer:
         """
         Create a temporal circular buffer from a circular buffer and a time object.
 
@@ -360,9 +361,15 @@ class TCbuffer(
         elif isinstance(base, TsTzSet):
             return TCbufferSeq(_inner=tcbufferseq_from_base_tstzset(value._inner, base._inner))
         elif isinstance(base, TsTzSpan):
-            return TCbufferSeq(_inner=tcbufferseq_from_base_tstzspan(value._inner, base._inner, interpolation))
+            return TCbufferSeq(
+                _inner=tcbufferseq_from_base_tstzspan(value._inner, base._inner, interptype_from_string(interpolation))
+            )
         elif isinstance(base, TsTzSpanSet):
-            return TCbufferSeqSet(_inner=tcbufferseqset_from_base_tstzspanset(value._inner, base._inner, interpolation))
+            return TCbufferSeqSet(
+                _inner=tcbufferseqset_from_base_tstzspanset(
+                    value._inner, base._inner, interptype_from_string(interpolation)
+                )
+            )
         raise TypeError(f"Operation not supported with type {base.__class__}")
 
     @classmethod
@@ -546,7 +553,7 @@ class TCbufferSeq(
         instant_list: list[str | TCbufferInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.LINEAR,
+        interpolation: str = "Linear",
         normalize: bool = True,
         _inner=None,
     ):

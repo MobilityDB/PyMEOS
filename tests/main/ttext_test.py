@@ -8,7 +8,6 @@ from pymeos import (
     TBoolInst,
     TBoolSeq,
     TBoolSeqSet,
-    TInterpolation,
     TIntInst,
     TIntSeq,
     TIntSeqSet,
@@ -36,21 +35,21 @@ class TestTTextConstructors(TestTText):
     @pytest.mark.parametrize(
         "source, type, interpolation",
         [
-            (TIntInst("1@2019-09-01"), TTextInst, TInterpolation.NONE),
+            (TIntInst("1@2019-09-01"), TTextInst, "None"),
             (
                 TIntSeq("{1@2019-09-01, 2@2019-09-02}"),
                 TTextSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
             ),
             (
                 TIntSeq("[1@2019-09-01, 2@2019-09-02]"),
                 TTextSeq,
-                TInterpolation.STEPWISE,
+                "Step",
             ),
             (
                 TIntSeqSet("{[1@2019-09-01, 2@2019-09-02],[1@2019-09-03, 1@2019-09-05]}"),
                 TTextSeqSet,
-                TInterpolation.STEPWISE,
+                "Step",
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -63,17 +62,17 @@ class TestTTextConstructors(TestTText):
     @pytest.mark.parametrize(
         "source, type, interpolation",
         [
-            (datetime(2000, 1, 1), TTextInst, TInterpolation.NONE),
+            (datetime(2000, 1, 1), TTextInst, "None"),
             (
                 TsTzSet("{2019-09-01, 2019-09-02}"),
                 TTextSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
             ),
-            (TsTzSpan("[2019-09-01, 2019-09-02]"), TTextSeq, TInterpolation.STEPWISE),
+            (TsTzSpan("[2019-09-01, 2019-09-02]"), TTextSeq, "Step"),
             (
                 TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}"),
                 TTextSeqSet,
-                TInterpolation.STEPWISE,
+                "Step",
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -89,25 +88,25 @@ class TestTTextConstructors(TestTText):
             (
                 "AAA@2019-09-01",
                 TTextInst,
-                TInterpolation.NONE,
+                "None",
                 '"AAA"@2019-09-01 00:00:00+00',
             ),
             (
                 "{AAA@2019-09-01, BBB@2019-09-02}",
                 TTextSeq,
-                TInterpolation.DISCRETE,
+                "Discrete",
                 '{"AAA"@2019-09-01 00:00:00+00, "BBB"@2019-09-02 00:00:00+00}',
             ),
             (
                 "[AAA@2019-09-01, BBB@2019-09-02]",
                 TTextSeq,
-                TInterpolation.STEPWISE,
+                "Step",
                 '["AAA"@2019-09-01 00:00:00+00, "BBB"@2019-09-02 00:00:00+00]',
             ),
             (
                 "{[AAA@2019-09-01, BBB@2019-09-02],[AAA@2019-09-03, AAA@2019-09-05]}",
                 TTextSeqSet,
-                TInterpolation.STEPWISE,
+                "Step",
                 '{["AAA"@2019-09-01 00:00:00+00, "BBB"@2019-09-02 00:00:00+00], '
                 '["AAA"@2019-09-03 00:00:00+00, "AAA"@2019-09-05 00:00:00+00]}',
             ),
@@ -160,43 +159,43 @@ class TestTTextConstructors(TestTText):
         [
             (
                 ["AAA@2019-09-01", "BBB@2019-09-03"],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 '{"AAA"@2019-09-01 00:00:00+00, "BBB"@2019-09-03 00:00:00+00}',
             ),
             (
                 ["AAA@2019-09-01", "BBB@2019-09-03"],
-                TInterpolation.STEPWISE,
+                "Step",
                 False,
                 '["AAA"@2019-09-01 00:00:00+00, "BBB"@2019-09-03 00:00:00+00]',
             ),
             (
                 [TTextInst("AAA@2019-09-01"), TTextInst("BBB@2019-09-03")],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 '{"AAA"@2019-09-01 00:00:00+00, "BBB"@2019-09-03 00:00:00+00}',
             ),
             (
                 [TTextInst("AAA@2019-09-01"), TTextInst("BBB@2019-09-03")],
-                TInterpolation.STEPWISE,
+                "Step",
                 False,
                 '["AAA"@2019-09-01 00:00:00+00, "BBB"@2019-09-03 00:00:00+00]',
             ),
             (
                 ["AAA@2019-09-01", TTextInst("BBB@2019-09-03")],
-                TInterpolation.DISCRETE,
+                "Discrete",
                 False,
                 '{"AAA"@2019-09-01 00:00:00+00, "BBB"@2019-09-03 00:00:00+00}',
             ),
             (
                 ["AAA@2019-09-01", TTextInst("BBB@2019-09-03")],
-                TInterpolation.STEPWISE,
+                "Step",
                 False,
                 '["AAA"@2019-09-01 00:00:00+00, "BBB"@2019-09-03 00:00:00+00]',
             ),
             (
                 ["AAA@2019-09-01", "AAA@2019-09-02", "BBB@2019-09-03"],
-                TInterpolation.STEPWISE,
+                "Step",
                 True,
                 '["AAA"@2019-09-01 00:00:00+00, "BBB"@2019-09-03 00:00:00+00]',
             ),
@@ -206,13 +205,13 @@ class TestTTextConstructors(TestTText):
                     TTextInst("AAA@2019-09-02"),
                     TTextInst("BBB@2019-09-03"),
                 ],
-                TInterpolation.STEPWISE,
+                "Step",
                 True,
                 '["AAA"@2019-09-01 00:00:00+00, "BBB"@2019-09-03 00:00:00+00]',
             ),
             (
                 ["AAA@2019-09-01", "AAA@2019-09-02", TTextInst("BBB@2019-09-03")],
-                TInterpolation.STEPWISE,
+                "Step",
                 True,
                 '["AAA"@2019-09-01 00:00:00+00, "BBB"@2019-09-03 00:00:00+00]',
             ),
@@ -253,7 +252,7 @@ class TestTTextConstructors(TestTText):
                         TTextInst("B@2000-01-02"),
                         TTextInst("C@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     None,
                 ),
                 TTextSeqSet("{[A@2000-01-01, B@2000-01-02, C@2000-01-05]}"),
@@ -265,7 +264,7 @@ class TestTTextConstructors(TestTText):
                         TTextInst("B@2000-01-02"),
                         TTextInst("C@2000-01-05"),
                     ],
-                    TInterpolation.STEPWISE,
+                    "Step",
                     timedelta(days=2),
                 ),
                 TTextSeqSet("{[A@2000-01-01, B@2000-01-02], [C@2000-01-05]}"),
@@ -279,9 +278,9 @@ class TestTTextConstructors(TestTText):
     @pytest.mark.parametrize(
         "params",
         [
-            {"interpolation": TInterpolation.STEPWISE, "max_distance": 2},
-            {"interpolation": TInterpolation.LINEAR},
-            {"interpolation": TInterpolation.DISCRETE},
+            {"interpolation": "Step", "max_distance": 2},
+            {"interpolation": "Linear"},
+            {"interpolation": "Discrete"},
         ],
         ids=["Max Distance", "Linear Interpolation", "Discrete Interpolation"],
     )
@@ -538,10 +537,10 @@ class TestTTextAccessors(TestTText):
     @pytest.mark.parametrize(
         "temporal, expected",
         [
-            (tti, TInterpolation.NONE),
-            (ttds, TInterpolation.DISCRETE),
-            (tts, TInterpolation.STEPWISE),
-            (ttss, TInterpolation.STEPWISE),
+            (tti, "None"),
+            (ttds, "Discrete"),
+            (tts, "Step"),
+            (ttss, "Step"),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -951,22 +950,22 @@ class TestTTextTransformations(TestTText):
         [
             (
                 TTextInst("AAA@2019-09-01"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TTextSeq("[AAA@2019-09-01]"),
             ),
             (
                 TTextSeq("{AAA@2019-09-01, BBB@2019-09-02}"),
-                TInterpolation.DISCRETE,
+                "Discrete",
                 TTextSeq("{AAA@2019-09-01, BBB@2019-09-02}"),
             ),
             (
                 TTextSeq("[AAA@2019-09-01, BBB@2019-09-02]"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TTextSeq("[AAA@2019-09-01, BBB@2019-09-02]"),
             ),
             (
                 TTextSeqSet("{[AAA@2019-09-01, BBB@2019-09-02]}"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TTextSeq("[AAA@2019-09-01, BBB@2019-09-02]"),
             ),
         ],
@@ -982,22 +981,22 @@ class TestTTextTransformations(TestTText):
         [
             (
                 TTextInst("AAA@2019-09-01"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TTextSeqSet("{[AAA@2019-09-01]}"),
             ),
             (
                 TTextSeq("{AAA@2019-09-01, BBB@2019-09-02}"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TTextSeqSet("{[AAA@2019-09-01], [BBB@2019-09-02]}"),
             ),
             (
                 TTextSeq("[AAA@2019-09-01, BBB@2019-09-02]"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TTextSeqSet("{[AAA@2019-09-01, BBB@2019-09-02]}"),
             ),
             (
                 TTextSeqSet("{[AAA@2019-09-01, BBB@2019-09-02]}"),
-                TInterpolation.STEPWISE,
+                "Step",
                 TTextSeqSet("{[AAA@2019-09-01, BBB@2019-09-02]}"),
             ),
         ],

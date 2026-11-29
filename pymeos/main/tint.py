@@ -7,7 +7,7 @@ from pymeos_cffi import *
 
 from ..collections import *
 from ..mixins import TTemporallyComparable
-from ..temporal import Temporal, TInstant, TInterpolation, TSequence, TSequenceSet
+from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 from .tnumber import TNumber
 
 if TYPE_CHECKING:
@@ -933,7 +933,7 @@ class TIntSeq(TSequence[int, "TInt", "TIntInst", "TIntSeq", "TIntSeqSet"], TInt)
         instant_list: list[str | TIntInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
-        interpolation: TInterpolation = TInterpolation.STEPWISE,
+        interpolation: str = "Step",
         normalize: bool = True,
         _inner=None,
     ):

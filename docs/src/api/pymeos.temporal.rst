@@ -33,11 +33,11 @@ TSequenceSet
    :undoc-members:
    :show-inheritance:
 
-TInterpolation
+Interpolation
 ------------------------------------
 
-.. automodule:: pymeos.temporal.interpolation
-   :members:
-   :undoc-members:
-   :show-inheritance:
+An interpolation is the text MEOS writes for it, ``'None'``, ``'Discrete'``,
+``'Step'`` or ``'Linear'``, as in the SQL functions and in every binding: a
+method takes the text, read without regard to case, and
+:meth:`~pymeos.temporal.temporal.Temporal.interpolation` answers it.
 

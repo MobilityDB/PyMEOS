@@ -1,27 +1,37 @@
 import pytest
+from pymeos_cffi import MeosException
 
-from pymeos import TInterpolation
+from pymeos import TFloatSeq, TIntSeq, TsTzSpan
 from tests.conftest import TestPyMEOS
 
 
-class TestTInterpolation(TestPyMEOS):
+class TestInterpolationText(TestPyMEOS):
+    """An interpolation crosses to MEOS as its text, read by #interptype_from_string and written
+    by #interptype_name, as in every binding and in the SQL functions."""
+
     @pytest.mark.parametrize(
-        "source, result",
+        "temporal, text",
         [
-            ("discrete", TInterpolation.DISCRETE),
-            ("linear", TInterpolation.LINEAR),
-            ("stepwise", TInterpolation.STEPWISE),
-            ("step", TInterpolation.STEPWISE),
-            ("none", TInterpolation.NONE),
+            (TFloatSeq("[1@2019-09-01, 2@2019-09-02]"), "Linear"),
+            (TFloatSeq("Interp=Step;[1@2019-09-01, 2@2019-09-02]"), "Step"),
+            (TFloatSeq("{1@2019-09-01, 2@2019-09-02}"), "Discrete"),
+            (TIntSeq("[1@2019-09-01, 2@2019-09-02]"), "Step"),
         ],
-        ids=["discrete", "linear", "stepwise", "step", "none"],
+        ids=["linear", "step", "discrete", "int step"],
     )
-    def test_from_string(self, source, result):
-        assert TInterpolation.from_string(source) == result
+    def test_interpolation_is_the_text_meos_writes(self, temporal, text):
+        assert temporal.interpolation() == text
 
-    def test_from_string_invalid(self):
-        assert TInterpolation.from_string("invalid") == TInterpolation.NONE
+    @pytest.mark.parametrize("text", ["Linear", "linear", "LINEAR"], ids=["Linear", "linear", "LINEAR"])
+    def test_an_interpolation_is_read_without_regard_to_case(self, text):
+        seq = TFloatSeq("Interp=Step;[1@2019-09-01, 2@2019-09-02]")
+        assert seq.set_interpolation(text).interpolation() == "Linear"
 
-    def test_from_string_invalid_none(self):
-        with pytest.raises(ValueError):
-            TInterpolation.from_string("invalid", none=False)
+    @pytest.mark.parametrize("text", ["Step", "Linear"], ids=["step", "linear"])
+    def test_a_constructor_takes_the_text(self, text):
+        seq = TFloatSeq.from_base_time(1.5, TsTzSpan("[2019-09-01, 2019-09-02]"), text)
+        assert seq.interpolation() == text
+
+    def test_an_unknown_text_is_refused(self):
+        with pytest.raises(MeosException):
+            TFloatSeq("[1@2019-09-01, 2@2019-09-02]").set_interpolation("Spline")
