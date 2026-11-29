@@ -76,31 +76,22 @@ from PyPI, or by cloning the repository from GitHub:
 
 .. code-block:: console
 
-    git clone git@github.com:MobilityDB/PyMEOS.git
-    cd PyMEOS/pymeos_cffi
+    git clone git@github.com:MobilityDB/PyMEOS-CFFI.git
+    cd PyMEOS-CFFI
 
-Then, you will need to run the header builder script, which will generate a new header file based on the MEOS
-version installed in your system. The script accepts two parameters, a path to the MEOS header file, and a path to your
-MEOS library:
-
-.. code-block:: console
-
-    python3 ./pymeos_cffi/builder/build_header.py <path-to-header-file> <path-to-meos-library>
-
-If no parameters are passed, the script will use the default header file and library path:
+Then, you will need to run the header builder script, which writes the CFFI header from the MEOS-API catalog
+``meos-idl.json`` of the MEOS you build against, declaring every function of the catalog. The script takes the
+path to the catalog and the path of the header it writes:
 
 .. code-block:: console
 
-    python3 ./pymeos_cffi/builder/build_header.py /usr/local/include/meos.h /usr/local/lib/libmeos.so
-
-The second parameter is optional and is used to remove any function defined in the header file not exposed by the
-library. If omitted, this step will not be performed.
+    python3 ./builder/build_header.py builder/meos-idl.json builder/meos.h
 
 Then, you have to generate the PyMEOS CFFI wrapper functions using the functions builder script:
 
 .. code-block:: console
 
-    python3 ./pymeos_cffi/builder/build_pymeos_functions.py
+    python3 ./builder/build_pymeos_functions.py
 
 This will update the ``functions.py`` file that contains all the python functions exposed by the library.
 
