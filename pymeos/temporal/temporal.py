@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Generic, TypeVar
 from pymeos_cffi import *
 from pymeos_cffi import interptype_from_string
 
+from .._deprecated import deprecated_alias
 from ..collections import *
 from ..mixins import TComparable, TTemporallyEquatable
 
@@ -116,8 +117,10 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         """
         pass
 
+    from_wkb = deprecated_alias("from_binary")
+
     @classmethod
-    def from_wkb(cls: type[Self], wkb: bytes) -> Self:
+    def from_binary(cls: type[Self], wkb: bytes) -> Self:
         """
         Returns a temporal object from WKB bytes.
 
@@ -249,7 +252,9 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         """
         return self.as_wkt()
 
-    def as_wkb(self, endian: str = "") -> bytes:
+    as_wkb = deprecated_alias("as_binary")
+
+    def as_binary(self, endian: str = "") -> bytes:
         """
         Returns the temporal object as WKB bytes, plain WKB for a spatial one,
         as the SQL ``asBinary`` writes it.

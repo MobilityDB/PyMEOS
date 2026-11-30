@@ -69,7 +69,7 @@ class TestTsTzSetConstructors(TestTsTzSet):
 
     def test_from_as_constructor(self):
         assert self.ts_set == TsTzSet(str(self.ts_set))
-        assert self.ts_set == TsTzSet.from_wkb(self.ts_set.as_wkb())
+        assert self.ts_set == TsTzSet.from_binary(self.ts_set.as_binary())
         assert self.ts_set == TsTzSet.from_hexwkb(self.ts_set.as_hexwkb())
 
     def test_copy_constructor(self):

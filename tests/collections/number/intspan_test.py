@@ -74,7 +74,7 @@ class TestIntSpanConstructors(TestIntSpan):
 
     def test_from_as_constructor(self):
         assert self.intspan == IntSpan(str(self.intspan))
-        assert self.intspan == IntSpan.from_wkb(self.intspan.as_wkb())
+        assert self.intspan == IntSpan.from_binary(self.intspan.as_binary())
         assert self.intspan == IntSpan.from_hexwkb(self.intspan.as_hexwkb())
 
     def test_copy_constructor(self):

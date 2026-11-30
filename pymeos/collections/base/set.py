@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, overload
 
 from pymeos_cffi import *
 
+from ..._deprecated import deprecated_alias
 from .collection import Collection
 
 if TYPE_CHECKING:
@@ -62,8 +63,10 @@ class Set(Collection[T], ABC):
         inner_copy = set_copy(self._inner)
         return self.__class__(_inner=inner_copy)
 
+    from_wkb = deprecated_alias("from_binary")
+
     @classmethod
-    def from_wkb(cls: type[Self], wkb: bytes) -> Self:
+    def from_binary(cls: type[Self], wkb: bytes) -> Self:
         """
         Returns a `Set` from its WKB representation.
         Args:
@@ -135,7 +138,9 @@ class Set(Collection[T], ABC):
         """
         return f"{self.__class__.__name__}({self})"
 
-    def as_wkb(self, endian: str = "") -> bytes:
+    as_wkb = deprecated_alias("as_binary")
+
+    def as_binary(self, endian: str = "") -> bytes:
         """
         Returns the WKB representation of ``self``.
         Args:

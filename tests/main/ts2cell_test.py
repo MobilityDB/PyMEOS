@@ -49,13 +49,13 @@ class TestS2Cell(TestPyMEOS):
     def test_as_hexwkb(self):
         assert self.c.as_hexwkb("NDR") == "01550000000000C044C4C347"
         assert self.c.as_hexwkb("XDR") == "0000550047C3C444C0000000"
-        assert self.c.as_wkb("NDR") == bytes.fromhex("01550000000000C044C4C347")
+        assert self.c.as_binary("NDR") == bytes.fromhex("01550000000000C044C4C347")
 
     def test_from_as_text_wkb_hexwkb(self):
         assert S2Cell.from_text(self.c.as_text()) == self.c
-        assert S2Cell.from_wkb(self.c.as_wkb()) == self.c
+        assert S2Cell.from_binary(self.c.as_binary()) == self.c
         assert S2Cell.from_hexwkb(self.c.as_hexwkb("XDR")) == self.c
-        assert self.c.as_wkb("NDR") == bytes.fromhex(self.c.as_hexwkb("NDR"))
+        assert self.c.as_binary("NDR") == bytes.fromhex(self.c.as_hexwkb("NDR"))
 
     def test_copy(self):
         other = copy(self.c)
@@ -85,7 +85,7 @@ class TestS2CellSet(TestPyMEOS):
     def test_from_as_text_wkb_hexwkb(self):
         assert S2CellSet.from_text(self.cs.as_text()) == self.cs
         assert S2CellSet.from_hexwkb(self.cs.as_hexwkb()) == self.cs
-        assert S2CellSet.from_wkb(self.cs.as_wkb()) == self.cs
+        assert S2CellSet.from_binary(self.cs.as_binary()) == self.cs
 
     # As #TestCbufferSet.test_as_ewkt, with the SRID=4326; forms of MobilityDB's outputs.
     def test_as_ewkt(self):
@@ -140,7 +140,7 @@ class TestTS2CellConstructors(TestTS2Cell):
     )
     def test_from_as_hexwkb_constructor(self, temporal):
         assert temporal == temporal.__class__.from_hexwkb(temporal.as_hexwkb())
-        assert temporal == temporal.__class__.from_wkb(temporal.as_wkb("XDR"))
+        assert temporal == temporal.__class__.from_binary(temporal.as_binary("XDR"))
 
     @pytest.mark.parametrize(
         "temporal",

@@ -29,7 +29,7 @@ class TestIntSetConstructors(TestIntSet):
 
     def test_from_as_constructor(self):
         assert self.intset == IntSet(str(self.intset))
-        assert self.intset == IntSet.from_wkb(self.intset.as_wkb())
+        assert self.intset == IntSet.from_binary(self.intset.as_binary())
         assert self.intset == IntSet.from_hexwkb(self.intset.as_hexwkb())
 
     def test_copy_constructor(self):

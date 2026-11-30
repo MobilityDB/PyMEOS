@@ -119,7 +119,7 @@ class TestTsTzSpanConstructors(TestTsTzSpan):
 
     def test_from_as_constructor(self):
         assert self.tstzspan == TsTzSpan(str(self.tstzspan))
-        assert self.tstzspan == TsTzSpan.from_wkb(self.tstzspan.as_wkb())
+        assert self.tstzspan == TsTzSpan.from_binary(self.tstzspan.as_binary())
 
     def test_copy_constructor(self):
         other = copy(self.tstzspan)

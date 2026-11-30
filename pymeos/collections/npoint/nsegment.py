@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING
 import shapely.geometry.base as shp
 from pymeos_cffi import *
 
+from ..._deprecated import deprecated_alias
+
 if TYPE_CHECKING:
     from ...boxes import STBox
 
@@ -146,10 +148,12 @@ class Nsegment:
         """
         return Nsegment(_inner=nsegment_in(ewkt))
 
+    from_wkb = deprecated_alias("from_binary")
+
     @staticmethod
-    def from_wkb(wkb: bytes) -> Nsegment:
+    def from_binary(wkb: bytes) -> Nsegment:
         """
-        Returns a :class:`Nsegment` from its WKB, the inverse of :meth:`as_wkb`.
+        Returns a :class:`Nsegment` from its WKB, the inverse of :meth:`as_binary`.
 
         Args:
             wkb: The WKB representation.
@@ -225,7 +229,9 @@ class Nsegment:
         """
         return nsegment_as_ewkt(self._inner, max_decimals)
 
-    def as_wkb(self, endian: str = "") -> bytes:
+    as_wkb = deprecated_alias("as_binary")
+
+    def as_binary(self, endian: str = "") -> bytes:
         """
         Returns its plain Well-Known Binary, as the SQL ``asBinary`` writes it.
 

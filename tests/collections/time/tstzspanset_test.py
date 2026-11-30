@@ -52,7 +52,7 @@ class TestTsTzSpanSetConstructors(TestTsTzSpanSet):
 
     def test_from_as_constructor(self):
         assert self.tstzspanset == TsTzSpanSet(str(self.tstzspanset))
-        assert self.tstzspanset == TsTzSpanSet.from_wkb(self.tstzspanset.as_wkb())
+        assert self.tstzspanset == TsTzSpanSet.from_binary(self.tstzspanset.as_binary())
         assert self.tstzspanset == TsTzSpanSet.from_hexwkb(self.tstzspanset.as_hexwkb())
 
     def test_copy_constructor(self):

@@ -48,9 +48,9 @@ class TestH3Index(TestPyMEOS):
 
     def test_from_as_text_wkb_hexwkb(self):
         assert H3Index.from_text(self.c.as_text()) == self.c
-        assert H3Index.from_wkb(self.c.as_wkb()) == self.c
+        assert H3Index.from_binary(self.c.as_binary()) == self.c
         assert H3Index.from_hexwkb(self.c.as_hexwkb("XDR")) == self.c
-        assert self.c.as_wkb("NDR") == bytes.fromhex(self.c.as_hexwkb("NDR"))
+        assert self.c.as_binary("NDR") == bytes.fromhex(self.c.as_hexwkb("NDR"))
 
     def test_copy(self):
         other = copy(self.c)
@@ -80,7 +80,7 @@ class TestH3IndexSet(TestPyMEOS):
     def test_from_as_text_wkb_hexwkb(self):
         assert H3IndexSet.from_text(self.cs.as_text()) == self.cs
         assert H3IndexSet.from_hexwkb(self.cs.as_hexwkb()) == self.cs
-        assert H3IndexSet.from_wkb(self.cs.as_wkb()) == self.cs
+        assert H3IndexSet.from_binary(self.cs.as_binary()) == self.cs
 
     # As #TestCbufferSet.test_as_ewkt, with the SRID=4326; forms of MobilityDB's outputs.
     def test_as_ewkt(self):
@@ -137,7 +137,7 @@ class TestTH3IndexConstructors(TestTH3Index):
     )
     def test_from_as_hexwkb_constructor(self, temporal):
         assert temporal == temporal.__class__.from_hexwkb(temporal.as_hexwkb())
-        assert temporal == temporal.__class__.from_wkb(temporal.as_wkb("XDR"))
+        assert temporal == temporal.__class__.from_binary(temporal.as_binary("XDR"))
 
     @pytest.mark.parametrize(
         "temporal",

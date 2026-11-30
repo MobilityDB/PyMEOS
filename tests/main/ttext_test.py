@@ -300,7 +300,7 @@ class TestTTextConstructors(TestTText):
     )
     def test_from_as_constructor(self, temporal):
         assert temporal == temporal.__class__(str(temporal))
-        assert temporal == temporal.from_wkb(temporal.as_wkb())
+        assert temporal == temporal.from_binary(temporal.as_binary())
         assert temporal == temporal.from_hexwkb(temporal.as_hexwkb())
         assert temporal == temporal.from_mfjson(temporal.as_mfjson())
 

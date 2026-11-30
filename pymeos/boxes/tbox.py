@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pymeos_cffi import *
 
+from .._deprecated import deprecated_alias
 from ..collections import *
 from ..main import TFloat, TInt, TNumber
 
@@ -97,8 +98,10 @@ class TBox:
         inner_copy = tbox_copy(self._inner)
         return TBox(_inner=inner_copy)
 
+    from_wkb = deprecated_alias("from_binary")
+
     @staticmethod
-    def from_wkb(wkb: bytes) -> TBox:
+    def from_binary(wkb: bytes) -> TBox:
         """
         Returns a `TBox` from its WKB representation.
 
@@ -284,7 +287,9 @@ class TBox:
         """
         return f"{self.__class__.__name__}({self})"
 
-    def as_wkb(self, endian: str = "") -> bytes:
+    as_wkb = deprecated_alias("as_binary")
+
+    def as_binary(self, endian: str = "") -> bytes:
         """
         Returns the WKB representation of ``self``.
 

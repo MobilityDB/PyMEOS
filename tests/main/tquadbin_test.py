@@ -49,13 +49,13 @@ class TestQuadbin(TestPyMEOS):
     def test_as_hexwkb(self):
         assert self.c.as_hexwkb("NDR") == "01470000FFFFFFFFFF7F4248"
         assert self.c.as_hexwkb("XDR") == "0000470048427FFFFFFFFFFF"
-        assert self.c.as_wkb("NDR") == bytes.fromhex("01470000FFFFFFFFFF7F4248")
+        assert self.c.as_binary("NDR") == bytes.fromhex("01470000FFFFFFFFFF7F4248")
 
     def test_from_as_text_wkb_hexwkb(self):
         assert Quadbin.from_text(self.c.as_text()) == self.c
-        assert Quadbin.from_wkb(self.c.as_wkb()) == self.c
+        assert Quadbin.from_binary(self.c.as_binary()) == self.c
         assert Quadbin.from_hexwkb(self.c.as_hexwkb("XDR")) == self.c
-        assert self.c.as_wkb("NDR") == bytes.fromhex(self.c.as_hexwkb("NDR"))
+        assert self.c.as_binary("NDR") == bytes.fromhex(self.c.as_hexwkb("NDR"))
 
     def test_copy(self):
         other = copy(self.c)
@@ -85,7 +85,7 @@ class TestQuadbinSet(TestPyMEOS):
     def test_from_as_text_wkb_hexwkb(self):
         assert QuadbinSet.from_text(self.cs.as_text()) == self.cs
         assert QuadbinSet.from_hexwkb(self.cs.as_hexwkb()) == self.cs
-        assert QuadbinSet.from_wkb(self.cs.as_wkb()) == self.cs
+        assert QuadbinSet.from_binary(self.cs.as_binary()) == self.cs
 
     # As #TestCbufferSet.test_as_ewkt, with the SRID=4326; forms of MobilityDB's outputs.
     def test_as_ewkt(self):
@@ -142,7 +142,7 @@ class TestTQuadbinConstructors(TestTQuadbin):
     )
     def test_from_as_hexwkb_constructor(self, temporal):
         assert temporal == temporal.__class__.from_hexwkb(temporal.as_hexwkb())
-        assert temporal == temporal.__class__.from_wkb(temporal.as_wkb("XDR"))
+        assert temporal == temporal.__class__.from_binary(temporal.as_binary("XDR"))
 
     @pytest.mark.parametrize(
         "temporal",

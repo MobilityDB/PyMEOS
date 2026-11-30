@@ -159,8 +159,19 @@ class TestIOForms(TestPyMEOS):
     def test_wkb_endian(self, value, text):
         assert value.as_hexwkb("NDR")[:2] == "01"
         assert value.as_hexwkb("XDR")[:2] == "00"
-        assert value.as_wkb("NDR") == bytes.fromhex(value.as_hexwkb("NDR"))
+        assert value.as_binary("NDR") == bytes.fromhex(value.as_hexwkb("NDR"))
         reread = type(value).from_hexwkb(value.as_hexwkb("XDR"))
+        assert reread.as_hexwkb("NDR") == value.as_hexwkb("NDR")
+
+    @pytest.mark.parametrize("value, text", TEXT, ids=IDS)
+    def test_wkb_deprecated_aliases(self, value, text):
+        # The former names answer as as_binary and from_binary, as #test_wkb_endian reads
+        # them, and warn
+        with pytest.warns(DeprecationWarning, match="as_wkb is deprecated, use as_binary"):
+            wkb = value.as_wkb("NDR")
+        assert wkb == value.as_binary("NDR")
+        with pytest.warns(DeprecationWarning, match="from_wkb is deprecated, use from_binary"):
+            reread = type(value).from_wkb(wkb)
         assert reread.as_hexwkb("NDR") == value.as_hexwkb("NDR")
 
     @pytest.mark.parametrize("value, ewkt", EWKT, ids=EWKT_IDS)

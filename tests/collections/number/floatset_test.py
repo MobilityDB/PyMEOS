@@ -29,7 +29,7 @@ class TestFloatSetConstructors(TestFloatSet):
 
     def test_from_as_constructor(self):
         assert self.floatset == FloatSet(str(self.floatset))
-        assert self.floatset == FloatSet.from_wkb(self.floatset.as_wkb())
+        assert self.floatset == FloatSet.from_binary(self.floatset.as_binary())
         assert self.floatset == FloatSet.from_hexwkb(self.floatset.as_hexwkb())
 
     def test_copy_constructor(self):

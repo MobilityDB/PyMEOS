@@ -36,7 +36,7 @@ class TestDateSetConstructors(TestDateSet):
 
     def test_from_as_constructor(self):
         assert self.date_set == DateSet(str(self.date_set))
-        assert self.date_set == DateSet.from_wkb(self.date_set.as_wkb())
+        assert self.date_set == DateSet.from_binary(self.date_set.as_binary())
         assert self.date_set == DateSet.from_hexwkb(self.date_set.as_hexwkb())
 
     def test_copy_constructor(self):

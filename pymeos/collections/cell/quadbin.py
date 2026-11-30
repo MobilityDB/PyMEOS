@@ -4,6 +4,8 @@ from typing import TYPE_CHECKING
 
 from pymeos_cffi import *
 
+from ..._deprecated import deprecated_alias
+
 if TYPE_CHECKING:
     from ...boxes import STBox
     from .quadbinset import QuadbinSet
@@ -52,8 +54,10 @@ class Quadbin:
         """
         return Quadbin(_inner=quadbin_in(string))
 
+    from_wkb = deprecated_alias("from_binary")
+
     @staticmethod
-    def from_wkb(wkb: bytes) -> Quadbin:
+    def from_binary(wkb: bytes) -> Quadbin:
         """
         Returns a :class:`Quadbin` from its WKB representation.
 
@@ -122,7 +126,9 @@ class Quadbin:
         """
         return quadbin_out(self._inner)
 
-    def as_wkb(self, endian: str = "") -> bytes:
+    as_wkb = deprecated_alias("as_binary")
+
+    def as_binary(self, endian: str = "") -> bytes:
         """
         Returns the WKB representation of ``self``.
 
