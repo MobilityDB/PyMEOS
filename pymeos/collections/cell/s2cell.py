@@ -4,6 +4,8 @@ from typing import TYPE_CHECKING
 
 from pymeos_cffi import *
 
+from ..._deprecated import deprecated_alias
+
 if TYPE_CHECKING:
     from ...boxes import STBox
     from .s2cellset import S2CellSet
@@ -52,8 +54,10 @@ class S2Cell:
         """
         return S2Cell(_inner=s2cell_in(string))
 
+    from_wkb = deprecated_alias("from_binary")
+
     @staticmethod
-    def from_wkb(wkb: bytes) -> S2Cell:
+    def from_binary(wkb: bytes) -> S2Cell:
         """
         Returns a :class:`S2Cell` from its WKB representation.
 
@@ -122,7 +126,9 @@ class S2Cell:
         """
         return s2cell_out(self._inner)
 
-    def as_wkb(self, endian: str = "") -> bytes:
+    as_wkb = deprecated_alias("as_binary")
+
+    def as_binary(self, endian: str = "") -> bytes:
         """
         Returns the WKB representation of ``self``.
 

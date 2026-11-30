@@ -29,7 +29,7 @@ class TestTextSetConstructors(TestTextSet):
 
     def test_from_as_constructor(self):
         assert self.tset == TextSet(str(self.tset))
-        assert self.tset == TextSet.from_wkb(self.tset.as_wkb())
+        assert self.tset == TextSet.from_binary(self.tset.as_binary())
         assert self.tset == TextSet.from_hexwkb(self.tset.as_hexwkb())
 
     def test_copy_constructor(self):

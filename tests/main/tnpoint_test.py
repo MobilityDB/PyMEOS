@@ -52,7 +52,7 @@ class TestTNpointConstructors(TestTNpoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_as_constructor(self, temporal):
-        assert temporal == temporal.from_wkb(temporal.as_wkb())
+        assert temporal == temporal.from_binary(temporal.as_binary())
         assert temporal == temporal.from_hexwkb(temporal.as_hexwkb())
 
     @pytest.mark.parametrize(
@@ -192,7 +192,7 @@ class TestNpoint(TestTNpoint):
         assert Npoint(route=1, position=0.5) == self.np
 
     def test_from_as_wkb(self):
-        assert self.np == Npoint.from_wkb(self.np.as_wkb())
+        assert self.np == Npoint.from_binary(self.np.as_binary())
         assert self.np == Npoint.from_hexwkb(self.np.as_hexwkb())
 
     def test_str_round_trip(self):

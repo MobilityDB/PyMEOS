@@ -385,7 +385,7 @@ class TestSTBoxConstructors(TestSTBox):
     )
     def test_from_as_constructor(self, stbox):
         assert stbox == STBox(str(stbox))
-        assert stbox == stbox.from_wkb(stbox.as_wkb())
+        assert stbox == stbox.from_binary(stbox.as_binary())
         assert stbox == stbox.from_hexwkb(stbox.as_hexwkb())
 
     @pytest.mark.parametrize(

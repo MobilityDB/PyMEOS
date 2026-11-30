@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 import shapely.geometry.base as shp
 from pymeos_cffi import *
 
+from .._deprecated import deprecated_alias
 from ..collections import *
 from ..main import TPoint
 from ..temporal import Temporal
@@ -131,8 +132,10 @@ class STBox:
         inner_copy = stbox_copy(self._inner)
         return STBox(_inner=inner_copy)
 
+    from_wkb = deprecated_alias("from_binary")
+
     @staticmethod
-    def from_wkb(wkb: bytes) -> STBox:
+    def from_binary(wkb: bytes) -> STBox:
         """
         Returns a `STBox` from its WKB representation.
 
@@ -399,7 +402,9 @@ class STBox:
         """
         return f"{self.__class__.__name__}({self})"
 
-    def as_wkb(self, endian: str = "") -> bytes:
+    as_wkb = deprecated_alias("as_binary")
+
+    def as_binary(self, endian: str = "") -> bytes:
         """
         Returns the WKB representation of ``self``.
 

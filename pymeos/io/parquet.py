@@ -5,7 +5,7 @@ Recipe (identical to the MobilityDuck data-lake consumer, so files written by
 either tool interoperate):
 
 * the temporal column is stored as an opaque **MEOS-WKB** payload
-  (``Temporal.as_wkb()``),
+  (``Temporal.as_binary()``),
 * O(1) **native-scalar sidecar** columns are derived from each value's inline
   bounding box (``ts_min``/``ts_max`` and, per type, ``x*/y*/z*`` spatial or
   ``v*`` numeric bounds) so a Parquet/Arrow engine prunes row groups from
@@ -238,7 +238,7 @@ def to_arrow(
                 continue
             if base_type is None:
                 base_type = _base_type_name(v)
-            wkb_col.append(v.as_wkb())
+            wkb_col.append(v.as_binary())
             per_row.append(_sidecar_values(v) if sidecars else None)
         if base_type is None:
             raise ValueError(f"temporal column {name!r} is entirely null")
@@ -276,7 +276,7 @@ def from_arrow(table, *, reconstruct: bool = True):
     for name in table.column_names:
         values = table.column(name).to_pylist()
         if reconstruct and name in footer:
-            out[name] = [None if v is None else Temporal.from_wkb(v) for v in values]
+            out[name] = [None if v is None else Temporal.from_binary(v) for v in values]
         else:
             out[name] = values
     return out

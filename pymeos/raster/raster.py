@@ -8,6 +8,7 @@ from pymeos_cffi.functions import _ffi
 
 import pymeos
 
+from .._deprecated import deprecated_alias
 from ..factory import _TemporalFactory
 
 __all__ = ["BandStats", "RaQuet", "Raster"]
@@ -75,7 +76,9 @@ class RaQuet:
         _r = raquet_as_hexwkb(self._inner, variant)
         return _r
 
-    def as_wkb(self, variant: int) -> typing.Any:
+    as_wkb = deprecated_alias("as_binary")
+
+    def as_binary(self, variant: int) -> typing.Any:
         """MEOS function: raquet_as_wkb"""
         _r = raquet_as_wkb(self._inner, variant)
         return _r
@@ -122,8 +125,10 @@ class RaQuet:
         _r = raquet_from_row(block, data, metadata, band)
         return _wrap(RaQuet, _r)
 
+    from_wkb = deprecated_alias("from_binary")
+
     @staticmethod
-    def from_wkb(wkb: bytes) -> RaQuet | None:
+    def from_binary(wkb: bytes) -> RaQuet | None:
         """MEOS function: raquet_from_wkb"""
         _r = raquet_from_wkb(wkb)
         return _wrap(RaQuet, _r)
@@ -329,7 +334,9 @@ class Raster:
         _r = raster_as_tiff(self._inner, options, srid)
         return _r
 
-    def as_wkb(self, variant: int) -> typing.Any:
+    as_wkb = deprecated_alias("as_binary")
+
+    def as_binary(self, variant: int) -> typing.Any:
         """MEOS function: raster_as_wkb"""
         _r = raster_as_wkb(self._inner, variant)
         return _r
@@ -439,8 +446,10 @@ class Raster:
         _r = raster_from_hexwkb(hexwkb)
         return _wrap(Raster, _r)
 
+    from_wkb = deprecated_alias("from_binary")
+
     @staticmethod
-    def from_wkb(wkb: bytes) -> Raster | None:
+    def from_binary(wkb: bytes) -> Raster | None:
         """MEOS function: raster_from_wkb"""
         _r = raster_from_wkb(wkb)
         return _wrap(Raster, _r)
