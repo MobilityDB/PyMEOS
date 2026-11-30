@@ -13,3 +13,6 @@ sandbox.py
 sandbox.ipynb
 
 coverage.xml.venv/
+
+# The catalog tools/refresh.conf (CATALOG_DEST) and the test workflow stage
+tools/meos-idl.json

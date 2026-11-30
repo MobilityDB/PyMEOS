@@ -10,7 +10,7 @@
 # member is an isinstance ladder forwarding self._inner and the unwrapped
 # argument to a typed MEOS overload and post-processing the result.  This
 # tool reads the meos-idl.json catalog of the MEOS the package builds
-# against (--idl, or $MEOS_IDL, the catalog the test workflow derives),
+# against (--idl, or tools/meos-idl.json, where the refresh and the test workflow stage it),
 # groups the regular-family C functions by temporal type family and member,
 # and writes, for each family FAMILY_MODEL describes, one mixin of
 # dispatching methods into pymeos/main/_generated/<module>_methods.py, laid
@@ -30,7 +30,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import subprocess
 import sys
@@ -39,6 +38,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+# The catalog of the MEOS the package builds against, where tools/refresh.conf's
+# CATALOG_DEST stages it and the test workflow copies it, as every binding reads its own.
+CATALOG = HERE.parent / "meos-idl.json"
 
 # The in-scope temporal type families, witnessed on the C function name.
 # Order is significant: the most specific token wins, so `geo` does not swallow a
@@ -706,9 +708,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
         "--idl",
-        default=os.environ.get("MEOS_IDL"),
-        required="MEOS_IDL" not in os.environ,
-        help="the meos-idl.json catalog of the MEOS the package builds against (default: $MEOS_IDL)",
+        default=str(CATALOG),
+        help="the meos-idl.json catalog of the MEOS the package builds against (default: tools/meos-idl.json)",
     )
     ap.add_argument(
         "--check",

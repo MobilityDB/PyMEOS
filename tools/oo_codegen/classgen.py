@@ -28,7 +28,6 @@ from __future__ import annotations
 import argparse
 import json
 import keyword
-import os
 import re
 import sys
 import typing
@@ -414,7 +413,8 @@ class Generator:
 def main() -> int:
     """Write the module of a family, as #main of codegen.py writes a mixin."""
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--idl", default=os.environ.get("MEOS_IDL"), required="MEOS_IDL" not in os.environ)
+    # The catalog tools/refresh.conf stages, as #main of codegen.py reads it
+    ap.add_argument("--idl", default=str(HERE.parent / "meos-idl.json"))
     ap.add_argument("--family", default="RASTER")
     args = ap.parse_args()
     import pymeos_cffi

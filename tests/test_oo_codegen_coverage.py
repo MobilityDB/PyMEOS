@@ -1,7 +1,7 @@
 """Coverage and backing gate of the catalog-driven OO method-family generator.
 
 ``tools/oo_codegen/codegen.py`` reads the meos-idl.json catalog of the MEOS the
-package builds against (``$MEOS_IDL``, the catalog the test workflow derives)
+package builds against (``tools/meos-idl.json``, where the refresh and the test workflow stage it)
 and accounts for every catalogued function: emitted as a regular method or
 counted under a named exclusion, none unaccounted, all seven temporal type
 families present.  The mixins committed in ``pymeos/main/_generated/`` are the
@@ -9,12 +9,11 @@ generator's output on that catalog as #format_mixin lays it out, and every MEOS 
 function of the catalog.  The tests call the generator's own #collect and
 #emit_faithful_mixin rather than restating them.
 
-    MEOS_IDL=<meos-idl.json> python3 -m pytest tests/test_oo_codegen_coverage.py
+    python3 -m pytest tests/test_oo_codegen_coverage.py
 """
 
 import ast
 import json
-import os
 import sys
 import unittest
 from pathlib import Path
@@ -36,13 +35,13 @@ BINDING_CONVERSIONS = {
 
 
 def _idl():
-    """The catalog $MEOS_IDL names, as #collect reads it."""
-    path = os.environ.get("MEOS_IDL")
-    if not path:
+    """The catalog the generator reads (#CATALOG of codegen.py), as #collect reads it."""
+    if not cg.CATALOG.is_file():
         raise RuntimeError(
-            "MEOS_IDL names no catalog: set it to the meos-idl.json of the MEOS the package builds against"
+            f"no catalog at {cg.CATALOG}: tools/refresh-from-master.sh stages the meos-idl.json"
+            " of the MEOS the package builds against there"
         )
-    return json.loads(Path(path).read_text())
+    return json.loads(cg.CATALOG.read_text())
 
 
 def _called_names(tree):

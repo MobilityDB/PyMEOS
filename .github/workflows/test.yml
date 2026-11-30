@@ -201,9 +201,12 @@ jobs:
           python ./builder/build_pymeos_functions.py
           pip install .
 
+      - name: Stage the catalog
+        # Where tools/refresh.conf's CATALOG_DEST stages it, which the generators and
+        # tests/test_oo_codegen_coverage.py read
+        run: cp PyMEOS-CFFI/builder/meos-idl.json tools/meos-idl.json
+
       - name: Test PyMEOS with pytest
-        env:
-          MEOS_IDL: ${{ github.workspace }}/PyMEOS-CFFI/builder/meos-idl.json
         run: |
           export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:${{ matrix.ld_prefix }}/lib
           export DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH:${{ matrix.ld_prefix }}/lib

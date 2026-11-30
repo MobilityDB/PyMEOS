@@ -17,7 +17,6 @@ and output) stays hand-written in `pymeos/main/<module>.py`.
 ## Running
 
 ```
-export MEOS_IDL=<path to meos-idl.json>
 python3 tools/oo_codegen/codegen.py --check            # accounting gate
 python3 tools/oo_codegen/codegen.py --mixin cbuffer    # rewrite one mixin
 ```
@@ -31,7 +30,8 @@ catalog argument token the family model does not map stops the generator
 with its name, so a new MEOS overload is never dropped silently.
 
 The test workflow derives the catalog from the MobilityDB branch the package
-version names and sets `MEOS_IDL` for pytest;
+version names and stages it at `tools/meos-idl.json`, which the generators and
+pytest read (`--idl` names another);
 `tests/test_oo_codegen_coverage.py` checks the accounting, that every
 committed mixin is the generator's output on that catalog, and that every
 function a mixin calls is a function of the catalog.
