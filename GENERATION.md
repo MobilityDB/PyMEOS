@@ -8,7 +8,9 @@ this document states how PyMEOS follows each part of it.
 ## The catalog
 
 The test workflow derives the catalog from the MobilityDB branch the package version names, as
-PyMEOS-CFFI does, and exports it as `MEOS_IDL` for the generators and for pytest.
+PyMEOS-CFFI does, and stages it at `tools/meos-idl.json`, where `tools/refresh.conf`'s
+`CATALOG_DEST` stages it locally: the generators and pytest read it there, as every binding reads
+its catalog at its own `CATALOG_DEST`.
 
 ## The rule
 
@@ -34,10 +36,9 @@ PyMEOS-CFFI does, and exports it as `MEOS_IDL` for the generators and for pytest
 ## Regenerating by hand
 
 ```console
-export MEOS_IDL=<path to meos-idl.json>
 python3 tools/oo_codegen/codegen.py --check
 python3 tools/oo_codegen/codegen.py --mixin <family>
-python3 tools/oo_codegen/classgen.py --idl "$MEOS_IDL" --family RASTER
+python3 tools/oo_codegen/classgen.py --family RASTER
 ```
 
 `tools/oo_codegen/README.md` describes each generator and its options.
