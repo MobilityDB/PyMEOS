@@ -5,6 +5,9 @@ on:
     branches: [ "master", "stable-[0-9]+.[0-9]+" ]
   pull_request:
     branches: [ "master", "stable-[0-9]+.[0-9]+" ]
+  # The refresh of .github/workflows/meos-surface-refresh.yml dispatches this workflow on its
+  # pull request while that pull request is opened with GITHUB_TOKEN, which starts no workflow.
+  workflow_dispatch:
 
 jobs:
   lint:

@@ -38,8 +38,12 @@ its catalog at its own `CATALOG_DEST`.
 
 ```console
 python3 tools/oo_codegen/codegen.py --check
-python3 tools/oo_codegen/codegen.py --mixin <family>
+python3 tools/oo_codegen/codegen.py --all
 python3 tools/oo_codegen/classgen.py --family RASTER
 ```
+
+`.github/workflows/meos-surface-refresh.yml` runs the last two daily against the catalog of
+MobilityDB master, as `tools/refresh.conf`'s `GEN_CMD` states them, and opens a pull request when
+the committed surface drifted.
 
 `tools/oo_codegen/README.md` describes each generator and its options.

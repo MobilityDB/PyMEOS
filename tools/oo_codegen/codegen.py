@@ -726,10 +726,23 @@ def main() -> int:
         metavar="PATH",
         help="destination for --mixin (default: stdout)",
     )
+    ap.add_argument(
+        "--all",
+        action="store_true",
+        help="write the mixin of every family FAMILY_MODEL describes at its committed path",
+    )
     args = ap.parse_args()
 
     idl = json.loads(Path(args.idl).read_text())
     fams, st = collect(idl)
+
+    if args.all:
+        for family, model in FAMILY_MODEL.items():
+            out = mixin_path(family)
+            methods = fams[model.get("catalog_family", family)]
+            out.write_text(format_mixin(emit_faithful_mixin(family, methods), out))
+            print(f"[oo-codegen] wrote {out.relative_to(ROOT)} ({len(methods)} methods)")
+        return 0
 
     if args.mixin:
         if args.mixin not in FAMILY_MODEL:

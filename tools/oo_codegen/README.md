@@ -18,7 +18,8 @@ and output) stays hand-written in `pymeos/main/<module>.py`.
 
 ```
 python3 tools/oo_codegen/codegen.py --check            # accounting gate
-python3 tools/oo_codegen/codegen.py --mixin cbuffer    # rewrite one mixin
+python3 tools/oo_codegen/codegen.py --mixin cbuffer --mixin-out pymeos/main/_generated/tcbuffer_methods.py
+python3 tools/oo_codegen/codegen.py --all              # rewrite every mixin at its path
 ```
 
 `--check` fails when a catalogued function is neither emitted nor counted
