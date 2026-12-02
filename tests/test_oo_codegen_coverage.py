@@ -7,7 +7,9 @@ counted under a named exclusion, none unaccounted, all seven temporal type
 families present.  The mixins committed in ``pymeos/main/_generated/`` are the
 generator's output on that catalog as #format_mixin lays it out, and every MEOS function they call is a
 function of the catalog.  The tests call the generator's own #collect and
-#emit_faithful_mixin rather than restating them.
+#emit_faithful_mixin rather than restating them.  The module ``classgen.py`` writes for a family
+the core has no module for (RASTER: ``pymeos/raster/raster.py``) is likewise its output on that
+catalog, read through the pymeos_cffi the package is built over.
 
     python3 -m pytest tests/test_oo_codegen_coverage.py
 """
@@ -88,6 +90,31 @@ class BackingValidity(unittest.TestCase):
             meos = {n for n in called if "_" in n and n.islower()} - BINDING_CONVERSIONS
             with self.subTest(module=path.name):
                 self.assertEqual(sorted(meos - names), [])
+
+
+class GeneratedClasses(unittest.TestCase):
+    """The committed module of a family the core has no module for is #main of classgen.py's
+    output."""
+
+    # The families classgen.py writes a module for
+    FAMILIES = ["RASTER"]
+
+    def test_committed_matches_generator(self):
+        import classgen as clg
+        import pymeos_cffi
+
+        import pymeos
+
+        idl = _idl()
+        for family in self.FAMILIES:
+            path = clg.module_path(family)
+            with self.subTest(family=family):
+                gen = clg.Generator(clg.Model(idl, pymeos_cffi, pymeos), family)
+                self.assertEqual(
+                    path.read_text(),
+                    cg.format_mixin(gen.emit(), path),
+                    f"{path.name} is not the generator's output: run classgen.py --family {family}",
+                )
 
 
 if __name__ == "__main__":

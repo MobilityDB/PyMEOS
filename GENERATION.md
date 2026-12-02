@@ -31,7 +31,8 @@ its catalog at its own `CATALOG_DEST`.
    of the temporal classes (constructors, conversions, accessors, transforms, input and output) are
    written by hand; generating them is item B23 of the generation plan.
    `tests/test_oo_codegen_coverage.py` checks that every committed mixin is the generator's output on
-   the derived catalog and that every function a mixin calls is a catalog function.
+   the derived catalog, that every function a mixin calls is a catalog function, and that
+   `pymeos/raster/raster.py` is `classgen.py`'s output on that catalog.
 
 ## Regenerating by hand
 

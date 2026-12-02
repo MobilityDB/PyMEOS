@@ -410,6 +410,12 @@ class Generator:
         return "\n".join(out) + "\n"
 
 
+def module_path(family: str) -> Path:
+    """The module the package commits for the classes of a family, as #mixin_path of codegen.py
+    names a mixin."""
+    return ROOT / "pymeos" / family.lower() / f"{family.lower()}.py"
+
+
 def main() -> int:
     """Write the module of a family, as #main of codegen.py writes a mixin."""
     ap = argparse.ArgumentParser(description=__doc__)
@@ -422,7 +428,7 @@ def main() -> int:
     import pymeos
 
     gen = Generator(Model(json.loads(Path(args.idl).read_text()), pymeos_cffi, pymeos), args.family)
-    path = ROOT / "pymeos" / args.family.lower() / f"{args.family.lower()}.py"
+    path = module_path(args.family)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(format_mixin(gen.emit(), path))
     print(f"{path.relative_to(ROOT)}: {len(gen.classes)} classes, {len(gen.deferred)} members left out")
