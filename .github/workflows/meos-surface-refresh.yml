@@ -1,0 +1,60 @@
+#
+# Keeps the committed generated surface of PyMEOS (the mixins of pymeos/main/_generated and the
+# RASTER classes of pymeos/raster/raster.py) tracking MobilityDB master, the MEOS line this
+# package's version maps to while no stable-X.Y branch exists, as test.yml derives it.
+#
+# On a schedule (and on demand) MEOS-API's refresh-binding action derives the catalog at master,
+# builds PyMEOS-CFFI from its own tools/refresh.conf (DEPENDS) against the same libmeos and
+# catalog, re-derives the surface by tools/refresh.conf's GEN_CMD and opens a pull request adding
+# GEN_PATHS only when it actually drifted. The test and ruff workflows then gate the refresh pull
+# request like any other change.
+#
+name: Refresh the generated surface from MobilityDB master
+
+on:
+  schedule:
+    # Daily, after PyMEOS-CFFI's refresh (06:23 UTC).
+    - cron: '53 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: meos-surface-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Name git's default branch
+        run: git config --global init.defaultBranch master
+
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # PyMEOS-CFFI's build (cffi, ruff) and the imports of pymeos that classgen.py reads.
+      - name: Install python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install cffi build -r dev-requirements.txt
+
+      - name: Refresh from MobilityDB master
+        uses: MobilityDB/MEOS-API/.github/actions/refresh-binding@master
+        with:
+          token: ${{ secrets.MEOS_AUTOBUMP_TOKEN || secrets.GITHUB_TOKEN }}
+          branch: tooling/refresh-generated-surface
+          base: master
+          title: Regenerate the generated surface from MobilityDB master
+          body: |
+            The committed mixins and RASTER classes drifted from a fresh derivation against
+            MobilityDB master, the line this package's version maps to; this regenerates them.
+
+            Opened by the `Refresh the generated surface from MobilityDB master` workflow.
