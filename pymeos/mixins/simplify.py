@@ -4,10 +4,10 @@ from datetime import timedelta
 from typing import TYPE_CHECKING, Any, TypeVar
 
 from pymeos_cffi import (
-    temporal_simplify_dp,
-    temporal_simplify_max_dist,
-    temporal_simplify_min_dist,
-    temporal_simplify_min_tdelta,
+    temporal_douglas_peucker_simplify,
+    temporal_max_dist_simplify,
+    temporal_min_dist_simplify,
+    temporal_min_time_delta_simplify,
     timedelta_to_interval,
 )
 
@@ -30,9 +30,9 @@ class TSimplifiable:
             :class:`Temporal` with the same subtype as the input.
 
         MEOS Functions:
-            temporal_simplify_min_dist
+            temporal_min_dist_simplify
         """
-        return self.__class__(_inner=temporal_simplify_min_dist(self._inner, distance))
+        return self.__class__(_inner=temporal_min_dist_simplify(self._inner, distance))
 
     def simplify_min_tdelta(self: Self, distance: timedelta) -> Self:
         """
@@ -46,10 +46,10 @@ class TSimplifiable:
             :class:`Temporal` with the same subtype as the input.
 
         MEOS Functions:
-            temporal_simplify_min_tdelta
+            temporal_min_time_delta_simplify
         """
         delta = timedelta_to_interval(distance)
-        return self.__class__(_inner=temporal_simplify_min_tdelta(self._inner, delta))
+        return self.__class__(_inner=temporal_min_time_delta_simplify(self._inner, delta))
 
     def simplify_douglas_peucker(self: Self, distance: float, synchronized: bool = False) -> Self:
         """
@@ -65,9 +65,9 @@ class TSimplifiable:
             :class:`Temporal` with the same subtype as the input.
 
         MEOS Functions:
-            temporal_simplify_dp
+            temporal_douglas_peucker_simplify
         """
-        return self.__class__(_inner=temporal_simplify_dp(self._inner, distance, synchronized))
+        return self.__class__(_inner=temporal_douglas_peucker_simplify(self._inner, distance, synchronized))
 
     def simplify_max_distance(self: Self, distance: float, synchronized: bool = False) -> Self:
         """
@@ -83,6 +83,6 @@ class TSimplifiable:
             :class:`Temporal` with the same subtype as the input.
 
         MEOS Functions:
-            temporal_simplify_max_dist
+            temporal_max_dist_simplify
         """
-        return self.__class__(_inner=temporal_simplify_max_dist(self._inner, distance, synchronized))
+        return self.__class__(_inner=temporal_max_dist_simplify(self._inner, distance, synchronized))

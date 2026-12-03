@@ -1221,9 +1221,9 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
             A :class:`float` with the Dynamic Time Warp distance.
 
         MEOS Functions:
-            temporal_dyntimewarp_distance
+            temporal_dyn_time_warp_distance
         """
-        return temporal_dyntimewarp_distance(self._inner, other._inner, spheroid=True)
+        return temporal_dyn_time_warp_distance(self._inner, other._inner, spheroid=True)
 
     def hausdorff_distance(self, other: Temporal) -> float:
         """
