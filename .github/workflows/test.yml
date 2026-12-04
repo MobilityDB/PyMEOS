@@ -101,6 +101,7 @@ jobs:
       # MobilityDB branch as the catalog.
       - name: Build and install the all-families MEOS (Linux)
         if: runner.os == 'Linux'
+        id: provision
         uses: MobilityDB/MEOS-API/.github/actions/provision-meos@master
         with:
           mobilitydb-ref: ${{ needs.catalog.outputs.meos_branch }}
@@ -214,3 +215,13 @@ jobs:
           export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:${{ matrix.ld_prefix }}/lib
           export DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH:${{ matrix.ld_prefix }}/lib
           pytest
+
+      # Each program under examples/meos ports a C program of meos/examples, from the
+      # MobilityDB checkout the catalog was derived from: both run in UTC, and their output
+      # must be the same.
+      - name: The examples print what the C programs they port print
+        if: runner.os == 'Linux'
+        env:
+          PKG_CONFIG_PATH: /usr/local/lib/pkgconfig
+          LD_LIBRARY_PATH: /usr/local/lib
+        run: python tools/compare_examples.py "${{ steps.provision.outputs.mobilitydb-src }}"
