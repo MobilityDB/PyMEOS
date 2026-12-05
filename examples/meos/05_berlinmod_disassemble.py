@@ -46,8 +46,8 @@ with open("data/berlinmod_instants.csv", "w", newline="") as file:
         if n + 1 < len(instants):
             heapq.heappush(heap, (temporal_start_timestamptz(instants[n + 1]._inner), i, n + 1))
 
-print(f"{records_in} trip records read from file 'berlimod_trips.csv'.")
-print(f"{records_out} observation records written in file 'berlimod_instants.csv'.")
+print(f"{records_in} trip records read from file 'berlinmod_trips.csv'.")
+print(f"{records_out} observation records written in file 'berlinmod_instants.csv'.")
 print(f"The program took {time.process_time() - start:f} seconds to execute")
 
 pymeos_finalize()
