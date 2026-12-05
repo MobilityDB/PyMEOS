@@ -8,7 +8,7 @@ families present.  The mixins committed in ``pymeos/main/_generated/`` are the
 generator's output on that catalog as #format_mixin lays it out, and every MEOS function they call is a
 function of the catalog.  The tests call the generator's own #collect and
 #emit_faithful_mixin rather than restating them.  The module ``classgen.py`` writes for a family
-the core has no module for (RASTER: ``pymeos/raster/raster.py``) is likewise its output on that
+the core has no module for (JSON: ``pymeos/json/json.py``, RASTER: ``pymeos/raster/raster.py``) is likewise its output on that
 catalog, read through the pymeos_cffi the package is built over.
 
     python3 -m pytest tests/test_oo_codegen_coverage.py
@@ -97,7 +97,7 @@ class GeneratedClasses(unittest.TestCase):
     output."""
 
     # The families classgen.py writes a module for
-    FAMILIES = ["RASTER"]
+    FAMILIES = ["JSON", "RASTER"]
 
     def test_committed_matches_generator(self):
         import classgen as clg

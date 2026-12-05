@@ -26,6 +26,8 @@ from pymeos_cffi import (
 from .aggregators import *
 from .boxes import *
 from .collections import *
+from .json import *
+from .json import __all__ as _json_all
 from .main import *
 from .meos_init import *
 from .raster import *
@@ -179,4 +181,5 @@ __all__ = [
     "MeosGeoJsonOutputError",
 ]
 # The classes classgen.py generates, by the names their module exports.
+__all__ += _json_all
 __all__ += _raster_all
