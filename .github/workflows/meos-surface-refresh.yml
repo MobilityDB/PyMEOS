@@ -54,7 +54,6 @@ jobs:
           base: master
           title: Regenerate the generated surface from MobilityDB master
           body: |
-            The committed mixins and RASTER classes drifted from a fresh derivation against
-            MobilityDB master, the line this package's version maps to; this regenerates them.
+            The committed mixins and RASTER classes drifted from a fresh derivation against MobilityDB master, the line this package's version maps to; this regenerates them.
 
             Opened by the `Refresh the generated surface from MobilityDB master` workflow.
