@@ -31,8 +31,8 @@ class TQuadbinRegularMixin:
     """Generated regular families (comparison, spatial relationship,
     distance, restriction) for :class:`TQuadbin`."""
 
-    def always_equal(self, other):
-        """Generated regular ``always_equal``.
+    def a_equal(self, other):
+        """Generated regular ``a_equal``.
 
         MEOS Functions:
             always_eq_h3index_th3index, always_eq_h3indexset_th3index, always_eq_quadbin_tquadbin, always_eq_quadbinset_tquadbin, always_eq_s2cell_ts2cell, always_eq_s2cellset_ts2cell, always_eq_th3index_h3index, always_eq_th3index_h3indexset, always_eq_th3index_th3index, always_eq_tquadbin_quadbin, always_eq_tquadbin_quadbinset, always_eq_tquadbin_tquadbin, always_eq_ts2cell_s2cell, always_eq_ts2cell_s2cellset, always_eq_ts2cell_ts2cell
@@ -49,8 +49,8 @@ class TQuadbinRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result > 0
 
-    def always_not_equal(self, other):
-        """Generated regular ``always_not_equal``.
+    def a_not_equal(self, other):
+        """Generated regular ``a_not_equal``.
 
         MEOS Functions:
             always_ne_h3index_th3index, always_ne_quadbin_tquadbin, always_ne_s2cell_ts2cell, always_ne_th3index_h3index, always_ne_th3index_th3index, always_ne_tquadbin_quadbin, always_ne_tquadbin_tquadbin, always_ne_ts2cell_s2cell, always_ne_ts2cell_ts2cell
@@ -77,8 +77,8 @@ class TQuadbinRegularMixin:
             return super().at(other)
         return Temporal._factory(result)
 
-    def ever_equal(self, other):
-        """Generated regular ``ever_equal``.
+    def e_equal(self, other):
+        """Generated regular ``e_equal``.
 
         MEOS Functions:
             ever_eq_h3index_th3index, ever_eq_h3indexset_th3index, ever_eq_quadbin_tquadbin, ever_eq_quadbinset_tquadbin, ever_eq_s2cell_ts2cell, ever_eq_s2cellset_ts2cell, ever_eq_th3index_h3index, ever_eq_th3index_h3indexset, ever_eq_th3index_th3index, ever_eq_tquadbin_quadbin, ever_eq_tquadbin_quadbinset, ever_eq_tquadbin_tquadbin, ever_eq_ts2cell_s2cell, ever_eq_ts2cell_s2cellset, ever_eq_ts2cell_ts2cell
@@ -95,8 +95,8 @@ class TQuadbinRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result > 0
 
-    def ever_not_equal(self, other):
-        """Generated regular ``ever_not_equal``.
+    def e_not_equal(self, other):
+        """Generated regular ``e_not_equal``.
 
         MEOS Functions:
             ever_ne_h3index_th3index, ever_ne_quadbin_tquadbin, ever_ne_s2cell_ts2cell, ever_ne_th3index_h3index, ever_ne_th3index_th3index, ever_ne_tquadbin_quadbin, ever_ne_tquadbin_tquadbin, ever_ne_ts2cell_s2cell, ever_ne_ts2cell_ts2cell
@@ -123,8 +123,8 @@ class TQuadbinRegularMixin:
             return super().minus(other)
         return Temporal._factory(result)
 
-    def temporal_equal(self, other):
-        """Generated regular ``temporal_equal``.
+    def t_equal(self, other):
+        """Generated regular ``t_equal``.
 
         MEOS Functions:
             teq_h3index_th3index, teq_quadbin_tquadbin, teq_s2cell_ts2cell, teq_th3index_h3index, teq_th3index_th3index, teq_tquadbin_quadbin, teq_tquadbin_tquadbin, teq_ts2cell_s2cell, teq_ts2cell_ts2cell
@@ -136,11 +136,11 @@ class TQuadbinRegularMixin:
         elif isinstance(other, TQuadbin):
             result = teq_tquadbin_tquadbin(self._inner, other._inner)
         else:
-            return super().temporal_equal(other)
+            return super().t_equal(other)
         return Temporal._factory(result)
 
-    def temporal_not_equal(self, other):
-        """Generated regular ``temporal_not_equal``.
+    def t_not_equal(self, other):
+        """Generated regular ``t_not_equal``.
 
         MEOS Functions:
             tne_h3index_th3index, tne_quadbin_tquadbin, tne_s2cell_ts2cell, tne_th3index_h3index, tne_th3index_th3index, tne_tquadbin_quadbin, tne_tquadbin_tquadbin, tne_ts2cell_s2cell, tne_ts2cell_ts2cell
@@ -152,5 +152,5 @@ class TQuadbinRegularMixin:
         elif isinstance(other, TQuadbin):
             result = tne_tquadbin_tquadbin(self._inner, other._inner)
         else:
-            return super().temporal_not_equal(other)
+            return super().t_not_equal(other)
         return Temporal._factory(result)

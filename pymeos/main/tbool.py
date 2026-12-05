@@ -226,7 +226,7 @@ class TBool(Temporal[bool, "TBool", "TBoolInst", "TBoolSeq", "TBoolSeqSet"], ABC
         return not self.ever_eq(value)
 
     # ------------------------- Temporal Comparisons --------------------------
-    def temporal_equal(self, other: bool | TBool) -> TBool:
+    def t_equal(self, other: bool | TBool) -> TBool:
         """
         Returns the temporal equality relation between `self` and `other`.
 
@@ -242,10 +242,10 @@ class TBool(Temporal[bool, "TBool", "TBoolInst", "TBoolSeq", "TBoolSeqSet"], ABC
         if isinstance(other, bool):
             result = teq_tbool_bool(self._inner, other)
         else:
-            return super().temporal_equal(other)
+            return super().t_equal(other)
         return Temporal._factory(result)
 
-    def temporal_not_equal(self, other: bool | TBool) -> TBool:
+    def t_not_equal(self, other: bool | TBool) -> TBool:
         """
         Returns the temporal inequality relation between `self` and `other`.
 
@@ -261,7 +261,7 @@ class TBool(Temporal[bool, "TBool", "TBoolInst", "TBoolSeq", "TBoolSeqSet"], ABC
         if isinstance(other, bool):
             result = tne_tbool_bool(self._inner, other)
         else:
-            return super().temporal_not_equal(other)
+            return super().t_not_equal(other)
         return Temporal._factory(result)
 
     # ------------------------- Restrictions ----------------------------------

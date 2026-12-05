@@ -3090,9 +3090,9 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
         ],
     )
     def test_always_equal_ever_not_equal(self, temporal, argument, expected):
-        assert temporal.always_equal(argument) == expected
+        assert temporal.a_equal(argument) == expected
         assert temporal.never_not_equal(argument) == expected
-        assert temporal.ever_not_equal(argument) == not_(expected)
+        assert temporal.e_not_equal(argument) == not_(expected)
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -3118,9 +3118,28 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
         ],
     )
     def test_ever_equal_always_not_equal(self, temporal, argument, expected):
-        assert temporal.ever_equal(argument) == expected
-        assert temporal.always_not_equal(argument) == not_(expected)
+        assert temporal.e_equal(argument) == expected
+        assert temporal.a_not_equal(argument) == not_(expected)
         assert temporal.never_equal(argument) == not_(expected)
+
+    @pytest.mark.parametrize(
+        "old, new",
+        [
+            ("temporal_equal", "t_equal"),
+            ("temporal_less", "t_less_than"),
+            ("temporal_greater_or_equal", "t_greater_equal"),
+            ("ever_equal", "e_equal"),
+            ("ever_less_or_equal", "e_less_equal"),
+            ("always_not_equal", "a_not_equal"),
+            ("always_greater", "a_greater_than"),
+        ],
+    )
+    def test_comparison_deprecated_aliases(self, old, new):
+        # A former name answers as the chapter 18 name, as
+        # #test_ever_equal_always_not_equal reads it, and warns
+        with pytest.warns(DeprecationWarning, match=f"{old} is deprecated, use {new}"):
+            got = getattr(self.tfs, old)(1.5)
+        assert got == getattr(self.tfs, new)(1.5)
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -3146,9 +3165,9 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
         ],
     )
     def test_always_less_ever_greater_or_equal(self, temporal, argument, expected):
-        assert temporal.always_less(argument) == expected
+        assert temporal.a_less_than(argument) == expected
         assert temporal.never_greater_or_equal(argument) == expected
-        assert temporal.ever_greater_or_equal(argument) == not_(expected)
+        assert temporal.e_greater_equal(argument) == not_(expected)
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -3174,8 +3193,8 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
         ],
     )
     def test_ever_less_always_greater_or_equal(self, temporal, argument, expected):
-        assert temporal.ever_less(argument) == expected
-        assert temporal.always_greater_or_equal(argument) == (not expected)
+        assert temporal.e_less_than(argument) == expected
+        assert temporal.a_greater_equal(argument) == (not expected)
         assert temporal.never_less(argument) == (not expected)
 
     @pytest.mark.parametrize(
@@ -3202,9 +3221,9 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
         ],
     )
     def test_always_less_or_equal_ever_greater(self, temporal, argument, expected):
-        assert temporal.always_less_or_equal(argument) == expected
+        assert temporal.a_less_equal(argument) == expected
         assert temporal.never_greater(argument) == expected
-        assert temporal.ever_greater(argument) == not_(expected)
+        assert temporal.e_greater_than(argument) == not_(expected)
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -3230,8 +3249,8 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
         ],
     )
     def test_ever_less_or_equal_always_greater(self, temporal, argument, expected):
-        assert temporal.ever_less_or_equal(argument) == expected
-        assert temporal.always_greater(argument) == not_(expected)
+        assert temporal.e_less_equal(argument) == expected
+        assert temporal.a_greater_than(argument) == not_(expected)
         assert temporal.never_less_or_equal(argument) == not_(expected)
 
 
@@ -3265,7 +3284,7 @@ class TestTFloatTemporalComparisons(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_equal_temporal(self, temporal, expected):
-        assert temporal.temporal_equal(self.tfloatarg) == expected
+        assert temporal.t_equal(self.tfloatarg) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3281,7 +3300,7 @@ class TestTFloatTemporalComparisons(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_equal_int(self, temporal, expected):
-        assert temporal.temporal_equal(1) == expected
+        assert temporal.t_equal(1) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3305,7 +3324,7 @@ class TestTFloatTemporalComparisons(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_equal_int_2(self, temporal, expected):
-        assert temporal.temporal_equal(2) == expected
+        assert temporal.t_equal(2) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3326,7 +3345,7 @@ class TestTFloatTemporalComparisons(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_equal_float_1_5(self, temporal, expected):
-        assert temporal.temporal_equal(1.5) == expected
+        assert temporal.t_equal(1.5) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3342,7 +3361,7 @@ class TestTFloatTemporalComparisons(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_equal_float_2_5(self, temporal, expected):
-        assert temporal.temporal_equal(2.5) == expected
+        assert temporal.t_equal(2.5) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3366,7 +3385,7 @@ class TestTFloatTemporalComparisons(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_not_equal_temporal(self, temporal, expected):
-        assert temporal.temporal_not_equal(self.tfloatarg) == expected
+        assert temporal.t_not_equal(self.tfloatarg) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3382,7 +3401,7 @@ class TestTFloatTemporalComparisons(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_not_equal_int_1(self, temporal, expected):
-        assert temporal.temporal_not_equal(1) == expected
+        assert temporal.t_not_equal(1) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3406,4 +3425,4 @@ class TestTFloatTemporalComparisons(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_not_equal_int_2(self, temporal, expected):
-        assert temporal.temporal_not_equal(2) == expected
+        assert temporal.t_not_equal(2) == expected

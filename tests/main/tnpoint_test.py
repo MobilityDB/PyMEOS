@@ -143,7 +143,7 @@ class TestTNpointComparisons(TestTNpoint):
         assert self.tps == self.other
 
     def test_ever_equal(self):
-        assert self.tps.ever_equal(Npoint(route=1, position=0.5))
+        assert self.tps.e_equal(Npoint(route=1, position=0.5))
 
     def test_never_not_equal(self):
         assert isinstance(self.tps.never_not_equal(Npoint(route=1, position=0.5)), bool)
@@ -151,7 +151,7 @@ class TestTNpointComparisons(TestTNpoint):
     def test_temporal_equal(self):
         from pymeos import TBool
 
-        assert isinstance(self.tps.temporal_equal(Npoint(route=1, position=0.5)), TBool)
+        assert isinstance(self.tps.t_equal(Npoint(route=1, position=0.5)), TBool)
 
     def test_distance(self):
         assert isinstance(self.tps.distance(self.other), TFloat)

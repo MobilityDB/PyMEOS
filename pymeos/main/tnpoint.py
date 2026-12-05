@@ -411,7 +411,7 @@ class TNpoint(
         MEOS Functions:
             ever_eq_tnpoint_npoint, ever_eq_tnpoint_tnpoint
         """
-        return not self.ever_equal(value)
+        return not self.e_equal(value)
 
     def never_not_equal(self, value: Npoint | TNpoint) -> bool:
         """
@@ -427,7 +427,7 @@ class TNpoint(
         MEOS Functions:
             ever_ne_tnpoint_npoint, ever_ne_tnpoint_tnpoint
         """
-        return not self.ever_not_equal(value)
+        return not self.e_not_equal(value)
 
     # ------------------------- Temporal Comparisons --------------------------
     # ------------------------- Distance Operations ---------------------------

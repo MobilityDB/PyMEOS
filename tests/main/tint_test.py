@@ -2743,9 +2743,9 @@ class TestTIntEverAlwaysComparisons(TestTInt):
         ],
     )
     def test_always_equal_ever_not_equal(self, temporal, argument, expected):
-        assert temporal.always_equal(argument) == expected
+        assert temporal.a_equal(argument) == expected
         assert temporal.never_not_equal(argument) == expected
-        assert temporal.ever_not_equal(argument) == not_(expected)
+        assert temporal.e_not_equal(argument) == not_(expected)
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2771,8 +2771,8 @@ class TestTIntEverAlwaysComparisons(TestTInt):
         ],
     )
     def test_ever_equal_always_not_equal(self, temporal, argument, expected):
-        assert temporal.ever_equal(argument) == expected
-        assert temporal.always_not_equal(argument) == not_(expected)
+        assert temporal.e_equal(argument) == expected
+        assert temporal.a_not_equal(argument) == not_(expected)
         assert temporal.never_equal(argument) == not_(expected)
 
     @pytest.mark.parametrize(
@@ -2799,9 +2799,9 @@ class TestTIntEverAlwaysComparisons(TestTInt):
         ],
     )
     def test_always_less_ever_greater_or_equal(self, temporal, argument, expected):
-        assert temporal.always_less(argument) == expected
+        assert temporal.a_less_than(argument) == expected
         assert temporal.never_greater_or_equal(argument) == expected
-        assert temporal.ever_greater_or_equal(argument) == not_(expected)
+        assert temporal.e_greater_equal(argument) == not_(expected)
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2827,8 +2827,8 @@ class TestTIntEverAlwaysComparisons(TestTInt):
         ],
     )
     def test_ever_less_always_greater_or_equal(self, temporal, argument, expected):
-        assert temporal.ever_less(argument) == expected
-        assert temporal.always_greater_or_equal(argument) == not_(expected)
+        assert temporal.e_less_than(argument) == expected
+        assert temporal.a_greater_equal(argument) == not_(expected)
         assert temporal.never_less(argument) == not_(expected)
 
     @pytest.mark.parametrize(
@@ -2855,9 +2855,9 @@ class TestTIntEverAlwaysComparisons(TestTInt):
         ],
     )
     def test_always_less_or_equal_ever_greater(self, temporal, argument, expected):
-        assert temporal.always_less_or_equal(argument) == expected
+        assert temporal.a_less_equal(argument) == expected
         assert temporal.never_greater(argument) == expected
-        assert temporal.ever_greater(argument) == not_(expected)
+        assert temporal.e_greater_than(argument) == not_(expected)
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2883,8 +2883,8 @@ class TestTIntEverAlwaysComparisons(TestTInt):
         ],
     )
     def test_ever_less_or_equal_always_greater(self, temporal, argument, expected):
-        assert temporal.ever_less_or_equal(argument) == expected
-        assert temporal.always_greater(argument) == not_(expected)
+        assert temporal.e_less_equal(argument) == expected
+        assert temporal.a_greater_than(argument) == not_(expected)
         assert temporal.never_less_or_equal(argument) == not_(expected)
 
 
@@ -2909,7 +2909,7 @@ class TestTIntTemporalComparisons(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_equal_temporal(self, temporal, expected):
-        assert temporal.temporal_equal(self.argument) == expected
+        assert temporal.t_equal(self.argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -2925,9 +2925,9 @@ class TestTIntTemporalComparisons(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_equal_int(self, temporal, expected):
-        assert temporal.temporal_equal(1) == expected
+        assert temporal.t_equal(1) == expected
 
-        assert temporal.temporal_equal(2) == ~expected
+        assert temporal.t_equal(2) == ~expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -2943,7 +2943,7 @@ class TestTIntTemporalComparisons(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_not_equal_temporal(self, temporal, expected):
-        assert temporal.temporal_not_equal(self.argument) == expected
+        assert temporal.t_not_equal(self.argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -2959,6 +2959,6 @@ class TestTIntTemporalComparisons(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_not_equal_int(self, temporal, expected):
-        assert temporal.temporal_not_equal(1) == expected
+        assert temporal.t_not_equal(1) == expected
 
-        assert temporal.temporal_not_equal(2) == ~expected
+        assert temporal.t_not_equal(2) == ~expected

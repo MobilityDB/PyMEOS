@@ -97,7 +97,7 @@ class TestTCbufferEverAlways(TestTCbuffer):
     tcs = TCbufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
 
     def test_ever_equal(self):
-        assert isinstance(self.tcs.ever_equal(Cbuffer("Cbuffer(Point(1 1), 0.5)")), bool)
+        assert isinstance(self.tcs.e_equal(Cbuffer("Cbuffer(Point(1 1), 0.5)")), bool)
 
     def test_never_not_equal(self):
         assert isinstance(self.tcs.never_not_equal(Cbuffer("Cbuffer(Point(1 1), 0.5)")), bool)

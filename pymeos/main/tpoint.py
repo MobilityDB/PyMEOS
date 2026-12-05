@@ -1131,7 +1131,7 @@ class TGeomPoint(
         MEOS Functions:
             ever_eq_tgeo_geo, ever_eq_tgeo_tgeo
         """
-        return not self.ever_equal(value)
+        return not self.e_equal(value)
 
     def never_not_equal(self, value: shpb.BaseGeometry | TGeomPoint) -> bool:
         """
@@ -1146,7 +1146,7 @@ class TGeomPoint(
         MEOS Functions:
             ever_ne_tgeo_geo, ever_ne_tgeo_tgeo
         """
-        return not self.ever_not_equal(value)
+        return not self.e_not_equal(value)
 
     # ------------------------- Temporal Comparisons --------------------------
     # ------------------------- Database Operations ---------------------------
@@ -1308,7 +1308,7 @@ class TGeogPoint(
         MEOS Functions:
             ever_eq_tgeo_geo, ever_eq_tgeo_tgeo
         """
-        return not self.ever_equal(value)
+        return not self.e_equal(value)
 
     def never_not_equal(self, value: shpb.BaseGeometry | TGeogPoint) -> bool:
         """
@@ -1323,7 +1323,7 @@ class TGeogPoint(
         MEOS Functions:
             ever_ne_tgeo_geo, ever_ne_tgeo_tgeo
         """
-        return not self.ever_not_equal(value)
+        return not self.e_not_equal(value)
 
     # ------------------------- Temporal Comparisons --------------------------
     # ------------------------- Database Operations ---------------------------

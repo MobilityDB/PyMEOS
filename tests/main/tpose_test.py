@@ -109,7 +109,7 @@ class TestTPoseEverAlways(TestTPose):
     tps = TPoseSeq("[Pose(Point(1 1), 0.5)@2019-09-01, Pose(Point(2 2), 0.3)@2019-09-02]")
 
     def test_ever_equal(self):
-        assert self.tps.ever_equal(Pose("Pose(Point(1 1), 0.5)"))
+        assert self.tps.e_equal(Pose("Pose(Point(1 1), 0.5)"))
 
     def test_never_not_equal(self):
         assert isinstance(self.tps.never_not_equal(Pose("Pose(Point(1 1), 0.5)")), bool)

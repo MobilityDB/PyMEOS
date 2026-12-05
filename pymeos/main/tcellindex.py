@@ -180,7 +180,7 @@ class TCellIndex(Temporal[TBase, TG, TI, TS, TSS], TSpatialIO, ABC):
         MEOS Functions:
             ever_eq_<type>_<type>
         """
-        return not self.ever_equal(value)
+        return not self.e_equal(value)
 
     def never_not_equal(self, value) -> bool:
         """
@@ -197,4 +197,4 @@ class TCellIndex(Temporal[TBase, TG, TI, TS, TSS], TSpatialIO, ABC):
         MEOS Functions:
             ever_ne_<type>_<type>
         """
-        return not self.ever_not_equal(value)
+        return not self.e_not_equal(value)

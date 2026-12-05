@@ -1914,7 +1914,7 @@ class TestTTextEverAlwaysComparisons(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_always_AAA(self, temporal, expected):
-        assert temporal.always_equal("AAA") == expected
+        assert temporal.a_equal("AAA") == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1922,7 +1922,7 @@ class TestTTextEverAlwaysComparisons(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_always_BBB(self, temporal, expected):
-        assert temporal.always_equal("BBB") == expected
+        assert temporal.a_equal("BBB") == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1930,7 +1930,7 @@ class TestTTextEverAlwaysComparisons(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_ever_AAA(self, temporal, expected):
-        assert temporal.ever_equal("AAA") == expected
+        assert temporal.e_equal("AAA") == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1938,7 +1938,7 @@ class TestTTextEverAlwaysComparisons(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_ever_BBB(self, temporal, expected):
-        assert temporal.ever_equal("BBB") == expected
+        assert temporal.e_equal("BBB") == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1978,7 +1978,7 @@ class TestTTextTemporalComparisons(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_equal_temporal(self, temporal, expected):
-        assert temporal.temporal_equal(self.argument) == expected
+        assert temporal.t_equal(self.argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1994,9 +1994,9 @@ class TestTTextTemporalComparisons(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_equal_int(self, temporal, expected):
-        assert temporal.temporal_equal("AAA") == expected
+        assert temporal.t_equal("AAA") == expected
 
-        assert temporal.temporal_equal("BBB") == ~expected
+        assert temporal.t_equal("BBB") == ~expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -2012,7 +2012,7 @@ class TestTTextTemporalComparisons(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_not_equal_temporal(self, temporal, expected):
-        assert temporal.temporal_not_equal(self.argument) == expected
+        assert temporal.t_not_equal(self.argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -2028,5 +2028,5 @@ class TestTTextTemporalComparisons(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_not_equal_int(self, temporal, expected):
-        assert temporal.temporal_not_equal("AAA") == expected
-        assert temporal.temporal_not_equal("BBB") == ~expected
+        assert temporal.t_not_equal("AAA") == expected
+        assert temporal.t_not_equal("BBB") == ~expected
