@@ -87,7 +87,7 @@ shown = [ALL_COMMUNES or distance[NUM_VEHICLES][j] != 0 for j in range(NUM_COMMU
 rule_communes = "---------" * sum(shown[1 : NUM_COMMUNES + 2])
 rule_all = "---------" * sum(shown)
 out = "\n                --" + rule_communes
-out += "\n                | Commmunes"
+out += "\n                | Communes"
 out += "\n    --------------" + rule_communes
 out += "\nVeh | Distance | " + "".join(f"   {j:2d}   " for j in range(1, NUM_COMMUNES + 1) if shown[j])
 out += "|  Inside | Outside\n" + rule_all + "\n"
