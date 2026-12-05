@@ -286,18 +286,18 @@ class TestTS2CellGeneratedFamilies(TestTS2Cell):
     value = S2Cell("47c3c3")
 
     def test_ever_always(self):
-        assert self.ts.ever_equal(self.value) is True
-        assert self.ts.always_equal(self.value) is False
-        assert self.ts.ever_not_equal(self.value) is True
-        assert self.ts.always_not_equal(self.value) is False
+        assert self.ts.e_equal(self.value) is True
+        assert self.ts.a_equal(self.value) is False
+        assert self.ts.e_not_equal(self.value) is True
+        assert self.ts.a_not_equal(self.value) is False
         assert self.ts.never_equal(self.value) is False
-        assert self.ts.ever_equal(S2CellSet("{54b5c9}")) is True
-        assert self.ts.ever_equal(self.ts) is True
+        assert self.ts.e_equal(S2CellSet("{54b5c9}")) is True
+        assert self.ts.e_equal(self.ts) is True
 
     def test_temporal_comparison(self):
-        assert self.ts.temporal_equal(self.value) == TBoolSeq("[t@2001-01-01, f@2001-01-02]")
-        assert self.ts.temporal_not_equal(self.value) == TBoolSeq("[f@2001-01-01, t@2001-01-02]")
-        assert self.ts.temporal_equal(self.ts) == TBoolSeq("[t@2001-01-01, t@2001-01-02]")
+        assert self.ts.t_equal(self.value) == TBoolSeq("[t@2001-01-01, f@2001-01-02]")
+        assert self.ts.t_not_equal(self.value) == TBoolSeq("[f@2001-01-01, t@2001-01-02]")
+        assert self.ts.t_equal(self.ts) == TBoolSeq("[t@2001-01-01, t@2001-01-02]")
 
     def test_restriction(self):
         assert self.ts.at(self.value) == TS2CellSeqSet("{[47c3c3@2001-01-01, 47c3c3@2001-01-02)}")

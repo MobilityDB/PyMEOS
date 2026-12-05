@@ -3426,9 +3426,9 @@ class TestTGeomPointEverAlwaysComparisons(TestTGeomPoint):
         ],
     )
     def test_always_equal_ever_not_equal(self, temporal, argument, expected):
-        assert temporal.always_equal(argument) == expected
+        assert temporal.a_equal(argument) == expected
         assert temporal.never_not_equal(argument) == expected
-        assert temporal.ever_not_equal(argument) == not_(expected)
+        assert temporal.e_not_equal(argument) == not_(expected)
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -3454,8 +3454,8 @@ class TestTGeomPointEverAlwaysComparisons(TestTGeomPoint):
         ],
     )
     def test_ever_equal_always_not_equal(self, temporal, argument, expected):
-        assert temporal.ever_equal(argument) == expected
-        assert temporal.always_not_equal(argument) == not_(expected)
+        assert temporal.e_equal(argument) == expected
+        assert temporal.a_not_equal(argument) == not_(expected)
         assert temporal.never_equal(argument) == not_(expected)
 
 
@@ -3490,8 +3490,8 @@ class TestTGeomPointTemporalComparisons(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_equal_temporal(self, temporal, expected):
-        assert temporal.temporal_equal(self.argument) == expected
-        assert temporal.temporal_not_equal(self.argument) == expected.temporal_not()
+        assert temporal.t_equal(self.argument) == expected
+        assert temporal.t_not_equal(self.argument) == expected.temporal_not()
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -3531,8 +3531,8 @@ class TestTGeomPointTemporalComparisons(TestTGeomPoint):
         ],
     )
     def test_temporal_equal_point(self, temporal, argument, expected):
-        assert temporal.temporal_equal(argument) == expected
-        assert temporal.temporal_not_equal(argument) == expected.temporal_not()
+        assert temporal.t_equal(argument) == expected
+        assert temporal.t_not_equal(argument) == expected.temporal_not()
 
 
 class TestTGeomPointGeneratedSurface(TestTGeomPoint):

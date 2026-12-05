@@ -33,8 +33,8 @@ class TGeomPointRegularMixin:
     """Generated regular families (comparison, spatial relationship,
     distance, restriction) for :class:`TGeomPoint`."""
 
-    def always_equal(self, other):
-        """Generated regular ``always_equal``.
+    def a_equal(self, other):
+        """Generated regular ``a_equal``.
 
         MEOS Functions:
             always_eq_geo_tgeo, always_eq_tgeo_geo, always_eq_tgeo_tgeo
@@ -45,6 +45,22 @@ class TGeomPointRegularMixin:
             result = always_eq_tgeo_geo(self._inner, geo_to_gserialized(other, False))
         elif isinstance(other, TGeomPoint):
             result = always_eq_tgeo_tgeo(self._inner, other._inner)
+        else:
+            raise TypeError(f"Operation not supported with type {other.__class__}")
+        return result > 0
+
+    def a_not_equal(self, other):
+        """Generated regular ``a_not_equal``.
+
+        MEOS Functions:
+            always_ne_geo_tgeo, always_ne_tgeo_geo, always_ne_tgeo_tgeo
+        """
+        from ..tpoint import TGeomPoint
+
+        if isinstance(other, shpb.BaseGeometry):
+            result = always_ne_tgeo_geo(self._inner, geo_to_gserialized(other, False))
+        elif isinstance(other, TGeomPoint):
+            result = always_ne_tgeo_tgeo(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result > 0
@@ -64,22 +80,6 @@ class TGeomPointRegularMixin:
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result == 1
-
-    def always_not_equal(self, other):
-        """Generated regular ``always_not_equal``.
-
-        MEOS Functions:
-            always_ne_geo_tgeo, always_ne_tgeo_geo, always_ne_tgeo_tgeo
-        """
-        from ..tpoint import TGeomPoint
-
-        if isinstance(other, shpb.BaseGeometry):
-            result = always_ne_tgeo_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, TGeomPoint):
-            result = always_ne_tgeo_tgeo(self._inner, other._inner)
-        else:
-            raise TypeError(f"Operation not supported with type {other.__class__}")
-        return result > 0
 
     def always_touches(self, other):
         """Generated regular ``always_touches``.
@@ -145,8 +145,8 @@ class TGeomPointRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return Temporal._factory(result)
 
-    def ever_equal(self, other):
-        """Generated regular ``ever_equal``.
+    def e_equal(self, other):
+        """Generated regular ``e_equal``.
 
         MEOS Functions:
             ever_eq_geo_tgeo, ever_eq_tgeo_geo, ever_eq_tgeo_tgeo
@@ -157,6 +157,22 @@ class TGeomPointRegularMixin:
             result = ever_eq_tgeo_geo(self._inner, geo_to_gserialized(other, False))
         elif isinstance(other, TGeomPoint):
             result = ever_eq_tgeo_tgeo(self._inner, other._inner)
+        else:
+            raise TypeError(f"Operation not supported with type {other.__class__}")
+        return result > 0
+
+    def e_not_equal(self, other):
+        """Generated regular ``e_not_equal``.
+
+        MEOS Functions:
+            ever_ne_geo_tgeo, ever_ne_tgeo_geo, ever_ne_tgeo_tgeo
+        """
+        from ..tpoint import TGeomPoint
+
+        if isinstance(other, shpb.BaseGeometry):
+            result = ever_ne_tgeo_geo(self._inner, geo_to_gserialized(other, False))
+        elif isinstance(other, TGeomPoint):
+            result = ever_ne_tgeo_tgeo(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result > 0
@@ -176,22 +192,6 @@ class TGeomPointRegularMixin:
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result == 1
-
-    def ever_not_equal(self, other):
-        """Generated regular ``ever_not_equal``.
-
-        MEOS Functions:
-            ever_ne_geo_tgeo, ever_ne_tgeo_geo, ever_ne_tgeo_tgeo
-        """
-        from ..tpoint import TGeomPoint
-
-        if isinstance(other, shpb.BaseGeometry):
-            result = ever_ne_tgeo_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, TGeomPoint):
-            result = ever_ne_tgeo_tgeo(self._inner, other._inner)
-        else:
-            raise TypeError(f"Operation not supported with type {other.__class__}")
-        return result > 0
 
     def ever_touches(self, other):
         """Generated regular ``ever_touches``.
@@ -356,8 +356,8 @@ class TGeomPointRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return gserialized_to_shapely_geometry(result, 10)
 
-    def temporal_equal(self, other):
-        """Generated regular ``temporal_equal``.
+    def t_equal(self, other):
+        """Generated regular ``t_equal``.
 
         MEOS Functions:
             teq_geo_tgeo, teq_tgeo_geo
@@ -365,11 +365,11 @@ class TGeomPointRegularMixin:
         if isinstance(other, shpb.BaseGeometry):
             result = teq_tgeo_geo(self._inner, geo_to_gserialized(other, False))
         else:
-            return super().temporal_equal(other)
+            return super().t_equal(other)
         return Temporal._factory(result)
 
-    def temporal_not_equal(self, other):
-        """Generated regular ``temporal_not_equal``.
+    def t_not_equal(self, other):
+        """Generated regular ``t_not_equal``.
 
         MEOS Functions:
             tne_geo_tgeo, tne_tgeo_geo
@@ -377,7 +377,7 @@ class TGeomPointRegularMixin:
         if isinstance(other, shpb.BaseGeometry):
             result = tne_tgeo_geo(self._inner, geo_to_gserialized(other, False))
         else:
-            return super().temporal_not_equal(other)
+            return super().t_not_equal(other)
         return Temporal._factory(result)
 
     def touches(self, other):

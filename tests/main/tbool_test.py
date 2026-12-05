@@ -1857,7 +1857,7 @@ class TestTBoolTemporalComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_equal_temporal(self, temporal, expected):
-        assert temporal.temporal_equal(self.compared) == expected
+        assert temporal.t_equal(self.compared) == expected
 
     @pytest.mark.parametrize(
         "temporal",
@@ -1865,9 +1865,9 @@ class TestTBoolTemporalComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_equal_bool(self, temporal):
-        assert temporal.temporal_equal(True) == temporal
+        assert temporal.t_equal(True) == temporal
 
-        assert temporal.temporal_equal(False) == ~temporal
+        assert temporal.t_equal(False) == ~temporal
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1883,7 +1883,7 @@ class TestTBoolTemporalComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_not_equal_temporal(self, temporal, expected):
-        assert temporal.temporal_not_equal(self.compared) == expected
+        assert temporal.t_not_equal(self.compared) == expected
 
     @pytest.mark.parametrize(
         "temporal",
@@ -1891,6 +1891,6 @@ class TestTBoolTemporalComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_not_equal_bool(self, temporal):
-        assert temporal.temporal_not_equal(True) == ~temporal
+        assert temporal.t_not_equal(True) == ~temporal
 
-        assert temporal.temporal_not_equal(False) == temporal
+        assert temporal.t_not_equal(False) == temporal

@@ -33,8 +33,8 @@ class TPoseRegularMixin:
     """Generated regular families (comparison, spatial relationship,
     distance, restriction) for :class:`TPose`."""
 
-    def always_equal(self, other):
-        """Generated regular ``always_equal``.
+    def a_equal(self, other):
+        """Generated regular ``a_equal``.
 
         MEOS Functions:
             always_eq_pose_tpose, always_eq_tpose_pose, always_eq_tpose_tpose
@@ -49,8 +49,8 @@ class TPoseRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result > 0
 
-    def always_not_equal(self, other):
-        """Generated regular ``always_not_equal``.
+    def a_not_equal(self, other):
+        """Generated regular ``a_not_equal``.
 
         MEOS Functions:
             always_ne_pose_tpose, always_ne_tpose_pose, always_ne_tpose_tpose
@@ -103,8 +103,8 @@ class TPoseRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return Temporal._factory(result)
 
-    def ever_equal(self, other):
-        """Generated regular ``ever_equal``.
+    def e_equal(self, other):
+        """Generated regular ``e_equal``.
 
         MEOS Functions:
             ever_eq_pose_tpose, ever_eq_tpose_pose, ever_eq_tpose_tpose
@@ -119,8 +119,8 @@ class TPoseRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result > 0
 
-    def ever_not_equal(self, other):
-        """Generated regular ``ever_not_equal``.
+    def e_not_equal(self, other):
+        """Generated regular ``e_not_equal``.
 
         MEOS Functions:
             ever_ne_pose_tpose, ever_ne_tpose_pose, ever_ne_tpose_tpose
@@ -212,8 +212,8 @@ class TPoseRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return gserialized_to_shapely_geometry(result, 10)
 
-    def temporal_equal(self, other):
-        """Generated regular ``temporal_equal``.
+    def t_equal(self, other):
+        """Generated regular ``t_equal``.
 
         MEOS Functions:
             teq_pose_tpose, teq_tpose_pose
@@ -221,11 +221,11 @@ class TPoseRegularMixin:
         if isinstance(other, Pose):
             result = teq_tpose_pose(self._inner, other._inner)
         else:
-            return super().temporal_equal(other)
+            return super().t_equal(other)
         return Temporal._factory(result)
 
-    def temporal_not_equal(self, other):
-        """Generated regular ``temporal_not_equal``.
+    def t_not_equal(self, other):
+        """Generated regular ``t_not_equal``.
 
         MEOS Functions:
             tne_pose_tpose, tne_tpose_pose
@@ -233,5 +233,5 @@ class TPoseRegularMixin:
         if isinstance(other, Pose):
             result = tne_tpose_pose(self._inner, other._inner)
         else:
-            return super().temporal_not_equal(other)
+            return super().t_not_equal(other)
         return Temporal._factory(result)

@@ -32,8 +32,8 @@ class TCbufferRegularMixin:
     """Generated regular families (comparison, spatial relationship,
     distance, restriction) for :class:`TCbuffer`."""
 
-    def always_equal(self, other):
-        """Generated regular ``always_equal``.
+    def a_equal(self, other):
+        """Generated regular ``a_equal``.
 
         MEOS Functions:
             always_eq_cbuffer_tcbuffer, always_eq_tcbuffer_cbuffer, always_eq_tcbuffer_tcbuffer
@@ -44,6 +44,22 @@ class TCbufferRegularMixin:
             result = always_eq_tcbuffer_cbuffer(self._inner, other._inner)
         elif isinstance(other, TCbuffer):
             result = always_eq_tcbuffer_tcbuffer(self._inner, other._inner)
+        else:
+            raise TypeError(f"Operation not supported with type {other.__class__}")
+        return result > 0
+
+    def a_not_equal(self, other):
+        """Generated regular ``a_not_equal``.
+
+        MEOS Functions:
+            always_ne_cbuffer_tcbuffer, always_ne_tcbuffer_cbuffer, always_ne_tcbuffer_tcbuffer
+        """
+        from ..tcbuffer import TCbuffer
+
+        if isinstance(other, Cbuffer):
+            result = always_ne_tcbuffer_cbuffer(self._inner, other._inner)
+        elif isinstance(other, TCbuffer):
+            result = always_ne_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result > 0
@@ -65,22 +81,6 @@ class TCbufferRegularMixin:
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result == 1
-
-    def always_not_equal(self, other):
-        """Generated regular ``always_not_equal``.
-
-        MEOS Functions:
-            always_ne_cbuffer_tcbuffer, always_ne_tcbuffer_cbuffer, always_ne_tcbuffer_tcbuffer
-        """
-        from ..tcbuffer import TCbuffer
-
-        if isinstance(other, Cbuffer):
-            result = always_ne_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
-            result = always_ne_tcbuffer_tcbuffer(self._inner, other._inner)
-        else:
-            raise TypeError(f"Operation not supported with type {other.__class__}")
-        return result > 0
 
     def always_touches(self, other):
         """Generated regular ``always_touches``.
@@ -190,8 +190,8 @@ class TCbufferRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return Temporal._factory(result)
 
-    def ever_equal(self, other):
-        """Generated regular ``ever_equal``.
+    def e_equal(self, other):
+        """Generated regular ``e_equal``.
 
         MEOS Functions:
             ever_eq_cbuffer_tcbuffer, ever_eq_tcbuffer_cbuffer, ever_eq_tcbuffer_tcbuffer
@@ -202,6 +202,22 @@ class TCbufferRegularMixin:
             result = ever_eq_tcbuffer_cbuffer(self._inner, other._inner)
         elif isinstance(other, TCbuffer):
             result = ever_eq_tcbuffer_tcbuffer(self._inner, other._inner)
+        else:
+            raise TypeError(f"Operation not supported with type {other.__class__}")
+        return result > 0
+
+    def e_not_equal(self, other):
+        """Generated regular ``e_not_equal``.
+
+        MEOS Functions:
+            ever_ne_cbuffer_tcbuffer, ever_ne_tcbuffer_cbuffer, ever_ne_tcbuffer_tcbuffer
+        """
+        from ..tcbuffer import TCbuffer
+
+        if isinstance(other, Cbuffer):
+            result = ever_ne_tcbuffer_cbuffer(self._inner, other._inner)
+        elif isinstance(other, TCbuffer):
+            result = ever_ne_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result > 0
@@ -223,22 +239,6 @@ class TCbufferRegularMixin:
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result == 1
-
-    def ever_not_equal(self, other):
-        """Generated regular ``ever_not_equal``.
-
-        MEOS Functions:
-            ever_ne_cbuffer_tcbuffer, ever_ne_tcbuffer_cbuffer, ever_ne_tcbuffer_tcbuffer
-        """
-        from ..tcbuffer import TCbuffer
-
-        if isinstance(other, Cbuffer):
-            result = ever_ne_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
-            result = ever_ne_tcbuffer_tcbuffer(self._inner, other._inner)
-        else:
-            raise TypeError(f"Operation not supported with type {other.__class__}")
-        return result > 0
 
     def ever_touches(self, other):
         """Generated regular ``ever_touches``.
@@ -495,8 +495,8 @@ class TCbufferRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return gserialized_to_shapely_geometry(result, 10)
 
-    def temporal_equal(self, other):
-        """Generated regular ``temporal_equal``.
+    def t_equal(self, other):
+        """Generated regular ``t_equal``.
 
         MEOS Functions:
             teq_cbuffer_tcbuffer, teq_tcbuffer_cbuffer
@@ -504,11 +504,11 @@ class TCbufferRegularMixin:
         if isinstance(other, Cbuffer):
             result = teq_tcbuffer_cbuffer(self._inner, other._inner)
         else:
-            return super().temporal_equal(other)
+            return super().t_equal(other)
         return Temporal._factory(result)
 
-    def temporal_not_equal(self, other):
-        """Generated regular ``temporal_not_equal``.
+    def t_not_equal(self, other):
+        """Generated regular ``t_not_equal``.
 
         MEOS Functions:
             tne_cbuffer_tcbuffer, tne_tcbuffer_cbuffer
@@ -516,7 +516,7 @@ class TCbufferRegularMixin:
         if isinstance(other, Cbuffer):
             result = tne_tcbuffer_cbuffer(self._inner, other._inner)
         else:
-            return super().temporal_not_equal(other)
+            return super().t_not_equal(other)
         return Temporal._factory(result)
 
     def touches(self, other):

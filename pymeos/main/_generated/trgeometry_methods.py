@@ -33,8 +33,8 @@ class TRgeometryRegularMixin:
     """Generated regular families (comparison, spatial relationship,
     distance, restriction) for :class:`TRgeometry`."""
 
-    def always_equal(self, other):
-        """Generated regular ``always_equal``.
+    def a_equal(self, other):
+        """Generated regular ``a_equal``.
 
         MEOS Functions:
             always_eq_geo_trgeometry, always_eq_trgeometry_geo, always_eq_trgeometry_trgeometry
@@ -45,6 +45,22 @@ class TRgeometryRegularMixin:
             result = always_eq_trgeometry_geo(self._inner, geometry_to_gserialized(other))
         elif isinstance(other, TRgeometry):
             result = always_eq_trgeometry_trgeometry(self._inner, other._inner)
+        else:
+            raise TypeError(f"Operation not supported with type {other.__class__}")
+        return result > 0
+
+    def a_not_equal(self, other):
+        """Generated regular ``a_not_equal``.
+
+        MEOS Functions:
+            always_ne_geo_trgeometry, always_ne_trgeometry_geo, always_ne_trgeometry_trgeometry
+        """
+        from ..trgeometry import TRgeometry
+
+        if isinstance(other, shpb.BaseGeometry):
+            result = always_ne_trgeometry_geo(self._inner, geometry_to_gserialized(other))
+        elif isinstance(other, TRgeometry):
+            result = always_ne_trgeometry_trgeometry(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result > 0
@@ -64,22 +80,6 @@ class TRgeometryRegularMixin:
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result == 1
-
-    def always_not_equal(self, other):
-        """Generated regular ``always_not_equal``.
-
-        MEOS Functions:
-            always_ne_geo_trgeometry, always_ne_trgeometry_geo, always_ne_trgeometry_trgeometry
-        """
-        from ..trgeometry import TRgeometry
-
-        if isinstance(other, shpb.BaseGeometry):
-            result = always_ne_trgeometry_geo(self._inner, geometry_to_gserialized(other))
-        elif isinstance(other, TRgeometry):
-            result = always_ne_trgeometry_trgeometry(self._inner, other._inner)
-        else:
-            raise TypeError(f"Operation not supported with type {other.__class__}")
-        return result > 0
 
     def always_touches(self, other):
         """Generated regular ``always_touches``.
@@ -145,8 +145,8 @@ class TRgeometryRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return Temporal._factory(result)
 
-    def ever_equal(self, other):
-        """Generated regular ``ever_equal``.
+    def e_equal(self, other):
+        """Generated regular ``e_equal``.
 
         MEOS Functions:
             ever_eq_geo_trgeometry, ever_eq_trgeometry_geo, ever_eq_trgeometry_trgeometry
@@ -157,6 +157,22 @@ class TRgeometryRegularMixin:
             result = ever_eq_trgeometry_geo(self._inner, geometry_to_gserialized(other))
         elif isinstance(other, TRgeometry):
             result = ever_eq_trgeometry_trgeometry(self._inner, other._inner)
+        else:
+            raise TypeError(f"Operation not supported with type {other.__class__}")
+        return result > 0
+
+    def e_not_equal(self, other):
+        """Generated regular ``e_not_equal``.
+
+        MEOS Functions:
+            ever_ne_geo_trgeometry, ever_ne_trgeometry_geo, ever_ne_trgeometry_trgeometry
+        """
+        from ..trgeometry import TRgeometry
+
+        if isinstance(other, shpb.BaseGeometry):
+            result = ever_ne_trgeometry_geo(self._inner, geometry_to_gserialized(other))
+        elif isinstance(other, TRgeometry):
+            result = ever_ne_trgeometry_trgeometry(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result > 0
@@ -176,22 +192,6 @@ class TRgeometryRegularMixin:
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result == 1
-
-    def ever_not_equal(self, other):
-        """Generated regular ``ever_not_equal``.
-
-        MEOS Functions:
-            ever_ne_geo_trgeometry, ever_ne_trgeometry_geo, ever_ne_trgeometry_trgeometry
-        """
-        from ..trgeometry import TRgeometry
-
-        if isinstance(other, shpb.BaseGeometry):
-            result = ever_ne_trgeometry_geo(self._inner, geometry_to_gserialized(other))
-        elif isinstance(other, TRgeometry):
-            result = ever_ne_trgeometry_trgeometry(self._inner, other._inner)
-        else:
-            raise TypeError(f"Operation not supported with type {other.__class__}")
-        return result > 0
 
     def ever_touches(self, other):
         """Generated regular ``ever_touches``.
@@ -384,8 +384,8 @@ class TRgeometryRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return gserialized_to_shapely_geometry(result, 10)
 
-    def temporal_equal(self, other):
-        """Generated regular ``temporal_equal``.
+    def t_equal(self, other):
+        """Generated regular ``t_equal``.
 
         MEOS Functions:
             teq_geo_trgeometry, teq_trgeometry_geo
@@ -393,11 +393,11 @@ class TRgeometryRegularMixin:
         if isinstance(other, shpb.BaseGeometry):
             result = teq_trgeometry_geo(self._inner, geometry_to_gserialized(other))
         else:
-            return super().temporal_equal(other)
+            return super().t_equal(other)
         return Temporal._factory(result)
 
-    def temporal_not_equal(self, other):
-        """Generated regular ``temporal_not_equal``.
+    def t_not_equal(self, other):
+        """Generated regular ``t_not_equal``.
 
         MEOS Functions:
             tne_geo_trgeometry, tne_trgeometry_geo
@@ -405,7 +405,7 @@ class TRgeometryRegularMixin:
         if isinstance(other, shpb.BaseGeometry):
             result = tne_trgeometry_geo(self._inner, geometry_to_gserialized(other))
         else:
-            return super().temporal_not_equal(other)
+            return super().t_not_equal(other)
         return Temporal._factory(result)
 
     def within_distance(self, other, distance):

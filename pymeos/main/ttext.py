@@ -242,7 +242,7 @@ class TText(
         return text_to_cstring(result[0])
 
     # ------------------------- Ever and Always Comparisons -------------------
-    def always_less(self, value: str | TText) -> bool:
+    def a_less_than(self, value: str | TText) -> bool:
         """
         Returns whether the values of `self` are always less than `value`.
 
@@ -263,7 +263,7 @@ class TText(
         else:
             raise TypeError(f"Operation not supported with type {value.__class__}")
 
-    def always_less_or_equal(self, value: str | TText) -> bool:
+    def a_less_equal(self, value: str | TText) -> bool:
         """
         Returns whether the values of `self` are always less than or equal to
         `value`.
@@ -285,7 +285,7 @@ class TText(
         else:
             raise TypeError(f"Operation not supported with type {value.__class__}")
 
-    def always_equal(self, value: str | TText) -> bool:
+    def a_equal(self, value: str | TText) -> bool:
         """
         Returns whether the values of `self` are always equal to `value`.
 
@@ -306,7 +306,7 @@ class TText(
         else:
             raise TypeError(f"Operation not supported with type {value.__class__}")
 
-    def always_not_equal(self, value: str | TText) -> bool:
+    def a_not_equal(self, value: str | TText) -> bool:
         """
         Returns whether the values of `self` are always not equal to `value`.
 
@@ -327,7 +327,7 @@ class TText(
         else:
             raise TypeError(f"Operation not supported with type {value.__class__}")
 
-    def always_greater_or_equal(self, value: str | TText) -> bool:
+    def a_greater_equal(self, value: str | TText) -> bool:
         """
         Returns whether the values of `self` are always greater than or equal
         to `value`.
@@ -349,7 +349,7 @@ class TText(
         else:
             raise TypeError(f"Operation not supported with type {value.__class__}")
 
-    def always_greater(self, value: str | TText) -> bool:
+    def a_greater_than(self, value: str | TText) -> bool:
         """
         Returns whether the values of `self` are always greater than `value`.
 
@@ -370,7 +370,7 @@ class TText(
         else:
             raise TypeError(f"Operation not supported with type {value.__class__}")
 
-    def ever_less(self, value: str | TText) -> bool:
+    def e_less_than(self, value: str | TText) -> bool:
         """
         Returns whether the values of `self` are ever less than `value`.
 
@@ -391,7 +391,7 @@ class TText(
         else:
             raise TypeError(f"Operation not supported with type {value.__class__}")
 
-    def ever_less_or_equal(self, value: str | TText) -> bool:
+    def e_less_equal(self, value: str | TText) -> bool:
         """
         Returns whether the values of `self` are ever less than or equal to
         `value`.
@@ -413,7 +413,7 @@ class TText(
         else:
             raise TypeError(f"Operation not supported with type {value.__class__}")
 
-    def ever_equal(self, value: str | TText) -> bool:
+    def e_equal(self, value: str | TText) -> bool:
         """
         Returns whether the values of `self` are ever equal to `value`.
 
@@ -434,7 +434,7 @@ class TText(
         else:
             raise TypeError(f"Operation not supported with type {value.__class__}")
 
-    def ever_not_equal(self, value: str | TText) -> bool:
+    def e_not_equal(self, value: str | TText) -> bool:
         """
         Returns whether the values of `self` are ever not equal to `value`.
 
@@ -455,7 +455,7 @@ class TText(
         else:
             raise TypeError(f"Operation not supported with type {value.__class__}")
 
-    def ever_greater_or_equal(self, value: str | TText) -> bool:
+    def e_greater_equal(self, value: str | TText) -> bool:
         """
         Returns whether the values of `self` are ever greater than or equal to
         `value`.
@@ -477,7 +477,7 @@ class TText(
         else:
             raise TypeError(f"Operation not supported with type {value.__class__}")
 
-    def ever_greater(self, value: str | TText) -> bool:
+    def e_greater_than(self, value: str | TText) -> bool:
         """
         Returns whether the values of `self` are ever greater than `value`.
 
@@ -512,7 +512,7 @@ class TText(
         MEOS Functions:
             ever_lt_ttext_text, ever_lt_temporal_temporal
         """
-        return not self.ever_less(value)
+        return not self.e_less_than(value)
 
     def never_less_or_equal(self, value: str | TText) -> bool:
         """
@@ -529,7 +529,7 @@ class TText(
         MEOS Functions:
             ever_le_ttext_text, ever_le_temporal_temporal
         """
-        return not self.ever_less_or_equal(value)
+        return not self.e_less_equal(value)
 
     def never_equal(self, value: str | TText) -> bool:
         """
@@ -545,7 +545,7 @@ class TText(
         MEOS Functions:
             ever_eq_ttext_text, ever_eq_temporal_temporal
         """
-        return not self.ever_equal(value)
+        return not self.e_equal(value)
 
     def never_not_equal(self, value: str | TText) -> bool:
         """
@@ -561,7 +561,7 @@ class TText(
         MEOS Functions:
             ever_ne_ttext_text, ever_ne_temporal_temporal
         """
-        return not self.ever_not_equal(value)
+        return not self.e_not_equal(value)
 
     def never_greater_or_equal(self, value: str | TText) -> bool:
         """
@@ -578,7 +578,7 @@ class TText(
         MEOS Functions:
             ever_ge_ttext_text, ever_ge_temporal_temporal
         """
-        return not self.ever_greater_or_equal(value)
+        return not self.e_greater_equal(value)
 
     def never_greater(self, value: str | TText) -> bool:
         """
@@ -594,10 +594,10 @@ class TText(
         MEOS Functions:
             ever_gt_ttext_text, ever_gt_temporal_temporal
         """
-        return not self.ever_greater(value)
+        return not self.e_greater_than(value)
 
     # ------------------------- Temporal Comparisons --------------------------
-    def temporal_equal(self, other: str | TText) -> TBool:
+    def t_equal(self, other: str | TText) -> TBool:
         """
         Returns the temporal equality relation between `self` and `other`.
 
@@ -613,10 +613,10 @@ class TText(
         if isinstance(other, str):
             result = teq_ttext_text(self._inner, other)
         else:
-            return super().temporal_equal(other)
+            return super().t_equal(other)
         return Temporal._factory(result)
 
-    def temporal_not_equal(self, other: str | TText) -> TBool:
+    def t_not_equal(self, other: str | TText) -> TBool:
         """
         Returns the temporal not equal relation between `self` and `other`.
 
@@ -632,10 +632,10 @@ class TText(
         if isinstance(other, str):
             result = tne_ttext_text(self._inner, other)
         else:
-            return super().temporal_not_equal(other)
+            return super().t_not_equal(other)
         return Temporal._factory(result)
 
-    def temporal_less(self, other: str | TText) -> TBool:
+    def t_less_than(self, other: str | TText) -> TBool:
         """
         Returns the temporal less than relation between `self` and `other`.
 
@@ -651,10 +651,10 @@ class TText(
         if isinstance(other, str):
             result = tlt_ttext_text(self._inner, other)
         else:
-            return super().temporal_less(other)
+            return super().t_less_than(other)
         return Temporal._factory(result)
 
-    def temporal_less_or_equal(self, other: str | TText) -> TBool:
+    def t_less_equal(self, other: str | TText) -> TBool:
         """
         Returns the temporal less or equal relation between `self` and `other`.
 
@@ -671,10 +671,10 @@ class TText(
         if isinstance(other, str):
             result = tle_ttext_text(self._inner, other)
         else:
-            return super().temporal_less_or_equal(other)
+            return super().t_less_equal(other)
         return Temporal._factory(result)
 
-    def temporal_greater(self, other: str | TText) -> TBool:
+    def t_greater_than(self, other: str | TText) -> TBool:
         """
         Returns the temporal greater than relation between `self` and `other`.
 
@@ -691,10 +691,10 @@ class TText(
         if isinstance(other, str):
             result = tgt_ttext_text(self._inner, other)
         else:
-            return super().temporal_greater(other)
+            return super().t_greater_than(other)
         return Temporal._factory(result)
 
-    def temporal_greater_or_equal(self, other: str | TText) -> TBool:
+    def t_greater_equal(self, other: str | TText) -> TBool:
         """
         Returns the temporal greater or equal relation between `self` and
         `other`.
@@ -712,7 +712,7 @@ class TText(
         if isinstance(other, str):
             result = tge_ttext_text(self._inner, other)
         else:
-            return super().temporal_greater_or_equal(other)
+            return super().t_greater_equal(other)
         return Temporal._factory(result)
 
     # ------------------------- Restrictions ----------------------------------

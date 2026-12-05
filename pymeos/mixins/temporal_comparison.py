@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 
 class TTemporallyEquatable:
-    def temporal_equal(self: Self, other: Temporal) -> TBool:
+    def t_equal(self: Self, other: Temporal) -> TBool:
         """
         Returns the temporal equality relation between `self` and `other`.
 
@@ -35,7 +35,7 @@ class TTemporallyEquatable:
         result = teq_temporal_temporal(self._inner, other._inner)
         return self._factory(result)
 
-    def temporal_not_equal(self: Self, other: Temporal) -> TBool:
+    def t_not_equal(self: Self, other: Temporal) -> TBool:
         """
         Returns the temporal not equal relation between `self` and `other`.
 
@@ -53,7 +53,7 @@ class TTemporallyEquatable:
 
 
 class TTemporallyComparable:
-    def temporal_less(self: Self, other: Temporal) -> TBool:
+    def t_less_than(self: Self, other: Temporal) -> TBool:
         """
         Returns the temporal less than relation between `self` and `other`.
 
@@ -69,7 +69,7 @@ class TTemporallyComparable:
         result = tlt_temporal_temporal(self._inner, other._inner)
         return self._factory(result)
 
-    def temporal_less_or_equal(self: Self, other: Temporal) -> TBool:
+    def t_less_equal(self: Self, other: Temporal) -> TBool:
         """
         Returns the temporal less or equal relation between `self` and `other`.
 
@@ -86,7 +86,7 @@ class TTemporallyComparable:
         result = tle_temporal_temporal(self._inner, other._inner)
         return self._factory(result)
 
-    def temporal_greater_or_equal(self: Self, other: Temporal) -> TBool:
+    def t_greater_equal(self: Self, other: Temporal) -> TBool:
         """
         Returns the temporal greater or equal relation between `self` and
         `other`.
@@ -104,7 +104,7 @@ class TTemporallyComparable:
         result = tge_temporal_temporal(self._inner, other._inner)
         return self._factory(result)
 
-    def temporal_greater(self: Self, other: Temporal) -> TBool:
+    def t_greater_than(self: Self, other: Temporal) -> TBool:
         """
         Returns the temporal greater than relation between `self` and `other`.
 

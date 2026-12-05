@@ -404,7 +404,7 @@ class TCbuffer(
         MEOS Functions:
             ever_eq_tcbuffer_cbuffer, ever_eq_tcbuffer_tcbuffer
         """
-        return not self.ever_equal(value)
+        return not self.e_equal(value)
 
     def never_not_equal(self, value: Cbuffer | TCbuffer) -> bool:
         """
@@ -420,7 +420,7 @@ class TCbuffer(
         MEOS Functions:
             ever_ne_tcbuffer_cbuffer, ever_ne_tcbuffer_tcbuffer
         """
-        return not self.ever_not_equal(value)
+        return not self.e_not_equal(value)
 
     # ------------------------- Temporal Comparisons --------------------------
     # ------------------------- Restrictions ----------------------------------

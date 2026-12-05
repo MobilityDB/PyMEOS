@@ -546,7 +546,7 @@ class TRgeometry(
         MEOS Functions:
             ever_eq_trgeometry_geo, ever_eq_trgeometry_trgeometry
         """
-        return not self.ever_equal(value)
+        return not self.e_equal(value)
 
     def never_not_equal(self, value: shpb.BaseGeometry | TRgeometry) -> bool:
         """
@@ -563,7 +563,7 @@ class TRgeometry(
         MEOS Functions:
             ever_ne_trgeometry_geo, ever_ne_trgeometry_trgeometry
         """
-        return not self.ever_not_equal(value)
+        return not self.e_not_equal(value)
 
     # ------------------------- Temporal Comparisons --------------------------
     # ------------------------- Ever Spatial Relationships --------------------

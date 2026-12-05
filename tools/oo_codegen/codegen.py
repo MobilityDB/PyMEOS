@@ -70,17 +70,17 @@ _FAMILY_RE = [(f, re.compile(p, re.I)) for f, p in FAMILY_PATTERNS]
 # line for line.
 MEMBER_SPEC: dict[str, tuple[str, str]] = {
     # --- comparison (boolean) ---
-    "always_eq": ("always_equal", "bool_gt0"),
-    "always_ne": ("always_not_equal", "bool_gt0"),
-    "ever_eq": ("ever_equal", "bool_gt0"),
-    "ever_ne": ("ever_not_equal", "bool_gt0"),
+    "always_eq": ("a_equal", "bool_gt0"),
+    "always_ne": ("a_not_equal", "bool_gt0"),
+    "ever_eq": ("e_equal", "bool_gt0"),
+    "ever_ne": ("e_not_equal", "bool_gt0"),
     # --- comparison (temporal) ---
-    "teq": ("temporal_equal", "temporal"),
-    "tne": ("temporal_not_equal", "temporal"),
-    "tlt": ("temporal_less", "temporal"),
-    "tle": ("temporal_less_or_equal", "temporal"),
-    "tgt": ("temporal_greater", "temporal"),
-    "tge": ("temporal_greater_or_equal", "temporal"),
+    "teq": ("t_equal", "temporal"),
+    "tne": ("t_not_equal", "temporal"),
+    "tlt": ("t_less_than", "temporal"),
+    "tle": ("t_less_equal", "temporal"),
+    "tgt": ("t_greater_than", "temporal"),
+    "tge": ("t_greater_equal", "temporal"),
     # --- spatial relationship: ever ---
     "econtains": ("is_ever_contains", "bool_eq1"),
     "ecovers": ("is_ever_covers", "bool_eq1"),
@@ -430,7 +430,7 @@ FAMILY_MODEL = {
 }
 
 # Result post-processing, derived verbatim from the hand-written oracle.
-_BOOL_GT0 = {"always_equal", "always_not_equal", "ever_equal", "ever_not_equal"}
+_BOOL_GT0 = {"a_equal", "a_not_equal", "e_equal", "e_not_equal"}
 _BOOL_EQ1 = {
     "is_ever_contains",
     "is_ever_covers",
@@ -452,12 +452,12 @@ _RAW = {"nearest_approach_distance"}
 _SUPER_FALLBACK = {
     "at",
     "minus",
-    "temporal_equal",
-    "temporal_not_equal",
-    "temporal_less",
-    "temporal_less_or_equal",
-    "temporal_greater",
-    "temporal_greater_or_equal",
+    "t_equal",
+    "t_not_equal",
+    "t_less_than",
+    "t_less_equal",
+    "t_greater_than",
+    "t_greater_equal",
 }
 # Members that take a trailing ``distance`` argument.
 _WITHIN_DISTANCE = {

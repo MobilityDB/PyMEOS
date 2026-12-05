@@ -32,8 +32,8 @@ class TNpointRegularMixin:
     """Generated regular families (comparison, spatial relationship,
     distance, restriction) for :class:`TNpoint`."""
 
-    def always_equal(self, other):
-        """Generated regular ``always_equal``.
+    def a_equal(self, other):
+        """Generated regular ``a_equal``.
 
         MEOS Functions:
             always_eq_npoint_tnpoint, always_eq_tnpoint_npoint, always_eq_tnpoint_tnpoint
@@ -48,8 +48,8 @@ class TNpointRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result > 0
 
-    def always_not_equal(self, other):
-        """Generated regular ``always_not_equal``.
+    def a_not_equal(self, other):
+        """Generated regular ``a_not_equal``.
 
         MEOS Functions:
             always_ne_npoint_tnpoint, always_ne_tnpoint_npoint, always_ne_tnpoint_tnpoint
@@ -102,8 +102,8 @@ class TNpointRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return Temporal._factory(result)
 
-    def ever_equal(self, other):
-        """Generated regular ``ever_equal``.
+    def e_equal(self, other):
+        """Generated regular ``e_equal``.
 
         MEOS Functions:
             ever_eq_npoint_tnpoint, ever_eq_tnpoint_npoint, ever_eq_tnpoint_tnpoint
@@ -118,8 +118,8 @@ class TNpointRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result > 0
 
-    def ever_not_equal(self, other):
-        """Generated regular ``ever_not_equal``.
+    def e_not_equal(self, other):
+        """Generated regular ``e_not_equal``.
 
         MEOS Functions:
             ever_ne_npoint_tnpoint, ever_ne_tnpoint_npoint, ever_ne_tnpoint_tnpoint
@@ -211,8 +211,8 @@ class TNpointRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return gserialized_to_shapely_geometry(result, precision)
 
-    def temporal_equal(self, other):
-        """Generated regular ``temporal_equal``.
+    def t_equal(self, other):
+        """Generated regular ``t_equal``.
 
         MEOS Functions:
             teq_tnpoint_npoint
@@ -220,11 +220,11 @@ class TNpointRegularMixin:
         if isinstance(other, Npoint):
             result = teq_tnpoint_npoint(self._inner, other._inner)
         else:
-            return super().temporal_equal(other)
+            return super().t_equal(other)
         return Temporal._factory(result)
 
-    def temporal_not_equal(self, other):
-        """Generated regular ``temporal_not_equal``.
+    def t_not_equal(self, other):
+        """Generated regular ``t_not_equal``.
 
         MEOS Functions:
             tne_tnpoint_npoint
@@ -232,5 +232,5 @@ class TNpointRegularMixin:
         if isinstance(other, Npoint):
             result = tne_tnpoint_npoint(self._inner, other._inner)
         else:
-            return super().temporal_not_equal(other)
+            return super().t_not_equal(other)
         return Temporal._factory(result)

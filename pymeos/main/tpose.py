@@ -419,7 +419,7 @@ class TPose(
         MEOS Functions:
             ever_eq_tpose_pose, ever_eq_tpose_tpose
         """
-        return not self.ever_equal(value)
+        return not self.e_equal(value)
 
     def never_not_equal(self, value: Pose | TPose) -> bool:
         """
@@ -435,7 +435,7 @@ class TPose(
         MEOS Functions:
             ever_ne_tpose_pose, ever_ne_tpose_tpose
         """
-        return not self.ever_not_equal(value)
+        return not self.e_not_equal(value)
 
     # ------------------------- Temporal Comparisons --------------------------
     # ------------------------- Restrictions ----------------------------------
