@@ -12,20 +12,20 @@ if TYPE_CHECKING:
     from ...boxes import STBox
 
 
-class Npoint:
+class NPoint:
     """
     Class for representing a network point, i.e. a point defined by a route
     identifier and a relative position along that route.
 
-    ``Npoint`` objects can be created with a single argument of type string as
+    ``NPoint`` objects can be created with a single argument of type string as
     in MobilityDB.
 
-        >>> Npoint('NPoint(1, 0.5)')
+        >>> NPoint('NPoint(1, 0.5)')
 
     Another possibility is to provide the route identifier and the relative
     position with the corresponding parameters.
 
-        >>> Npoint(route=1, position=0.5)
+        >>> NPoint(route=1, position=0.5)
 
     """
 
@@ -55,68 +55,68 @@ class Npoint:
     from_wkb = deprecated_alias("from_binary")
 
     @staticmethod
-    def from_binary(wkb: bytes) -> Npoint:
+    def from_binary(wkb: bytes) -> NPoint:
         """
-        Returns a `Npoint` from its WKB representation.
+        Returns a `NPoint` from its WKB representation.
 
         Args:
             wkb: WKB representation
 
         Returns:
-            A new :class:`Npoint` instance
+            A new :class:`NPoint` instance
 
         MEOS Functions:
             npoint_from_wkb
         """
         result = npoint_from_wkb(wkb)
-        return Npoint(_inner=result)
+        return NPoint(_inner=result)
 
     @staticmethod
-    def from_hexwkb(hexwkb: str) -> Npoint:
+    def from_hexwkb(hexwkb: str) -> NPoint:
         """
-        Returns a `Npoint` from its WKB representation in hex-encoded ASCII.
+        Returns a `NPoint` from its WKB representation in hex-encoded ASCII.
 
         Args:
             hexwkb: WKB representation in hex-encoded ASCII
 
         Returns:
-            A new :class:`Npoint` instance
+            A new :class:`NPoint` instance
 
         MEOS Functions:
             npoint_from_hexwkb
         """
         result = npoint_from_hexwkb(hexwkb)
-        return Npoint(_inner=result)
+        return NPoint(_inner=result)
 
     @staticmethod
-    def from_geometry(geom: shp.BaseGeometry) -> Npoint:
+    def from_geometry(geom: shp.BaseGeometry) -> NPoint:
         """
-        Returns a `Npoint` from a `shp.BaseGeometry`.
+        Returns a `NPoint` from a `shp.BaseGeometry`.
 
         Args:
             geom: A `shp.BaseGeometry` instance.
 
         Returns:
-            A new :class:`Npoint` instance.
+            A new :class:`NPoint` instance.
 
         MEOS Functions:
             geompoint_to_npoint
         """
         gs = geometry_to_gserialized(geom)
-        return Npoint(_inner=geompoint_to_npoint(gs))
+        return NPoint(_inner=geompoint_to_npoint(gs))
 
-    def __copy__(self) -> Npoint:
+    def __copy__(self) -> NPoint:
         """
         Returns a copy of ``self``.
 
         Returns:
-            A :class:`Npoint` instance.
+            A :class:`NPoint` instance.
 
         MEOS Functions:
             npoint_round
         """
         inner_copy = npoint_round(self._inner, 100)
-        return Npoint(_inner=inner_copy)
+        return NPoint(_inner=inner_copy)
 
     # ------------------------- Output ----------------------------------------
     def __str__(self, max_decimals: int = 15):
@@ -211,68 +211,68 @@ class Npoint:
         return npoint_as_text(self._inner, max_decimals)
 
     @staticmethod
-    def from_text(string: str) -> Npoint:
+    def from_text(string: str) -> NPoint:
         """
-        Returns a :class:`Npoint` from its text, the inverse of :meth:`as_text`.
+        Returns a :class:`NPoint` from its text, the inverse of :meth:`as_text`.
 
         Args:
             string: The text representation.
 
         Returns:
-            A new :class:`Npoint` instance.
+            A new :class:`NPoint` instance.
 
         MEOS Functions:
             npoint_in
         """
-        return Npoint(_inner=npoint_in(string))
+        return NPoint(_inner=npoint_in(string))
 
     @staticmethod
-    def from_ewkt(ewkt: str) -> Npoint:
+    def from_ewkt(ewkt: str) -> NPoint:
         """
-        Returns a :class:`Npoint` from its EWKT, the inverse of :meth:`as_ewkt`.
+        Returns a :class:`NPoint` from its EWKT, the inverse of :meth:`as_ewkt`.
 
         Args:
             ewkt: The EWKT representation.
 
         Returns:
-            A new :class:`Npoint` instance.
+            A new :class:`NPoint` instance.
 
         MEOS Functions:
             npoint_in
         """
-        return Npoint(_inner=npoint_in(ewkt))
+        return NPoint(_inner=npoint_in(ewkt))
 
     @staticmethod
-    def from_ewkb(ewkb: bytes) -> Npoint:
+    def from_ewkb(ewkb: bytes) -> NPoint:
         """
-        Returns a :class:`Npoint` from its EWKB, the inverse of :meth:`as_ewkb`.
+        Returns a :class:`NPoint` from its EWKB, the inverse of :meth:`as_ewkb`.
 
         Args:
             ewkb: The EWKB representation.
 
         Returns:
-            A new :class:`Npoint` instance.
+            A new :class:`NPoint` instance.
 
         MEOS Functions:
             npoint_from_wkb
         """
-        return Npoint(_inner=npoint_from_wkb(ewkb))
+        return NPoint(_inner=npoint_from_wkb(ewkb))
 
     @staticmethod
-    def from_hexewkb(hexewkb: str) -> Npoint:
+    def from_hexewkb(hexewkb: str) -> NPoint:
         """
-        Returns a :class:`Npoint` from its hex-encoded EWKB, the inverse of :meth:`as_hexewkb`.
+        Returns a :class:`NPoint` from its hex-encoded EWKB, the inverse of :meth:`as_hexewkb`.
 
         Args:
             hexewkb: The HEXEWKB representation.
 
         Returns:
-            A new :class:`Npoint` instance.
+            A new :class:`NPoint` instance.
 
         MEOS Functions:
             npoint_from_hexwkb
         """
-        return Npoint(_inner=npoint_from_hexwkb(hexewkb))
+        return NPoint(_inner=npoint_from_hexwkb(hexewkb))
 
     def as_ewkb(self, endian: str = "") -> bytes:
         """
@@ -374,21 +374,21 @@ class Npoint:
         return npoint_srid(self._inner)
 
     # ------------------------- Transformations -------------------------------
-    def round(self, max_decimals: int = 0) -> Npoint:
+    def round(self, max_decimals: int = 0) -> NPoint:
         """
-        Returns a new :class:`Npoint` with the relative position of ``self``
+        Returns a new :class:`NPoint` with the relative position of ``self``
         rounded to ``max_decimals`` decimal places.
 
         Args:
             max_decimals: The number of decimal places.
 
         Returns:
-            A new :class:`Npoint` instance.
+            A new :class:`NPoint` instance.
 
         MEOS Functions:
             npoint_round
         """
-        return Npoint(_inner=npoint_round(self._inner, max_decimals))
+        return NPoint(_inner=npoint_round(self._inner, max_decimals))
 
     # ------------------------- Comparisons -----------------------------------
     def __eq__(self, other):

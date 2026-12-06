@@ -14,7 +14,7 @@ from .collections import (
     IntSet,
     IntSpan,
     IntSpanSet,
-    NpointSet,
+    NPointSet,
     PoseSet,
     QuadbinSet,
     S2CellSet,
@@ -45,9 +45,9 @@ from .main import (
     TIntInst,
     TIntSeq,
     TIntSeqSet,
-    TNpointInst,
-    TNpointSeq,
-    TNpointSeqSet,
+    TNPointInst,
+    TNPointSeq,
+    TNPointSeqSet,
     TPoseInst,
     TPoseSeq,
     TPoseSeqSet,
@@ -189,7 +189,7 @@ class _CollectionFactory:
 # does not yet wrap these (valid, compiled) tags in its `MeosType` enum
 # still imports cleanly and activates them automatically.
 for _tag, _inst, _seq, _seqset in (
-    ("T_TNPOINT", TNpointInst, TNpointSeq, TNpointSeqSet),
+    ("T_TNPOINT", TNPointInst, TNPointSeq, TNPointSeqSet),
     ("T_TCBUFFER", TCBufferInst, TCBufferSeq, TCBufferSeqSet),
     ("T_TPOSE", TPoseInst, TPoseSeq, TPoseSeqSet),
     ("T_TRGEOMETRY", TRgeometryInst, TRgeometrySeq, TRgeometrySeqSet),
@@ -204,7 +204,7 @@ for _tag, _inst, _seq, _seqset in (
         _TemporalFactory._mapper[(_k, MeosTemporalSubtype.SEQUENCE_SET)] = _seqset
 
 for _tag, _cls in (
-    ("T_NPOINTSET", NpointSet),
+    ("T_NPOINTSET", NPointSet),
     ("T_CBUFFERSET", CBufferSet),
     ("T_POSESET", PoseSet),
     ("T_H3INDEXSET", H3IndexSet),

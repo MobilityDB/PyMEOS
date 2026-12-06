@@ -4,14 +4,14 @@ from datetime import datetime, timezone
 import pytest
 
 from pymeos import (
-    Npoint,
-    NpointSet,
-    Nsegment,
+    NPoint,
+    NPointSet,
+    NSegment,
     TFloat,
-    TNpoint,
-    TNpointInst,
-    TNpointSeq,
-    TNpointSeqSet,
+    TNPoint,
+    TNPointInst,
+    TNPointSeq,
+    TNPointSeqSet,
     TsTzSet,
     TsTzSpan,
     TsTzSpanSet,
@@ -24,10 +24,10 @@ class TestTNpoint(TestPyMEOS):
 
 
 class TestTNpointConstructors(TestTNpoint):
-    tpi = TNpointInst("NPoint(1, 0.5)@2019-09-01")
-    tpds = TNpointSeq("{NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02}")
-    tps = TNpointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
-    tpss = TNpointSeqSet(
+    tpi = TNPointInst("NPoint(1, 0.5)@2019-09-01")
+    tpds = TNPointSeq("{NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02}")
+    tps = TNPointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
+    tpss = TNPointSeqSet(
         "{[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02],"
         "[NPoint(1, 0.5)@2019-09-03, NPoint(1, 0.5)@2019-09-05]}"
     )
@@ -35,10 +35,10 @@ class TestTNpointConstructors(TestTNpoint):
     @pytest.mark.parametrize(
         "source, type, interpolation",
         [
-            (tpi, TNpointInst, "None"),
-            (tpds, TNpointSeq, "Discrete"),
-            (tps, TNpointSeq, "Linear"),
-            (tpss, TNpointSeqSet, "Linear"),
+            (tpi, TNPointInst, "None"),
+            (tpds, TNPointSeq, "Discrete"),
+            (tps, TNPointSeq, "Linear"),
+            (tpss, TNPointSeqSet, "Linear"),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -66,14 +66,14 @@ class TestTNpointConstructors(TestTNpoint):
         assert temporal is not other
 
     def test_instant_value_timestamp_constructor(self):
-        tpi = TNpointInst(value=Npoint(route=1, position=0.5), timestamp="2019-09-01")
-        assert isinstance(tpi, TNpointInst)
+        tpi = TNPointInst(value=NPoint(route=1, position=0.5), timestamp="2019-09-01")
+        assert isinstance(tpi, TNPointInst)
         assert tpi.route() == 1
 
 
 class TestTNpointOutputs(TestTNpoint):
-    tpi = TNpointInst("NPoint(1, 0.5)@2019-09-01")
-    tps = TNpointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
+    tpi = TNPointInst("NPoint(1, 0.5)@2019-09-01")
+    tps = TNPointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
 
     @pytest.mark.parametrize(
         "temporal",
@@ -95,8 +95,8 @@ class TestTNpointOutputs(TestTNpoint):
     @pytest.mark.parametrize(
         "temporal, expected",
         [
-            (tpi, "TNpointInst(NPoint(1,0.5)@2019-09-01 00:00:00+00)"),
-            (tps, "TNpointSeq([NPoint(1,0.5)@2019-09-01 00:00:00+00, NPoint(1,0.7)@2019-09-02 00:00:00+00])"),
+            (tpi, "TNPointInst(NPoint(1,0.5)@2019-09-01 00:00:00+00)"),
+            (tps, "TNPointSeq([NPoint(1,0.5)@2019-09-01 00:00:00+00, NPoint(1,0.7)@2019-09-02 00:00:00+00])"),
         ],
         ids=["Instant", "Sequence"],
     )
@@ -105,8 +105,8 @@ class TestTNpointOutputs(TestTNpoint):
 
 
 class TestTNpointAccessors(TestTNpoint):
-    tpi = TNpointInst("NPoint(1, 0.5)@2019-09-01")
-    tps = TNpointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
+    tpi = TNPointInst("NPoint(1, 0.5)@2019-09-01")
+    tps = TNPointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
 
     def test_route(self):
         assert self.tpi.route() == 1
@@ -136,22 +136,22 @@ class TestTNpointAccessors(TestTNpoint):
 
 
 class TestTNpointComparisons(TestTNpoint):
-    tps = TNpointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
-    other = TNpointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
+    tps = TNPointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
+    other = TNPointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
 
     def test_eq(self):
         assert self.tps == self.other
 
     def test_ever_equal(self):
-        assert self.tps.e_equal(Npoint(route=1, position=0.5))
+        assert self.tps.e_equal(NPoint(route=1, position=0.5))
 
     def test_never_not_equal(self):
-        assert isinstance(self.tps.never_not_equal(Npoint(route=1, position=0.5)), bool)
+        assert isinstance(self.tps.never_not_equal(NPoint(route=1, position=0.5)), bool)
 
     def test_temporal_equal(self):
         from pymeos import TBool
 
-        assert isinstance(self.tps.t_equal(Npoint(route=1, position=0.5)), TBool)
+        assert isinstance(self.tps.t_equal(NPoint(route=1, position=0.5)), TBool)
 
     def test_distance(self):
         assert isinstance(self.tps.distance(self.other), TFloat)
@@ -160,26 +160,26 @@ class TestTNpointComparisons(TestTNpoint):
         assert isinstance(self.tps.nearest_approach_distance(self.other), float)
 
     def test_nearest_approach_instant(self):
-        assert isinstance(self.tps.nearest_approach_instant(self.other), TNpointInst)
+        assert isinstance(self.tps.nearest_approach_instant(self.other), TNPointInst)
 
 
 class TestTNpointRestrictions(TestTNpoint):
-    tps = TNpointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
+    tps = TNPointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
 
     def test_at_timestamp(self):
         result = self.tps.at(datetime(2019, 9, 1, tzinfo=timezone.utc))
-        assert isinstance(result, TNpoint)
+        assert isinstance(result, TNPoint)
 
     def test_minus_timestamp(self):
         result = self.tps.minus(datetime(2019, 9, 1, tzinfo=timezone.utc))
-        assert isinstance(result, TNpoint)
+        assert isinstance(result, TNPoint)
 
 
 class TestNpoint(TestTNpoint):
-    np = Npoint("NPoint(1, 0.5)")
+    np = NPoint("NPoint(1, 0.5)")
 
     def test_string_constructor(self):
-        assert isinstance(self.np, Npoint)
+        assert isinstance(self.np, NPoint)
 
     def test_str(self):
         assert str(self.np) == "NPoint(1,0.5)"
@@ -189,14 +189,14 @@ class TestNpoint(TestTNpoint):
         assert self.np.position() == 0.5
 
     def test_make_constructor(self):
-        assert Npoint(route=1, position=0.5) == self.np
+        assert NPoint(route=1, position=0.5) == self.np
 
     def test_from_as_wkb(self):
-        assert self.np == Npoint.from_binary(self.np.as_binary())
-        assert self.np == Npoint.from_hexwkb(self.np.as_hexwkb())
+        assert self.np == NPoint.from_binary(self.np.as_binary())
+        assert self.np == NPoint.from_hexwkb(self.np.as_hexwkb())
 
     def test_str_round_trip(self):
-        assert self.np == Npoint(str(self.np))
+        assert self.np == NPoint(str(self.np))
 
     def test_hash(self):
         assert isinstance(hash(self.np), int)
@@ -208,28 +208,28 @@ class TestNpoint(TestTNpoint):
 
 
 class TestNpointSet(TestTNpoint):
-    nps = NpointSet('{"NPoint(1, 0.5)", "NPoint(2, 0.3)"}')
+    nps = NPointSet('{"NPoint(1, 0.5)", "NPoint(2, 0.3)"}')
 
     def test_string_constructor(self):
-        assert isinstance(self.nps, NpointSet)
+        assert isinstance(self.nps, NPointSet)
 
     def test_elements_constructor(self):
-        other = NpointSet(elements=[Npoint(route=1, position=0.5), Npoint(route=2, position=0.3)])
+        other = NPointSet(elements=[NPoint(route=1, position=0.5), NPoint(route=2, position=0.3)])
         assert other == self.nps
 
     def test_start_end_element(self):
-        assert isinstance(self.nps.start_element(), Npoint)
-        assert isinstance(self.nps.end_element(), Npoint)
+        assert isinstance(self.nps.start_element(), NPoint)
+        assert isinstance(self.nps.end_element(), NPoint)
 
     def test_element_n(self):
-        assert isinstance(self.nps.element_n(0), Npoint)
+        assert isinstance(self.nps.element_n(0), NPoint)
 
     def test_elements(self):
         elems = self.nps.elements()
-        assert all(isinstance(e, Npoint) for e in elems)
+        assert all(isinstance(e, NPoint) for e in elems)
 
     def test_str_round_trip(self):
-        assert self.nps == NpointSet(str(self.nps))
+        assert self.nps == NPointSet(str(self.nps))
 
     def test_str(self):
         assert str(self.nps) == '{"NPoint(1,0.5)", "NPoint(2,0.3)"}'
@@ -243,19 +243,19 @@ class TestNpointSet(TestTNpoint):
 
 
 class TestTNpointPositions(TestTNpoint):
-    tps = TNpointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
+    tps = TNPointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
 
     def test_positions(self):
         pos = self.tps.positions()
-        assert all(isinstance(p, Nsegment) for p in pos)
+        assert all(isinstance(p, NSegment) for p in pos)
 
 
 class TestNsegment(TestPyMEOS):
-    ns = Nsegment("NSegment(1, 0.2, 0.6)")
+    ns = NSegment("NSegment(1, 0.2, 0.6)")
 
     def test_constructors(self):
-        assert isinstance(self.ns, Nsegment)
-        assert isinstance(Nsegment(rid=1, pos1=0.2, pos2=0.6), Nsegment)
+        assert isinstance(self.ns, NSegment)
+        assert isinstance(NSegment(rid=1, pos1=0.2, pos2=0.6), NSegment)
 
     def test_accessors(self):
         assert isinstance(self.ns.route(), int)
@@ -268,30 +268,30 @@ class TestNsegment(TestPyMEOS):
         assert self.ns == other
 
     def test_round(self):
-        assert isinstance(self.ns.round(2), Nsegment)
+        assert isinstance(self.ns.round(2), NSegment)
 
 
 class TestTNpointValueFunctions(TestTNpoint):
-    value = Npoint("NPoint(1, 0.5)")
-    other = Npoint("NPoint(1, 0.7)")
-    ti = TNpointInst("NPoint(1, 0.5)@2019-09-01")
-    ts = TNpointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
-    tss = TNpointSeqSet(
+    value = NPoint("NPoint(1, 0.5)")
+    other = NPoint("NPoint(1, 0.7)")
+    ti = TNPointInst("NPoint(1, 0.5)@2019-09-01")
+    ts = TNPointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02]")
+    tss = TNPointSeqSet(
         "{[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.7)@2019-09-02], [NPoint(1, 0.5)@2019-09-03, NPoint(1, 0.5)@2019-09-05]}"
     )
 
     @pytest.mark.parametrize(
         "base, expected",
         [
-            (datetime(2019, 9, 1, tzinfo=timezone.utc), TNpointInst("NPoint(1, 0.5)@2019-09-01")),
-            (TsTzSet("{2019-09-01, 2019-09-02}"), TNpointSeq("{NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.5)@2019-09-02}")),
+            (datetime(2019, 9, 1, tzinfo=timezone.utc), TNPointInst("NPoint(1, 0.5)@2019-09-01")),
+            (TsTzSet("{2019-09-01, 2019-09-02}"), TNPointSeq("{NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.5)@2019-09-02}")),
             (
                 TsTzSpan("[2019-09-01, 2019-09-02]"),
-                TNpointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.5)@2019-09-02]"),
+                TNPointSeq("[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.5)@2019-09-02]"),
             ),
             (
                 TsTzSpanSet("{[2019-09-01, 2019-09-02], [2019-09-03, 2019-09-05]}"),
-                TNpointSeqSet(
+                TNPointSeqSet(
                     "{[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.5)@2019-09-02], [NPoint(1, 0.5)@2019-09-03, NPoint(1, 0.5)@2019-09-05]}"
                 ),
             ),
@@ -299,10 +299,10 @@ class TestTNpointValueFunctions(TestTNpoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_time_constructor(self, base, expected):
-        assert TNpoint.from_base_time(self.value, base, "Linear") == expected
+        assert TNPoint.from_base_time(self.value, base, "Linear") == expected
 
     def test_from_base_temporal_constructor(self):
-        assert TNpoint.from_base_temporal(self.value, self.tss) == TNpointSeqSet(
+        assert TNPoint.from_base_temporal(self.value, self.tss) == TNPointSeqSet(
             "{[NPoint(1, 0.5)@2019-09-01, NPoint(1, 0.5)@2019-09-02], [NPoint(1, 0.5)@2019-09-03, NPoint(1, 0.5)@2019-09-05]}"
         )
 

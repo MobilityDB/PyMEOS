@@ -12,20 +12,20 @@ if TYPE_CHECKING:
     from ...boxes import STBox
 
 
-class Nsegment:
+class NSegment:
     """
     Class for representing a network segment, that is, a route identifier
     together with a start and end position along that route.
 
-    ``Nsegment`` objects can be created with a single string argument as in
+    ``NSegment`` objects can be created with a single string argument as in
     MobilityDB.
 
-        >>> Nsegment('NSegment(1, 0.2, 0.6)')
+        >>> NSegment('NSegment(1, 0.2, 0.6)')
 
     Another possibility is to provide the ``rid``, ``pos1`` and ``pos2``
     arguments.
 
-        >>> Nsegment(rid=1, pos1=0.2, pos2=0.6)
+        >>> NSegment(rid=1, pos1=0.2, pos2=0.6)
     """
 
     __slots__ = ["_inner"]
@@ -52,14 +52,14 @@ class Nsegment:
         else:
             self._inner = nsegment_make(rid, float(pos1), float(pos2))
 
-    def __copy__(self) -> Nsegment:
+    def __copy__(self) -> NSegment:
         """
         Returns a copy of ``self``.
 
         MEOS Functions:
             nsegment_round
         """
-        return Nsegment(_inner=nsegment_round(self._inner, 100))
+        return NSegment(_inner=nsegment_round(self._inner, 100))
 
     # ------------------------- Output ----------------------------------------
     def __str__(self) -> str:
@@ -118,102 +118,102 @@ class Nsegment:
         return nsegment_srid(self._inner)
 
     @staticmethod
-    def from_text(string: str) -> Nsegment:
+    def from_text(string: str) -> NSegment:
         """
-        Returns a :class:`Nsegment` from its text, the inverse of :meth:`as_text`.
+        Returns a :class:`NSegment` from its text, the inverse of :meth:`as_text`.
 
         Args:
             string: The text representation.
 
         Returns:
-            A new :class:`Nsegment` instance.
+            A new :class:`NSegment` instance.
 
         MEOS Functions:
             nsegment_in
         """
-        return Nsegment(_inner=nsegment_in(string))
+        return NSegment(_inner=nsegment_in(string))
 
     @staticmethod
-    def from_ewkt(ewkt: str) -> Nsegment:
+    def from_ewkt(ewkt: str) -> NSegment:
         """
-        Returns a :class:`Nsegment` from its EWKT, the inverse of :meth:`as_ewkt`.
+        Returns a :class:`NSegment` from its EWKT, the inverse of :meth:`as_ewkt`.
 
         Args:
             ewkt: The EWKT representation.
 
         Returns:
-            A new :class:`Nsegment` instance.
+            A new :class:`NSegment` instance.
 
         MEOS Functions:
             nsegment_in
         """
-        return Nsegment(_inner=nsegment_in(ewkt))
+        return NSegment(_inner=nsegment_in(ewkt))
 
     from_wkb = deprecated_alias("from_binary")
 
     @staticmethod
-    def from_binary(wkb: bytes) -> Nsegment:
+    def from_binary(wkb: bytes) -> NSegment:
         """
-        Returns a :class:`Nsegment` from its WKB, the inverse of :meth:`as_binary`.
+        Returns a :class:`NSegment` from its WKB, the inverse of :meth:`as_binary`.
 
         Args:
             wkb: The WKB representation.
 
         Returns:
-            A new :class:`Nsegment` instance.
+            A new :class:`NSegment` instance.
 
         MEOS Functions:
             nsegment_from_wkb
         """
-        return Nsegment(_inner=nsegment_from_wkb(wkb))
+        return NSegment(_inner=nsegment_from_wkb(wkb))
 
     @staticmethod
-    def from_hexwkb(hexwkb: str) -> Nsegment:
+    def from_hexwkb(hexwkb: str) -> NSegment:
         """
-        Returns a :class:`Nsegment` from its hex-encoded WKB, the inverse of :meth:`as_hexwkb`.
+        Returns a :class:`NSegment` from its hex-encoded WKB, the inverse of :meth:`as_hexwkb`.
 
         Args:
             hexwkb: The HEXWKB representation.
 
         Returns:
-            A new :class:`Nsegment` instance.
+            A new :class:`NSegment` instance.
 
         MEOS Functions:
             nsegment_from_hexwkb
         """
-        return Nsegment(_inner=nsegment_from_hexwkb(hexwkb))
+        return NSegment(_inner=nsegment_from_hexwkb(hexwkb))
 
     @staticmethod
-    def from_ewkb(ewkb: bytes) -> Nsegment:
+    def from_ewkb(ewkb: bytes) -> NSegment:
         """
-        Returns a :class:`Nsegment` from its EWKB, the inverse of :meth:`as_ewkb`.
+        Returns a :class:`NSegment` from its EWKB, the inverse of :meth:`as_ewkb`.
 
         Args:
             ewkb: The EWKB representation.
 
         Returns:
-            A new :class:`Nsegment` instance.
+            A new :class:`NSegment` instance.
 
         MEOS Functions:
             nsegment_from_wkb
         """
-        return Nsegment(_inner=nsegment_from_wkb(ewkb))
+        return NSegment(_inner=nsegment_from_wkb(ewkb))
 
     @staticmethod
-    def from_hexewkb(hexewkb: str) -> Nsegment:
+    def from_hexewkb(hexewkb: str) -> NSegment:
         """
-        Returns a :class:`Nsegment` from its hex-encoded EWKB, the inverse of :meth:`as_hexewkb`.
+        Returns a :class:`NSegment` from its hex-encoded EWKB, the inverse of :meth:`as_hexewkb`.
 
         Args:
             hexewkb: The HEXEWKB representation.
 
         Returns:
-            A new :class:`Nsegment` instance.
+            A new :class:`NSegment` instance.
 
         MEOS Functions:
             nsegment_from_hexwkb
         """
-        return Nsegment(_inner=nsegment_from_hexwkb(hexewkb))
+        return NSegment(_inner=nsegment_from_hexwkb(hexewkb))
 
     def as_ewkt(self, max_decimals: int = 15) -> str:
         """
@@ -319,18 +319,18 @@ class Nsegment:
         return STBox(_inner=nsegment_to_stbox(self._inner))
 
     # ------------------------- Transformations -------------------------------
-    def round(self, max_decimals: int = 0) -> Nsegment:
+    def round(self, max_decimals: int = 0) -> NSegment:
         """
         Returns ``self`` with the positions rounded to a number of decimals.
 
         MEOS Functions:
             nsegment_round
         """
-        return Nsegment(_inner=nsegment_round(self._inner, max_decimals))
+        return NSegment(_inner=nsegment_round(self._inner, max_decimals))
 
     # ------------------------- Comparisons -----------------------------------
     def __eq__(self, other) -> bool:
-        if isinstance(other, Nsegment):
+        if isinstance(other, NSegment):
             return str(self) == str(other)
         return NotImplemented
 

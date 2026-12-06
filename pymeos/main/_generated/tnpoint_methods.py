@@ -8,11 +8,11 @@
 #        --mixin-out pymeos/main/_generated/tnpoint_methods.py
 # ============================================================================
 #
-# Wired into pymeos.main.TNpoint via TNpointRegularMixin.  Every method
+# Wired into pymeos.main.TNPoint via TNPointRegularMixin.  Every method
 # dispatches by argument type to the EXACT pymeos_cffi backing the
 # hand-written method used -- same native call, same transforms, same
 # result, never reimplemented: identical by construction.
-"""Generated regular OO methods for the TNpoint family."""
+"""Generated regular OO methods for the TNPoint family."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING
 import shapely.geometry.base as shpb
 from pymeos_cffi import *
 
-from ...collections.npoint import Npoint, NpointSet
+from ...collections.npoint import NPoint, NPointSet
 from ...geometry import gserialized_to_shapely_geometry
 from ...temporal import Temporal
 
@@ -29,9 +29,9 @@ if TYPE_CHECKING:
     pass
 
 
-class TNpointRegularMixin:
+class TNPointRegularMixin:
     """Generated regular families (comparison, spatial relationship,
-    distance, restriction) for :class:`TNpoint`."""
+    distance, restriction) for :class:`TNPoint`."""
 
     def a_equal(self, other):
         """Generated regular ``a_equal``.
@@ -39,11 +39,11 @@ class TNpointRegularMixin:
         MEOS Functions:
             always_eq_npoint_tnpoint, always_eq_tnpoint_npoint, always_eq_tnpoint_tnpoint
         """
-        from ..tnpoint import TNpoint
+        from ..tnpoint import TNPoint
 
-        if isinstance(other, Npoint):
+        if isinstance(other, NPoint):
             result = always_eq_tnpoint_npoint(self._inner, other._inner)
-        elif isinstance(other, TNpoint):
+        elif isinstance(other, TNPoint):
             result = always_eq_tnpoint_tnpoint(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -55,11 +55,11 @@ class TNpointRegularMixin:
         MEOS Functions:
             always_ne_npoint_tnpoint, always_ne_tnpoint_npoint, always_ne_tnpoint_tnpoint
         """
-        from ..tnpoint import TNpoint
+        from ..tnpoint import TNPoint
 
-        if isinstance(other, Npoint):
+        if isinstance(other, NPoint):
             result = always_ne_tnpoint_npoint(self._inner, other._inner)
-        elif isinstance(other, TNpoint):
+        elif isinstance(other, TNPoint):
             result = always_ne_tnpoint_tnpoint(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -75,9 +75,9 @@ class TNpointRegularMixin:
 
         if isinstance(other, shpb.BaseGeometry):
             result = tnpoint_at_geom(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Npoint):
+        elif isinstance(other, NPoint):
             result = tnpoint_at_npoint(self._inner, other._inner)
-        elif isinstance(other, NpointSet):
+        elif isinstance(other, NPointSet):
             result = tnpoint_at_npointset(self._inner, other._inner)
         elif isinstance(other, STBox):
             result = tnpoint_at_stbox(self._inner, other._inner, True)
@@ -91,13 +91,13 @@ class TNpointRegularMixin:
         MEOS Functions:
             tdistance_tnpoint_geo, tdistance_tnpoint_npoint, tdistance_tnpoint_tnpoint
         """
-        from ..tnpoint import TNpoint
+        from ..tnpoint import TNPoint
 
         if isinstance(other, shpb.BaseGeometry):
             result = tdistance_tnpoint_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Npoint):
+        elif isinstance(other, NPoint):
             result = tdistance_tnpoint_npoint(self._inner, other._inner)
-        elif isinstance(other, TNpoint):
+        elif isinstance(other, TNPoint):
             result = tdistance_tnpoint_tnpoint(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -109,11 +109,11 @@ class TNpointRegularMixin:
         MEOS Functions:
             ever_eq_npoint_tnpoint, ever_eq_tnpoint_npoint, ever_eq_tnpoint_tnpoint
         """
-        from ..tnpoint import TNpoint
+        from ..tnpoint import TNPoint
 
-        if isinstance(other, Npoint):
+        if isinstance(other, NPoint):
             result = ever_eq_tnpoint_npoint(self._inner, other._inner)
-        elif isinstance(other, TNpoint):
+        elif isinstance(other, TNPoint):
             result = ever_eq_tnpoint_tnpoint(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -125,11 +125,11 @@ class TNpointRegularMixin:
         MEOS Functions:
             ever_ne_npoint_tnpoint, ever_ne_tnpoint_npoint, ever_ne_tnpoint_tnpoint
         """
-        from ..tnpoint import TNpoint
+        from ..tnpoint import TNPoint
 
-        if isinstance(other, Npoint):
+        if isinstance(other, NPoint):
             result = ever_ne_tnpoint_npoint(self._inner, other._inner)
-        elif isinstance(other, TNpoint):
+        elif isinstance(other, TNPoint):
             result = ever_ne_tnpoint_tnpoint(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -145,9 +145,9 @@ class TNpointRegularMixin:
 
         if isinstance(other, shpb.BaseGeometry):
             result = tnpoint_minus_geom(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Npoint):
+        elif isinstance(other, NPoint):
             result = tnpoint_minus_npoint(self._inner, other._inner)
-        elif isinstance(other, NpointSet):
+        elif isinstance(other, NPointSet):
             result = tnpoint_minus_npointset(self._inner, other._inner)
         elif isinstance(other, STBox):
             result = tnpoint_minus_stbox(self._inner, other._inner, True)
@@ -162,13 +162,13 @@ class TNpointRegularMixin:
             nad_tnpoint_geo, nad_tnpoint_npoint, nad_tnpoint_stbox, nad_tnpoint_tnpoint
         """
         from ...boxes import STBox
-        from ..tnpoint import TNpoint
+        from ..tnpoint import TNPoint
 
         if isinstance(other, shpb.BaseGeometry):
             result = nad_tnpoint_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Npoint):
+        elif isinstance(other, NPoint):
             result = nad_tnpoint_npoint(self._inner, other._inner)
-        elif isinstance(other, TNpoint):
+        elif isinstance(other, TNPoint):
             result = nad_tnpoint_tnpoint(self._inner, other._inner)
         elif isinstance(other, STBox):
             result = nad_tnpoint_stbox(self._inner, other._inner)
@@ -182,13 +182,13 @@ class TNpointRegularMixin:
         MEOS Functions:
             nai_tnpoint_geo, nai_tnpoint_npoint, nai_tnpoint_tnpoint
         """
-        from ..tnpoint import TNpoint
+        from ..tnpoint import TNPoint
 
         if isinstance(other, shpb.BaseGeometry):
             result = nai_tnpoint_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Npoint):
+        elif isinstance(other, NPoint):
             result = nai_tnpoint_npoint(self._inner, other._inner)
-        elif isinstance(other, TNpoint):
+        elif isinstance(other, TNPoint):
             result = nai_tnpoint_tnpoint(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -200,13 +200,13 @@ class TNpointRegularMixin:
         MEOS Functions:
             shortestline_tnpoint_geo, shortestline_tnpoint_npoint, shortestline_tnpoint_tnpoint
         """
-        from ..tnpoint import TNpoint
+        from ..tnpoint import TNPoint
 
         if isinstance(other, shpb.BaseGeometry):
             result = shortestline_tnpoint_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Npoint):
+        elif isinstance(other, NPoint):
             result = shortestline_tnpoint_npoint(self._inner, other._inner)
-        elif isinstance(other, TNpoint):
+        elif isinstance(other, TNPoint):
             result = shortestline_tnpoint_tnpoint(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -218,7 +218,7 @@ class TNpointRegularMixin:
         MEOS Functions:
             teq_tnpoint_npoint
         """
-        if isinstance(other, Npoint):
+        if isinstance(other, NPoint):
             result = teq_tnpoint_npoint(self._inner, other._inner)
         else:
             return super().t_equal(other)
@@ -230,7 +230,7 @@ class TNpointRegularMixin:
         MEOS Functions:
             tne_tnpoint_npoint
         """
-        if isinstance(other, Npoint):
+        if isinstance(other, NPoint):
             result = tne_tnpoint_npoint(self._inner, other._inner)
         else:
             return super().t_not_equal(other)
