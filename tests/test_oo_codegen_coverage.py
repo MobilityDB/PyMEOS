@@ -117,5 +117,35 @@ class GeneratedClasses(unittest.TestCase):
                 )
 
 
+class GeneratedIntervals(unittest.TestCase):
+    """An interval crosses a generated class as a timedelta, as it crosses the hand classes:
+    the TBox and TsTzSpan classgen.py writes answer as the core's on the same values."""
+
+    def test_interval_arguments_and_answers(self):
+        from datetime import timedelta
+
+        import classgen as clg
+        import pymeos_cffi
+
+        import pymeos
+
+        gen = clg.Generator(clg.Model(_idl(), pymeos_cffi, pymeos), "JSON")
+        gen.classes = ["TBox", "TsTzSpan"]
+        # Run inside a package of PyMEOS, where the module's relative imports resolve.
+        module = {"__name__": "pymeos.json._intervals", "__package__": "pymeos.json"}
+        exec(compile(gen.emit(), "classgen", "exec"), module)
+        span = pymeos.TsTzSpan("[2020-01-01, 2020-01-03]")
+        made = module["TsTzSpan"](_inner=span._inner)
+        self.assertEqual(made.duration(), span.duration())
+        self.assertEqual(made.duration(), timedelta(days=2))
+        self.assertEqual(made.shift(timedelta(days=1)), span.shift(timedelta(days=1)))
+        box = pymeos.TBox("TBOXFLOAT XT([1, 2],[2020-01-01, 2020-01-02])")
+        made = module["TBox"](_inner=box._inner)
+        expanded = pymeos.TBox(_inner=made.expand_time(timedelta(hours=1))._inner)
+        self.assertEqual(expanded, box.expand(timedelta(hours=1)))
+        shifted = pymeos.TBox(_inner=made.shift_time(timedelta(days=1))._inner)
+        self.assertEqual(shifted, box.shift_time(timedelta(days=1)))
+
+
 if __name__ == "__main__":
     unittest.main()
