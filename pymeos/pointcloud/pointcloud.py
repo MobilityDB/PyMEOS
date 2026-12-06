@@ -8,9 +8,10 @@ from pymeos_cffi import *
 from pymeos_cffi.functions import _ffi
 
 from .._deprecated import deprecated_alias
+from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
-__all__ = ["PCPatch", "PCPoint", "Pcschema"]
+__all__ = ["PCPatch", "PCPoint", "Pcschema", "PCPatchSet", "PCPointSet"]
 
 
 def _wrap(cls, inner):
@@ -631,3 +632,153 @@ class Pcschema:
         """MEOS function: meos_pc_schema_xml"""
         _r = meos_pc_schema_xml(pcid)
         return _r
+
+
+class PCPatchSet(SpatialSet):
+    """A MEOS PCPatchSet."""
+
+    __slots__ = ()
+
+    def __init__(self, string: str | None = None, *, _inner=None):
+        """The value a text writes, or the value around a MEOS one."""
+        if (string is None) == (_inner is None):
+            raise ValueError("Either string or _inner must be given")
+        self._inner = _inner if _inner is not None else pcpatchset_in(string)
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return PCPatchSet(string=value) if value else None
+
+    def contains(self, pa: PCPatch) -> typing.Any:
+        """MEOS function: contains_set_pcpatch"""
+        _r = contains_set_pcpatch(self._inner, pa._inner)
+        return _r
+
+    def end_value(self) -> PCPatch | None:
+        """MEOS function: pcpatchset_end_value"""
+        _r = pcpatchset_end_value(self._inner)
+        return _wrap(PCPatch, _r)
+
+    @staticmethod
+    def from_ewkt(string: str) -> typing.Any:
+        """MEOS function: pcpatchset_in"""
+        _r = pcpatchset_in(string)
+        return _collection(_r)
+
+    @staticmethod
+    def from_text(string: str) -> typing.Any:
+        """MEOS function: pcpatchset_in"""
+        _r = pcpatchset_in(string)
+        return _collection(_r)
+
+    def intersection(self, pa: PCPatch) -> typing.Any:
+        """MEOS function: intersection_set_pcpatch"""
+        _r = intersection_set_pcpatch(self._inner, pa._inner)
+        return _collection(_r)
+
+    @staticmethod
+    def make(values: list[PCPatch]) -> typing.Any:
+        """MEOS function: pcpatchset_make"""
+        _r = pcpatchset_make([x._inner for x in values])
+        return _collection(_r)
+
+    def minus(self, pa: PCPatch) -> typing.Any:
+        """MEOS function: minus_set_pcpatch"""
+        _r = minus_set_pcpatch(self._inner, pa._inner)
+        return _collection(_r)
+
+    def start_value(self) -> PCPatch | None:
+        """MEOS function: pcpatchset_start_value"""
+        _r = pcpatchset_start_value(self._inner)
+        return _wrap(PCPatch, _r)
+
+    def union(self, pa: PCPatch) -> typing.Any:
+        """MEOS function: union_set_pcpatch"""
+        _r = union_set_pcpatch(self._inner, pa._inner)
+        return _collection(_r)
+
+    def value_n(self, n: int) -> PCPatch | None:
+        """MEOS function: pcpatchset_value_n"""
+        _r = pcpatchset_value_n(self._inner, n)
+        return _wrap(PCPatch, _r)
+
+    def values(self) -> list[PCPatch] | None:
+        """MEOS function: pcpatchset_values"""
+        _r = pcpatchset_values(self._inner)
+        return [_wrap(PCPatch, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
+
+
+class PCPointSet(SpatialSet):
+    """A MEOS PCPointSet."""
+
+    __slots__ = ()
+
+    def __init__(self, string: str | None = None, *, _inner=None):
+        """The value a text writes, or the value around a MEOS one."""
+        if (string is None) == (_inner is None):
+            raise ValueError("Either string or _inner must be given")
+        self._inner = _inner if _inner is not None else pcpointset_in(string)
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return PCPointSet(string=value) if value else None
+
+    def contains(self, pt: PCPoint) -> typing.Any:
+        """MEOS function: contains_set_pcpoint"""
+        _r = contains_set_pcpoint(self._inner, pt._inner)
+        return _r
+
+    def end_value(self) -> PCPoint | None:
+        """MEOS function: pcpointset_end_value"""
+        _r = pcpointset_end_value(self._inner)
+        return _wrap(PCPoint, _r)
+
+    @staticmethod
+    def from_ewkt(string: str) -> typing.Any:
+        """MEOS function: pcpointset_in"""
+        _r = pcpointset_in(string)
+        return _collection(_r)
+
+    @staticmethod
+    def from_text(string: str) -> typing.Any:
+        """MEOS function: pcpointset_in"""
+        _r = pcpointset_in(string)
+        return _collection(_r)
+
+    def intersection(self, pt: PCPoint) -> typing.Any:
+        """MEOS function: intersection_set_pcpoint"""
+        _r = intersection_set_pcpoint(self._inner, pt._inner)
+        return _collection(_r)
+
+    @staticmethod
+    def make(values: list[PCPoint]) -> typing.Any:
+        """MEOS function: pcpointset_make"""
+        _r = pcpointset_make([x._inner for x in values])
+        return _collection(_r)
+
+    def minus(self, pt: PCPoint) -> typing.Any:
+        """MEOS function: minus_set_pcpoint"""
+        _r = minus_set_pcpoint(self._inner, pt._inner)
+        return _collection(_r)
+
+    def start_value(self) -> PCPoint | None:
+        """MEOS function: pcpointset_start_value"""
+        _r = pcpointset_start_value(self._inner)
+        return _wrap(PCPoint, _r)
+
+    def union(self, pt: PCPoint) -> typing.Any:
+        """MEOS function: union_set_pcpoint"""
+        _r = union_set_pcpoint(self._inner, pt._inner)
+        return _collection(_r)
+
+    def value_n(self, n: int) -> PCPoint | None:
+        """MEOS function: pcpointset_value_n"""
+        _r = pcpointset_value_n(self._inner, n)
+        return _wrap(PCPoint, _r)
+
+    def values(self) -> list[PCPoint] | None:
+        """MEOS function: pcpointset_values"""
+        _r = pcpointset_values(self._inner)
+        return [_wrap(PCPoint, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None

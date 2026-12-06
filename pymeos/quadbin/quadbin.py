@@ -11,9 +11,10 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
+from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
-__all__ = ["Quadbin"]
+__all__ = ["Quadbin", "QuadbinSet"]
 
 
 def _wrap(cls, inner):
@@ -278,3 +279,121 @@ class Quadbin:
         """MEOS function: quadbin_tstzspan_to_stbox"""
         _r = quadbin_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
+
+
+class QuadbinSet(SpatialSet):
+    """A MEOS QuadbinSet."""
+
+    __slots__ = ()
+
+    def __init__(self, string: str | None = None, *, _inner=None):
+        """The value a text writes, or the value around a MEOS one."""
+        if (string is None) == (_inner is None):
+            raise ValueError("Either string or _inner must be given")
+        self._inner = _inner if _inner is not None else quadbinset_in(string)
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return QuadbinSet(string=value) if value else None
+
+    def a_equal(self, tqb: Temporal) -> bool | None:
+        """MEOS function: always_eq_quadbinset_tquadbin"""
+        _r = always_eq_quadbinset_tquadbin(self._inner, tqb._inner)
+        return None if _r < 0 else _r > 0
+
+    def always_equal(self, tqb: Temporal) -> bool | None:
+        """MEOS function: always_eq_quadbinset_tquadbin"""
+        _r = always_eq_quadbinset_tquadbin(self._inner, tqb._inner)
+        return None if _r < 0 else _r > 0
+
+    def compact_cells(self) -> typing.Any:
+        """MEOS function: quadbinset_compact_cells"""
+        _r = quadbinset_compact_cells(self._inner)
+        return _collection(_r)
+
+    def contains(self, cell: Quadbin) -> typing.Any:
+        """MEOS function: contains_set_quadbin"""
+        _r = contains_set_quadbin(self._inner, cell._inner)
+        return _r
+
+    def cover_cells(self, resolution: int) -> typing.Any:
+        """MEOS function: quadbinset_cover_cells"""
+        _r = quadbinset_cover_cells(self._inner, resolution)
+        return _collection(_r)
+
+    def e_equal(self, tqb: Temporal) -> bool | None:
+        """MEOS function: ever_eq_quadbinset_tquadbin"""
+        _r = ever_eq_quadbinset_tquadbin(self._inner, tqb._inner)
+        return None if _r < 0 else _r > 0
+
+    def end_value(self) -> Quadbin | None:
+        """MEOS function: quadbinset_end_value"""
+        _r = quadbinset_end_value(self._inner)
+        return _wrap(Quadbin, _r)
+
+    def ever_equal(self, tqb: Temporal) -> bool | None:
+        """MEOS function: ever_eq_quadbinset_tquadbin"""
+        _r = ever_eq_quadbinset_tquadbin(self._inner, tqb._inner)
+        return None if _r < 0 else _r > 0
+
+    @staticmethod
+    def from_ewkt(string: str) -> typing.Any:
+        """MEOS function: quadbinset_in"""
+        _r = quadbinset_in(string)
+        return _collection(_r)
+
+    @staticmethod
+    def from_text(string: str) -> typing.Any:
+        """MEOS function: quadbinset_in"""
+        _r = quadbinset_in(string)
+        return _collection(_r)
+
+    def grid_disk(self, k: int) -> typing.Any:
+        """MEOS function: quadbinset_grid_disk"""
+        _r = quadbinset_grid_disk(self._inner, k)
+        return _collection(_r)
+
+    def intersection(self, cell: Quadbin) -> typing.Any:
+        """MEOS function: intersection_set_quadbin"""
+        _r = intersection_set_quadbin(self._inner, cell._inner)
+        return _collection(_r)
+
+    @staticmethod
+    def make(values: typing.Any) -> typing.Any:
+        """MEOS function: quadbinset_make"""
+        _r = quadbinset_make(values)
+        return _collection(_r)
+
+    def minus(self, cell) -> typing.Any:
+        """MEOS functions: minus_quadbin_set, minus_set_quadbin"""
+        if isinstance(self, QuadbinSet):
+            _r = minus_set_quadbin(self._inner, cell._inner)
+            return _collection(_r)
+        _r = minus_quadbin_set(self._inner, cell._inner)
+        return _collection(_r)
+
+    def start_value(self) -> Quadbin | None:
+        """MEOS function: quadbinset_start_value"""
+        _r = quadbinset_start_value(self._inner)
+        return _wrap(Quadbin, _r)
+
+    def uncompact_cells(self, resolution: int) -> typing.Any:
+        """MEOS function: quadbinset_uncompact_cells"""
+        _r = quadbinset_uncompact_cells(self._inner, resolution)
+        return _collection(_r)
+
+    def union(self, cell: Quadbin) -> typing.Any:
+        """MEOS function: union_set_quadbin"""
+        _r = union_set_quadbin(self._inner, cell._inner)
+        return _collection(_r)
+
+    def value_n(self, n: int) -> typing.Any:
+        """MEOS function: quadbinset_value_n"""
+        _r = quadbinset_value_n(self._inner, n)
+        return _r
+
+    def values(self) -> Quadbin | None:
+        """MEOS function: quadbinset_values"""
+        _r = quadbinset_values(self._inner)
+        return _wrap(Quadbin, _r)

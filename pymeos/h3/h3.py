@@ -11,9 +11,10 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
+from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
-__all__ = ["H3Index"]
+__all__ = ["H3Index", "H3IndexSet"]
 
 
 def _wrap(cls, inner):
@@ -210,3 +211,111 @@ class H3Index:
         """MEOS function: h3index_tstzspan_to_stbox"""
         _r = h3index_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
+
+
+class H3IndexSet(SpatialSet):
+    """A MEOS H3IndexSet."""
+
+    __slots__ = ()
+
+    def __init__(self, string: str | None = None, *, _inner=None):
+        """The value a text writes, or the value around a MEOS one."""
+        if (string is None) == (_inner is None):
+            raise ValueError("Either string or _inner must be given")
+        self._inner = _inner if _inner is not None else h3indexset_in(string)
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return H3IndexSet(string=value) if value else None
+
+    def a_equal(self, th3idx: Temporal) -> bool | None:
+        """MEOS function: always_eq_h3indexset_th3index"""
+        _r = always_eq_h3indexset_th3index(self._inner, th3idx._inner)
+        return None if _r < 0 else _r > 0
+
+    def always_equal(self, th3idx: Temporal) -> bool | None:
+        """MEOS function: always_eq_h3indexset_th3index"""
+        _r = always_eq_h3indexset_th3index(self._inner, th3idx._inner)
+        return None if _r < 0 else _r > 0
+
+    def contains(self, cell: H3Index) -> typing.Any:
+        """MEOS function: contains_set_h3index"""
+        _r = contains_set_h3index(self._inner, cell._inner)
+        return _r
+
+    def cover_cells(self, resolution: int) -> typing.Any:
+        """MEOS function: h3indexset_cover_cells"""
+        _r = h3indexset_cover_cells(self._inner, resolution)
+        return _collection(_r)
+
+    def e_equal(self, th3idx: Temporal) -> bool | None:
+        """MEOS function: ever_eq_h3indexset_th3index"""
+        _r = ever_eq_h3indexset_th3index(self._inner, th3idx._inner)
+        return None if _r < 0 else _r > 0
+
+    def end_value(self) -> H3Index | None:
+        """MEOS function: h3indexset_end_value"""
+        _r = h3indexset_end_value(self._inner)
+        return _wrap(H3Index, _r)
+
+    def ever_equal(self, th3idx: Temporal) -> bool | None:
+        """MEOS function: ever_eq_h3indexset_th3index"""
+        _r = ever_eq_h3indexset_th3index(self._inner, th3idx._inner)
+        return None if _r < 0 else _r > 0
+
+    @staticmethod
+    def from_ewkt(string: str) -> typing.Any:
+        """MEOS function: h3indexset_in"""
+        _r = h3indexset_in(string)
+        return _collection(_r)
+
+    @staticmethod
+    def from_text(string: str) -> typing.Any:
+        """MEOS function: h3indexset_in"""
+        _r = h3indexset_in(string)
+        return _collection(_r)
+
+    def grid_disk(self, k: int) -> typing.Any:
+        """MEOS function: h3indexset_grid_disk"""
+        _r = h3indexset_grid_disk(self._inner, k)
+        return _collection(_r)
+
+    def intersection(self, cell: H3Index) -> typing.Any:
+        """MEOS function: intersection_set_h3index"""
+        _r = intersection_set_h3index(self._inner, cell._inner)
+        return _collection(_r)
+
+    @staticmethod
+    def make(values: typing.Any) -> typing.Any:
+        """MEOS function: h3indexset_make"""
+        _r = h3indexset_make(values)
+        return _collection(_r)
+
+    def minus(self, cell) -> typing.Any:
+        """MEOS functions: minus_h3index_set, minus_set_h3index"""
+        if isinstance(self, H3IndexSet):
+            _r = minus_set_h3index(self._inner, cell._inner)
+            return _collection(_r)
+        _r = minus_h3index_set(self._inner, cell._inner)
+        return _collection(_r)
+
+    def start_value(self) -> H3Index | None:
+        """MEOS function: h3indexset_start_value"""
+        _r = h3indexset_start_value(self._inner)
+        return _wrap(H3Index, _r)
+
+    def union(self, cell: H3Index) -> typing.Any:
+        """MEOS function: union_set_h3index"""
+        _r = union_set_h3index(self._inner, cell._inner)
+        return _collection(_r)
+
+    def value_n(self, n: int) -> typing.Any:
+        """MEOS function: h3indexset_value_n"""
+        _r = h3indexset_value_n(self._inner, n)
+        return _r
+
+    def values(self) -> H3Index | None:
+        """MEOS function: h3indexset_values"""
+        _r = h3indexset_values(self._inner)
+        return _wrap(H3Index, _r)

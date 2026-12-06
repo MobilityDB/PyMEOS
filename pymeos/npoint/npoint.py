@@ -11,9 +11,10 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
+from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
-__all__ = ["NPoint", "NSegment"]
+__all__ = ["NPoint", "NSegment", "NPointSet"]
 
 
 def _wrap(cls, inner):
@@ -655,3 +656,88 @@ class NSegment:
         """MEOS function: nsegment_to_stbox"""
         _r = nsegment_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
+
+
+class NPointSet(SpatialSet):
+    """A MEOS NPointSet."""
+
+    __slots__ = ()
+
+    def __init__(self, string: str | None = None, *, _inner=None):
+        """The value a text writes, or the value around a MEOS one."""
+        if (string is None) == (_inner is None):
+            raise ValueError("Either string or _inner must be given")
+        self._inner = _inner if _inner is not None else npointset_in(string)
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return NPointSet(string=value) if value else None
+
+    def contains(self, np: NPoint) -> typing.Any:
+        """MEOS function: contains_set_npoint"""
+        _r = contains_set_npoint(self._inner, np._inner)
+        return _r
+
+    def distance(self, s2: Set) -> typing.Any:
+        """MEOS function: distance_npointset_npointset"""
+        _r = distance_npointset_npointset(self._inner, s2._inner)
+        return _r
+
+    def end_value(self) -> NPoint | None:
+        """MEOS function: npointset_end_value"""
+        _r = npointset_end_value(self._inner)
+        return _wrap(NPoint, _r)
+
+    @staticmethod
+    def from_ewkt(string: str) -> typing.Any:
+        """MEOS function: npointset_in"""
+        _r = npointset_in(string)
+        return _collection(_r)
+
+    @staticmethod
+    def from_text(string: str) -> typing.Any:
+        """MEOS function: npointset_in"""
+        _r = npointset_in(string)
+        return _collection(_r)
+
+    def intersection(self, np: NPoint) -> typing.Any:
+        """MEOS function: intersection_set_npoint"""
+        _r = intersection_set_npoint(self._inner, np._inner)
+        return _collection(_r)
+
+    @staticmethod
+    def make(values: typing.Any) -> typing.Any:
+        """MEOS function: npointset_make"""
+        _r = npointset_make(values)
+        return _collection(_r)
+
+    def minus(self, np: NPoint) -> typing.Any:
+        """MEOS function: minus_set_npoint"""
+        _r = minus_set_npoint(self._inner, np._inner)
+        return _collection(_r)
+
+    def routes(self) -> typing.Any:
+        """MEOS function: npointset_routes"""
+        _r = npointset_routes(self._inner)
+        return _collection(_r)
+
+    def start_value(self) -> NPoint | None:
+        """MEOS function: npointset_start_value"""
+        _r = npointset_start_value(self._inner)
+        return _wrap(NPoint, _r)
+
+    def union(self, np: NPoint) -> typing.Any:
+        """MEOS function: union_set_npoint"""
+        _r = union_set_npoint(self._inner, np._inner)
+        return _collection(_r)
+
+    def value_n(self, n: int) -> NPoint | None:
+        """MEOS function: npointset_value_n"""
+        _r = npointset_value_n(self._inner, n)
+        return _wrap(NPoint, _r)
+
+    def values(self) -> list[NPoint] | None:
+        """MEOS function: npointset_values"""
+        _r = npointset_values(self._inner)
+        return [_wrap(NPoint, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None

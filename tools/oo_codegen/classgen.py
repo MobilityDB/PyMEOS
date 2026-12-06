@@ -345,7 +345,14 @@ class Model:
                 key=lambda cls: (nodes[cls].get("depth", 0), cls),
             )
         nodes = self.om["companions"]["Value"]["nodes"]
-        return sorted(cls for cls, node in nodes.items() if node.get("conditional") == family)
+        values = sorted(cls for cls, node in nodes.items() if node.get("conditional") == family)
+        # The sets the family conditions follow its values, as MEOS.NET's Model
+        # reads the nodes of every companion
+        sets = self.companion_nodes("Collection")
+        return values + sorted(
+            (cls for cls, n in sets.items() if n.get("conditional") == family),
+            key=lambda cls: (sets[cls].get("depth", 0), cls),
+        )
 
     def companion_nodes(self, companion: str) -> dict[str, dict]:
         """The nodes of an object-model companion, as #family_classes reads the Value companion's."""
@@ -1122,12 +1129,19 @@ class Generator:
             "    return _CollectionFactory.create_collection(inner)",
             "",
         ]
+        # A parent of the COLLECTION family is imported from its module
+        core = [] if self.family == "COLLECTION" else self.m.family_classes("COLLECTION")
+        imported = sorted({p for p in map(self.m.parent, self.classes) if p in core})
+        if imported:
+            out[out.index("import pymeos") + 1 : out.index("import pymeos") + 1] = [
+                f"from ..collection.collection import {', '.join(imported)}"
+            ]
         every = self.every = {cls: self.class_members(cls) for cls in self.classes}
         for cls in self.classes:
             members = self.inherited(cls, every)
             doc = (self.m.om["companions"]["Value"]["nodes"].get(cls) or {}).get("doc") or f"A MEOS {cls}."
             parent = self.m.parent(cls)
-            if parent in self.classes:
+            if parent in self.classes or parent in imported:
                 out += ["", f"class {cls}({parent}):", f'    """{doc}"""', "", "    __slots__ = ()", ""]
             else:
                 out += ["", f"class {cls}:", f'    """{doc}"""', "", '    __slots__ = ["_inner"]', ""]

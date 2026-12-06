@@ -11,9 +11,10 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
+from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
-__all__ = ["CBuffer"]
+__all__ = ["CBuffer", "CBufferSet"]
 
 
 def _wrap(cls, inner):
@@ -634,3 +635,83 @@ class CBuffer:
         """MEOS function: union_cbuffer_set"""
         _r = union_cbuffer_set(self._inner, s._inner)
         return _collection(_r)
+
+
+class CBufferSet(SpatialSet):
+    """A MEOS CBufferSet."""
+
+    __slots__ = ()
+
+    def __init__(self, string: str | None = None, *, _inner=None):
+        """The value a text writes, or the value around a MEOS one."""
+        if (string is None) == (_inner is None):
+            raise ValueError("Either string or _inner must be given")
+        self._inner = _inner if _inner is not None else cbufferset_in(string)
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return CBufferSet(string=value) if value else None
+
+    def contains(self, cb: CBuffer) -> typing.Any:
+        """MEOS function: contains_set_cbuffer"""
+        _r = contains_set_cbuffer(self._inner, cb._inner)
+        return _r
+
+    def distance(self, s2: Set) -> typing.Any:
+        """MEOS function: distance_cbufferset_cbufferset"""
+        _r = distance_cbufferset_cbufferset(self._inner, s2._inner)
+        return _r
+
+    def end_value(self) -> CBuffer | None:
+        """MEOS function: cbufferset_end_value"""
+        _r = cbufferset_end_value(self._inner)
+        return _wrap(CBuffer, _r)
+
+    @staticmethod
+    def from_ewkt(string: str) -> typing.Any:
+        """MEOS function: cbufferset_in"""
+        _r = cbufferset_in(string)
+        return _collection(_r)
+
+    @staticmethod
+    def from_text(string: str) -> typing.Any:
+        """MEOS function: cbufferset_in"""
+        _r = cbufferset_in(string)
+        return _collection(_r)
+
+    def intersection(self, cb: CBuffer) -> typing.Any:
+        """MEOS function: intersection_set_cbuffer"""
+        _r = intersection_set_cbuffer(self._inner, cb._inner)
+        return _collection(_r)
+
+    @staticmethod
+    def make(values: typing.Any) -> typing.Any:
+        """MEOS function: cbufferset_make"""
+        _r = cbufferset_make(values)
+        return _collection(_r)
+
+    def minus(self, cb: CBuffer) -> typing.Any:
+        """MEOS function: minus_set_cbuffer"""
+        _r = minus_set_cbuffer(self._inner, cb._inner)
+        return _collection(_r)
+
+    def start_value(self) -> CBuffer | None:
+        """MEOS function: cbufferset_start_value"""
+        _r = cbufferset_start_value(self._inner)
+        return _wrap(CBuffer, _r)
+
+    def union(self, cb: CBuffer) -> typing.Any:
+        """MEOS function: union_set_cbuffer"""
+        _r = union_set_cbuffer(self._inner, cb._inner)
+        return _collection(_r)
+
+    def value_n(self, n: int) -> CBuffer | None:
+        """MEOS function: cbufferset_value_n"""
+        _r = cbufferset_value_n(self._inner, n)
+        return _wrap(CBuffer, _r)
+
+    def values(self) -> list[CBuffer] | None:
+        """MEOS function: cbufferset_values"""
+        _r = cbufferset_values(self._inner)
+        return [_wrap(CBuffer, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None

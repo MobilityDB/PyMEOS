@@ -11,9 +11,10 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
+from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
-__all__ = ["S2Cell"]
+__all__ = ["S2Cell", "S2CellSet"]
 
 
 def _wrap(cls, inner):
@@ -287,3 +288,116 @@ class S2Cell:
         """MEOS function: s2cell_tstzspan_to_stbox"""
         _r = s2cell_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
+
+
+class S2CellSet(SpatialSet):
+    """A MEOS S2CellSet."""
+
+    __slots__ = ()
+
+    def __init__(self, string: str | None = None, *, _inner=None):
+        """The value a text writes, or the value around a MEOS one."""
+        if (string is None) == (_inner is None):
+            raise ValueError("Either string or _inner must be given")
+        self._inner = _inner if _inner is not None else s2cellset_in(string)
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return S2CellSet(string=value) if value else None
+
+    def a_equal(self, temp: Temporal) -> bool | None:
+        """MEOS function: always_eq_s2cellset_ts2cell"""
+        _r = always_eq_s2cellset_ts2cell(self._inner, temp._inner)
+        return None if _r < 0 else _r > 0
+
+    def always_equal(self, temp: Temporal) -> bool | None:
+        """MEOS function: always_eq_s2cellset_ts2cell"""
+        _r = always_eq_s2cellset_ts2cell(self._inner, temp._inner)
+        return None if _r < 0 else _r > 0
+
+    def compact_cells(self) -> typing.Any:
+        """MEOS function: s2cellset_compact_cells"""
+        _r = s2cellset_compact_cells(self._inner)
+        return _collection(_r)
+
+    def contains(self, cell: S2Cell) -> typing.Any:
+        """MEOS function: contains_set_s2cell"""
+        _r = contains_set_s2cell(self._inner, cell._inner)
+        return _r
+
+    def cover_cells(self, resolution: int) -> typing.Any:
+        """MEOS function: s2cellset_cover_cells"""
+        _r = s2cellset_cover_cells(self._inner, resolution)
+        return _collection(_r)
+
+    def e_equal(self, temp: Temporal) -> bool | None:
+        """MEOS function: ever_eq_s2cellset_ts2cell"""
+        _r = ever_eq_s2cellset_ts2cell(self._inner, temp._inner)
+        return None if _r < 0 else _r > 0
+
+    def end_value(self) -> S2Cell | None:
+        """MEOS function: s2cellset_end_value"""
+        _r = s2cellset_end_value(self._inner)
+        return _wrap(S2Cell, _r)
+
+    def ever_equal(self, temp: Temporal) -> bool | None:
+        """MEOS function: ever_eq_s2cellset_ts2cell"""
+        _r = ever_eq_s2cellset_ts2cell(self._inner, temp._inner)
+        return None if _r < 0 else _r > 0
+
+    @staticmethod
+    def from_ewkt(string: str) -> typing.Any:
+        """MEOS function: s2cellset_in"""
+        _r = s2cellset_in(string)
+        return _collection(_r)
+
+    @staticmethod
+    def from_text(string: str) -> typing.Any:
+        """MEOS function: s2cellset_in"""
+        _r = s2cellset_in(string)
+        return _collection(_r)
+
+    def intersection(self, cell: S2Cell) -> typing.Any:
+        """MEOS function: intersection_set_s2cell"""
+        _r = intersection_set_s2cell(self._inner, cell._inner)
+        return _collection(_r)
+
+    @staticmethod
+    def make(values: typing.Any) -> typing.Any:
+        """MEOS function: s2cellset_make"""
+        _r = s2cellset_make(values)
+        return _collection(_r)
+
+    def minus(self, cell) -> typing.Any:
+        """MEOS functions: minus_s2cell_set, minus_set_s2cell"""
+        if isinstance(self, S2CellSet):
+            _r = minus_set_s2cell(self._inner, cell._inner)
+            return _collection(_r)
+        _r = minus_s2cell_set(self._inner, cell._inner)
+        return _collection(_r)
+
+    def start_value(self) -> S2Cell | None:
+        """MEOS function: s2cellset_start_value"""
+        _r = s2cellset_start_value(self._inner)
+        return _wrap(S2Cell, _r)
+
+    def uncompact_cells(self, resolution: int) -> typing.Any:
+        """MEOS function: s2cellset_uncompact_cells"""
+        _r = s2cellset_uncompact_cells(self._inner, resolution)
+        return _collection(_r)
+
+    def union(self, cell: S2Cell) -> typing.Any:
+        """MEOS function: union_set_s2cell"""
+        _r = union_set_s2cell(self._inner, cell._inner)
+        return _collection(_r)
+
+    def value_n(self, n: int) -> typing.Any:
+        """MEOS function: s2cellset_value_n"""
+        _r = s2cellset_value_n(self._inner, n)
+        return _r
+
+    def values(self) -> S2Cell | None:
+        """MEOS function: s2cellset_values"""
+        _r = s2cellset_values(self._inner)
+        return _wrap(S2Cell, _r)

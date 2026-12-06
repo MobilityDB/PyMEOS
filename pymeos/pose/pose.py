@@ -11,9 +11,10 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
+from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
-__all__ = ["Pose", "PoseChain"]
+__all__ = ["Pose", "PoseChain", "PoseChainSet", "PoseSet"]
 
 
 def _wrap(cls, inner):
@@ -949,3 +950,163 @@ class PoseChain:
         """MEOS function: union_posechain_set"""
         _r = union_posechain_set(self._inner, s._inner)
         return _collection(_r)
+
+
+class PoseChainSet(SpatialSet):
+    """A MEOS PoseChainSet."""
+
+    __slots__ = ()
+
+    def __init__(self, string: str | None = None, *, _inner=None):
+        """The value a text writes, or the value around a MEOS one."""
+        if (string is None) == (_inner is None):
+            raise ValueError("Either string or _inner must be given")
+        self._inner = _inner if _inner is not None else posechainset_in(string)
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return PoseChainSet(string=value) if value else None
+
+    def contains(self, pc: PoseChain) -> typing.Any:
+        """MEOS function: contains_set_posechain"""
+        _r = contains_set_posechain(self._inner, pc._inner)
+        return _r
+
+    def distance(self, s2: Set) -> typing.Any:
+        """MEOS function: distance_posechainset_posechainset"""
+        _r = distance_posechainset_posechainset(self._inner, s2._inner)
+        return _r
+
+    def end_value(self) -> PoseChain | None:
+        """MEOS function: posechainset_end_value"""
+        _r = posechainset_end_value(self._inner)
+        return _wrap(PoseChain, _r)
+
+    @staticmethod
+    def from_ewkt(string: str) -> typing.Any:
+        """MEOS function: posechainset_in"""
+        _r = posechainset_in(string)
+        return _collection(_r)
+
+    @staticmethod
+    def from_text(string: str) -> typing.Any:
+        """MEOS function: posechainset_in"""
+        _r = posechainset_in(string)
+        return _collection(_r)
+
+    def intersection(self, pc: PoseChain) -> typing.Any:
+        """MEOS function: intersection_set_posechain"""
+        _r = intersection_set_posechain(self._inner, pc._inner)
+        return _collection(_r)
+
+    @staticmethod
+    def make(values: list[PoseChain]) -> typing.Any:
+        """MEOS function: posechainset_make"""
+        _r = posechainset_make([x._inner for x in values])
+        return _collection(_r)
+
+    def minus(self, pc: PoseChain) -> typing.Any:
+        """MEOS function: minus_set_posechain"""
+        _r = minus_set_posechain(self._inner, pc._inner)
+        return _collection(_r)
+
+    def start_value(self) -> PoseChain | None:
+        """MEOS function: posechainset_start_value"""
+        _r = posechainset_start_value(self._inner)
+        return _wrap(PoseChain, _r)
+
+    def union(self, pc: PoseChain) -> typing.Any:
+        """MEOS function: union_set_posechain"""
+        _r = union_set_posechain(self._inner, pc._inner)
+        return _collection(_r)
+
+    def value_n(self, n: int) -> PoseChain | None:
+        """MEOS function: posechainset_value_n"""
+        _r = posechainset_value_n(self._inner, n)
+        return _wrap(PoseChain, _r)
+
+    def values(self) -> list[PoseChain] | None:
+        """MEOS function: posechainset_values"""
+        _r = posechainset_values(self._inner)
+        return [_wrap(PoseChain, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
+
+
+class PoseSet(SpatialSet):
+    """A MEOS PoseSet."""
+
+    __slots__ = ()
+
+    def __init__(self, string: str | None = None, *, _inner=None):
+        """The value a text writes, or the value around a MEOS one."""
+        if (string is None) == (_inner is None):
+            raise ValueError("Either string or _inner must be given")
+        self._inner = _inner if _inner is not None else poseset_in(string)
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return PoseSet(string=value) if value else None
+
+    def contains(self, pose: Pose) -> typing.Any:
+        """MEOS function: contains_set_pose"""
+        _r = contains_set_pose(self._inner, pose._inner)
+        return _r
+
+    def distance(self, s2: Set) -> typing.Any:
+        """MEOS function: distance_poseset_poseset"""
+        _r = distance_poseset_poseset(self._inner, s2._inner)
+        return _r
+
+    def end_value(self) -> Pose | None:
+        """MEOS function: poseset_end_value"""
+        _r = poseset_end_value(self._inner)
+        return _wrap(Pose, _r)
+
+    @staticmethod
+    def from_ewkt(string: str) -> typing.Any:
+        """MEOS function: poseset_in"""
+        _r = poseset_in(string)
+        return _collection(_r)
+
+    @staticmethod
+    def from_text(string: str) -> typing.Any:
+        """MEOS function: poseset_in"""
+        _r = poseset_in(string)
+        return _collection(_r)
+
+    def intersection(self, pose: Pose) -> typing.Any:
+        """MEOS function: intersection_set_pose"""
+        _r = intersection_set_pose(self._inner, pose._inner)
+        return _collection(_r)
+
+    @staticmethod
+    def make(values: list[Pose]) -> typing.Any:
+        """MEOS function: poseset_make"""
+        _r = poseset_make([x._inner for x in values])
+        return _collection(_r)
+
+    def minus(self, pose: Pose) -> typing.Any:
+        """MEOS function: minus_set_pose"""
+        _r = minus_set_pose(self._inner, pose._inner)
+        return _collection(_r)
+
+    def start_value(self) -> Pose | None:
+        """MEOS function: poseset_start_value"""
+        _r = poseset_start_value(self._inner)
+        return _wrap(Pose, _r)
+
+    def union(self, pose: Pose) -> typing.Any:
+        """MEOS function: union_set_pose"""
+        _r = union_set_pose(self._inner, pose._inner)
+        return _collection(_r)
+
+    def value_n(self, n: int) -> Pose | None:
+        """MEOS function: poseset_value_n"""
+        _r = poseset_value_n(self._inner, n)
+        return _wrap(Pose, _r)
+
+    def values(self) -> list[Pose] | None:
+        """MEOS function: poseset_values"""
+        _r = poseset_values(self._inner)
+        return [_wrap(Pose, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
