@@ -52,6 +52,7 @@ class TestPointCloud(TestPyMEOS):
         assert patch.num_points() == 2
         assert patch.point_n(1).get_x() == (True, 1.0)
         assert patch.point_n(2).get_z() == (True, 2.0)
+        assert [p.get_x() for p in patch.points()] == [patch.point_n(1).get_x(), patch.point_n(2).get_x()]
         assert patch.as_hex_wkb(0) == PCPATCH_HEX
 
     def test_comparisons(self):
