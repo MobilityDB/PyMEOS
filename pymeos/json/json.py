@@ -86,6 +86,16 @@ class Jsonb:
         _r = jsonb_array_element_text(self._inner, element)
         return _r
 
+    def array_elements(self) -> list[Jsonb] | None:
+        """MEOS function: jsonb_array_elements"""
+        _r = jsonb_array_elements(self._inner)
+        return [_wrap(Jsonb, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
+
+    def array_elements_text(self) -> list[str] | None:
+        """MEOS function: jsonb_array_elements_text"""
+        _r = jsonb_array_elements_text(self._inner)
+        return [text_to_cstring(_r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
+
     def array_length(self) -> typing.Any:
         """MEOS function: jsonb_array_length"""
         _r = jsonb_array_length(self._inner)
@@ -275,6 +285,11 @@ class Jsonb:
         _r = jsonb_object_field_text(self._inner, key)
         return _r
 
+    def object_keys(self) -> list[str] | None:
+        """MEOS function: jsonb_object_keys"""
+        _r = jsonb_object_keys(self._inner)
+        return [text_to_cstring(_r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
+
     def out(self) -> typing.Any:
         """MEOS function: jsonb_out"""
         _r = jsonb_out(self._inner)
@@ -289,6 +304,11 @@ class Jsonb:
         """MEOS function: jsonb_path_match"""
         _r = jsonb_path_match(self._inner, jp._inner, vars._inner, silent, tz)
         return _r
+
+    def path_query_all(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> list[Jsonb] | None:
+        """MEOS function: jsonb_path_query_all"""
+        _r = jsonb_path_query_all(self._inner, jp._inner, vars._inner, silent, tz)
+        return [_wrap(Jsonb, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
 
     def path_query_array(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> Jsonb | None:
         """MEOS function: jsonb_path_query_array"""

@@ -194,6 +194,11 @@ class PCPatch:
         _r = pcpatch_point_n(self._inner, n)
         return _wrap(PCPoint, _r)
 
+    def points(self) -> list[PCPoint] | None:
+        """MEOS function: pcpatch_points"""
+        _r = pcpatch_points(self._inner)
+        return [_wrap(PCPoint, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
+
     @staticmethod
     def set_union_agg(values: list[PCPatch]) -> typing.Any:
         """Aggregate setUnion: MEOS pcpatch_union_transfn over the values, then set_union_finalfn"""

@@ -26,6 +26,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import keyword
 import re
@@ -139,6 +140,15 @@ def emit_readable(aliases: list[tuple[str, str, str]]) -> str:
         "    setattr(_cls, _readable, readable_alias(_name))",
     ]
     return "\n".join(out) + "\n"
+
+
+# The C types of an array element read as the Python value CFFI gives on
+# indexing, as the hand classes read `values[i]` of tint_values.
+SCALAR_ELEMENTS = {"int": "int", "int64_t": "int", "double": "float", "bool": "bool"}
+
+# The C types of an array element a pymeos function converts, as the hand
+# classes read text_to_cstring(values[i]) and a geometry through shapely.
+CONVERTED_ELEMENTS = {"text*": "text_to_cstring", "GSERIALIZED*": "gserialized_to_shapely_geometry"}
 
 
 def clean(ctype: str) -> str:
@@ -267,12 +277,12 @@ class Generator:
             return None
         return slot.python, name
 
-    def answer(self, hint, expr: str) -> str | None:
+    def answer(self, hint: typing.Any, expr: str) -> str | None:
         """The expression of one answer, as #_result_return post-processes one:
         a class this module emits is wrapped in it, a temporal value and a
         collection as the PyMEOS core's factories wrap them, and another class
         of the core by its own constructor."""
-        slot = Slot(hint)
+        slot = hint if isinstance(hint, Slot) else Slot(hint)
         cls = self.held(slot)
         if cls in self.classes:
             return f"_wrap({cls}, {expr})"
@@ -286,11 +296,53 @@ class Generator:
             return None
         return expr
 
+    def element(self, slot: Slot, expr: str) -> str | None:
+        """The expression of one element of an array answer, read as the hand
+        classes read ``elems[i]``: a scalar as CFFI gives it, a text or a
+        geometry through its conversion, a pointer as #answer reads one."""
+        ctype = slot.ctype[:-1]
+        if ctype in SCALAR_ELEMENTS:
+            return expr
+        if ctype in CONVERTED_ELEMENTS:
+            return f"{CONVERTED_ELEMENTS[ctype]}({expr})"
+        if not ctype.endswith("*"):
+            # A Datum states no type to read it as.
+            return None
+        one = copy.copy(slot)
+        one.ctype, one.is_list = ctype, False
+        return self.answer(one, expr)
+
+    def array(self, hints: tuple) -> tuple[str, str] | None:
+        """(expression over ``_r``, annotation) of an answer that is an array
+        and its count, as the hand classes read ``elems, count = f(...)`` into
+        ``[... elems[i] ... for i in range(count)]``."""
+        if len(hints) != 2 or Slot(hints[1]).ctype != "int":
+            return None
+        slot = Slot(hints[0])
+        if not (slot.raw and slot.ctype and slot.ctype.endswith("*")):
+            return None
+        one = self.element(slot, "_r[0][i]")
+        if one is None:
+            return None
+        ctype = slot.ctype[:-1]
+        cls = self.m.class_of_ctype.get(ctype)
+        if ctype in SCALAR_ELEMENTS:
+            annotation = f"list[{SCALAR_ELEMENTS[ctype]}]"
+        elif ctype == "text*":
+            annotation = "list[str]"
+        elif cls in self.classes:
+            annotation = f"list[{cls}]"
+        else:
+            annotation = "list"
+        return f"[{one} for i in range(_r[1])] if _r[0] is not None else None", f"{annotation} | None"
+
     def returned(self, hints) -> tuple[str, str] | None:
         """(expression over ``_r``, annotation) of a function's answer."""
         ret = hints.get("return")
         if ret is None or ret is type(None):
             return "None", "None"
+        if typing.get_origin(ret) is tuple and self.array(typing.get_args(ret)):
+            return self.array(typing.get_args(ret))
         if typing.get_origin(ret) is tuple:
             parts = [self.answer(h, f"_r[{i}]") for i, h in enumerate(typing.get_args(ret))]
             if any(p is None for p in parts):
@@ -501,6 +553,12 @@ class Generator:
                         out += lines + [""]
                     continue
                 out += self.emit_member(overloads[0]) + [""]
+        if any("gserialized_to_shapely_geometry(" in line for line in out):
+            # The shapely geometry of an answer is PyMEOS's, as #emit_faithful_mixin imports it.
+            out.insert(
+                out.index("from pymeos_cffi.functions import _ffi") + 1,
+                "from ..geometry import gserialized_to_shapely_geometry",
+            )
         return "\n".join(out) + "\n"
 
 
