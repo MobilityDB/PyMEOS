@@ -273,6 +273,10 @@ class Generator:
             return f"list[{cls}]", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if cls:
             return cls, (f"{name}._inner if {name} is not None else None" if slot.optional else f"{name}._inner")
+        if slot.raw and slot.ctype == "Interval*" and not slot.is_list:
+            # An interval crosses as a timedelta, as the hand classes pass timedelta_to_interval(delta).
+            expr = f"timedelta_to_interval({name})"
+            return "timedelta", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if slot.raw and slot.ctype and slot.ctype.endswith("*"):
             return None
         return slot.python, name
@@ -292,6 +296,9 @@ class Generator:
             return f"_CollectionFactory.create_collection({expr})"
         if cls:
             return f"_wrap(pymeos.{cls}, {expr})"
+        if slot.raw and slot.ctype == "Interval*":
+            # An interval answers a timedelta, as the hand classes read interval_to_timedelta(...).
+            return f"interval_to_timedelta({expr}) if {expr} is not None else None"
         if slot.raw and slot.ctype and slot.ctype.endswith("*"):
             return None
         return expr
@@ -352,6 +359,8 @@ class Generator:
         if one is None:
             return None
         cls = self.m.class_of_ctype.get(Slot(ret).ctype or "")
+        if Slot(ret).ctype == "Interval*":
+            return one, "timedelta | None"
         return one, (f"{cls} | None" if cls in self.classes else "typing.Any")
 
     def member(self, cls: str, entry: dict) -> dict | None:
@@ -459,7 +468,7 @@ class Generator:
                 ann = o["params"][i][1]
                 if ann in ("int", "float"):
                     parts.append(f"isinstance({names[i]}, (int, float))")
-                elif ann in ("bool", "str", "bytes") or ann in self.classes:
+                elif ann in ("bool", "str", "bytes", "timedelta") or ann in self.classes:
                     parts.append(f"isinstance({names[i]}, {ann})")
                 elif ann != "typing.Any" and hasattr(self.m.pymeos, ann):
                     parts.append(f"isinstance({names[i]}, pymeos.{ann})")
@@ -553,6 +562,9 @@ class Generator:
                         out += lines + [""]
                     continue
                 out += self.emit_member(overloads[0]) + [""]
+        if any("timedelta" in line for line in out):
+            # The Python type an interval crosses as, as the hand classes import it.
+            out.insert(out.index("import typing") + 1, "from datetime import timedelta")
         if any("gserialized_to_shapely_geometry(" in line for line in out):
             # The shapely geometry of an answer is PyMEOS's, as #emit_faithful_mixin imports it.
             out.insert(
