@@ -173,8 +173,13 @@ TIME_ANSWERS = {"TimestampTz": ("datetime", "timestamptz_to_datetime"), "DateADT
 RENAMED = {
     "as_wkb": "as_binary",
     "from_wkb": "from_binary",
-    # The released collections spelled the position and topological predicates
-    # as questions and named a set's values its elements
+}
+
+# The names the collections of a released PyMEOS gave a member and the names
+# they have now, kept one release as deprecated aliases of the COLLECTION
+# family, whose classes that release has: those collections spelled the position
+# and topological predicates as questions and named a set's values its elements
+RENAMED_COLLECTION = {
     "is_adjacent": "adjacent",
     "is_after": "after",
     "is_before": "before",
@@ -192,6 +197,20 @@ RENAMED = {
     "num_elements": "num_values",
     "start_element": "start_value",
 }
+
+# A name a released class gave a member and the name it has now, where another
+# class answers that name with another meaning: kept one release as a deprecated
+# alias of that class alone, stated (class, name, name now) as #readable_aliases
+# states its own
+RENAMED_IN = [
+    ("TextSet", "lowercase", "lower"),
+    ("TextSet", "uppercase", "upper"),
+    ("TsTzSpanSet", "start_timestamp", "start_timestamptz"),
+    ("TsTzSpanSet", "end_timestamp", "end_timestamptz"),
+    ("TsTzSpanSet", "timestamp_n", "timestamptz_n"),
+    ("TsTzSpanSet", "to_tstzspan", "span"),
+    ("SpanSet", "to_span", "span"),
+]
 
 # The comparisons a class answers as Python's operators, by the name of the
 # member answering each
@@ -973,8 +992,17 @@ class Generator:
         if duplicate and not duplicate["static"] and not duplicate["params"]:
             # copy.copy(value) is its copy, as the hand classes' __copy__ answers pose_copy
             lines += ["    def __copy__(self):", "        return self.copy()", ""]
-        for old, new in RENAMED.items():
+        renamed = {**RENAMED, **RENAMED_COLLECTION} if self.family == "COLLECTION" else RENAMED
+        for old, new in renamed.items():
             if new in members and old not in members:
+                lines += [f"    {old} = deprecated_alias({new!r})", ""]
+        for _c, old, new in (r for r in RENAMED_IN if r[0] == cls):
+            # The class or an ancestor answers the name the alias calls, as
+            # #inherited follows the parent edges
+            ancestor = cls
+            while ancestor in self.every and new not in self.every[ancestor]:
+                ancestor = self.m.parent(ancestor)
+            if ancestor in self.every and old not in members:
                 lines += [f"    {old} = deprecated_alias({new!r})", ""]
         return lines
 
@@ -1094,7 +1122,7 @@ class Generator:
             "    return _CollectionFactory.create_collection(inner)",
             "",
         ]
-        every = {cls: self.class_members(cls) for cls in self.classes}
+        every = self.every = {cls: self.class_members(cls) for cls in self.classes}
         for cls in self.classes:
             members = self.inherited(cls, every)
             doc = (self.m.om["companions"]["Value"]["nodes"].get(cls) or {}).get("doc") or f"A MEOS {cls}."

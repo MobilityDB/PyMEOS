@@ -683,6 +683,8 @@ class SpanSet:
 
     is_right = deprecated_alias("right")
 
+    to_span = deprecated_alias("span")
+
     def adjacent(self, s) -> typing.Any:
         """MEOS functions: adjacent_spanset_span, adjacent_spanset_spanset"""
         if isinstance(s, Span):
@@ -3465,6 +3467,10 @@ class TextSet(Set):
 
     start_element = deprecated_alias("start_value")
 
+    lowercase = deprecated_alias("lower")
+
+    uppercase = deprecated_alias("upper")
+
     def concat(self, txt: str) -> Set | None:
         """MEOS function: textcat_textset_text"""
         _r = textcat_textset_text(self._inner, txt)
@@ -4115,6 +4121,14 @@ class TsTzSpanSet(SpanSet):
     is_over_or_after = deprecated_alias("overafter")
 
     is_over_or_before = deprecated_alias("overbefore")
+
+    start_timestamp = deprecated_alias("start_timestamptz")
+
+    end_timestamp = deprecated_alias("end_timestamptz")
+
+    timestamp_n = deprecated_alias("timestamptz_n")
+
+    to_tstzspan = deprecated_alias("span")
 
     def adjacent(self, t) -> typing.Any:
         """MEOS functions: adjacent_spanset_timestamptz, adjacent_spanset_span, adjacent_spanset_spanset"""
