@@ -4,23 +4,23 @@ from typing import overload
 
 from pymeos_cffi import *
 
+from ...cbuffer import CBuffer
 from ..base import Set
-from .cbuffer import Cbuffer
 
 
-class CbufferSet(Set[Cbuffer]):
+class CBufferSet(Set[CBuffer]):
     """
-    Class for representing a set of :class:`Cbuffer` values.
+    Class for representing a set of :class:`CBuffer` values.
 
-    ``CbufferSet`` objects can be created with a single argument of type string
+    ``CBufferSet`` objects can be created with a single argument of type string
     as in MobilityDB.
 
-        >>> CbufferSet(string='{"Cbuffer(Point(1 1), 1)", "Cbuffer(Point(2 2), 2)"}')
+        >>> CBufferSet(string='{"Cbuffer(Point(1 1), 1)", "Cbuffer(Point(2 2), 2)"}')
 
-    Another possibility is to create a ``CbufferSet`` object from a list of
-    :class:`Cbuffer` instances.
+    Another possibility is to create a ``CBufferSet`` object from a list of
+    :class:`CBuffer` instances.
 
-        >>> CbufferSet(elements=[Cbuffer(point=Point(1, 1), radius=1)])
+        >>> CBufferSet(elements=[CBuffer(point=Point(1, 1), radius=1)])
 
     """
 
@@ -37,13 +37,13 @@ class CbufferSet(Set[Cbuffer]):
     @classmethod
     def from_ewkb(cls: type[Self], ewkb: bytes) -> Self:
         """
-        Returns a :class:`CbufferSet` from its EWKB, the inverse of :meth:`as_ewkb`.
+        Returns a :class:`CBufferSet` from its EWKB, the inverse of :meth:`as_ewkb`.
 
         Args:
             ewkb: The EWKB representation.
 
         Returns:
-            A new :class:`CbufferSet` instance.
+            A new :class:`CBufferSet` instance.
 
         MEOS Functions:
             set_from_wkb
@@ -55,13 +55,13 @@ class CbufferSet(Set[Cbuffer]):
     @classmethod
     def from_hexewkb(cls: type[Self], hexewkb: str) -> Self:
         """
-        Returns a :class:`CbufferSet` from its HEXEWKB, the inverse of :meth:`as_hexewkb`.
+        Returns a :class:`CBufferSet` from its HEXEWKB, the inverse of :meth:`as_hexewkb`.
 
         Args:
             hexewkb: The HEXEWKB representation.
 
         Returns:
-            A new :class:`CbufferSet` instance.
+            A new :class:`CBufferSet` instance.
 
         MEOS Functions:
             set_from_hexwkb
@@ -73,13 +73,13 @@ class CbufferSet(Set[Cbuffer]):
     @classmethod
     def from_ewkt(cls: type[Self], ewkt: str) -> Self:
         """
-        Returns a :class:`CbufferSet` from its EWKT, the inverse of :meth:`as_ewkt`.
+        Returns a :class:`CBufferSet` from its EWKT, the inverse of :meth:`as_ewkt`.
 
         Args:
             ewkt: The EWKT representation.
 
         Returns:
-            A new :class:`CbufferSet` instance.
+            A new :class:`CBufferSet` instance.
 
         MEOS Functions:
             <type>_in
@@ -187,31 +187,31 @@ class CbufferSet(Set[Cbuffer]):
 
     # ------------------------- Accessors -------------------------------------
 
-    def start_element(self) -> Cbuffer:
+    def start_element(self) -> CBuffer:
         """
         Returns the first element in ``self``.
 
         Returns:
-            A :class:`Cbuffer` instance
+            A :class:`CBuffer` instance
 
         MEOS Functions:
             cbufferset_start_value
         """
-        return Cbuffer(_inner=cbufferset_start_value(self._inner))
+        return CBuffer(_inner=cbufferset_start_value(self._inner))
 
-    def end_element(self) -> Cbuffer:
+    def end_element(self) -> CBuffer:
         """
         Returns the last element in ``self``.
 
         Returns:
-            A :class:`Cbuffer` instance
+            A :class:`CBuffer` instance
 
         MEOS Functions:
             cbufferset_end_value
         """
-        return Cbuffer(_inner=cbufferset_end_value(self._inner))
+        return CBuffer(_inner=cbufferset_end_value(self._inner))
 
-    def element_n(self, n: int) -> Cbuffer:
+    def element_n(self, n: int) -> CBuffer:
         """
         Returns the ``n``-th element in ``self``.
 
@@ -219,30 +219,30 @@ class CbufferSet(Set[Cbuffer]):
             n: The 0-based index of the element to return.
 
         Returns:
-            A :class:`Cbuffer` instance
+            A :class:`CBuffer` instance
 
         MEOS Functions:
             cbufferset_value_n
         """
         super().element_n(n)
-        return Cbuffer(_inner=cbufferset_value_n(self._inner, n + 1)[0])
+        return CBuffer(_inner=cbufferset_value_n(self._inner, n + 1)[0])
 
-    def elements(self) -> list[Cbuffer]:
+    def elements(self) -> list[CBuffer]:
         """
         Returns a list of all elements in ``self``.
 
         Returns:
-            A list of :class:`Cbuffer` instances
+            A list of :class:`CBuffer` instances
 
         MEOS Functions:
             cbufferset_values
         """
         elems = cbufferset_values(self._inner)
-        return [Cbuffer(_inner=elems[i]) for i in range(self.num_elements())]
+        return [CBuffer(_inner=elems[i]) for i in range(self.num_elements())]
 
     # ------------------------- Topological Operations ------------------------
 
-    def contains(self, content: CbufferSet | Cbuffer) -> bool:
+    def contains(self, content: CBufferSet | CBuffer) -> bool:
         """
         Returns whether ``self`` contains ``content``.
 
@@ -255,7 +255,7 @@ class CbufferSet(Set[Cbuffer]):
         MEOS Functions:
             contains_set_cbuffer, contains_set_set
         """
-        if isinstance(content, Cbuffer):
+        if isinstance(content, CBuffer):
             return contains_set_cbuffer(self._inner, content._inner)
         else:
             return super().contains(content)
@@ -263,17 +263,17 @@ class CbufferSet(Set[Cbuffer]):
     # ------------------------- Set Operations --------------------------------
 
     @overload
-    def intersection(self, other: Cbuffer) -> CbufferSet | None: ...
+    def intersection(self, other: CBuffer) -> CBufferSet | None: ...
 
     @overload
-    def intersection(self, other: CbufferSet) -> CbufferSet | None: ...
+    def intersection(self, other: CBufferSet) -> CBufferSet | None: ...
 
     def intersection(self, other):
         """
         Returns the intersection of ``self`` and ``other``.
 
         Args:
-            other: A :class:`CbufferSet` or :class:`Cbuffer` instance
+            other: A :class:`CBufferSet` or :class:`CBuffer` instance
 
         Returns:
             An object of the same type as ``other`` or ``None`` if the
@@ -282,47 +282,47 @@ class CbufferSet(Set[Cbuffer]):
         MEOS Functions:
             intersection_set_cbuffer, intersection_set_set
         """
-        if isinstance(other, Cbuffer):
+        if isinstance(other, CBuffer):
             result = intersection_set_cbuffer(self._inner, other._inner)
-            return CbufferSet(_inner=result) if result is not None else None
-        elif isinstance(other, CbufferSet):
+            return CBufferSet(_inner=result) if result is not None else None
+        elif isinstance(other, CBufferSet):
             result = intersection_set_set(self._inner, other._inner)
-            return CbufferSet(_inner=result) if result is not None else None
+            return CBufferSet(_inner=result) if result is not None else None
         else:
             return super().intersection(other)
 
-    def minus(self, other: CbufferSet | Cbuffer) -> CbufferSet | None:
+    def minus(self, other: CBufferSet | CBuffer) -> CBufferSet | None:
         """
         Returns the difference of ``self`` and ``other``.
 
         Args:
-            other: A :class:`CbufferSet` or :class:`Cbuffer` instance
+            other: A :class:`CBufferSet` or :class:`CBuffer` instance
 
         Returns:
-            A :class:`CbufferSet` instance or ``None`` if the difference is
+            A :class:`CBufferSet` instance or ``None`` if the difference is
             empty.
 
         MEOS Functions:
             minus_set_cbuffer, minus_set_set
         """
-        if isinstance(other, Cbuffer):
+        if isinstance(other, CBuffer):
             result = minus_set_cbuffer(self._inner, other._inner)
-            return CbufferSet(_inner=result) if result is not None else None
-        elif isinstance(other, CbufferSet):
+            return CBufferSet(_inner=result) if result is not None else None
+        elif isinstance(other, CBufferSet):
             result = minus_set_set(self._inner, other._inner)
-            return CbufferSet(_inner=result) if result is not None else None
+            return CBufferSet(_inner=result) if result is not None else None
         else:
             return super().minus(other)
 
-    def subtract_from(self, other: Cbuffer) -> CbufferSet | None:
+    def subtract_from(self, other: CBuffer) -> CBufferSet | None:
         """
         Returns the difference of ``other`` and ``self``.
 
         Args:
-            other: A :class:`Cbuffer` instance
+            other: A :class:`CBuffer` instance
 
         Returns:
-            A :class:`CbufferSet` instance.
+            A :class:`CBufferSet` instance.
 
         MEOS Functions:
             minus_cbuffer_set
@@ -331,26 +331,26 @@ class CbufferSet(Set[Cbuffer]):
             :meth:`minus`
         """
         result = minus_cbuffer_set(other._inner, self._inner)
-        return CbufferSet(_inner=result) if result is not None else None
+        return CBufferSet(_inner=result) if result is not None else None
 
-    def union(self, other: CbufferSet | Cbuffer) -> CbufferSet:
+    def union(self, other: CBufferSet | CBuffer) -> CBufferSet:
         """
         Returns the union of ``self`` and ``other``.
 
         Args:
-            other: A :class:`CbufferSet` or :class:`Cbuffer` instance
+            other: A :class:`CBufferSet` or :class:`CBuffer` instance
 
         Returns:
-            A :class:`CbufferSet` instance.
+            A :class:`CBufferSet` instance.
 
         MEOS Functions:
             union_set_cbuffer, union_set_set
         """
-        if isinstance(other, Cbuffer):
+        if isinstance(other, CBuffer):
             result = union_set_cbuffer(self._inner, other._inner)
-            return CbufferSet(_inner=result) if result is not None else None
-        elif isinstance(other, CbufferSet):
+            return CBufferSet(_inner=result) if result is not None else None
+        elif isinstance(other, CBufferSet):
             result = union_set_set(self._inner, other._inner)
-            return CbufferSet(_inner=result) if result is not None else None
+            return CBufferSet(_inner=result) if result is not None else None
         else:
             return super().union(other)

@@ -1,4 +1,4 @@
-from .cbuffer import Cbuffer
-from .cbufferset import CbufferSet
+from ...cbuffer import CBuffer
+from .cbufferset import CBufferSet
 
-__all__ = ["Cbuffer", "CbufferSet"]
+__all__ = ["CBuffer", "CBufferSet"]

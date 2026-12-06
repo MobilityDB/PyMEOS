@@ -318,42 +318,42 @@ class Raster:
     from_wkb = deprecated_alias("from_binary")
 
     @staticmethod
-    def a_tile_value(traj: Temporal, rq: RaQuet, vspan: Span) -> typing.Any:
+    def a_tile_value(traj: Temporal, rq: RaQuet, vspan: Span) -> bool | None:
         """MEOS function: araster_tile_value"""
         _r = araster_tile_value(traj._inner, rq._inner, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def a_tile_value_array(traj: Temporal, rqarr: list[RaQuet], vspan: Span) -> typing.Any:
+    def a_tile_value_array(traj: Temporal, rqarr: list[RaQuet], vspan: Span) -> bool | None:
         """MEOS function: araster_tile_value_array"""
         _r = araster_tile_value_array(traj._inner, [x._inner for x in rqarr], vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def a_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> typing.Any:
+    def a_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> bool | None:
         """MEOS function: araster_tile_value_series"""
         _r = araster_tile_value_series(traj._inner, [x._inner for x in rqarr], spans, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def a_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> typing.Any:
+    def a_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> bool | None:
         """MEOS function: araster_value"""
         _r = araster_value(traj._inner, rast._inner, band, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def a_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> typing.Any:
+    def a_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> bool | None:
         """MEOS function: araster_value_gdal"""
         _r = araster_value_gdal(traj._inner, path, band, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
     def a_value_series(
         traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
-    ) -> typing.Any:
+    ) -> bool | None:
         """MEOS function: araster_value_series"""
         _r = araster_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def add(self, d) -> typing.Any:
         """MEOS functions: add_raster_float, add_raster_raster"""
@@ -378,42 +378,42 @@ class Raster:
         return _wrap(Raster, _r)
 
     @staticmethod
-    def always_tile_value(traj: Temporal, rq: RaQuet, vspan: Span) -> typing.Any:
+    def always_tile_value(traj: Temporal, rq: RaQuet, vspan: Span) -> bool | None:
         """MEOS function: araster_tile_value"""
         _r = araster_tile_value(traj._inner, rq._inner, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def always_tile_value_array(traj: Temporal, rqarr: list[RaQuet], vspan: Span) -> typing.Any:
+    def always_tile_value_array(traj: Temporal, rqarr: list[RaQuet], vspan: Span) -> bool | None:
         """MEOS function: araster_tile_value_array"""
         _r = araster_tile_value_array(traj._inner, [x._inner for x in rqarr], vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def always_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> typing.Any:
+    def always_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> bool | None:
         """MEOS function: araster_tile_value_series"""
         _r = araster_tile_value_series(traj._inner, [x._inner for x in rqarr], spans, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def always_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> typing.Any:
+    def always_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> bool | None:
         """MEOS function: araster_value"""
         _r = araster_value(traj._inner, rast._inner, band, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def always_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> typing.Any:
+    def always_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> bool | None:
         """MEOS function: araster_value_gdal"""
         _r = araster_value_gdal(traj._inner, path, band, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
     def always_value_series(
         traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
-    ) -> typing.Any:
+    ) -> bool | None:
         """MEOS function: araster_value_series"""
         _r = araster_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def as_binary(self, endian: str = "") -> typing.Any:
         """MEOS function: raster_as_wkb"""
@@ -503,80 +503,80 @@ class Raster:
         return _wrap(Raster, _r)
 
     @staticmethod
-    def e_tile_value(traj: Temporal, rq: RaQuet, vspan: Span) -> typing.Any:
+    def e_tile_value(traj: Temporal, rq: RaQuet, vspan: Span) -> bool | None:
         """MEOS function: eraster_tile_value"""
         _r = eraster_tile_value(traj._inner, rq._inner, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def e_tile_value_array(traj: Temporal, rqarr: list[RaQuet], vspan: Span) -> typing.Any:
+    def e_tile_value_array(traj: Temporal, rqarr: list[RaQuet], vspan: Span) -> bool | None:
         """MEOS function: eraster_tile_value_array"""
         _r = eraster_tile_value_array(traj._inner, [x._inner for x in rqarr], vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def e_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> typing.Any:
+    def e_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> bool | None:
         """MEOS function: eraster_tile_value_series"""
         _r = eraster_tile_value_series(traj._inner, [x._inner for x in rqarr], spans, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def e_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> typing.Any:
+    def e_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> bool | None:
         """MEOS function: eraster_value"""
         _r = eraster_value(traj._inner, rast._inner, band, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def e_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> typing.Any:
+    def e_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> bool | None:
         """MEOS function: eraster_value_gdal"""
         _r = eraster_value_gdal(traj._inner, path, band, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
     def e_value_series(
         traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
-    ) -> typing.Any:
+    ) -> bool | None:
         """MEOS function: eraster_value_series"""
         _r = eraster_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def ever_tile_value(traj: Temporal, rq: RaQuet, vspan: Span) -> typing.Any:
+    def ever_tile_value(traj: Temporal, rq: RaQuet, vspan: Span) -> bool | None:
         """MEOS function: eraster_tile_value"""
         _r = eraster_tile_value(traj._inner, rq._inner, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def ever_tile_value_array(traj: Temporal, rqarr: list[RaQuet], vspan: Span) -> typing.Any:
+    def ever_tile_value_array(traj: Temporal, rqarr: list[RaQuet], vspan: Span) -> bool | None:
         """MEOS function: eraster_tile_value_array"""
         _r = eraster_tile_value_array(traj._inner, [x._inner for x in rqarr], vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def ever_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> typing.Any:
+    def ever_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> bool | None:
         """MEOS function: eraster_tile_value_series"""
         _r = eraster_tile_value_series(traj._inner, [x._inner for x in rqarr], spans, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def ever_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> typing.Any:
+    def ever_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> bool | None:
         """MEOS function: eraster_value"""
         _r = eraster_value(traj._inner, rast._inner, band, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
-    def ever_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> typing.Any:
+    def ever_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> bool | None:
         """MEOS function: eraster_value_gdal"""
         _r = eraster_value_gdal(traj._inner, path, band, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
     def ever_value_series(
         traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
-    ) -> typing.Any:
+    ) -> bool | None:
         """MEOS function: eraster_value_series"""
         _r = eraster_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
     def from_binary(wkb: bytes) -> Raster | None:

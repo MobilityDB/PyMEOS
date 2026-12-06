@@ -145,25 +145,25 @@ class Pose:
 
     from_wkb = deprecated_alias("from_binary")
 
-    def a_equal(self, temp: Temporal) -> typing.Any:
+    def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_pose_tpose"""
         _r = always_eq_pose_tpose(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def a_not_equal(self, temp: Temporal) -> typing.Any:
+    def a_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_pose_tpose"""
         _r = always_ne_pose_tpose(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def always_equal(self, temp: Temporal) -> typing.Any:
+    def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_pose_tpose"""
         _r = always_eq_pose_tpose(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def always_not_equal(self, temp: Temporal) -> typing.Any:
+    def always_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_pose_tpose"""
         _r = always_ne_pose_tpose(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def angular_distance(self, pose2: Pose) -> typing.Any:
         """MEOS function: pose_angular_distance"""
@@ -248,30 +248,30 @@ class Pose:
             return _r
         raise TypeError(f"distance of Pose takes no {type(gs).__name__}")
 
-    def e_equal(self, temp: Temporal) -> typing.Any:
+    def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_pose_tpose"""
         _r = ever_eq_pose_tpose(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def e_not_equal(self, temp: Temporal) -> typing.Any:
+    def e_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_pose_tpose"""
         _r = ever_ne_pose_tpose(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def eq(self, other: Pose) -> typing.Any:
         """MEOS function: pose_eq"""
         _r = pose_eq(self._inner, other._inner)
         return _r
 
-    def ever_equal(self, temp: Temporal) -> typing.Any:
+    def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_pose_tpose"""
         _r = ever_eq_pose_tpose(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def ever_not_equal(self, temp: Temporal) -> typing.Any:
+    def ever_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_pose_tpose"""
         _r = ever_ne_pose_tpose(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
     def from_binary(wkb: bytes) -> Pose | None:
@@ -611,25 +611,25 @@ class PoseChain:
 
     from_wkb = deprecated_alias("from_binary")
 
-    def a_equal(self, temp: Temporal) -> typing.Any:
+    def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_posechain_tposechain"""
         _r = always_eq_posechain_tposechain(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def a_not_equal(self, temp: Temporal) -> typing.Any:
+    def a_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_posechain_tposechain"""
         _r = always_ne_posechain_tposechain(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def always_equal(self, temp: Temporal) -> typing.Any:
+    def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_posechain_tposechain"""
         _r = always_eq_posechain_tposechain(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def always_not_equal(self, temp: Temporal) -> typing.Any:
+    def always_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_posechain_tposechain"""
         _r = always_ne_posechain_tposechain(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def append(self, pose: Pose) -> PoseChain | None:
         """MEOS function: posechain_append"""
@@ -694,15 +694,15 @@ class PoseChain:
             return _r
         raise TypeError(f"distance of PoseChain takes no {type(gs).__name__}")
 
-    def e_equal(self, temp: Temporal) -> typing.Any:
+    def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_posechain_tposechain"""
         _r = ever_eq_posechain_tposechain(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def e_not_equal(self, temp: Temporal) -> typing.Any:
+    def e_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_posechain_tposechain"""
         _r = ever_ne_posechain_tposechain(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def end_pose(self) -> Pose | None:
         """MEOS function: posechain_end_pose"""
@@ -714,15 +714,15 @@ class PoseChain:
         _r = posechain_eq(self._inner, other._inner)
         return _r
 
-    def ever_equal(self, temp: Temporal) -> typing.Any:
+    def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_posechain_tposechain"""
         _r = ever_eq_posechain_tposechain(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def ever_not_equal(self, temp: Temporal) -> typing.Any:
+    def ever_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_posechain_tposechain"""
         _r = ever_ne_posechain_tposechain(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
     def from_binary(wkb: bytes) -> PoseChain | None:

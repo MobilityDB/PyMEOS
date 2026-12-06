@@ -1,7 +1,7 @@
 from pymeos_cffi import MeosTemporalSubtype, MeosType
 
 from .collections import (
-    CbufferSet,
+    CBufferSet,
     DateSet,
     DateSpan,
     DateSpanSet,
@@ -27,9 +27,9 @@ from .main import (
     TBoolInst,
     TBoolSeq,
     TBoolSeqSet,
-    TCbufferInst,
-    TCbufferSeq,
-    TCbufferSeqSet,
+    TCBufferInst,
+    TCBufferSeq,
+    TCBufferSeqSet,
     TFloatInst,
     TFloatSeq,
     TFloatSeqSet,
@@ -190,7 +190,7 @@ class _CollectionFactory:
 # still imports cleanly and activates them automatically.
 for _tag, _inst, _seq, _seqset in (
     ("T_TNPOINT", TNpointInst, TNpointSeq, TNpointSeqSet),
-    ("T_TCBUFFER", TCbufferInst, TCbufferSeq, TCbufferSeqSet),
+    ("T_TCBUFFER", TCBufferInst, TCBufferSeq, TCBufferSeqSet),
     ("T_TPOSE", TPoseInst, TPoseSeq, TPoseSeqSet),
     ("T_TRGEOMETRY", TRgeometryInst, TRgeometrySeq, TRgeometrySeqSet),
     ("T_TH3INDEX", TH3IndexInst, TH3IndexSeq, TH3IndexSeqSet),
@@ -205,7 +205,7 @@ for _tag, _inst, _seq, _seqset in (
 
 for _tag, _cls in (
     ("T_NPOINTSET", NpointSet),
-    ("T_CBUFFERSET", CbufferSet),
+    ("T_CBUFFERSET", CBufferSet),
     ("T_POSESET", PoseSet),
     ("T_H3INDEXSET", H3IndexSet),
     ("T_QUADBINSET", QuadbinSet),

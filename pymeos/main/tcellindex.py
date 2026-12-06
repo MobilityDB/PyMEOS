@@ -29,8 +29,8 @@ class TCellIndex(Temporal[TBase, TG, TI, TS, TSS], TSpatialIO, ABC):
     :class:`TH3Index`, :class:`TQuadbin` and :class:`TS2Cell` classes, as
     #TPoint is of the temporal points. Its text output is #TInt.__str__'s,
     through the template writer, its bounding box, SRID and ever and never
-    comparisons #TCbuffer.bounding_box's, #TCbuffer.srid's and
-    #TCbuffer.never_equal's. A cell carries no SRID, its grid fixing it, and a
+    comparisons #TCBuffer.bounding_box's, #TCBuffer.srid's and
+    #TCBuffer.never_equal's. A cell carries no SRID, its grid fixing it, and a
     temporal cell carries that SRID in its bounding box, from which
     #TSpatialIO.as_ewkt writes it.
     """
@@ -84,7 +84,7 @@ class TCellIndex(Temporal[TBase, TG, TI, TS, TSS], TSpatialIO, ABC):
 
     def srid(self) -> int:
         """
-        Returns the SRID of ``self``, the one its grid fixes, as #TCbuffer.srid
+        Returns the SRID of ``self``, the one its grid fixes, as #TCBuffer.srid
         returns that of a temporal circular buffer.
 
         Returns:

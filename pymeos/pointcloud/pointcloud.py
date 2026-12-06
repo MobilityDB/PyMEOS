@@ -69,25 +69,25 @@ class PCPatch:
 
     from_wkb = deprecated_alias("from_binary")
 
-    def a_equal(self, temp: Temporal) -> typing.Any:
+    def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_pcpatch_tpcpatch"""
         _r = always_eq_pcpatch_tpcpatch(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def a_not_equal(self, temp: Temporal) -> typing.Any:
+    def a_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_pcpatch_tpcpatch"""
         _r = always_ne_pcpatch_tpcpatch(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def always_equal(self, temp: Temporal) -> typing.Any:
+    def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_pcpatch_tpcpatch"""
         _r = always_eq_pcpatch_tpcpatch(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def always_not_equal(self, temp: Temporal) -> typing.Any:
+    def always_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_pcpatch_tpcpatch"""
         _r = always_ne_pcpatch_tpcpatch(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def as_binary(self, endian: str = "") -> typing.Any:
         """MEOS function: pcpatch_as_wkb"""
@@ -114,30 +114,30 @@ class PCPatch:
         _r = pcpatch_copy(self._inner)
         return _wrap(PCPatch, _r)
 
-    def e_equal(self, temp: Temporal) -> typing.Any:
+    def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_pcpatch_tpcpatch"""
         _r = ever_eq_pcpatch_tpcpatch(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def e_not_equal(self, temp: Temporal) -> typing.Any:
+    def e_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_pcpatch_tpcpatch"""
         _r = ever_ne_pcpatch_tpcpatch(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def eq(self, other: PCPatch) -> typing.Any:
         """MEOS function: pcpatch_eq"""
         _r = pcpatch_eq(self._inner, other._inner)
         return _r
 
-    def ever_equal(self, temp: Temporal) -> typing.Any:
+    def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_pcpatch_tpcpatch"""
         _r = ever_eq_pcpatch_tpcpatch(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def ever_not_equal(self, temp: Temporal) -> typing.Any:
+    def ever_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_pcpatch_tpcpatch"""
         _r = ever_ne_pcpatch_tpcpatch(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
     def from_binary(wkb: bytes) -> PCPatch | None:
@@ -345,25 +345,25 @@ class PCPoint:
 
     from_wkb = deprecated_alias("from_binary")
 
-    def a_equal(self, temp: Temporal) -> typing.Any:
+    def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_pcpoint_tpcpoint"""
         _r = always_eq_pcpoint_tpcpoint(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def a_not_equal(self, temp: Temporal) -> typing.Any:
+    def a_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_pcpoint_tpcpoint"""
         _r = always_ne_pcpoint_tpcpoint(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def always_equal(self, temp: Temporal) -> typing.Any:
+    def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_pcpoint_tpcpoint"""
         _r = always_eq_pcpoint_tpcpoint(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def always_not_equal(self, temp: Temporal) -> typing.Any:
+    def always_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_pcpoint_tpcpoint"""
         _r = always_ne_pcpoint_tpcpoint(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def as_binary(self, endian: str = "") -> typing.Any:
         """MEOS function: pcpoint_as_wkb"""
@@ -390,30 +390,30 @@ class PCPoint:
         _r = pcpoint_copy(self._inner)
         return _wrap(PCPoint, _r)
 
-    def e_equal(self, temp: Temporal) -> typing.Any:
+    def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_pcpoint_tpcpoint"""
         _r = ever_eq_pcpoint_tpcpoint(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def e_not_equal(self, temp: Temporal) -> typing.Any:
+    def e_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_pcpoint_tpcpoint"""
         _r = ever_ne_pcpoint_tpcpoint(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def eq(self, other: PCPoint) -> typing.Any:
         """MEOS function: pcpoint_eq"""
         _r = pcpoint_eq(self._inner, other._inner)
         return _r
 
-    def ever_equal(self, temp: Temporal) -> typing.Any:
+    def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_pcpoint_tpcpoint"""
         _r = ever_eq_pcpoint_tpcpoint(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def ever_not_equal(self, temp: Temporal) -> typing.Any:
+    def ever_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_pcpoint_tpcpoint"""
         _r = ever_ne_pcpoint_tpcpoint(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     @staticmethod
     def from_binary(wkb: bytes) -> PCPoint | None:

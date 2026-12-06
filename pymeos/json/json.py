@@ -110,25 +110,25 @@ class Jsonb:
     def __copy__(self):
         return self.copy()
 
-    def a_equal(self, temp: Temporal) -> typing.Any:
+    def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_jsonb_tjsonb"""
         _r = always_eq_jsonb_tjsonb(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def a_not_equal(self, temp: Temporal) -> typing.Any:
+    def a_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_jsonb_tjsonb"""
         _r = always_ne_jsonb_tjsonb(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def always_equal(self, temp: Temporal) -> typing.Any:
+    def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_jsonb_tjsonb"""
         _r = always_eq_jsonb_tjsonb(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def always_not_equal(self, temp: Temporal) -> typing.Any:
+    def always_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_jsonb_tjsonb"""
         _r = always_ne_jsonb_tjsonb(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def array_element(self, element: int) -> Jsonb | None:
         """MEOS function: jsonb_array_element"""
@@ -205,30 +205,30 @@ class Jsonb:
         _r = jsonb_delete_path(self._inner, path_elems)
         return _wrap(Jsonb, _r)
 
-    def e_equal(self, temp: Temporal) -> typing.Any:
+    def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_jsonb_tjsonb"""
         _r = ever_eq_jsonb_tjsonb(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def e_not_equal(self, temp: Temporal) -> typing.Any:
+    def e_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_jsonb_tjsonb"""
         _r = ever_ne_jsonb_tjsonb(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def eq(self, other: Jsonb) -> typing.Any:
         """MEOS function: jsonb_eq"""
         _r = jsonb_eq(self._inner, other._inner)
         return _r
 
-    def ever_equal(self, temp: Temporal) -> typing.Any:
+    def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_jsonb_tjsonb"""
         _r = ever_eq_jsonb_tjsonb(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def ever_not_equal(self, temp: Temporal) -> typing.Any:
+    def ever_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_jsonb_tjsonb"""
         _r = ever_ne_jsonb_tjsonb(self._inner, temp._inner)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def exists(self, key: str) -> typing.Any:
         """MEOS function: jsonb_exists"""
@@ -349,15 +349,15 @@ class Jsonb:
         _r = jsonb_out(self._inner)
         return _r
 
-    def path_exists(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> typing.Any:
+    def path_exists(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> bool | None:
         """MEOS function: jsonb_path_exists"""
         _r = jsonb_path_exists(self._inner, jp._inner, vars._inner, silent, tz)
-        return _r
+        return None if _r < 0 else _r > 0
 
-    def path_match(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> typing.Any:
+    def path_match(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> bool | None:
         """MEOS function: jsonb_path_match"""
         _r = jsonb_path_match(self._inner, jp._inner, vars._inner, silent, tz)
-        return _r
+        return None if _r < 0 else _r > 0
 
     def path_query_all(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> list[Jsonb] | None:
         """MEOS function: jsonb_path_query_all"""
