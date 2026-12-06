@@ -1,4 +1,3 @@
-from ...npoint import NPoint, NSegment
-from .npointset import NPointSet
+from ...npoint import NPoint, NPointSet, NSegment
 
 __all__ = ["NPoint", "NPointSet", "NSegment"]

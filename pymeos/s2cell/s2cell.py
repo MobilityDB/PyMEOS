@@ -42,11 +42,22 @@ class S2Cell:
 
     __slots__ = ["_inner"]
 
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else s2cell_in(string)
+    def __init__(self, string: str | None = None, *, wkb: bytes | None = None, hexwkb: str | None = None, _inner=None):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"wkb": wkb, "hexwkb": hexwkb}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = s2cell_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = S2Cell.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = S2Cell.from_hexwkb(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of S2Cell takes the keywords {', '.join(_kw)}")
 
     @staticmethod
     def read_from_cursor(value, _=None):
@@ -111,7 +122,11 @@ class S2Cell:
 
     def cell_to_child(self, resolution: int, position: int) -> S2Cell | None:
         """MEOS function: s2cell_cell_to_child"""
-        _r = s2cell_cell_to_child(self._inner, resolution, position)
+        _r = s2cell_cell_to_child(
+            self._inner,
+            (int32_in(resolution) if isinstance(resolution, str) else resolution),
+            (int32_in(position) if isinstance(position, str) else position),
+        )
         return _wrap(S2Cell, _r)
 
     def cell_to_children(self, resolution: int) -> S2Cell | None:
@@ -121,12 +136,14 @@ class S2Cell:
 
     def cell_to_children_set(self, resolution: int) -> typing.Any:
         """MEOS function: s2cell_cell_to_children_set"""
-        _r = s2cell_cell_to_children_set(self._inner, resolution)
+        _r = s2cell_cell_to_children_set(
+            self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution)
+        )
         return _collection(_r)
 
     def cell_to_cover(self, resolution: int) -> typing.Any:
         """MEOS function: s2cell_cell_to_cover"""
-        _r = s2cell_cell_to_cover(self._inner, resolution)
+        _r = s2cell_cell_to_cover(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _collection(_r)
 
     def cell_to_geog(self) -> shpb.BaseGeometry | None:
@@ -141,7 +158,7 @@ class S2Cell:
 
     def cell_to_parent(self, resolution: int) -> S2Cell | None:
         """MEOS function: s2cell_cell_to_parent"""
-        _r = s2cell_cell_to_parent(self._inner, resolution)
+        _r = s2cell_cell_to_parent(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _wrap(S2Cell, _r)
 
     def cell_to_token(self) -> typing.Any:
@@ -161,7 +178,7 @@ class S2Cell:
 
     def edge_length(self, edge: int) -> typing.Any:
         """MEOS function: s2cell_edge_length"""
-        _r = s2cell_edge_length(self._inner, edge)
+        _r = s2cell_edge_length(self._inner, (int32_in(edge) if isinstance(edge, str) else edge))
         return _r
 
     def edge_neighbors(self) -> S2Cell | None:
@@ -224,7 +241,7 @@ class S2Cell:
 
     def hash_extended(self, seed: int) -> typing.Any:
         """MEOS function: s2cell_hash_extended"""
-        _r = s2cell_hash_extended(self._inner, seed)
+        _r = s2cell_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
     def is_valid_cell(self) -> typing.Any:
@@ -265,7 +282,9 @@ class S2Cell:
 
     def timestamptz_to_stbox(self, t: datetime) -> typing.Any:
         """MEOS function: s2cell_timestamptz_to_stbox"""
-        _r = s2cell_timestamptz_to_stbox(self._inner, datetime_to_timestamptz(t))
+        _r = s2cell_timestamptz_to_stbox(
+            self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+        )
         return _wrap(pymeos.STBox, _r)
 
     def to_set(self) -> typing.Any:
@@ -295,16 +314,37 @@ class S2CellSet(SpatialSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else s2cellset_in(string)
+    def __init__(self, string: str | None = None, *, values: typing.Any | None = None, _inner=None):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = s2cellset_in(string)
+        elif {"values"} <= _kw.keys() <= {"values"}:
+            self._inner = S2CellSet.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of S2CellSet takes the keywords {', '.join(_kw)}")
 
     @staticmethod
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return S2CellSet(string=value) if value else None
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
+    def __contains__(self, item):
+        return self.contains(item)
 
     def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_s2cellset_ts2cell"""
@@ -328,7 +368,7 @@ class S2CellSet(SpatialSet):
 
     def cover_cells(self, resolution: int) -> typing.Any:
         """MEOS function: s2cellset_cover_cells"""
-        _r = s2cellset_cover_cells(self._inner, resolution)
+        _r = s2cellset_cover_cells(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _collection(_r)
 
     def e_equal(self, temp: Temporal) -> bool | None:
@@ -384,7 +424,9 @@ class S2CellSet(SpatialSet):
 
     def uncompact_cells(self, resolution: int) -> typing.Any:
         """MEOS function: s2cellset_uncompact_cells"""
-        _r = s2cellset_uncompact_cells(self._inner, resolution)
+        _r = s2cellset_uncompact_cells(
+            self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution)
+        )
         return _collection(_r)
 
     def union(self, cell: S2Cell) -> typing.Any:
@@ -394,7 +436,7 @@ class S2CellSet(SpatialSet):
 
     def value_n(self, n: int) -> typing.Any:
         """MEOS function: s2cellset_value_n"""
-        _r = s2cellset_value_n(self._inner, n)
+        _r = s2cellset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _r
 
     def values(self) -> S2Cell | None:

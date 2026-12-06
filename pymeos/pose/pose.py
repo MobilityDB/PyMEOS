@@ -46,6 +46,8 @@ class Pose:
         self,
         string: str | None = None,
         *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
         x: float | None = None,
         y: float | None = None,
         theta: float | None = None,
@@ -67,6 +69,8 @@ class Pose:
         _kw = {
             k: v
             for k, v in {
+                "wkb": wkb,
+                "hexwkb": hexwkb,
                 "x": x,
                 "y": y,
                 "theta": theta,
@@ -90,6 +94,10 @@ class Pose:
             self._inner = _inner
         elif string is not None:
             self._inner = pose_from_text(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = Pose.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = Pose.from_hexewkb(**_kw)._inner
         elif {"x", "y", "theta", "geodetic", "srid"} <= _kw.keys() <= {"x", "y", "theta", "geodetic", "srid"}:
             self._inner = Pose.make2d(**_kw)._inner
         elif (
@@ -135,6 +143,15 @@ class Pose:
 
     def __ge__(self, other):
         return self.ge(other) if isinstance(other, Pose) else NotImplemented
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
 
     def __hash__(self):
         return self.hash()
@@ -188,12 +205,16 @@ class Pose:
 
     def as_ewkt(self, maxdd: int = 15) -> typing.Any:
         """MEOS function: pose_as_ewkt"""
-        _r = pose_as_ewkt(self._inner, maxdd)
+        _r = pose_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
     def as_geo_pose(self, conformance: int = 0, maxdd: int = 15) -> typing.Any:
         """MEOS function: pose_as_geopose"""
-        _r = pose_as_geopose(self._inner, conformance, maxdd)
+        _r = pose_as_geopose(
+            self._inner,
+            (int32_in(conformance) if isinstance(conformance, str) else conformance),
+            (int32_in(maxdd) if isinstance(maxdd, str) else maxdd),
+        )
         return _r
 
     def as_hexewkb(self, endian: str = "") -> typing.Any:
@@ -208,7 +229,7 @@ class Pose:
 
     def as_text(self, maxdd: int = 15) -> typing.Any:
         """MEOS function: pose_as_text"""
-        _r = pose_as_text(self._inner, maxdd)
+        _r = pose_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
     def cmp(self, other: Pose) -> typing.Any:
@@ -333,7 +354,7 @@ class Pose:
 
     def hash_extended(self, seed: int) -> typing.Any:
         """MEOS function: pose_hash_extended"""
-        _r = pose_hash_extended(self._inner, seed)
+        _r = pose_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
     @staticmethod
@@ -379,7 +400,9 @@ class Pose:
     @staticmethod
     def make_point2d(gs: shpb.BaseGeometry, theta: float, geodetic: bool = False) -> Pose | None:
         """MEOS function: pose_make_point2d"""
-        _r = pose_make_point2d(geo_to_gserialized(gs, geodetic), theta)
+        _r = pose_make_point2d(
+            geo_to_gserialized(gs, geodetic), (float8_in(theta) if isinstance(theta, str) else theta)
+        )
         return _wrap(Pose, _r)
 
     @staticmethod
@@ -387,7 +410,13 @@ class Pose:
         gs: shpb.BaseGeometry, W: float, X: float, Y: float, Z: float, geodetic: bool = False
     ) -> Pose | None:
         """MEOS function: pose_make_point3d"""
-        _r = pose_make_point3d(geo_to_gserialized(gs, geodetic), W, X, Y, Z)
+        _r = pose_make_point3d(
+            geo_to_gserialized(gs, geodetic),
+            (float8_in(W) if isinstance(W, str) else W),
+            (float8_in(X) if isinstance(X, str) else X),
+            (float8_in(Y) if isinstance(Y, str) else Y),
+            (float8_in(Z) if isinstance(Z, str) else Z),
+        )
         return _wrap(Pose, _r)
 
     @staticmethod
@@ -395,7 +424,12 @@ class Pose:
         gs: shpb.BaseGeometry, yaw: float, pitch: float, roll: float, geodetic: bool = False
     ) -> Pose | None:
         """MEOS function: pose_make_point3d_ypr"""
-        _r = pose_make_point3d_ypr(geo_to_gserialized(gs, geodetic), yaw, pitch, roll)
+        _r = pose_make_point3d_ypr(
+            geo_to_gserialized(gs, geodetic),
+            (float8_in(yaw) if isinstance(yaw, str) else yaw),
+            (float8_in(pitch) if isinstance(pitch, str) else pitch),
+            (float8_in(roll) if isinstance(roll, str) else roll),
+        )
         return _wrap(Pose, _r)
 
     def mem_size(self) -> typing.Any:
@@ -440,12 +474,12 @@ class Pose:
 
     def round(self, maxdd: int = 0) -> Pose | None:
         """MEOS function: pose_round"""
-        _r = pose_round(self._inner, maxdd)
+        _r = pose_round(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _wrap(Pose, _r)
 
     def set_srid(self, srid: int) -> Pose | None:
         """MEOS function: pose_set_srid"""
-        _r = pose_set_srid(self._inner, srid)
+        _r = pose_set_srid(self._inner, (int32_in(srid) if isinstance(srid, str) else srid))
         return _wrap(Pose, _r)
 
     @staticmethod
@@ -484,7 +518,9 @@ class Pose:
 
     def timestamptz_to_stbox(self, t: datetime) -> typing.Any:
         """MEOS function: pose_timestamptz_to_stbox"""
-        _r = pose_timestamptz_to_stbox(self._inner, datetime_to_timestamptz(t))
+        _r = pose_timestamptz_to_stbox(
+            self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+        )
         return _wrap(pymeos.STBox, _r)
 
     def to_geog(self) -> shpb.BaseGeometry | None:
@@ -524,12 +560,17 @@ class Pose:
 
     def transform(self, srid: int) -> Pose | None:
         """MEOS function: pose_transform"""
-        _r = pose_transform(self._inner, srid)
+        _r = pose_transform(self._inner, (int32_in(srid) if isinstance(srid, str) else srid))
         return _wrap(Pose, _r)
 
     def transform_pipeline(self, pipelinestr: str, srid: int = 0, is_forward: bool = True) -> Pose | None:
         """MEOS function: pose_transform_pipeline"""
-        _r = pose_transform_pipeline(self._inner, pipelinestr, srid, is_forward)
+        _r = pose_transform_pipeline(
+            self._inner,
+            pipelinestr,
+            (int32_in(srid) if isinstance(srid, str) else srid),
+            (bool_in(is_forward) if isinstance(is_forward, str) else is_forward),
+        )
         return _wrap(Pose, _r)
 
     def tstzspan_to_stbox(self, s: Span) -> typing.Any:
@@ -558,16 +599,28 @@ class PoseChain:
 
     __slots__ = ["_inner"]
 
-    def __init__(self, string: str | None = None, *, poses: list[Pose] | None = None, _inner=None):
+    def __init__(
+        self,
+        string: str | None = None,
+        *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
+        poses: list[Pose] | None = None,
+        _inner=None,
+    ):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
-        _kw = {k: v for k, v in {"poses": poses}.items() if v is not None}
+        _kw = {k: v for k, v in {"wkb": wkb, "hexwkb": hexwkb, "poses": poses}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = posechain_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = PoseChain.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = PoseChain.from_hexewkb(**_kw)._inner
         elif {"poses"} <= _kw.keys() <= {"poses"}:
             self._inner = PoseChain.make(**_kw)._inner
         else:
@@ -601,6 +654,15 @@ class PoseChain:
 
     def __ge__(self, other):
         return self.ge(other) if isinstance(other, PoseChain) else NotImplemented
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
 
     def __hash__(self):
         return self.hash()
@@ -649,7 +711,7 @@ class PoseChain:
 
     def as_ewkt(self, maxdd: int = 15) -> typing.Any:
         """MEOS function: posechain_as_ewkt"""
-        _r = posechain_as_ewkt(self._inner, maxdd)
+        _r = posechain_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
     def as_hexewkb(self, endian: str = "") -> typing.Any:
@@ -664,7 +726,7 @@ class PoseChain:
 
     def as_text(self, maxdd: int = 15) -> typing.Any:
         """MEOS function: posechain_as_text"""
-        _r = posechain_as_text(self._inner, maxdd)
+        _r = posechain_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
     def cmp(self, other: PoseChain) -> typing.Any:
@@ -778,7 +840,7 @@ class PoseChain:
 
     def hash_extended(self, seed: int) -> typing.Any:
         """MEOS function: posechain_hash_extended"""
-        _r = posechain_hash_extended(self._inner, seed)
+        _r = posechain_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
     def intersection(self, s: Set) -> typing.Any:
@@ -829,7 +891,7 @@ class PoseChain:
 
     def pose_n(self, n: int) -> Pose | None:
         """MEOS function: posechain_pose_n"""
-        _r = posechain_pose_n(self._inner, n)
+        _r = posechain_pose_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _wrap(Pose, _r)
 
     def poses(self) -> list[Pose] | None:
@@ -839,17 +901,17 @@ class PoseChain:
 
     def prefix_pose(self, n: int) -> Pose | None:
         """MEOS function: posechain_prefix_pose"""
-        _r = posechain_prefix_pose(self._inner, n)
+        _r = posechain_prefix_pose(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _wrap(Pose, _r)
 
     def round(self, maxdd: int = 0) -> PoseChain | None:
         """MEOS function: posechain_round"""
-        _r = posechain_round(self._inner, maxdd)
+        _r = posechain_round(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _wrap(PoseChain, _r)
 
     def set_srid(self, srid: int) -> PoseChain | None:
         """MEOS function: posechain_set_srid"""
-        _r = posechain_set_srid(self._inner, srid)
+        _r = posechain_set_srid(self._inner, (int32_in(srid) if isinstance(srid, str) else srid))
         return _wrap(PoseChain, _r)
 
     @staticmethod
@@ -893,7 +955,9 @@ class PoseChain:
 
     def timestamptz_to_stbox(self, t: datetime) -> typing.Any:
         """MEOS function: posechain_timestamptz_to_stbox"""
-        _r = posechain_timestamptz_to_stbox(self._inner, datetime_to_timestamptz(t))
+        _r = posechain_timestamptz_to_stbox(
+            self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+        )
         return _wrap(pymeos.STBox, _r)
 
     def to_geog(self) -> shpb.BaseGeometry | None:
@@ -933,12 +997,17 @@ class PoseChain:
 
     def transform(self, srid_to: int) -> PoseChain | None:
         """MEOS function: posechain_transform"""
-        _r = posechain_transform(self._inner, srid_to)
+        _r = posechain_transform(self._inner, (int32_in(srid_to) if isinstance(srid_to, str) else srid_to))
         return _wrap(PoseChain, _r)
 
     def transform_pipeline(self, pipelinestr: str, srid: int = 0, is_forward: bool = True) -> PoseChain | None:
         """MEOS function: posechain_transform_pipeline"""
-        _r = posechain_transform_pipeline(self._inner, pipelinestr, srid, is_forward)
+        _r = posechain_transform_pipeline(
+            self._inner,
+            pipelinestr,
+            (int32_in(srid) if isinstance(srid, str) else srid),
+            (bool_in(is_forward) if isinstance(is_forward, str) else is_forward),
+        )
         return _wrap(PoseChain, _r)
 
     def tstzspan_to_stbox(self, s: Span) -> typing.Any:
@@ -957,16 +1026,37 @@ class PoseChainSet(SpatialSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else posechainset_in(string)
+    def __init__(self, string: str | None = None, *, values: list[PoseChain] | None = None, _inner=None):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = posechainset_in(string)
+        elif {"values"} <= _kw.keys() <= {"values"}:
+            self._inner = PoseChainSet.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of PoseChainSet takes the keywords {', '.join(_kw)}")
 
     @staticmethod
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return PoseChainSet(string=value) if value else None
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
+    def __contains__(self, item):
+        return self.contains(item)
 
     def contains(self, pc: PoseChain) -> typing.Any:
         """MEOS function: contains_set_posechain"""
@@ -1023,8 +1113,8 @@ class PoseChainSet(SpatialSet):
 
     def value_n(self, n: int) -> PoseChain | None:
         """MEOS function: posechainset_value_n"""
-        _r = posechainset_value_n(self._inner, n)
-        return _wrap(PoseChain, _r)
+        _r = posechainset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
+        return (lambda _v: _wrap(PoseChain, _v))(_r[0]) if _r is not None else None
 
     def values(self) -> list[PoseChain] | None:
         """MEOS function: posechainset_values"""
@@ -1037,16 +1127,37 @@ class PoseSet(SpatialSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else poseset_in(string)
+    def __init__(self, string: str | None = None, *, values: list[Pose] | None = None, _inner=None):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = poseset_in(string)
+        elif {"values"} <= _kw.keys() <= {"values"}:
+            self._inner = PoseSet.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of PoseSet takes the keywords {', '.join(_kw)}")
 
     @staticmethod
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return PoseSet(string=value) if value else None
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
+    def __contains__(self, item):
+        return self.contains(item)
 
     def contains(self, pose: Pose) -> typing.Any:
         """MEOS function: contains_set_pose"""
@@ -1103,8 +1214,8 @@ class PoseSet(SpatialSet):
 
     def value_n(self, n: int) -> Pose | None:
         """MEOS function: poseset_value_n"""
-        _r = poseset_value_n(self._inner, n)
-        return _wrap(Pose, _r)
+        _r = poseset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
+        return (lambda _v: _wrap(Pose, _v))(_r[0]) if _r is not None else None
 
     def values(self) -> list[Pose] | None:
         """MEOS function: poseset_values"""

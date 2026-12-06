@@ -46,22 +46,32 @@ class CBuffer:
         self,
         string: str | None = None,
         *,
+        wkb: bytes | None = None,
         gs: shpb.BaseGeometry | None = None,
+        hexwkb: str | None = None,
         point: shpb.BaseGeometry | None = None,
         radius: float | None = None,
         _inner=None,
     ):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
-        _kw = {k: v for k, v in {"gs": gs, "point": point, "radius": radius}.items() if v is not None}
+        _kw = {
+            k: v
+            for k, v in {"wkb": wkb, "gs": gs, "hexwkb": hexwkb, "point": point, "radius": radius}.items()
+            if v is not None
+        }
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = cbuffer_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = CBuffer.from_binary(**_kw)._inner
         elif {"gs"} <= _kw.keys() <= {"gs"}:
             self._inner = CBuffer.from_geometry(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = CBuffer.from_hexewkb(**_kw)._inner
         elif {"point", "radius"} <= _kw.keys() <= {"point", "radius"}:
             self._inner = CBuffer.make(**_kw)._inner
         else:
@@ -96,8 +106,20 @@ class CBuffer:
     def __ge__(self, other):
         return self.ge(other) if isinstance(other, CBuffer) else NotImplemented
 
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
     def __hash__(self):
         return self.hash()
+
+    def __contains__(self, item):
+        return self.contains(item)
 
     def __copy__(self):
         return self.copy()
@@ -123,7 +145,7 @@ class CBuffer:
 
     def a_dwithin(self, temp: Temporal, dist: float) -> bool | None:
         """MEOS function: adwithin_cbuffer_tcbuffer"""
-        _r = adwithin_cbuffer_tcbuffer(self._inner, temp._inner, dist)
+        _r = adwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
         return None if _r < 0 else _r > 0
 
     def a_equal(self, temp: Temporal) -> bool | None:
@@ -163,7 +185,7 @@ class CBuffer:
 
     def always_dwithin(self, temp: Temporal, dist: float) -> bool | None:
         """MEOS function: adwithin_cbuffer_tcbuffer"""
-        _r = adwithin_cbuffer_tcbuffer(self._inner, temp._inner, dist)
+        _r = adwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
         return None if _r < 0 else _r > 0
 
     def always_equal(self, temp: Temporal) -> bool | None:
@@ -198,7 +220,7 @@ class CBuffer:
 
     def as_ewkt(self, maxdd: int = 15) -> typing.Any:
         """MEOS function: cbuffer_as_ewkt"""
-        _r = cbuffer_as_ewkt(self._inner, maxdd)
+        _r = cbuffer_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
     def as_hexewkb(self, endian: str = "") -> typing.Any:
@@ -213,7 +235,7 @@ class CBuffer:
 
     def as_text(self, maxdd: int = 15) -> typing.Any:
         """MEOS function: cbuffer_as_text"""
-        _r = cbuffer_as_text(self._inner, maxdd)
+        _r = cbuffer_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
     def cmp(self, other: CBuffer) -> typing.Any:
@@ -261,7 +283,7 @@ class CBuffer:
 
     def dwithin(self, cb2: CBuffer, dist: float) -> bool | None:
         """MEOS function: dwithin_cbuffer_cbuffer"""
-        _r = dwithin_cbuffer_cbuffer(self._inner, cb2._inner, dist)
+        _r = dwithin_cbuffer_cbuffer(self._inner, cb2._inner, (float8_in(dist) if isinstance(dist, str) else dist))
         return None if _r < 0 else _r > 0
 
     def e_contains(self, temp: Temporal) -> bool | None:
@@ -281,7 +303,7 @@ class CBuffer:
 
     def e_dwithin(self, temp: Temporal, dist: float) -> bool | None:
         """MEOS function: edwithin_cbuffer_tcbuffer"""
-        _r = edwithin_cbuffer_tcbuffer(self._inner, temp._inner, dist)
+        _r = edwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
         return None if _r < 0 else _r > 0
 
     def e_equal(self, temp: Temporal) -> bool | None:
@@ -326,7 +348,7 @@ class CBuffer:
 
     def ever_dwithin(self, temp: Temporal, dist: float) -> bool | None:
         """MEOS function: edwithin_cbuffer_tcbuffer"""
-        _r = edwithin_cbuffer_tcbuffer(self._inner, temp._inner, dist)
+        _r = edwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
         return None if _r < 0 else _r > 0
 
     def ever_equal(self, temp: Temporal) -> bool | None:
@@ -408,7 +430,7 @@ class CBuffer:
 
     def hash_extended(self, seed: int) -> typing.Any:
         """MEOS function: cbuffer_hash_extended"""
-        _r = cbuffer_hash_extended(self._inner, seed)
+        _r = cbuffer_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
     def intersection(self, s: Set) -> typing.Any:
@@ -434,7 +456,7 @@ class CBuffer:
     @staticmethod
     def make(point: shpb.BaseGeometry, radius: float) -> CBuffer | None:
         """MEOS function: cbuffer_make"""
-        _r = cbuffer_make(geo_to_gserialized(point, False), radius)
+        _r = cbuffer_make(geo_to_gserialized(point, False), (float8_in(radius) if isinstance(radius, str) else radius))
         return _wrap(CBuffer, _r)
 
     def mem_size(self) -> typing.Any:
@@ -474,12 +496,12 @@ class CBuffer:
 
     def round(self, maxdd: int = 0) -> CBuffer | None:
         """MEOS function: cbuffer_round"""
-        _r = cbuffer_round(self._inner, maxdd)
+        _r = cbuffer_round(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _wrap(CBuffer, _r)
 
     def set_srid(self, srid: int) -> CBuffer | None:
         """MEOS function: cbuffer_set_srid"""
-        _r = cbuffer_set_srid(self._inner, srid)
+        _r = cbuffer_set_srid(self._inner, (int32_in(srid) if isinstance(srid, str) else srid))
         return _wrap(CBuffer, _r)
 
     @staticmethod
@@ -513,7 +535,7 @@ class CBuffer:
 
     def t_dwithin(self, temp: Temporal, dist: float) -> typing.Any:
         """MEOS function: tdwithin_cbuffer_tcbuffer"""
-        _r = tdwithin_cbuffer_tcbuffer(self._inner, temp._inner, dist)
+        _r = tdwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
         return _temporal(_r)
 
     def t_equal(self, temp: Temporal) -> typing.Any:
@@ -553,7 +575,7 @@ class CBuffer:
 
     def temporal_dwithin(self, temp: Temporal, dist: float) -> typing.Any:
         """MEOS function: tdwithin_cbuffer_tcbuffer"""
-        _r = tdwithin_cbuffer_tcbuffer(self._inner, temp._inner, dist)
+        _r = tdwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
         return _temporal(_r)
 
     def temporal_equal(self, temp: Temporal) -> typing.Any:
@@ -578,7 +600,9 @@ class CBuffer:
 
     def timestamptz_to_stbox(self, t: datetime) -> typing.Any:
         """MEOS function: cbuffer_timestamptz_to_stbox"""
-        _r = cbuffer_timestamptz_to_stbox(self._inner, datetime_to_timestamptz(t))
+        _r = cbuffer_timestamptz_to_stbox(
+            self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+        )
         return _wrap(pymeos.STBox, _r)
 
     def to_geog(self) -> shpb.BaseGeometry | None:
@@ -618,12 +642,17 @@ class CBuffer:
 
     def transform(self, srid: int) -> CBuffer | None:
         """MEOS function: cbuffer_transform"""
-        _r = cbuffer_transform(self._inner, srid)
+        _r = cbuffer_transform(self._inner, (int32_in(srid) if isinstance(srid, str) else srid))
         return _wrap(CBuffer, _r)
 
     def transform_pipeline(self, pipelinestr: str, srid: int = 0, is_forward: bool = True) -> CBuffer | None:
         """MEOS function: cbuffer_transform_pipeline"""
-        _r = cbuffer_transform_pipeline(self._inner, pipelinestr, srid, is_forward)
+        _r = cbuffer_transform_pipeline(
+            self._inner,
+            pipelinestr,
+            (int32_in(srid) if isinstance(srid, str) else srid),
+            (bool_in(is_forward) if isinstance(is_forward, str) else is_forward),
+        )
         return _wrap(CBuffer, _r)
 
     def tstzspan_to_stbox(self, s: Span) -> typing.Any:
@@ -642,16 +671,37 @@ class CBufferSet(SpatialSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else cbufferset_in(string)
+    def __init__(self, string: str | None = None, *, values: typing.Any | None = None, _inner=None):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = cbufferset_in(string)
+        elif {"values"} <= _kw.keys() <= {"values"}:
+            self._inner = CBufferSet.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of CBufferSet takes the keywords {', '.join(_kw)}")
 
     @staticmethod
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return CBufferSet(string=value) if value else None
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
+    def __contains__(self, item):
+        return self.contains(item)
 
     def contains(self, cb: CBuffer) -> typing.Any:
         """MEOS function: contains_set_cbuffer"""
@@ -708,8 +758,8 @@ class CBufferSet(SpatialSet):
 
     def value_n(self, n: int) -> CBuffer | None:
         """MEOS function: cbufferset_value_n"""
-        _r = cbufferset_value_n(self._inner, n)
-        return _wrap(CBuffer, _r)
+        _r = cbufferset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
+        return (lambda _v: _wrap(CBuffer, _v))(_r[0]) if _r is not None else None
 
     def values(self) -> list[CBuffer] | None:
         """MEOS function: cbufferset_values"""

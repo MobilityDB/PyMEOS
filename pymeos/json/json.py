@@ -106,8 +106,20 @@ class Jsonb:
     def __ge__(self, other):
         return self.ge(other) if isinstance(other, Jsonb) else NotImplemented
 
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
     def __hash__(self):
         return self.hash()
+
+    def __contains__(self, item):
+        return self.contains(item)
 
     def __copy__(self):
         return self.copy()
@@ -134,12 +146,12 @@ class Jsonb:
 
     def array_element(self, element: int) -> Jsonb | None:
         """MEOS function: jsonb_array_element"""
-        _r = jsonb_array_element(self._inner, element)
+        _r = jsonb_array_element(self._inner, (int32_in(element) if isinstance(element, str) else element))
         return _wrap(Jsonb, _r)
 
     def array_element_text(self, element: int) -> typing.Any:
         """MEOS function: jsonb_array_element_text"""
-        _r = jsonb_array_element_text(self._inner, element)
+        _r = jsonb_array_element_text(self._inner, (int32_in(element) if isinstance(element, str) else element))
         return _r
 
     def array_elements(self) -> list[Jsonb] | None:
@@ -199,7 +211,7 @@ class Jsonb:
 
     def delete_index(self, idx: int) -> Jsonb | None:
         """MEOS function: jsonb_delete_index"""
-        _r = jsonb_delete_index(self._inner, idx)
+        _r = jsonb_delete_index(self._inner, (int32_in(idx) if isinstance(idx, str) else idx))
         return _wrap(Jsonb, _r)
 
     def delete_path(self, path_elems: typing.Any) -> Jsonb | None:
@@ -275,7 +287,7 @@ class Jsonb:
 
     def hash_extended(self, seed: int) -> typing.Any:
         """MEOS function: jsonb_hash_extended"""
-        _r = jsonb_hash_extended(self._inner, seed)
+        _r = jsonb_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
     @staticmethod
@@ -286,7 +298,7 @@ class Jsonb:
 
     def insert(self, path_elems: typing.Any, newjb: Jsonb, after: bool = False) -> Jsonb | None:
         """MEOS function: jsonb_insert"""
-        _r = jsonb_insert(self._inner, path_elems, newjb._inner, after)
+        _r = jsonb_insert(self._inner, path_elems, newjb._inner, (bool_in(after) if isinstance(after, str) else after))
         return _wrap(Jsonb, _r)
 
     def intersection(self, s: Set) -> typing.Any:
@@ -383,7 +395,7 @@ class Jsonb:
 
     def set(self, path_elems: typing.Any, newjb: Jsonb, create: bool = True) -> Jsonb | None:
         """MEOS function: jsonb_set"""
-        _r = jsonb_set(self._inner, path_elems, newjb._inner, create)
+        _r = jsonb_set(self._inner, path_elems, newjb._inner, (bool_in(create) if isinstance(create, str) else create))
         return _wrap(Jsonb, _r)
 
     def set_concat(self, s: Set) -> typing.Any:
@@ -393,7 +405,13 @@ class Jsonb:
 
     def set_lax(self, path_elems: typing.Any, newjb: Jsonb, create: bool, handle_null: str) -> Jsonb | None:
         """MEOS function: jsonb_set_lax"""
-        _r = jsonb_set_lax(self._inner, path_elems, newjb._inner if newjb is not None else None, create, handle_null)
+        _r = jsonb_set_lax(
+            self._inner,
+            path_elems,
+            newjb._inner if newjb is not None else None,
+            (bool_in(create) if isinstance(create, str) else create),
+            handle_null,
+        )
         return _wrap(Jsonb, _r)
 
     @staticmethod
@@ -407,7 +425,9 @@ class Jsonb:
 
     def strip_nulls(self, strip_in_arrays: bool = False) -> Jsonb | None:
         """MEOS function: jsonb_strip_nulls"""
-        _r = jsonb_strip_nulls(self._inner, strip_in_arrays)
+        _r = jsonb_strip_nulls(
+            self._inner, (bool_in(strip_in_arrays) if isinstance(strip_in_arrays, str) else strip_in_arrays)
+        )
         return _wrap(Jsonb, _r)
 
     def t_concat(self, temp: Temporal) -> typing.Any:
@@ -501,25 +521,43 @@ class JsonbSet(Set):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else jsonbset_in(string)
+    def __init__(self, string: str | None = None, *, values: list[Jsonb] | None = None, _inner=None):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = jsonbset_in(string)
+        elif {"values"} <= _kw.keys() <= {"values"}:
+            self._inner = JsonbSet.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of JsonbSet takes the keywords {', '.join(_kw)}")
 
     @staticmethod
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return JsonbSet(string=value) if value else None
 
+    def __add__(self, other):
+        return self.union(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
+    def __contains__(self, item):
+        return self.contains(item)
+
     def array_element(self, idx: int, null_handle: typing.Any) -> typing.Any:
         """MEOS function: jsonbset_array_element"""
-        _r = jsonbset_array_element(self._inner, idx, null_handle)
+        _r = jsonbset_array_element(self._inner, (int32_in(idx) if isinstance(idx, str) else idx), null_handle)
         return _collection(_r)
 
     def array_element_text(self, idx: int, null_handle: typing.Any) -> typing.Any:
         """MEOS function: jsonbset_array_element_text"""
-        _r = jsonbset_array_element_text(self._inner, idx, null_handle)
+        _r = jsonbset_array_element_text(self._inner, (int32_in(idx) if isinstance(idx, str) else idx), null_handle)
         return _collection(_r)
 
     def array_length(self) -> typing.Any:
@@ -549,7 +587,7 @@ class JsonbSet(Set):
 
     def delete_index(self, idx: int) -> typing.Any:
         """MEOS function: jsonbset_delete_index"""
-        _r = jsonbset_delete_index(self._inner, idx)
+        _r = jsonbset_delete_index(self._inner, (int32_in(idx) if isinstance(idx, str) else idx))
         return _collection(_r)
 
     def delete_path(self, path_elems: typing.Any) -> typing.Any:
@@ -590,7 +628,9 @@ class JsonbSet(Set):
 
     def insert(self, path_elems: typing.Any, newjb: Jsonb, after: bool = False) -> typing.Any:
         """MEOS function: jsonbset_insert"""
-        _r = jsonbset_insert(self._inner, path_elems, newjb._inner, after)
+        _r = jsonbset_insert(
+            self._inner, path_elems, newjb._inner, (bool_in(after) if isinstance(after, str) else after)
+        )
         return _collection(_r)
 
     def intersection(self, jb: Jsonb) -> typing.Any:
@@ -646,12 +686,18 @@ class JsonbSet(Set):
 
     def set(self, keys: typing.Any, newjb: Jsonb, create: bool = True) -> typing.Any:
         """MEOS function: jsonbset_set"""
-        _r = jsonbset_set(self._inner, keys, newjb._inner, create)
+        _r = jsonbset_set(self._inner, keys, newjb._inner, (bool_in(create) if isinstance(create, str) else create))
         return _collection(_r)
 
     def set_lax(self, keys: typing.Any, newjb: Jsonb, create: bool, null_handle: str) -> typing.Any:
         """MEOS function: jsonbset_set_lax"""
-        _r = jsonbset_set_lax(self._inner, keys, newjb._inner if newjb is not None else None, create, null_handle)
+        _r = jsonbset_set_lax(
+            self._inner,
+            keys,
+            newjb._inner if newjb is not None else None,
+            (bool_in(create) if isinstance(create, str) else create),
+            null_handle,
+        )
         return _collection(_r)
 
     def start_value(self) -> Jsonb | None:
@@ -659,9 +705,11 @@ class JsonbSet(Set):
         _r = jsonbset_start_value(self._inner)
         return _wrap(Jsonb, _r)
 
-    def strip_nulls(self, strip_in_arrays: bool) -> typing.Any:
+    def strip_nulls(self, strip_in_arrays: bool = False) -> typing.Any:
         """MEOS function: jsonbset_strip_nulls"""
-        _r = jsonbset_strip_nulls(self._inner, strip_in_arrays)
+        _r = jsonbset_strip_nulls(
+            self._inner, (bool_in(strip_in_arrays) if isinstance(strip_in_arrays, str) else strip_in_arrays)
+        )
         return _collection(_r)
 
     def to_alphanumset(self, key: str, settype: typing.Any, null_handle: typing.Any) -> typing.Any:
@@ -701,8 +749,8 @@ class JsonbSet(Set):
 
     def value_n(self, n: int) -> Jsonb | None:
         """MEOS function: jsonbset_value_n"""
-        _r = jsonbset_value_n(self._inner, n)
-        return _wrap(Jsonb, _r)
+        _r = jsonbset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
+        return (lambda _v: _wrap(Jsonb, _v))(_r[0]) if _r is not None else None
 
     def values(self) -> list[Jsonb] | None:
         """MEOS function: jsonbset_values"""

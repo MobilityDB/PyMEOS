@@ -60,6 +60,15 @@ class PCPatch:
     def __ge__(self, other):
         return self.ge(other) if isinstance(other, PCPatch) else NotImplemented
 
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
     def __hash__(self):
         return self.hash()
 
@@ -174,7 +183,7 @@ class PCPatch:
 
     def hash_extended(self, seed: int) -> typing.Any:
         """MEOS function: pcpatch_hash_extended"""
-        _r = pcpatch_hash_extended(self._inner, seed)
+        _r = pcpatch_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
     @staticmethod
@@ -212,7 +221,7 @@ class PCPatch:
     @staticmethod
     def make_coords(pcid: int, values: typing.Any) -> PCPatch | None:
         """MEOS function: pcpatch_make_coords"""
-        _r = pcpatch_make_coords(pcid, values)
+        _r = pcpatch_make_coords((int32_in(pcid) if isinstance(pcid, str) else pcid), values)
         return _wrap(PCPatch, _r)
 
     def mem_size(self) -> typing.Any:
@@ -237,7 +246,7 @@ class PCPatch:
 
     def point_n(self, n: int) -> PCPoint | None:
         """MEOS function: pcpatch_point_n"""
-        _r = pcpatch_point_n(self._inner, n)
+        _r = pcpatch_point_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _wrap(PCPoint, _r)
 
     def points(self) -> list[PCPoint] | None:
@@ -301,7 +310,7 @@ class PCPatch:
 
     def transform(self, pcid: int) -> PCPatch | None:
         """MEOS function: pcpatch_transform"""
-        _r = pcpatch_transform(self._inner, pcid)
+        _r = pcpatch_transform(self._inner, (int32_in(pcid) if isinstance(pcid, str) else pcid))
         return _wrap(PCPatch, _r)
 
     def union(self, s: Set) -> typing.Any:
@@ -335,6 +344,15 @@ class PCPoint:
 
     def __ge__(self, other):
         return self.ge(other) if isinstance(other, PCPoint) else NotImplemented
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
 
     def __hash__(self):
         return self.hash()
@@ -470,7 +488,7 @@ class PCPoint:
 
     def hash_extended(self, seed: int) -> typing.Any:
         """MEOS function: pcpoint_hash_extended"""
-        _r = pcpoint_hash_extended(self._inner, seed)
+        _r = pcpoint_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
     @staticmethod
@@ -502,7 +520,7 @@ class PCPoint:
     @staticmethod
     def make(pcid: int, values: typing.Any) -> PCPoint | None:
         """MEOS function: pcpoint_make"""
-        _r = pcpoint_make(pcid, values)
+        _r = pcpoint_make((int32_in(pcid) if isinstance(pcid, str) else pcid), values)
         return _wrap(PCPoint, _r)
 
     def mem_size(self) -> typing.Any:
@@ -556,7 +574,7 @@ class PCPoint:
 
     def transform(self, pcid: int) -> PCPoint | None:
         """MEOS function: pcpoint_transform"""
-        _r = pcpoint_transform(self._inner, pcid)
+        _r = pcpoint_transform(self._inner, (int32_in(pcid) if isinstance(pcid, str) else pcid))
         return _wrap(PCPoint, _r)
 
     def union(self, s: Set) -> typing.Any:
@@ -582,7 +600,7 @@ class Pcschema:
     @staticmethod
     def compression(pcid: int) -> typing.Any:
         """MEOS function: meos_pc_schema_compression"""
-        _r = meos_pc_schema_compression(pcid)
+        _r = meos_pc_schema_compression(int32_in(pcid) if isinstance(pcid, str) else pcid)
         return _r
 
     @staticmethod
@@ -600,7 +618,7 @@ class Pcschema:
     @staticmethod
     def n_dims(pcid: int) -> typing.Any:
         """MEOS function: meos_pc_schema_ndims"""
-        _r = meos_pc_schema_ndims(pcid)
+        _r = meos_pc_schema_ndims(int32_in(pcid) if isinstance(pcid, str) else pcid)
         return _r
 
     @staticmethod
@@ -624,7 +642,7 @@ class Pcschema:
     @staticmethod
     def srid(pcid: int) -> typing.Any:
         """MEOS function: meos_pc_schema_srid"""
-        _r = meos_pc_schema_srid(pcid)
+        _r = meos_pc_schema_srid(int32_in(pcid) if isinstance(pcid, str) else pcid)
         return _r
 
     @staticmethod
@@ -639,16 +657,37 @@ class PCPatchSet(SpatialSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else pcpatchset_in(string)
+    def __init__(self, string: str | None = None, *, values: list[PCPatch] | None = None, _inner=None):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = pcpatchset_in(string)
+        elif {"values"} <= _kw.keys() <= {"values"}:
+            self._inner = PCPatchSet.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of PCPatchSet takes the keywords {', '.join(_kw)}")
 
     @staticmethod
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return PCPatchSet(string=value) if value else None
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
+    def __contains__(self, item):
+        return self.contains(item)
 
     def contains(self, pa: PCPatch) -> typing.Any:
         """MEOS function: contains_set_pcpatch"""
@@ -700,8 +739,8 @@ class PCPatchSet(SpatialSet):
 
     def value_n(self, n: int) -> PCPatch | None:
         """MEOS function: pcpatchset_value_n"""
-        _r = pcpatchset_value_n(self._inner, n)
-        return _wrap(PCPatch, _r)
+        _r = pcpatchset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
+        return (lambda _v: _wrap(PCPatch, _v))(_r[0]) if _r is not None else None
 
     def values(self) -> list[PCPatch] | None:
         """MEOS function: pcpatchset_values"""
@@ -714,16 +753,37 @@ class PCPointSet(SpatialSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else pcpointset_in(string)
+    def __init__(self, string: str | None = None, *, values: list[PCPoint] | None = None, _inner=None):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = pcpointset_in(string)
+        elif {"values"} <= _kw.keys() <= {"values"}:
+            self._inner = PCPointSet.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of PCPointSet takes the keywords {', '.join(_kw)}")
 
     @staticmethod
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return PCPointSet(string=value) if value else None
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
+    def __contains__(self, item):
+        return self.contains(item)
 
     def contains(self, pt: PCPoint) -> typing.Any:
         """MEOS function: contains_set_pcpoint"""
@@ -775,8 +835,8 @@ class PCPointSet(SpatialSet):
 
     def value_n(self, n: int) -> PCPoint | None:
         """MEOS function: pcpointset_value_n"""
-        _r = pcpointset_value_n(self._inner, n)
-        return _wrap(PCPoint, _r)
+        _r = pcpointset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
+        return (lambda _v: _wrap(PCPoint, _v))(_r[0]) if _r is not None else None
 
     def values(self) -> list[PCPoint] | None:
         """MEOS function: pcpointset_values"""

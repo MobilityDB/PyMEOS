@@ -1,4 +1,3 @@
-from ...pose import Pose
-from .poseset import PoseSet
+from ...pose import Pose, PoseSet
 
 __all__ = ["Pose", "PoseSet"]

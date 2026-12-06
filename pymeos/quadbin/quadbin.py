@@ -42,11 +42,22 @@ class Quadbin:
 
     __slots__ = ["_inner"]
 
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else quadbin_in(string)
+    def __init__(self, string: str | None = None, *, wkb: bytes | None = None, hexwkb: str | None = None, _inner=None):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"wkb": wkb, "hexwkb": hexwkb}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = quadbin_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = Quadbin.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = Quadbin.from_hexwkb(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of Quadbin takes the keywords {', '.join(_kw)}")
 
     @staticmethod
     def read_from_cursor(value, _=None):
@@ -116,12 +127,14 @@ class Quadbin:
 
     def cell_to_children_set(self, resolution: int) -> typing.Any:
         """MEOS function: quadbin_cell_to_children_set"""
-        _r = quadbin_cell_to_children_set(self._inner, resolution)
+        _r = quadbin_cell_to_children_set(
+            self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution)
+        )
         return _collection(_r)
 
     def cell_to_cover(self, resolution: int) -> typing.Any:
         """MEOS function: quadbin_cell_to_cover"""
-        _r = quadbin_cell_to_cover(self._inner, resolution)
+        _r = quadbin_cell_to_cover(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _collection(_r)
 
     def cell_to_geom(self) -> shpb.BaseGeometry | None:
@@ -136,7 +149,7 @@ class Quadbin:
 
     def cell_to_parent(self, resolution: int) -> Quadbin | None:
         """MEOS function: quadbin_cell_to_parent"""
-        _r = quadbin_cell_to_parent(self._inner, resolution)
+        _r = quadbin_cell_to_parent(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _wrap(Quadbin, _r)
 
     def cell_to_quadkey(self) -> typing.Any:
@@ -189,7 +202,7 @@ class Quadbin:
 
     def grid_disk(self, k: int) -> typing.Any:
         """MEOS function: quadbin_grid_disk"""
-        _r = quadbin_grid_disk(self._inner, k)
+        _r = quadbin_grid_disk(self._inner, (int32_in(k) if isinstance(k, str) else k))
         return _collection(_r)
 
     def gt(self, other: Quadbin) -> typing.Any:
@@ -204,7 +217,7 @@ class Quadbin:
 
     def hash_extended(self, seed: int) -> typing.Any:
         """MEOS function: quadbin_hash_extended"""
-        _r = quadbin_hash_extended(self._inner, seed)
+        _r = quadbin_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
     def index_to_string(self) -> typing.Any:
@@ -257,12 +270,18 @@ class Quadbin:
     @staticmethod
     def tile_to_cell(x: int, y: int, z: int) -> Quadbin | None:
         """MEOS function: quadbin_tile_to_cell"""
-        _r = quadbin_tile_to_cell(x, y, z)
+        _r = quadbin_tile_to_cell(
+            (int32_in(x) if isinstance(x, str) else x),
+            (int32_in(y) if isinstance(y, str) else y),
+            (int32_in(z) if isinstance(z, str) else z),
+        )
         return _wrap(Quadbin, _r)
 
     def timestamptz_to_stbox(self, t: datetime) -> typing.Any:
         """MEOS function: quadbin_timestamptz_to_stbox"""
-        _r = quadbin_timestamptz_to_stbox(self._inner, datetime_to_timestamptz(t))
+        _r = quadbin_timestamptz_to_stbox(
+            self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+        )
         return _wrap(pymeos.STBox, _r)
 
     def to_set(self) -> typing.Any:
@@ -286,16 +305,37 @@ class QuadbinSet(SpatialSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else quadbinset_in(string)
+    def __init__(self, string: str | None = None, *, values: typing.Any | None = None, _inner=None):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = quadbinset_in(string)
+        elif {"values"} <= _kw.keys() <= {"values"}:
+            self._inner = QuadbinSet.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of QuadbinSet takes the keywords {', '.join(_kw)}")
 
     @staticmethod
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return QuadbinSet(string=value) if value else None
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
+    def __contains__(self, item):
+        return self.contains(item)
 
     def a_equal(self, tqb: Temporal) -> bool | None:
         """MEOS function: always_eq_quadbinset_tquadbin"""
@@ -319,7 +359,7 @@ class QuadbinSet(SpatialSet):
 
     def cover_cells(self, resolution: int) -> typing.Any:
         """MEOS function: quadbinset_cover_cells"""
-        _r = quadbinset_cover_cells(self._inner, resolution)
+        _r = quadbinset_cover_cells(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _collection(_r)
 
     def e_equal(self, tqb: Temporal) -> bool | None:
@@ -351,7 +391,7 @@ class QuadbinSet(SpatialSet):
 
     def grid_disk(self, k: int) -> typing.Any:
         """MEOS function: quadbinset_grid_disk"""
-        _r = quadbinset_grid_disk(self._inner, k)
+        _r = quadbinset_grid_disk(self._inner, (int32_in(k) if isinstance(k, str) else k))
         return _collection(_r)
 
     def intersection(self, cell: Quadbin) -> typing.Any:
@@ -380,7 +420,9 @@ class QuadbinSet(SpatialSet):
 
     def uncompact_cells(self, resolution: int) -> typing.Any:
         """MEOS function: quadbinset_uncompact_cells"""
-        _r = quadbinset_uncompact_cells(self._inner, resolution)
+        _r = quadbinset_uncompact_cells(
+            self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution)
+        )
         return _collection(_r)
 
     def union(self, cell: Quadbin) -> typing.Any:
@@ -390,7 +432,7 @@ class QuadbinSet(SpatialSet):
 
     def value_n(self, n: int) -> typing.Any:
         """MEOS function: quadbinset_value_n"""
-        _r = quadbinset_value_n(self._inner, n)
+        _r = quadbinset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _r
 
     def values(self) -> Quadbin | None:

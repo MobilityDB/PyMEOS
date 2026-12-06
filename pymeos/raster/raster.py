@@ -188,7 +188,12 @@ class RaQuet:
     @staticmethod
     def from_row(block: int, data: bytes, metadata: str, band: int = 1) -> RaQuet | None:
         """MEOS function: raquet_from_row"""
-        _r = raquet_from_row(block, data, metadata, band)
+        _r = raquet_from_row(
+            (int64_in(block) if isinstance(block, str) else block),
+            data,
+            metadata,
+            (int32_in(band) if isinstance(band, str) else band),
+        )
         return _wrap(RaQuet, _r)
 
     def ge(self, other: RaQuet) -> typing.Any:
@@ -208,7 +213,7 @@ class RaQuet:
 
     def hash_extended(self, seed: int) -> typing.Any:
         """MEOS function: raquet_hash_extended"""
-        _r = raquet_hash_extended(self._inner, seed)
+        _r = raquet_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
     def height(self) -> typing.Any:
@@ -307,6 +312,15 @@ class Raster:
     def __init__(self, *, _inner):
         self._inner = _inner
 
+    def __add__(self, other):
+        return self.add(other)
+
+    def __sub__(self, other):
+        return self.sub(other)
+
+    def __mul__(self, other):
+        return self.mul(other)
+
     def __hash__(self):
         return self.hash()
 
@@ -358,7 +372,7 @@ class Raster:
     def add(self, d) -> typing.Any:
         """MEOS functions: add_raster_float, add_raster_raster"""
         if isinstance(d, (int, float)):
-            _r = add_raster_float(self._inner, d)
+            _r = add_raster_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
             return _wrap(Raster, _r)
         if isinstance(d, Raster):
             _r = add_raster_raster(self._inner, d._inner)
@@ -374,7 +388,12 @@ class Raster:
 
     def add_band_raster(self, fromrast: Raster, fromband: int, toindex: int) -> Raster | None:
         """MEOS function: raster_add_band_raster"""
-        _r = raster_add_band_raster(self._inner, fromrast._inner, fromband, toindex)
+        _r = raster_add_band_raster(
+            self._inner,
+            fromrast._inner,
+            (int32_in(fromband) if isinstance(fromband, str) else fromband),
+            (int32_in(toindex) if isinstance(toindex, str) else toindex),
+        )
         return _wrap(Raster, _r)
 
     @staticmethod
@@ -427,7 +446,7 @@ class Raster:
 
     def as_gdal(self, format: str, options: typing.Any, srid: int) -> typing.Any:
         """MEOS function: raster_as_gdal"""
-        _r = raster_as_gdal(self._inner, format, options, srid)
+        _r = raster_as_gdal(self._inner, format, options, (int32_in(srid) if isinstance(srid, str) else srid))
         return _r
 
     def as_hexwkb(self, endian: str = "") -> typing.Any:
@@ -447,7 +466,7 @@ class Raster:
 
     def as_tiff(self, options: typing.Any, srid: int) -> typing.Any:
         """MEOS function: raster_as_tiff"""
-        _r = raster_as_tiff(self._inner, options, srid)
+        _r = raster_as_tiff(self._inner, options, (int32_in(srid) if isinstance(srid, str) else srid))
         return _r
 
     @staticmethod
@@ -472,29 +491,36 @@ class Raster:
 
     def band_has_no_data_value(self, band: int = 1) -> typing.Any:
         """MEOS function: raster_band_has_nodata_value"""
-        _r = raster_band_has_nodata_value(self._inner, band)
+        _r = raster_band_has_nodata_value(self._inner, (int32_in(band) if isinstance(band, str) else band))
         return _r
 
     def band_no_data_value(self, band: int = 1) -> typing.Any:
         """MEOS function: raster_band_nodata_value"""
-        _r = raster_band_nodata_value(self._inner, band)
+        _r = raster_band_nodata_value(self._inner, (int32_in(band) if isinstance(band, str) else band))
         return _r
 
     def band_pixel_type(self, band: int = 1) -> typing.Any:
         """MEOS function: raster_band_pixel_type"""
-        _r = raster_band_pixel_type(self._inner, band)
+        _r = raster_band_pixel_type(self._inner, (int32_in(band) if isinstance(band, str) else band))
         return _r
 
     def band_pixels(self, band: int = 1) -> typing.Any:
         """MEOS function: raster_band_pixels"""
-        _r = raster_band_pixels(self._inner, band)
+        _r = raster_band_pixels(self._inner, (int32_in(band) if isinstance(band, str) else band))
         return _r
 
     def clip(
         self, bands: typing.Any, gs: shpb.BaseGeometry, nodata: typing.Any, crop: bool = True, touched: bool = False
     ) -> Raster | None:
         """MEOS function: raster_clip"""
-        _r = raster_clip(self._inner, bands, geo_to_gserialized(gs, False), nodata, crop, touched)
+        _r = raster_clip(
+            self._inner,
+            bands,
+            geo_to_gserialized(gs, False),
+            nodata,
+            (bool_in(crop) if isinstance(crop, str) else crop),
+            (bool_in(touched) if isinstance(touched, str) else touched),
+        )
         return _wrap(Raster, _r)
 
     def copy(self) -> Raster | None:
@@ -506,13 +532,13 @@ class Raster:
         """MEOS functions: div_float_raster, div_raster_float, div_raster_raster"""
         if isinstance(self, Raster):
             if isinstance(d, (int, float)):
-                _r = div_raster_float(self._inner, d)
+                _r = div_raster_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
                 return _wrap(Raster, _r)
             if isinstance(d, Raster):
                 _r = div_raster_raster(self._inner, d._inner)
                 return _wrap(Raster, _r)
             raise TypeError(f"div of Raster takes no {type(d).__name__}")
-        _r = div_float_raster(self, d._inner)
+        _r = div_float_raster((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _wrap(Raster, _r)
 
     @staticmethod
@@ -600,7 +626,7 @@ class Raster:
     @staticmethod
     def from_gdal(data: bytes, srid: int = 0) -> Raster | None:
         """MEOS function: raster_from_gdal"""
-        _r = raster_from_gdal(data, srid)
+        _r = raster_from_gdal(data, (int32_in(srid) if isinstance(srid, str) else srid))
         return _wrap(Raster, _r)
 
     @staticmethod
@@ -671,7 +697,17 @@ class Raster:
         srid: int = 0,
     ) -> Raster | None:
         """MEOS function: raster_make_empty"""
-        _r = raster_make_empty(width, height, upperleftx, upperlefty, scalex, scaley, skewx, skewy, srid)
+        _r = raster_make_empty(
+            (int32_in(width) if isinstance(width, str) else width),
+            (int32_in(height) if isinstance(height, str) else height),
+            (float8_in(upperleftx) if isinstance(upperleftx, str) else upperleftx),
+            (float8_in(upperlefty) if isinstance(upperlefty, str) else upperlefty),
+            (float8_in(scalex) if isinstance(scalex, str) else scalex),
+            (float8_in(scaley) if isinstance(scaley, str) else scaley),
+            (float8_in(skewx) if isinstance(skewx, str) else skewx),
+            (float8_in(skewy) if isinstance(skewy, str) else skewy),
+            (int32_in(srid) if isinstance(srid, str) else srid),
+        )
         return _wrap(Raster, _r)
 
     def map_algebra(
@@ -687,13 +723,13 @@ class Raster:
         """MEOS function: raster_map_algebra"""
         _r = raster_map_algebra(
             self._inner,
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             stat,
             pixeltype,
             extenttype,
             customextent._inner if customextent is not None else None,
-            distancex,
-            distancey,
+            (int32_in(distancex) if isinstance(distancex, str) else distancex),
+            (int32_in(distancey) if isinstance(distancey, str) else distancey),
         )
         return _wrap(Raster, _r)
 
@@ -725,7 +761,7 @@ class Raster:
     def mul(self, d) -> typing.Any:
         """MEOS functions: mul_raster_float, mul_raster_raster"""
         if isinstance(d, (int, float)):
-            _r = mul_raster_float(self._inner, d)
+            _r = mul_raster_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
             return _wrap(Raster, _r)
         if isinstance(d, Raster):
             _r = mul_raster_raster(self._inner, d._inner)
@@ -758,7 +794,13 @@ class Raster:
 
     def rescale(self, scale_x: float, scale_y: float, algorithm: str, max_err: float = 0.125) -> Raster | None:
         """MEOS function: raster_rescale"""
-        _r = raster_rescale(self._inner, scale_x, scale_y, algorithm, max_err)
+        _r = raster_rescale(
+            self._inner,
+            (float8_in(scale_x) if isinstance(scale_x, str) else scale_x),
+            (float8_in(scale_y) if isinstance(scale_y, str) else scale_y),
+            algorithm,
+            (float8_in(max_err) if isinstance(max_err, str) else max_err),
+        )
         return _wrap(Raster, _r)
 
     def same_alignment(self, rast2: Raster) -> typing.Any:
@@ -807,12 +849,12 @@ class Raster:
         """MEOS function: raster_slope"""
         _r = raster_slope(
             self._inner,
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             customextent._inner if customextent is not None else None,
             pixeltype,
             units,
-            scale,
-            interpolate_nodata,
+            (float8_in(scale) if isinstance(scale, str) else scale),
+            (bool_in(interpolate_nodata) if isinstance(interpolate_nodata, str) else interpolate_nodata),
         )
         return _wrap(Raster, _r)
 
@@ -825,18 +867,22 @@ class Raster:
         """MEOS functions: sub_float_raster, sub_raster_float, sub_raster_raster"""
         if isinstance(self, Raster):
             if isinstance(d, (int, float)):
-                _r = sub_raster_float(self._inner, d)
+                _r = sub_raster_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
                 return _wrap(Raster, _r)
             if isinstance(d, Raster):
                 _r = sub_raster_raster(self._inner, d._inner)
                 return _wrap(Raster, _r)
             raise TypeError(f"sub of Raster takes no {type(d).__name__}")
-        _r = sub_float_raster(self, d._inner)
+        _r = sub_float_raster((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _wrap(Raster, _r)
 
     def summary_stats(self, band: int = 1, exclude_nodata: bool = True) -> BandStats | None:
         """MEOS function: raster_summary_stats"""
-        _r = raster_summary_stats(self._inner, band, exclude_nodata)
+        _r = raster_summary_stats(
+            self._inner,
+            (int32_in(band) if isinstance(band, str) else band),
+            (bool_in(exclude_nodata) if isinstance(exclude_nodata, str) else exclude_nodata),
+        )
         return _wrap(BandStats, _r)
 
     @staticmethod
@@ -908,7 +954,16 @@ class Raster:
         has_nodata: bool,
     ) -> typing.Any:
         """MEOS function: raster_tile_value_quadbin"""
-        _r = raster_tile_value_quadbin(traj._inner, pixels, width, height, quadbin, pixtype, nodata, has_nodata)
+        _r = raster_tile_value_quadbin(
+            traj._inner,
+            pixels,
+            (int32_in(width) if isinstance(width, str) else width),
+            (int32_in(height) if isinstance(height, str) else height),
+            quadbin,
+            pixtype,
+            (float8_in(nodata) if isinstance(nodata, str) else nodata),
+            (bool_in(has_nodata) if isinstance(has_nodata, str) else has_nodata),
+        )
         return _temporal(_r)
 
     @staticmethod
@@ -925,7 +980,11 @@ class Raster:
     def tpi(self, band: int, customextent: Raster, pixeltype: str, interpolate_nodata: bool = False) -> Raster | None:
         """MEOS function: raster_tpi"""
         _r = raster_tpi(
-            self._inner, band, customextent._inner if customextent is not None else None, pixeltype, interpolate_nodata
+            self._inner,
+            (int32_in(band) if isinstance(band, str) else band),
+            customextent._inner if customextent is not None else None,
+            pixeltype,
+            (bool_in(interpolate_nodata) if isinstance(interpolate_nodata, str) else interpolate_nodata),
         )
         return _wrap(Raster, _r)
 
@@ -933,7 +992,14 @@ class Raster:
         self, srid: int, algorithm: str, max_err: float = 0.125, scale_x: float = 0, scale_y: float = 0
     ) -> Raster | None:
         """MEOS function: raster_transform"""
-        _r = raster_transform(self._inner, srid, algorithm, max_err, scale_x, scale_y)
+        _r = raster_transform(
+            self._inner,
+            (int32_in(srid) if isinstance(srid, str) else srid),
+            algorithm,
+            (float8_in(max_err) if isinstance(max_err, str) else max_err),
+            (float8_in(scale_x) if isinstance(scale_x, str) else scale_x),
+            (float8_in(scale_y) if isinstance(scale_y, str) else scale_y),
+        )
         return _wrap(Raster, _r)
 
     def transform_pipeline(
@@ -947,18 +1013,33 @@ class Raster:
         scale_y: float = 0,
     ) -> Raster | None:
         """MEOS function: raster_transform_pipeline"""
-        _r = raster_transform_pipeline(self._inner, pipelinestr, srid, is_forward, algorithm, max_err, scale_x, scale_y)
+        _r = raster_transform_pipeline(
+            self._inner,
+            pipelinestr,
+            (int32_in(srid) if isinstance(srid, str) else srid),
+            (bool_in(is_forward) if isinstance(is_forward, str) else is_forward),
+            algorithm,
+            (float8_in(max_err) if isinstance(max_err, str) else max_err),
+            (float8_in(scale_x) if isinstance(scale_x, str) else scale_x),
+            (float8_in(scale_y) if isinstance(scale_y, str) else scale_y),
+        )
         return _wrap(Raster, _r)
 
     def transform_raster(self, alignto: Raster, algorithm: str, max_err: float = 0.125) -> Raster | None:
         """MEOS function: raster_transform_raster"""
-        _r = raster_transform_raster(self._inner, alignto._inner, algorithm, max_err)
+        _r = raster_transform_raster(
+            self._inner, alignto._inner, algorithm, (float8_in(max_err) if isinstance(max_err, str) else max_err)
+        )
         return _wrap(Raster, _r)
 
     def tri(self, band: int, customextent: Raster, pixeltype: str, interpolate_nodata: bool = False) -> Raster | None:
         """MEOS function: raster_tri"""
         _r = raster_tri(
-            self._inner, band, customextent._inner if customextent is not None else None, pixeltype, interpolate_nodata
+            self._inner,
+            (int32_in(band) if isinstance(band, str) else band),
+            customextent._inner if customextent is not None else None,
+            pixeltype,
+            (bool_in(interpolate_nodata) if isinstance(interpolate_nodata, str) else interpolate_nodata),
         )
         return _wrap(Raster, _r)
 
@@ -975,19 +1056,27 @@ class Raster:
     @staticmethod
     def value(traj: Temporal, rast: Raster, band: int, exclude_nodata: bool, resample: str) -> typing.Any:
         """MEOS function: raster_value"""
-        _r = raster_value(traj._inner, rast._inner, band, exclude_nodata, resample)
+        _r = raster_value(
+            traj._inner,
+            rast._inner,
+            (int32_in(band) if isinstance(band, str) else band),
+            (bool_in(exclude_nodata) if isinstance(exclude_nodata, str) else exclude_nodata),
+            resample,
+        )
         return _temporal(_r)
 
     @staticmethod
     def value_gdal(traj: Temporal, path: str, band: int = 1) -> typing.Any:
         """MEOS function: raster_value_gdal"""
-        _r = raster_value_gdal(traj._inner, path, band)
+        _r = raster_value_gdal(traj._inner, path, (int32_in(band) if isinstance(band, str) else band))
         return _temporal(_r)
 
     @staticmethod
     def value_series(traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int = 1) -> typing.Any:
         """MEOS function: raster_value_series"""
-        _r = raster_value_series(traj._inner, [x._inner for x in rasts], spans, band)
+        _r = raster_value_series(
+            traj._inner, [x._inner for x in rasts], spans, (int32_in(band) if isinstance(band, str) else band)
+        )
         return _temporal(_r)
 
     def width(self) -> typing.Any:

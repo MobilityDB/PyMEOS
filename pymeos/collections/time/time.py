@@ -1,11 +1,6 @@
 from datetime import date, datetime
 
-from .dateset import DateSet
-from .datespan import DateSpan
-from .datespanset import DateSpanSet
-from .tstzset import TsTzSet
-from .tstzspan import TsTzSpan
-from .tstzspanset import TsTzSpanSet
+from ...collection.collection import DateSet, DateSpan, DateSpanSet, TsTzSet, TsTzSpan, TsTzSpanSet
 
 Time = datetime | TsTzSet | TsTzSpan | TsTzSpanSet
 """

@@ -46,25 +46,35 @@ class NPoint:
         self,
         string: str | None = None,
         *,
+        wkb: bytes | None = None,
         gs: shpb.BaseGeometry | None = None,
         tolerance: float | None = None,
+        hexwkb: str | None = None,
         rid: int | None = None,
         pos: float | None = None,
         _inner=None,
     ):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
-        _kw = {k: v for k, v in {"gs": gs, "tolerance": tolerance, "rid": rid, "pos": pos}.items() if v is not None}
+        _kw = {
+            k: v
+            for k, v in {"wkb": wkb, "gs": gs, "tolerance": tolerance, "hexwkb": hexwkb, "rid": rid, "pos": pos}.items()
+            if v is not None
+        }
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = npoint_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = NPoint.from_binary(**_kw)._inner
         elif {"gs"} <= _kw.keys() <= {"gs"}:
             self._inner = NPoint.from_geometry(**_kw)._inner
         elif {"gs", "tolerance"} <= _kw.keys() <= {"gs", "tolerance"}:
             self._inner = NPoint.from_geompoint_tolerance(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = NPoint.from_hexewkb(**_kw)._inner
         elif {"rid", "pos"} <= _kw.keys() <= {"rid", "pos"}:
             self._inner = NPoint.make(**_kw)._inner
         else:
@@ -98,6 +108,15 @@ class NPoint:
 
     def __ge__(self, other):
         return self.ge(other) if isinstance(other, NPoint) else NotImplemented
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
 
     def __hash__(self):
         return self.hash()
@@ -141,7 +160,7 @@ class NPoint:
 
     def as_ewkt(self, maxdd: int = 15) -> typing.Any:
         """MEOS function: npoint_as_ewkt"""
-        _r = npoint_as_ewkt(self._inner, maxdd)
+        _r = npoint_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
     def as_hexewkb(self, endian: str = "") -> typing.Any:
@@ -156,7 +175,7 @@ class NPoint:
 
     def as_text(self, maxdd: int = 15) -> typing.Any:
         """MEOS function: npoint_as_text"""
-        _r = npoint_as_text(self._inner, maxdd)
+        _r = npoint_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
     def cmp(self, other: NPoint) -> typing.Any:
@@ -237,7 +256,9 @@ class NPoint:
     @staticmethod
     def from_geompoint_tolerance(gs: shpb.BaseGeometry, tolerance: float) -> NPoint | None:
         """MEOS function: geompoint_to_npoint_tolerance"""
-        _r = geompoint_to_npoint_tolerance(geo_to_gserialized(gs, False), tolerance)
+        _r = geompoint_to_npoint_tolerance(
+            geo_to_gserialized(gs, False), (float8_in(tolerance) if isinstance(tolerance, str) else tolerance)
+        )
         return _wrap(NPoint, _r)
 
     @staticmethod
@@ -296,7 +317,9 @@ class NPoint:
     @staticmethod
     def make(rid: int, pos: float) -> NPoint | None:
         """MEOS function: npoint_make"""
-        _r = npoint_make(rid, pos)
+        _r = npoint_make(
+            (int64_in(rid) if isinstance(rid, str) else rid), (float8_in(pos) if isinstance(pos, str) else pos)
+        )
         return _wrap(NPoint, _r)
 
     def minus(self, s: Set) -> typing.Any:
@@ -321,7 +344,7 @@ class NPoint:
 
     def round(self, maxdd: int = 0) -> NPoint | None:
         """MEOS function: npoint_round"""
-        _r = npoint_round(self._inner, maxdd)
+        _r = npoint_round(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _wrap(NPoint, _r)
 
     def route(self) -> typing.Any:
@@ -350,7 +373,9 @@ class NPoint:
 
     def timestamptz_to_stbox(self, t: datetime) -> typing.Any:
         """MEOS function: npoint_timestamptz_to_stbox"""
-        _r = npoint_timestamptz_to_stbox(self._inner, datetime_to_timestamptz(t))
+        _r = npoint_timestamptz_to_stbox(
+            self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+        )
         return _wrap(pymeos.STBox, _r)
 
     def to_geog(self) -> shpb.BaseGeometry | None:
@@ -408,7 +433,9 @@ class NSegment:
         self,
         string: str | None = None,
         *,
+        wkb: bytes | None = None,
         gs: shpb.BaseGeometry | None = None,
+        hexwkb: str | None = None,
         rid: int | None = None,
         pos1: float | None = None,
         pos2: float | None = None,
@@ -416,15 +443,23 @@ class NSegment:
     ):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
-        _kw = {k: v for k, v in {"gs": gs, "rid": rid, "pos1": pos1, "pos2": pos2}.items() if v is not None}
+        _kw = {
+            k: v
+            for k, v in {"wkb": wkb, "gs": gs, "hexwkb": hexwkb, "rid": rid, "pos1": pos1, "pos2": pos2}.items()
+            if v is not None
+        }
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = nsegment_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = NSegment.from_binary(**_kw)._inner
         elif {"gs"} <= _kw.keys() <= {"gs"}:
             self._inner = NSegment.from_geometry(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = NSegment.from_hexewkb(**_kw)._inner
         elif {"rid"} <= _kw.keys() <= {"rid", "pos1", "pos2"}:
             self._inner = NSegment.make(**_kw)._inner
         else:
@@ -481,7 +516,7 @@ class NSegment:
 
     def as_ewkt(self, maxdd: int = 15) -> typing.Any:
         """MEOS function: nsegment_as_ewkt"""
-        _r = nsegment_as_ewkt(self._inner, maxdd)
+        _r = nsegment_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
     def as_hexewkb(self, endian: str = "") -> typing.Any:
@@ -496,7 +531,7 @@ class NSegment:
 
     def as_text(self, maxdd: int = 15) -> typing.Any:
         """MEOS function: nsegment_as_text"""
-        _r = nsegment_as_text(self._inner, maxdd)
+        _r = nsegment_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
     def cmp(self, other: NSegment) -> typing.Any:
@@ -594,7 +629,11 @@ class NSegment:
     @staticmethod
     def make(rid: int, pos1: float = 0, pos2: float = 1) -> NSegment | None:
         """MEOS function: nsegment_make"""
-        _r = nsegment_make(rid, pos1, pos2)
+        _r = nsegment_make(
+            (int64_in(rid) if isinstance(rid, str) else rid),
+            (float8_in(pos1) if isinstance(pos1, str) else pos1),
+            (float8_in(pos2) if isinstance(pos2, str) else pos2),
+        )
         return _wrap(NSegment, _r)
 
     def ne(self, other: NSegment) -> typing.Any:
@@ -609,7 +648,7 @@ class NSegment:
 
     def round(self, maxdd: int = 0) -> NSegment | None:
         """MEOS function: nsegment_round"""
-        _r = nsegment_round(self._inner, maxdd)
+        _r = nsegment_round(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _wrap(NSegment, _r)
 
     def route(self) -> typing.Any:
@@ -663,16 +702,37 @@ class NPointSet(SpatialSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else npointset_in(string)
+    def __init__(self, string: str | None = None, *, values: typing.Any | None = None, _inner=None):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = npointset_in(string)
+        elif {"values"} <= _kw.keys() <= {"values"}:
+            self._inner = NPointSet.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of NPointSet takes the keywords {', '.join(_kw)}")
 
     @staticmethod
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return NPointSet(string=value) if value else None
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
+    def __contains__(self, item):
+        return self.contains(item)
 
     def contains(self, np: NPoint) -> typing.Any:
         """MEOS function: contains_set_npoint"""
@@ -734,8 +794,8 @@ class NPointSet(SpatialSet):
 
     def value_n(self, n: int) -> NPoint | None:
         """MEOS function: npointset_value_n"""
-        _r = npointset_value_n(self._inner, n)
-        return _wrap(NPoint, _r)
+        _r = npointset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
+        return (lambda _v: _wrap(NPoint, _v))(_r[0]) if _r is not None else None
 
     def values(self) -> list[NPoint] | None:
         """MEOS function: npointset_values"""
