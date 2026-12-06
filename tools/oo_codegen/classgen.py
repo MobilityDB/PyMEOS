@@ -216,6 +216,10 @@ RENAMED_IN = [
 # member answering each
 OPERATORS = {"eq": "__eq__", "ne": "__ne__", "lt": "__lt__", "le": "__le__", "gt": "__gt__", "ge": "__ge__"}
 
+# The Python operator of a SQL operator symbol the catalog states (``sqlop``): ``s - t`` is
+# ``s.minus(t)`` as ``s - t`` is spanMinus in SQL, as the hand classes' __sub__ answers it
+SQL_OPERATORS = {"+": "__add__", "-": "__sub__", "*": "__mul__"}
+
 
 def sql_literal(sql: str | None) -> str | None:
     """The Python literal of a default the catalog's SQL signature states, or None
@@ -472,6 +476,10 @@ class Generator:
         if base in TIME_ANSWERS:
             return f"{TIME_ANSWERS[base][1]}({expr}) if {expr} is not None else None"
         cls = self.held(slot)
+        if cls and self.m.is_collection(cls) and self.m.companion_nodes("Collection")[cls].get("kind") != "leaf":
+            # A set, span or span set of a class with subclasses is the class of the
+            # type its header carries, as MEOS.NET's MEOSFactory answers it
+            return f"_collection({expr})"
         if cls in self.classes:
             return f"_wrap({cls}, {expr})"
         if cls and self.m.is_temporal(cls):
@@ -504,6 +512,12 @@ class Generator:
             # MEOS.NET's tools/objectgen.py reads a TimestampTz or a DateADT array
             return f"{TIME_ANSWERS[ctype][1]}({expr})"
         if not ctype.endswith("*"):
+            if f"{ctype}*" in self.m.class_of_ctype and expr.endswith("[i]"):
+                # Values one after another in one block (spanset_spans) are each the
+                # address of one, as MEOS.NET's ReleaseTests read spanset_spans
+                one = copy.copy(slot)
+                one.ctype, one.is_list = f"{ctype}*", False
+                return self.answer(one, f"({expr[:-3]} + i)")
             # A Datum states no type to read it as.
             return None
         one = copy.copy(slot)
@@ -631,6 +645,8 @@ class Generator:
             "params": params,
             "call": f"{fname}({', '.join(args)})",
             "fname": fname,
+            "role": entry.get("role"),
+            "sugar": entry.get("ooSugar") or [],
             "args": args,
             "answer": ret[0],
             "returns": ret[1],
@@ -894,7 +910,13 @@ class Generator:
             # One function under two names (from_geompoint, from_geometry) is one form
             if any(o["fname"] == m.get("fname") for o in out):
                 continue
-            if m["static"] and m["params"] and sql & types and m["answer"] == f"_wrap({cls}, _r)":
+            # A constructor the object model states other than a reader, as
+            # span(lower, upper, ...) is intspan_make, is a form as one named after
+            # the SQL type is
+            made = sql & types or (m.get("role") == "constructor" and "io" not in m.get("sugar", []))
+            # intspan_make answers a Span, which #answer reads by its header (_collection)
+            answers = {f"_wrap({cls}, _r)", "_collection(_r)"}
+            if m["static"] and m["params"] and made and m["answer"] in answers:
                 out.append(m)
         for a, b in itertools.combinations(out, 2):
             need = {n for n, _, d in a["params"] if d is None} | {n for n, _, d in b["params"] if d is None}
@@ -992,9 +1014,25 @@ class Generator:
                     f"        return self.{name}(other) if isinstance(other, {cls}) else NotImplemented",
                     "",
                 ]
+        for symbol, dunder in SQL_OPERATORS.items():
+            named = sorted(
+                n
+                for n, ms in members.items()
+                if any(
+                    not o["static"]
+                    and len(o["params"]) == 1
+                    and (self.m.functions.get(o.get("fname") or "") or {}).get("sqlop") == symbol
+                    for o in ms
+                )
+            )
+            if len(named) == 1:
+                lines += [f"    def {dunder}(self, other):", f"        return self.{named[0]}(other)", ""]
         digest = one.get("hash")
         if digest and not digest["static"] and not digest["params"]:
             lines += ["    def __hash__(self):", "        return self.hash()", ""]
+        if any(not o["static"] for o in members.get("contains") or []):
+            # ``x in value`` is value.contains(x), as the hand classes' __contains__ answers it
+            lines += ["    def __contains__(self, item):", "        return self.contains(item)", ""]
         duplicate = one.get("copy")
         if duplicate and not duplicate["static"] and not duplicate["params"]:
             # copy.copy(value) is its copy, as the hand classes' __copy__ answers pose_copy
@@ -1076,20 +1114,32 @@ class Generator:
         overloads its ancestors in the family declare under that name, so
         ``IntSet.minus`` takes an int and then any Set, as the hand IntSet.minus
         falls back to Set.minus, and #dispatcher tells them apart by the operand.
-        A name only an ancestor declares is inherited. Where the overloads joined
-        have different shapes the class keeps its own, overriding the ancestor's.
+        A name only an ancestor declares is inherited. Where the forward or the
+        static overloads joined differ in arity the class keeps its own, overriding
+        the ancestor's.
         No sibling joins a hierarchy: the families before COLLECTION are flat."""
         out = {}
         for name, overloads in every[cls].items():
             joined, seen = list(overloads), {o.get("fname") or o["doc"] for o in overloads}
+            # An overload taking what one nearer the class takes is overridden by it:
+            # SpatialSet.as_text (spatialset_as_text) is Set.as_text (set_out) for a set of geometries
+            taken = {(o["static"], tuple(p[1] for p in o["params"])) for o in overloads}
             ancestor = self.m.parent(cls)
             while ancestor in every:
-                more = [o for o in every[ancestor].get(name, []) if (o.get("fname") or o["doc"]) not in seen]
+                more = [
+                    o
+                    for o in every[ancestor].get(name, [])
+                    if (o.get("fname") or o["doc"]) not in seen
+                    and (o["static"], tuple(p[1] for p in o["params"])) not in taken
+                ]
                 joined += more
                 seen |= {o.get("fname") or o["doc"] for o in more}
+                taken |= {(o["static"], tuple(p[1] for p in o["params"])) for o in more}
                 ancestor = self.m.parent(ancestor)
+            # #dispatcher tells the forward overloads from the static ones of an
+            # operator without a commutator, so each kind keeps one arity
             shapes = {(o["static"], len(o["params"])) for o in joined}
-            out[name] = joined if len(shapes) == 1 else overloads
+            out[name] = joined if len(shapes) == len({static for static, _n in shapes}) else overloads
         return out
 
     def emit(self) -> str:
