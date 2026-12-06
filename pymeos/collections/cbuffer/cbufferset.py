@@ -4,8 +4,8 @@ from typing import overload
 
 from pymeos_cffi import *
 
+from ...cbuffer import CBuffer
 from ..base import Set
-from .cbuffer import CBuffer
 
 
 class CBufferSet(Set[CBuffer]):
