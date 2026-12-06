@@ -97,7 +97,7 @@ class GeneratedClasses(unittest.TestCase):
     output."""
 
     # The families classgen.py writes a module for
-    FAMILIES = ["H3", "JSON", "POINTCLOUD", "QUADBIN", "RASTER", "S2CELL"]
+    FAMILIES = ["H3", "JSON", "POINTCLOUD", "POSE", "QUADBIN", "RASTER", "S2CELL"]
 
     def test_committed_matches_generator(self):
         import classgen as clg

@@ -4,8 +4,8 @@ from typing import overload
 
 from pymeos_cffi import *
 
+from ...pose import Pose
 from ..base import Set
-from .pose import Pose
 
 
 class PoseSet(Set[Pose]):
