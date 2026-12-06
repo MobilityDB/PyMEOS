@@ -4,23 +4,23 @@ from typing import overload
 
 from pymeos_cffi import *
 
+from ...npoint import NPoint
 from ..base import Set
-from .npoint import Npoint
 
 
-class NpointSet(Set[Npoint]):
+class NPointSet(Set[NPoint]):
     """
     Class for representing a set of network points.
 
-    ``NpointSet`` objects can be created with a single argument of type string
+    ``NPointSet`` objects can be created with a single argument of type string
     as in MobilityDB.
 
-        >>> NpointSet(string='{"NPoint(1, 0.5)", "NPoint(2, 0.3)"}')
+        >>> NPointSet(string='{"NPoint(1, 0.5)", "NPoint(2, 0.3)"}')
 
-    Another possibility is to create a ``NpointSet`` object from a list of
+    Another possibility is to create a ``NPointSet`` object from a list of
     network points.
 
-        >>> NpointSet(elements=[Npoint(route=1, position=0.5), Npoint(route=2, position=0.3)])
+        >>> NPointSet(elements=[NPoint(rid=1, pos=0.5), NPoint(rid=2, pos=0.3)])
 
     """
 
@@ -37,13 +37,13 @@ class NpointSet(Set[Npoint]):
     @classmethod
     def from_ewkb(cls: type[Self], ewkb: bytes) -> Self:
         """
-        Returns a :class:`NpointSet` from its EWKB, the inverse of :meth:`as_ewkb`.
+        Returns a :class:`NPointSet` from its EWKB, the inverse of :meth:`as_ewkb`.
 
         Args:
             ewkb: The EWKB representation.
 
         Returns:
-            A new :class:`NpointSet` instance.
+            A new :class:`NPointSet` instance.
 
         MEOS Functions:
             set_from_wkb
@@ -55,13 +55,13 @@ class NpointSet(Set[Npoint]):
     @classmethod
     def from_hexewkb(cls: type[Self], hexewkb: str) -> Self:
         """
-        Returns a :class:`NpointSet` from its HEXEWKB, the inverse of :meth:`as_hexewkb`.
+        Returns a :class:`NPointSet` from its HEXEWKB, the inverse of :meth:`as_hexewkb`.
 
         Args:
             hexewkb: The HEXEWKB representation.
 
         Returns:
-            A new :class:`NpointSet` instance.
+            A new :class:`NPointSet` instance.
 
         MEOS Functions:
             set_from_hexwkb
@@ -73,13 +73,13 @@ class NpointSet(Set[Npoint]):
     @classmethod
     def from_ewkt(cls: type[Self], ewkt: str) -> Self:
         """
-        Returns a :class:`NpointSet` from its EWKT, the inverse of :meth:`as_ewkt`.
+        Returns a :class:`NPointSet` from its EWKT, the inverse of :meth:`as_ewkt`.
 
         Args:
             ewkt: The EWKT representation.
 
         Returns:
-            A new :class:`NpointSet` instance.
+            A new :class:`NPointSet` instance.
 
         MEOS Functions:
             <type>_in
@@ -184,31 +184,31 @@ class NpointSet(Set[Npoint]):
         raise NotImplementedError()
 
     # ------------------------- Accessors -------------------------------------
-    def start_element(self) -> Npoint:
+    def start_element(self) -> NPoint:
         """
         Returns the first element in ``self``.
 
         Returns:
-            A :class:`Npoint` instance
+            A :class:`NPoint` instance
 
         MEOS Functions:
             npointset_start_value
         """
-        return Npoint(_inner=npointset_start_value(self._inner))
+        return NPoint(_inner=npointset_start_value(self._inner))
 
-    def end_element(self) -> Npoint:
+    def end_element(self) -> NPoint:
         """
         Returns the last element in ``self``.
 
         Returns:
-            A :class:`Npoint` instance
+            A :class:`NPoint` instance
 
         MEOS Functions:
             npointset_end_value
         """
-        return Npoint(_inner=npointset_end_value(self._inner))
+        return NPoint(_inner=npointset_end_value(self._inner))
 
-    def element_n(self, n: int) -> Npoint:
+    def element_n(self, n: int) -> NPoint:
         """
         Returns the ``n``-th element in ``self``.
 
@@ -216,26 +216,26 @@ class NpointSet(Set[Npoint]):
             n: The 0-based index of the element to return.
 
         Returns:
-            A :class:`Npoint` instance
+            A :class:`NPoint` instance
 
         MEOS Functions:
             npointset_value_n
         """
         super().element_n(n)
-        return Npoint(_inner=npointset_value_n(self._inner, n + 1)[0])
+        return NPoint(_inner=npointset_value_n(self._inner, n + 1)[0])
 
-    def elements(self) -> list[Npoint]:
+    def elements(self) -> list[NPoint]:
         """
         Returns the elements in ``self``.
 
         Returns:
-            A list of :class:`Npoint` instances
+            A list of :class:`NPoint` instances
 
         MEOS Functions:
             npointset_values
         """
         elems = npointset_values(self._inner)
-        return [Npoint(_inner=elems[i]) for i in range(self.num_elements())]
+        return [NPoint(_inner=elems[i]) for i in range(self.num_elements())]
 
     def routes(self) -> Set[int]:
         """
@@ -253,7 +253,7 @@ class NpointSet(Set[Npoint]):
 
     # ------------------------- Topological Operations ------------------------
 
-    def contains(self, content: NpointSet | Npoint) -> bool:
+    def contains(self, content: NPointSet | NPoint) -> bool:
         """
         Returns whether ``self`` contains ``content``.
 
@@ -266,7 +266,7 @@ class NpointSet(Set[Npoint]):
         MEOS Functions:
             contains_set_npoint, contains_set_set
         """
-        if isinstance(content, Npoint):
+        if isinstance(content, NPoint):
             return contains_set_npoint(self._inner, content._inner)
         else:
             return super().contains(content)
@@ -274,17 +274,17 @@ class NpointSet(Set[Npoint]):
     # ------------------------- Set Operations --------------------------------
 
     @overload
-    def intersection(self, other: Npoint) -> NpointSet | None: ...
+    def intersection(self, other: NPoint) -> NPointSet | None: ...
 
     @overload
-    def intersection(self, other: NpointSet) -> NpointSet | None: ...
+    def intersection(self, other: NPointSet) -> NPointSet | None: ...
 
     def intersection(self, other):
         """
         Returns the intersection of ``self`` and ``other``.
 
         Args:
-            other: A :class:`NpointSet` or :class:`Npoint` instance
+            other: A :class:`NPointSet` or :class:`NPoint` instance
 
         Returns:
             An object of the same type as ``other`` or ``None`` if the
@@ -293,47 +293,47 @@ class NpointSet(Set[Npoint]):
         MEOS Functions:
             intersection_set_npoint, intersection_set_set
         """
-        if isinstance(other, Npoint):
+        if isinstance(other, NPoint):
             result = intersection_set_npoint(self._inner, other._inner)
-            return NpointSet(_inner=result) if result is not None else None
-        elif isinstance(other, NpointSet):
+            return NPointSet(_inner=result) if result is not None else None
+        elif isinstance(other, NPointSet):
             result = intersection_set_set(self._inner, other._inner)
-            return NpointSet(_inner=result) if result is not None else None
+            return NPointSet(_inner=result) if result is not None else None
         else:
             return super().intersection(other)
 
-    def minus(self, other: NpointSet | Npoint) -> NpointSet | None:
+    def minus(self, other: NPointSet | NPoint) -> NPointSet | None:
         """
         Returns the difference of ``self`` and ``other``.
 
         Args:
-            other: A :class:`NpointSet` or :class:`Npoint` instance
+            other: A :class:`NPointSet` or :class:`NPoint` instance
 
         Returns:
-            A :class:`NpointSet` instance or ``None`` if the difference is
+            A :class:`NPointSet` instance or ``None`` if the difference is
             empty.
 
         MEOS Functions:
             minus_set_npoint, minus_set_set
         """
-        if isinstance(other, Npoint):
+        if isinstance(other, NPoint):
             result = minus_set_npoint(self._inner, other._inner)
-            return NpointSet(_inner=result) if result is not None else None
-        elif isinstance(other, NpointSet):
+            return NPointSet(_inner=result) if result is not None else None
+        elif isinstance(other, NPointSet):
             result = minus_set_set(self._inner, other._inner)
-            return NpointSet(_inner=result) if result is not None else None
+            return NPointSet(_inner=result) if result is not None else None
         else:
             return super().minus(other)
 
-    def subtract_from(self, other: Npoint) -> NpointSet | None:
+    def subtract_from(self, other: NPoint) -> NPointSet | None:
         """
         Returns the difference of ``other`` and ``self``.
 
         Args:
-            other: A :class:`Npoint` instance
+            other: A :class:`NPoint` instance
 
         Returns:
-            A :class:`NpointSet` instance.
+            A :class:`NPointSet` instance.
 
         MEOS Functions:
             minus_npoint_set
@@ -342,26 +342,26 @@ class NpointSet(Set[Npoint]):
             :meth:`minus`
         """
         result = minus_npoint_set(other._inner, self._inner)
-        return NpointSet(_inner=result) if result is not None else None
+        return NPointSet(_inner=result) if result is not None else None
 
-    def union(self, other: NpointSet | Npoint) -> NpointSet:
+    def union(self, other: NPointSet | NPoint) -> NPointSet:
         """
         Returns the union of ``self`` and ``other``.
 
         Args:
-            other: A :class:`NpointSet` or :class:`Npoint` instance
+            other: A :class:`NPointSet` or :class:`NPoint` instance
 
         Returns:
-            A :class:`NpointSet` instance.
+            A :class:`NPointSet` instance.
 
         MEOS Functions:
             union_set_npoint, union_set_set
         """
-        if isinstance(other, Npoint):
+        if isinstance(other, NPoint):
             result = union_set_npoint(self._inner, other._inner)
-            return NpointSet(_inner=result) if result is not None else None
-        elif isinstance(other, NpointSet):
+            return NPointSet(_inner=result) if result is not None else None
+        elif isinstance(other, NPointSet):
             result = union_set_set(self._inner, other._inner)
-            return NpointSet(_inner=result) if result is not None else None
+            return NPointSet(_inner=result) if result is not None else None
         else:
             return super().union(other)

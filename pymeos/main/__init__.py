@@ -4,7 +4,7 @@ from .tcellindex import TCellIndex
 from .tfloat import TFloat, TFloatInst, TFloatSeq, TFloatSeqSet
 from .th3index import TH3Index, TH3IndexInst, TH3IndexSeq, TH3IndexSeqSet
 from .tint import TInt, TIntInst, TIntSeq, TIntSeqSet
-from .tnpoint import TNpoint, TNpointInst, TNpointSeq, TNpointSeqSet
+from .tnpoint import TNPoint, TNPointInst, TNPointSeq, TNPointSeqSet
 from .tnumber import TNumber
 from .tpoint import (
     TGeogPoint,
@@ -61,10 +61,10 @@ __all__ = [
     "TGeogPointInst",
     "TGeogPointSeq",
     "TGeogPointSeqSet",
-    "TNpoint",
-    "TNpointInst",
-    "TNpointSeq",
-    "TNpointSeqSet",
+    "TNPoint",
+    "TNPointInst",
+    "TNPointSeq",
+    "TNPointSeqSet",
     "TCBuffer",
     "TCBufferInst",
     "TCBufferSeq",

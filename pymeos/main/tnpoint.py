@@ -8,11 +8,11 @@ from pymeos_cffi import *
 from pymeos_cffi import interptype_from_string
 
 from ..collections import *
-from ..collections.npoint import Npoint, Nsegment
+from ..collections.npoint import NPoint, NSegment
 from ..geometry import gserialized_to_shapely_geometry
 from ..mixins import TSpatialIO, TTemporallyComparable
 from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
-from ._generated.tnpoint_methods import TNpointRegularMixin
+from ._generated.tnpoint_methods import TNPointRegularMixin
 
 if TYPE_CHECKING:
     from ..boxes import STBox
@@ -20,12 +20,12 @@ if TYPE_CHECKING:
     from .tpoint import TGeomPoint
 
 
-Self = TypeVar("Self", bound="TNpoint")
+Self = TypeVar("Self", bound="TNPoint")
 
 
-class TNpoint(
-    TNpointRegularMixin,
-    Temporal[Npoint, "TNpoint", "TNpointInst", "TNpointSeq", "TNpointSeqSet"],
+class TNPoint(
+    TNPointRegularMixin,
+    Temporal[NPoint, "TNPoint", "TNPointInst", "TNPointSeq", "TNPointSeqSet"],
     TTemporallyComparable,
     TSpatialIO,
     ABC,
@@ -36,7 +36,7 @@ class TNpoint(
 
     _mobilitydb_name = "tnpoint"
 
-    BaseClass = Npoint
+    BaseClass = NPoint
 
     _parse_function = tnpoint_in
 
@@ -45,17 +45,17 @@ class TNpoint(
 
     # ------------------------- Constructors ----------------------------------
     @staticmethod
-    def from_base_temporal(value: Npoint, base: Temporal) -> TNpoint:
+    def from_base_temporal(value: NPoint, base: Temporal) -> TNPoint:
         """
         Create a temporal network point from a network point and the time frame of another
         temporal object.
 
         Args:
-            value: Npoint value of the temporal.
+            value: NPoint value of the temporal.
             base: Temporal object to use as time frame.
 
         Returns:
-            A new :class:`TNpoint` object.
+            A new :class:`TNPoint` object.
 
         MEOS Functions:
             tnpoint_from_base_temp
@@ -65,27 +65,27 @@ class TNpoint(
 
     @staticmethod
     @overload
-    def from_base_time(value: Npoint, base: datetime, interpolation: None = None) -> TNpointInst: ...
+    def from_base_time(value: NPoint, base: datetime, interpolation: None = None) -> TNPointInst: ...
 
     @staticmethod
     @overload
-    def from_base_time(value: Npoint, base: TsTzSet, interpolation: None = None) -> TNpointSeq: ...
+    def from_base_time(value: NPoint, base: TsTzSet, interpolation: None = None) -> TNPointSeq: ...
 
     @staticmethod
     @overload
-    def from_base_time(value: Npoint, base: TsTzSpan, interpolation: str = None) -> TNpointSeq: ...
+    def from_base_time(value: NPoint, base: TsTzSpan, interpolation: str = None) -> TNPointSeq: ...
 
     @staticmethod
     @overload
-    def from_base_time(value: Npoint, base: TsTzSpanSet, interpolation: str = None) -> TNpointSeqSet: ...
+    def from_base_time(value: NPoint, base: TsTzSpanSet, interpolation: str = None) -> TNPointSeqSet: ...
 
     @staticmethod
-    def from_base_time(value: Npoint, base: Time, interpolation: str = None) -> TNpoint:
+    def from_base_time(value: NPoint, base: Time, interpolation: str = None) -> TNPoint:
         """
         Create a temporal network point from a network point and a time object.
 
         Args:
-            value: Npoint value.
+            value: NPoint value.
             base: Time object to use as temporal dimension.
             interpolation: Interpolation of the temporal network point.
 
@@ -97,15 +97,15 @@ class TNpoint(
             tnpointseq_from_base_tstzspan, tnpointseqset_from_base_tstzspanset
         """
         if isinstance(base, datetime):
-            return TNpointInst(_inner=tnpointinst_make(value._inner, datetime_to_timestamptz(base)))
+            return TNPointInst(_inner=tnpointinst_make(value._inner, datetime_to_timestamptz(base)))
         elif isinstance(base, TsTzSet):
-            return TNpointSeq(_inner=tnpointseq_from_base_tstzset(value._inner, base._inner))
+            return TNPointSeq(_inner=tnpointseq_from_base_tstzset(value._inner, base._inner))
         elif isinstance(base, TsTzSpan):
-            return TNpointSeq(
+            return TNPointSeq(
                 _inner=tnpointseq_from_base_tstzspan(value._inner, base._inner, interptype_from_string(interpolation))
             )
         elif isinstance(base, TsTzSpanSet):
-            return TNpointSeqSet(
+            return TNPointSeqSet(
                 _inner=tnpointseqset_from_base_tstzspanset(
                     value._inner, base._inner, interptype_from_string(interpolation)
                 )
@@ -161,44 +161,44 @@ class TNpoint(
         return tspatial_as_text(self._inner, max_decimals)
 
     # ------------------------- Value Accessors -------------------------------
-    def start_value(self) -> Npoint:
+    def start_value(self) -> NPoint:
         """
         Returns the start value of `self`.
 
         Returns:
-            A :class:`Npoint` with the start value.
+            A :class:`NPoint` with the start value.
 
         MEOS Functions:
             tnpoint_start_value
         """
-        return Npoint(_inner=tnpoint_start_value(self._inner))
+        return NPoint(_inner=tnpoint_start_value(self._inner))
 
-    def end_value(self) -> Npoint:
+    def end_value(self) -> NPoint:
         """
         Returns the end value of `self`.
 
         Returns:
-            A :class:`Npoint` with the end value.
+            A :class:`NPoint` with the end value.
 
         MEOS Functions:
             tnpoint_end_value
         """
-        return Npoint(_inner=tnpoint_end_value(self._inner))
+        return NPoint(_inner=tnpoint_end_value(self._inner))
 
-    def value_set(self) -> set[Npoint]:
+    def value_set(self) -> set[NPoint]:
         """
         Returns the set of values of `self`.
 
         Returns:
-            A :class:`set` of :class:`Npoint` with the values.
+            A :class:`set` of :class:`NPoint` with the values.
 
         MEOS Functions:
             tnpoint_values
         """
         values, count = tnpoint_values(self._inner)
-        return {Npoint(_inner=values[i]) for i in range(count)}
+        return {NPoint(_inner=values[i]) for i in range(count)}
 
-    def value_at_timestamp(self, timestamp: datetime) -> Npoint:
+    def value_at_timestamp(self, timestamp: datetime) -> NPoint:
         """
         Returns the value of `self` at the given timestamp.
 
@@ -206,13 +206,13 @@ class TNpoint(
             timestamp: A :class:`datetime` representing the timestamp.
 
         Returns:
-            A :class:`Npoint` with the value.
+            A :class:`NPoint` with the value.
 
         MEOS Functions:
             tnpoint_value_at_timestamptz
         """
         _, value = tnpoint_value_at_timestamptz(self._inner, datetime_to_timestamptz(timestamp), True)
-        return Npoint(_inner=value)
+        return NPoint(_inner=value)
 
     # ------------------------- Conversions -----------------------------------
     def to_tgeompoint(self) -> TGeomPoint:
@@ -229,7 +229,7 @@ class TNpoint(
         return Temporal._factory(result)
 
     @staticmethod
-    def from_tgeompoint(temporal: TGeomPoint) -> TNpoint:
+    def from_tgeompoint(temporal: TGeomPoint) -> TNPoint:
         """
         Returns a temporal network point equivalent to a temporal geometric
         point.
@@ -238,7 +238,7 @@ class TNpoint(
             temporal: A :class:`TGeomPoint` instance.
 
         Returns:
-            A new :class:`TNpoint` instance.
+            A new :class:`TNPoint` instance.
 
         MEOS Functions:
             tgeompoint_to_tnpoint
@@ -356,18 +356,18 @@ class TNpoint(
         """
         return gserialized_to_shapely_geometry(tnpoint_twcentroid(self._inner), precision)
 
-    def positions(self) -> list[Nsegment]:
+    def positions(self) -> list[NSegment]:
         """
         Returns the network segments covered by `self`.
 
         Returns:
-            A :class:`list` of :class:`Nsegment` with the positions.
+            A :class:`list` of :class:`NSegment` with the positions.
 
         MEOS Functions:
             tnpoint_positions
         """
         nss, count = tnpoint_positions(self._inner)
-        return [Nsegment(_inner=nss[i]) for i in range(count)]
+        return [NSegment(_inner=nss[i]) for i in range(count)]
 
     # ------------------------- Spatial Reference System ----------------------
     def srid(self) -> int:
@@ -390,7 +390,7 @@ class TNpoint(
             srid: The desired SRID.
 
         Returns:
-            A new :class:`TNpoint` instance.
+            A new :class:`TNPoint` instance.
 
         MEOS Functions:
             tspatial_set_srid
@@ -398,12 +398,12 @@ class TNpoint(
         return self.__class__(_inner=tspatial_set_srid(self._inner, srid))
 
     # ------------------------- Ever and Always Comparisons -------------------
-    def never_equal(self, value: Npoint | TNpoint) -> bool:
+    def never_equal(self, value: NPoint | TNPoint) -> bool:
         """
         Returns whether the values of `self` are never equal to `value`.
 
         Args:
-            value: :class:`Npoint` or :class:`TNpoint` to compare.
+            value: :class:`NPoint` or :class:`TNPoint` to compare.
 
         Returns:
             `True` if the values of `self` are never equal to `value`, `False`
@@ -414,12 +414,12 @@ class TNpoint(
         """
         return not self.e_equal(value)
 
-    def never_not_equal(self, value: Npoint | TNpoint) -> bool:
+    def never_not_equal(self, value: NPoint | TNPoint) -> bool:
         """
         Returns whether the values of `self` are never not equal to `value`.
 
         Args:
-            value: :class:`Npoint` or :class:`TNpoint` to compare.
+            value: :class:`NPoint` or :class:`TNPoint` to compare.
 
         Returns:
             `True` if the values of `self` are never not equal to `value`,
@@ -437,7 +437,7 @@ class TNpoint(
     @staticmethod
     def read_from_cursor(value, _=None):
         """
-        Reads a :class:`TNpoint` from a database cursor. Used when
+        Reads a :class:`TNPoint` from a database cursor. Used when
         automatically loading objects from the database.
         Users should use the class constructor instead.
         """
@@ -446,24 +446,24 @@ class TNpoint(
         if value.startswith("Interp=Stepwise;"):
             value1 = value.replace("Interp=Stepwise;", "")
             if value1[0] == "{":
-                return TNpointSeqSet(string=value)
+                return TNPointSeqSet(string=value)
             else:
-                return TNpointSeq(string=value)
+                return TNPointSeq(string=value)
         elif value[0] != "{" and value[0] != "[" and value[0] != "(":
-            return TNpointInst(string=value)
+            return TNPointInst(string=value)
         elif value[0] == "[" or value[0] == "(":
-            return TNpointSeq(string=value)
+            return TNPointSeq(string=value)
         elif value[0] == "{":
             if value[1] == "[" or value[1] == "(":
-                return TNpointSeqSet(string=value)
+                return TNPointSeqSet(string=value)
             else:
-                return TNpointSeq(string=value)
+                return TNPointSeq(string=value)
         raise Exception("ERROR: Could not parse temporal network point value")
 
 
-class TNpointInst(
-    TInstant[Npoint, "TNpoint", "TNpointInst", "TNpointSeq", "TNpointSeqSet"],
-    TNpoint,
+class TNPointInst(
+    TInstant[NPoint, "TNPoint", "TNPointInst", "TNPointSeq", "TNPointSeqSet"],
+    TNPoint,
 ):
     """
     Class for representing temporal network points at a single instant.
@@ -476,28 +476,28 @@ class TNpointInst(
         self,
         string: str | None = None,
         *,
-        value: str | Npoint | None = None,
+        value: str | NPoint | None = None,
         timestamp: str | datetime | None = None,
         _inner=None,
     ) -> None:
         super().__init__(string=string, value=value, timestamp=timestamp, _inner=_inner)
 
 
-class TNpointSeq(
-    TSequence[Npoint, "TNpoint", "TNpointInst", "TNpointSeq", "TNpointSeqSet"],
-    TNpoint,
+class TNPointSeq(
+    TSequence[NPoint, "TNPoint", "TNPointInst", "TNPointSeq", "TNPointSeqSet"],
+    TNPoint,
 ):
     """
     Class for representing temporal network points over a tstzspan of time.
     """
 
-    ComponentClass = TNpointInst
+    ComponentClass = TNPointInst
 
     def __init__(
         self,
         string: str | None = None,
         *,
-        instant_list: list[str | TNpointInst] | None = None,
+        instant_list: list[str | TNPointInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
         interpolation: str = "Linear",
@@ -515,22 +515,22 @@ class TNpointSeq(
         )
 
 
-class TNpointSeqSet(
-    TSequenceSet[Npoint, "TNpoint", "TNpointInst", "TNpointSeq", "TNpointSeqSet"],
-    TNpoint,
+class TNPointSeqSet(
+    TSequenceSet[NPoint, "TNPoint", "TNPointInst", "TNPointSeq", "TNPointSeqSet"],
+    TNPoint,
 ):
     """
     Class for representing temporal network points over a tstzspan of time
     with gaps.
     """
 
-    ComponentClass = TNpointSeq
+    ComponentClass = TNPointSeq
 
     def __init__(
         self,
         string: str | None = None,
         *,
-        sequence_list: list[str | TNpointSeq] | None = None,
+        sequence_list: list[str | TNPointSeq] | None = None,
         normalize: bool = True,
         _inner=None,
     ):
