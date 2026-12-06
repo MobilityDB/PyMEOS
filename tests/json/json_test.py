@@ -37,14 +37,14 @@ class TestJsonb(TestPyMEOS):
         assert self.doc().lt(Jsonb.in_('{"a": 1, "b": [1, 3]}'))
 
     def test_path_query(self):
-        first = self.doc().path_query_first(JsonPath.in_("$.b[1]"), Jsonb.in_("{}"), False, False)
+        first = self.doc().path_query_first(JsonPath("$.b[1]"), Jsonb.in_("{}"), False, False)
         assert first.out() == "2"
-        assert self.doc().path_exists(JsonPath.in_("$.a"), Jsonb.in_("{}"), False, False)
+        assert self.doc().path_exists(JsonPath("$.a"), Jsonb.in_("{}"), False, False)
 
     def test_arrays_of_answers(self):
         doc = self.doc()
         assert doc.object_keys() == ["a", "b"]
         assert [e.out() for e in doc.object_field("b").array_elements()] == ["1", "2"]
         assert Jsonb.in_('["x", 1]').array_elements_text() == ["x", "1"]
-        found = doc.path_query_all(JsonPath.in_("$.b[*]"), Jsonb.in_("{}"), False, False)
+        found = doc.path_query_all(JsonPath("$.b[*]"), Jsonb.in_("{}"), False, False)
         assert [e.out() for e in found] == ["1", "2"]

@@ -39,28 +39,28 @@ class TestPointCloud(TestPyMEOS):
         assert Pcschema.compression(1) == "none"
 
     def test_point(self):
-        point = PCPoint.from_hex_wkb(PCPOINT_HEX)
+        point = PCPoint.from_hexwkb(PCPOINT_HEX)
         assert point.get_pcid() == 1
         assert point.get_x() == (True, 1.0)
         assert point.get_y() == (True, 2.0)
         assert point.get_z() == (True, 3.0)
         assert point.get_dim("Y") == (True, 2.0)
-        assert point.as_hex_wkb(0) == PCPOINT_HEX
+        assert point.as_hexwkb() == PCPOINT_HEX
 
     def test_patch(self):
-        patch = PCPatch.from_hex_wkb(PCPATCH_HEX)
+        patch = PCPatch.from_hexwkb(PCPATCH_HEX)
         assert patch.num_points() == 2
         assert patch.point_n(1).get_x() == (True, 1.0)
         assert patch.point_n(2).get_z() == (True, 2.0)
         assert [p.get_x() for p in patch.points()] == [patch.point_n(1).get_x(), patch.point_n(2).get_x()]
-        assert patch.as_hex_wkb(0) == PCPATCH_HEX
+        assert patch.as_hexwkb() == PCPATCH_HEX
 
     def test_comparisons(self):
-        point = PCPoint.from_hex_wkb(PCPOINT_HEX)
-        other = PCPatch.from_hex_wkb(PCPATCH_HEX).point_n(2)
-        assert point.eq(PCPoint.from_hex_wkb(PCPOINT_HEX))
-        assert point.cmp(PCPoint.from_hex_wkb(PCPOINT_HEX)) == 0
+        point = PCPoint.from_hexwkb(PCPOINT_HEX)
+        other = PCPatch.from_hexwkb(PCPATCH_HEX).point_n(2)
+        assert point.eq(PCPoint.from_hexwkb(PCPOINT_HEX))
+        assert point.cmp(PCPoint.from_hexwkb(PCPOINT_HEX)) == 0
         assert point.ne(other)
         assert point.lt(other)
         assert other.gt(point)
-        assert point.hash() == PCPoint.from_hex_wkb(point.as_hex_wkb(0)).hash()
+        assert point.hash() == PCPoint.from_hexwkb(point.as_hexwkb()).hash()

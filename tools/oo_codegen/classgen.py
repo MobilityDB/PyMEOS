@@ -42,8 +42,13 @@ from codegen import ROOT, format_mixin  # noqa: E402
 def snake(oo_name: str) -> str:
     """The snake case of an ooName, as #_arg_token reads a C member name into a
     token: the inverse of how MEOS-API camel-cases it, a word starting at each
-    capital and a run of capitals one word (``asHexWKB`` is ``as_hex_wkb``)."""
+    capital and a run of capitals one word, and a hex format one word with its format
+    (``asHexWKB`` is ``as_hexwkb``), as the I/O plan of MobilityDB names the portable readers
+    and writers in Python (``as_hexwkb``, ``as_hexewkb``)."""
     words = re.findall(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z0-9]+|[A-Z]+[0-9]*", oo_name)
+    for i in range(len(words) - 1, 0, -1):
+        if words[i - 1] == "Hex" and words[i].isupper():
+            words[i - 1 : i + 1] = [words[i - 1] + words[i]]
     name = "_".join(w.lower() for w in words) if words else oo_name.lower()
     return name + "_" if keyword.iskeyword(name) else name
 
@@ -151,6 +156,34 @@ SCALAR_ELEMENTS = {"int": "int", "int64_t": "int", "double": "float", "bool": "b
 CONVERTED_ELEMENTS = {"text*": "text_to_cstring", "GSERIALIZED*": "gserialized_to_shapely_geometry"}
 
 
+# The C types of a time argument and the pymeos_cffi function crossing it from
+# its Python type, as the hand classes pass datetime_to_timestamptz(t)
+TIME_ARGUMENTS = {"TimestampTz": ("datetime", "datetime_to_timestamptz"), "DateADT": ("date", "date_to_date_adt")}
+
+# The C types of a time answer and the function reading it, with its Python type
+TIME_ANSWERS = {"TimestampTz": ("datetime", "timestamptz_to_datetime"), "DateADT": ("date", "date_adt_to_date")}
+
+# A name a released PyMEOS gave a member and the name it has now, kept one
+# release as a deprecated alias (pymeos/_deprecated.py)
+RENAMED = {"as_wkb": "as_binary", "from_wkb": "from_binary"}
+
+# The comparisons a class answers as Python's operators, by the name of the
+# member answering each
+OPERATORS = {"eq": "__eq__", "ne": "__ne__", "lt": "__lt__", "le": "__le__", "gt": "__gt__", "ge": "__ge__"}
+
+
+def sql_literal(sql: str | None) -> str | None:
+    """The Python literal of a default the catalog's SQL signature states, or None
+    when it states none a Python literal writes."""
+    if sql == "''":
+        return '""'
+    if sql is not None and re.fullmatch(r"-?\d+(\.\d+)?", sql):
+        return sql
+    if sql in ("true", "false"):
+        return sql.capitalize()
+    return None
+
+
 def clean(ctype: str) -> str:
     """A C type without its qualifiers and spaces, the key #collect matches on."""
     return re.sub(r"\b(const|struct)\b", "", ctype).replace(" ", "")
@@ -180,6 +213,9 @@ class Slot:
             args = typing.get_args(hint)
         if typing.get_origin(hint) is typing.Annotated and len(args) > 1 and isinstance(args[1], str):
             self.ctype = clean(args[1])
+            if args[0] in (int, float, bool, str, bytes):
+                # A scalar stating its C type (Annotated[int, 'TimestampTz']) is the scalar
+                self.python = args[0].__name__
             # Only a CFFI pointer needs a class: a string or a list the flat
             # layer already reads (`Annotated[str, 'char *']`) crosses as it is.
             self.raw = args[0].__name__ in ("_CDataBase", "CData")
@@ -207,6 +243,28 @@ class Model:
             ctype = clean(spec.get("cType") or "")
             if ctype and (ctype + "*" not in self.class_of_ctype or cls == ctype):
                 self.class_of_ctype[ctype + "*"] = cls
+
+        # A class MEOS passes by value (a cell, a uint64) is the class of the
+        # typedef a slot states, as the catalog marks the class byValue
+        self.by_value = {spec["cType"]: cls for cls, spec in self.om["classes"].items() if spec.get("byValue")}
+
+    def slots(self, fname: str, count: int) -> list[dict] | None:
+        """The catalog's parameters of a function, those pymeos_cffi takes: all but its
+        out parameters, when as many as the names it exports."""
+        f = self.functions.get(fname)
+        if f is None:
+            return None
+        out = set((f.get("shape") or {}).get("outParams") or [])
+        params = [p for p in f["params"] if p["name"] not in out]
+        return params if len(params) == count else None
+
+    def sql_arguments(self, fname: str, count: int) -> tuple[list, list]:
+        """The SQL types and defaults of a function's arguments, from its SQL signature
+        of as many arguments as it takes."""
+        for sig in (self.functions.get(fname) or {}).get("sqlSignatures") or []:
+            if len(sig.get("args") or []) == count:
+                return sig["args"], sig.get("argDefaults") or [None] * count
+        return [None] * count, [None] * count
 
     def is_temporal(self, cls: str) -> bool:
         """Whether a class is of the temporal lattice, as #_family_of reads a
@@ -264,9 +322,32 @@ class Generator:
             return cls
         return None
 
-    def argument(self, name: str, slot: Slot) -> tuple[str, str] | None:
-        """(annotation, expression) of one argument, as #_faithful_overloads
-        unwraps an argument to its _inner."""
+    def by_value(self, param: dict | None) -> str | None:
+        """The by-value class a catalog slot holds, when this module emits it or
+        the PyMEOS core defines it."""
+        cls = self.m.by_value.get((param or {}).get("typedef"))
+        if cls and (cls in self.classes or hasattr(self.m.pymeos, cls)):
+            return cls
+        return None
+
+    def argument(
+        self, name: str, slot: Slot, param: dict | None = None, sql_type: str | None = None
+    ) -> tuple[str, ...] | None:
+        """(annotation, expression[, name]) of one argument, as #_faithful_overloads
+        unwraps an argument to its _inner; a by-value class, a time and a WKB
+        variant as the catalog states them, the variant under the name of the
+        byte order it is read from."""
+        cls = self.by_value(param)
+        if cls:
+            return cls, f"{name}._inner"
+        base = clean((param or {}).get("cType") or "")
+        if base in TIME_ARGUMENTS:
+            python, convert = TIME_ARGUMENTS[base]
+            return python, f"{convert}({name})"
+        if (param or {}).get("name") == "variant" and sql_type == "text":
+            # The SQL function takes the byte order, named as the hand classes name it
+            # in as_hexwkb(endian), read through wkb_variant_from_endian(endian)
+            return "str", "wkb_variant_from_endian(endian)", "endian"
         cls = self.held(slot)
         if cls and slot.is_list:
             expr = f"[x._inner for x in {name}]"
@@ -281,19 +362,25 @@ class Generator:
             return None
         return slot.python, name
 
-    def answer(self, hint: typing.Any, expr: str) -> str | None:
+    def answer(self, hint: typing.Any, expr: str, ret: dict | None = None) -> str | None:
         """The expression of one answer, as #_result_return post-processes one:
         a class this module emits is wrapped in it, a temporal value and a
         collection as the PyMEOS core's factories wrap them, and another class
         of the core by its own constructor."""
         slot = hint if isinstance(hint, Slot) else Slot(hint)
+        held = self.by_value(ret)
+        if held:
+            return f"_wrap({held}, {expr})" if held in self.classes else f"_wrap(pymeos.{held}, {expr})"
+        base = clean((ret or {}).get("c") or "")
+        if base in TIME_ANSWERS:
+            return f"{TIME_ANSWERS[base][1]}({expr}) if {expr} is not None else None"
         cls = self.held(slot)
         if cls in self.classes:
             return f"_wrap({cls}, {expr})"
         if cls and self.m.is_temporal(cls):
-            return f"_TemporalFactory.create_temporal({expr})"
+            return f"_temporal({expr})"
         if cls and self.m.is_collection(cls):
-            return f"_CollectionFactory.create_collection({expr})"
+            return f"_collection({expr})"
         if cls:
             return f"_wrap(pymeos.{cls}, {expr})"
         if slot.raw and slot.ctype == "Interval*":
@@ -343,8 +430,14 @@ class Generator:
             annotation = "list"
         return f"[{one} for i in range(_r[1])] if _r[0] is not None else None", f"{annotation} | None"
 
-    def returned(self, hints) -> tuple[str, str] | None:
+    def returned(self, hints, fname: str | None = None) -> tuple[str, str] | None:
         """(expression over ``_r``, annotation) of a function's answer."""
+        catalog = (self.m.functions.get(fname) or {}).get("returnType") if fname else None
+        held = self.by_value(catalog)
+        if held:
+            return self.answer(None, "_r", catalog), (f"{held} | None" if held in self.classes else "typing.Any")
+        if clean((catalog or {}).get("c") or "") in TIME_ANSWERS:
+            return self.answer(None, "_r", catalog), f"{TIME_ANSWERS[clean(catalog['c'])][0]} | None"
         ret = hints.get("return")
         if ret is None or ret is type(None):
             return "None", "None"
@@ -373,26 +466,42 @@ class Generator:
             self.defer(cls, entry["ooName"], f"{fname} is not in pymeos_cffi")
             return None
         hints, names = sig
-        receiver_ctype = clean(self.m.om["classes"][cls]["cType"]) + "*"
+        spec = self.m.om["classes"][cls]
+        slots = self.m.slots(fname, len(names)) or [None] * len(names)
+        sql_types, sql_defaults = self.m.sql_arguments(fname, len(names))
         at = 1 if entry.get("receiver") == "right" else 0
-        receiver = names[at] if len(names) > at and Slot(hints.get(names[at])).ctype == receiver_ctype else None
+        if spec.get("byValue"):
+            receiver = names[at] if len(names) > at and (slots[at] or {}).get("typedef") == spec["cType"] else None
+        else:
+            receiver_ctype = clean(spec["cType"]) + "*"
+            receiver = names[at] if len(names) > at and Slot(hints.get(names[at])).ctype == receiver_ctype else None
         params, args = [], []
-        for name in names:
+        # The one operand of an operator is the other value, as the hand classes name it (cmp(other))
+        operand = "operator" in (entry.get("ooSugar") or []) and receiver is not None and len(names) == 2
+        for name, slot, sql_type, sql_default in zip(names, slots, sql_types, sql_defaults, strict=True):
             if name == receiver:
                 args.append("self._inner")
                 continue
-            arg = self.argument(name, Slot(hints.get(name)))
+            arg = self.argument(name, Slot(hints.get(name)), slot, sql_type)
+            if arg is not None and operand:
+                arg = (arg[0], re.sub(rf"\b{re.escape(name)}\b", "other", arg[1]), "other")
             if arg is None:
                 self.defer(cls, entry["ooName"], f"argument {name} of {fname}")
                 return None
-            params.append((name, arg[0]))
+            # An argument crossing as another value takes the name of that value
+            params.append((arg[2] if len(arg) > 2 else name, arg[0], sql_literal(sql_default)))
             args.append(arg[1])
-        ret = self.returned(hints)
+        # A default holds only where every later argument has one, as Python requires
+        for i in range(len(params) - 1, -1, -1):
+            if params[i][2] is None:
+                params[:i] = [(n, t, None) for n, t, _ in params[:i]]
+                break
+        ret = self.returned(hints, fname)
         if ret is None:
             self.defer(cls, entry["ooName"], f"answer of {fname}")
             return None
         return {
-            "name": snake(entry["ooName"]),
+            "name": self.name(entry),
             "static": receiver is None,
             "params": params,
             "call": f"{fname}({', '.join(args)})",
@@ -402,6 +511,18 @@ class Generator:
             "returns": ret[1],
             "doc": f"MEOS function: {fname}",
         }
+
+    def name(self, entry: dict) -> str:
+        """The name of a member: snake(ooName), or for the text reader and writer the
+        portable name its SQL function has (``asText`` is ``as_text``,
+        ``h3indexFromText`` is ``from_text``), as the I/O plan of MobilityDB names them."""
+        sqlfn = (self.m.functions.get(entry["function"]) or {}).get("sqlfn") or ""
+        if "io" in (entry.get("ooSugar") or []):
+            if entry.get("role") == "output" and sqlfn == "asText":
+                return "as_text"
+            if entry.get("role") == "constructor" and sqlfn.endswith("FromText"):
+                return "from_text"
+        return snake(entry["ooName"])
 
     def aggregates(self, cls: str) -> list[dict]:
         """Every aggregate of the catalog over the values of a class, a static
@@ -431,7 +552,7 @@ class Generator:
                 if arg is None:
                     params = None
                     break
-                params.append((pname, arg[0]))
+                params.append((pname, arg[0], None))
                 args.append(arg[1])
             ret = self.returned(fsig[0])
             if params is None or ret is None:
@@ -441,7 +562,7 @@ class Generator:
                 {
                     "name": name,
                     "static": True,
-                    "params": [("values", f"list[{cls}]"), *params],
+                    "params": [("values", f"list[{cls}]", None), *params],
                     "aggregate": (transition, ", ".join(args), final),
                     "answer": ret[0],
                     "returns": ret[1],
@@ -459,7 +580,7 @@ class Generator:
         if any(o["static"] != first["static"] or len(o["params"]) != len(first["params"]) for o in overloads):
             self.defer(cls, name, "overloads of different shapes")
             return None
-        names = [n for n, _ in first["params"]]
+        names = [n for n, *_ in first["params"]]
         differ = [i for i in range(len(names)) if len({o["params"][i][1] for o in overloads}) > 1]
         tests, seen = [], set()
         for o in overloads:
@@ -487,7 +608,7 @@ class Generator:
         doc = "MEOS functions: " + ", ".join(o["fname"] for o in overloads)
         lines += [f"    {head} -> typing.Any:", f'        """{doc}"""']
         for test, o in zip(tests, overloads, strict=True):
-            mapping = {old: new for (old, _), new in zip(o["params"], names, strict=True)}
+            mapping = {old: new for (old, *_), new in zip(o["params"], names, strict=True)}
             args = [re.sub(r"\b\w+\b", lambda w, mp=mapping: mp.get(w.group(0), w.group(0)), a) for a in o["args"]]
             lines += [
                 f"        if {test}:",
@@ -497,9 +618,60 @@ class Generator:
         lines.append(f"        raise TypeError(f'{name} of {cls} takes no {{type({names[differ[0]]}).__name__}}')")
         return lines
 
+    def protocol(self, cls: str, members: dict[str, list[dict]]) -> list[str]:
+        """The Python protocol of a class, read off its members as the object model
+        assigns them, as the hand classes of the core answer it (#read_from_cursor
+        of their database adapter, #deprecated_alias of a former name): the
+        constructor from its text reader (``ooSugar`` io), ``str`` its text writer,
+        the comparison operators its comparisons (``ooSugar`` operator), ``hash``
+        its hash, and each name of #RENAMED a deprecated alias."""
+        one = {name: o[0] for name, o in members.items() if len(o) == 1}
+        reader = one.get("from_text")
+        if reader and reader["static"] and len(reader["params"]) == 1:
+            lines = [
+                "    def __init__(self, string: str | None = None, *, _inner=None):",
+                '        """The value a text writes, or the value around a MEOS one."""',
+                "        if (string is None) == (_inner is None):",
+                '            raise ValueError("Either string or _inner must be given")',
+                f"        self._inner = _inner if _inner is not None else {reader['fname']}(string)",
+                "",
+                "    @staticmethod",
+                "    def read_from_cursor(value, _=None):",
+                '        """The value a database cursor reads, None for SQL NULL."""',
+                f"        return {cls}(string=value) if value else None",
+                "",
+            ]
+        else:
+            lines = ["    def __init__(self, *, _inner):", "        self._inner = _inner", ""]
+        writer = one.get("as_text")
+        if writer and not writer["static"] and all(d is not None for *_, d in writer["params"]):
+            lines += [
+                "    def __str__(self):",
+                "        return self.as_text()",
+                "",
+                "    def __repr__(self):",
+                '        return f"{self.__class__.__name__}({self})"',
+                "",
+            ]
+        for name, dunder in OPERATORS.items():
+            m = one.get(name)
+            if m and not m["static"] and len(m["params"]) == 1 and m["params"][0][1] == cls:
+                lines += [
+                    f"    def {dunder}(self, other):",
+                    f"        return self.{name}(other) if isinstance(other, {cls}) else NotImplemented",
+                    "",
+                ]
+        digest = one.get("hash")
+        if digest and not digest["static"] and not digest["params"]:
+            lines += ["    def __hash__(self):", "        return self.hash()", ""]
+        for old, new in RENAMED.items():
+            if new in members and old not in members:
+                lines += [f"    {old} = deprecated_alias({new!r})", ""]
+        return lines
+
     def emit_member(self, m: dict) -> list[str]:
         """The lines of one member, as #emit_faithful_mixin lays out one."""
-        params = ", ".join(f"{n}: {t}" for n, t in m["params"])
+        params = ", ".join(f"{n}: {t}" + (f" = {d}" if d is not None else "") for n, t, d in m["params"])
         head = f"def {m['name']}({params})" if m["static"] else f"def {m['name']}(self{', ' if params else ''}{params})"
         lines = ["    @staticmethod"] if m["static"] else []
         lines += [f"    {head} -> {m['returns']}:", f'        """{m["doc"]}"""']
@@ -530,14 +702,27 @@ class Generator:
             "",
             "import pymeos",
             "",
-            "from ..factory import _CollectionFactory, _TemporalFactory",
-            "",
             f"__all__ = {self.classes!r}",
             "",
             "",
             "def _wrap(cls, inner):",
             '    """The object of a class around a MEOS pointer, None for NULL."""',
             "    return None if inner is None or inner == _ffi.NULL else cls(_inner=inner)",
+            "",
+            "",
+            "def _temporal(inner):",
+            '    """The temporal value of a MEOS pointer, by the factory of the PyMEOS core, reached',
+            '    when called since the core imports this module while it loads."""',
+            "    from ..factory import _TemporalFactory",
+            "",
+            "    return _TemporalFactory.create_temporal(inner)",
+            "",
+            "",
+            "def _collection(inner):",
+            '    """The set, span or span set of a MEOS pointer, by the factory of the PyMEOS core."""',
+            "    from ..factory import _CollectionFactory",
+            "",
+            "    return _CollectionFactory.create_collection(inner)",
             "",
         ]
         for cls in self.classes:
@@ -553,7 +738,7 @@ class Generator:
                 members.setdefault(m["name"], []).append(m)
             doc = (self.m.om["companions"]["Value"]["nodes"].get(cls) or {}).get("doc") or f"A MEOS {cls}."
             out += ["", f"class {cls}:", f'    """{doc}"""', "", '    __slots__ = ["_inner"]', ""]
-            out += ["    def __init__(self, *, _inner):", "        self._inner = _inner", ""]
+            out += self.protocol(cls, members)
             for name in sorted(members):
                 overloads = members[name]
                 if len(overloads) > 1:
@@ -562,9 +747,13 @@ class Generator:
                         out += lines + [""]
                     continue
                 out += self.emit_member(overloads[0]) + [""]
-        if any("timedelta" in line for line in out):
-            # The Python type an interval crosses as, as the hand classes import it.
-            out.insert(out.index("import typing") + 1, "from datetime import timedelta")
+        text = "\n".join(out)
+        times = [t for t in ("date", "datetime", "timedelta") if re.search(rf"\b{t}\b", text)]
+        if times:
+            # The Python types a time crosses as, as the hand classes import them.
+            out.insert(out.index("import typing") + 1, f"from datetime import {', '.join(times)}")
+        if "deprecated_alias(" in text:
+            out.insert(out.index("import pymeos") + 1, "from .._deprecated import deprecated_alias")
         if any("gserialized_to_shapely_geometry(" in line for line in out):
             # The shapely geometry of an answer is PyMEOS's, as #emit_faithful_mixin imports it.
             out.insert(
