@@ -502,6 +502,19 @@ class Raster:
         _r = raster_copy(self._inner)
         return _wrap(Raster, _r)
 
+    def div(self, d) -> typing.Any:
+        """MEOS functions: div_float_raster, div_raster_float, div_raster_raster"""
+        if isinstance(self, Raster):
+            if isinstance(d, (int, float)):
+                _r = div_raster_float(self._inner, d)
+                return _wrap(Raster, _r)
+            if isinstance(d, Raster):
+                _r = div_raster_raster(self._inner, d._inner)
+                return _wrap(Raster, _r)
+            raise TypeError(f"div of Raster takes no {type(d).__name__}")
+        _r = div_float_raster(self, d._inner)
+        return _wrap(Raster, _r)
+
     @staticmethod
     def e_tile_value(traj: Temporal, rq: RaQuet, vspan: Span) -> bool | None:
         """MEOS function: eraster_tile_value"""
@@ -807,6 +820,19 @@ class Raster:
         """MEOS function: raster_srid"""
         _r = raster_srid(self._inner)
         return _r
+
+    def sub(self, d) -> typing.Any:
+        """MEOS functions: sub_float_raster, sub_raster_float, sub_raster_raster"""
+        if isinstance(self, Raster):
+            if isinstance(d, (int, float)):
+                _r = sub_raster_float(self._inner, d)
+                return _wrap(Raster, _r)
+            if isinstance(d, Raster):
+                _r = sub_raster_raster(self._inner, d._inner)
+                return _wrap(Raster, _r)
+            raise TypeError(f"sub of Raster takes no {type(d).__name__}")
+        _r = sub_float_raster(self, d._inner)
+        return _wrap(Raster, _r)
 
     def summary_stats(self, band: int = 1, exclude_nodata: bool = True) -> BandStats | None:
         """MEOS function: raster_summary_stats"""

@@ -699,15 +699,80 @@ class Generator:
         """One method for the overloads of one name, as #emit_faithful_mixin
         writes an isinstance ladder: each overload is tried in turn on the type
         of the arguments where the overloads differ. Overloads no argument type
-        tells apart are left out."""
+        tells apart are left out.
+
+        A member the object model makes static because its operator has no
+        commutator (``receiver: none``, MEOS-API's #_reflected_by_commutator) is
+        named as the forward member and takes the operands in SQL order, so
+        ``BigIntSet.minus(5, s)`` is SQL's ``5 - s`` beside ``s.minus(5)``. A
+        Python class holds one function under one name, and that function,
+        called on the class, receives the left operand as ``self``: the method
+        answers the forward overloads when ``self`` is of the class and the
+        static ones otherwise, where MEOS.js declares a static and an instance
+        member of the one name."""
+        forward = [o for o in overloads if not o["static"]]
+        static = [o for o in overloads if o["static"]]
         first = overloads[0]
+        if forward and static:
+            names = [n for n, *_ in forward[0]["params"]]
+            if any(len(o["params"]) != len(names) for o in forward) or any(
+                len(o["params"]) != len(names) + 1 for o in static
+            ):
+                self.defer(cls, name, "overloads of different shapes")
+                return None
+            mine = self.ladder(cls, name, forward, names, "            ")
+            theirs = self.ladder(cls, name, static, ["self", *names], "        ")
+            if mine is None or theirs is None:
+                return None
+            if len(forward) > 1:
+                # An instance no forward overload takes never reaches the static ones
+                first_differ = next(i for i in range(len(names)) if len({o["params"][i][1] for o in forward}) > 1)
+                mine.append(
+                    f"            raise TypeError(f'{name} of {cls} takes no {{type({names[first_differ]}).__name__}}')"
+                )
+            params = ", ".join(names)
+            doc = "MEOS functions: " + ", ".join(o["fname"] for o in overloads)
+            # A lone static overload is called as it is, so nothing follows it
+            close = (
+                [f"        raise TypeError(f'{name} of {cls} takes no {{type(self).__name__}}')"]
+                if len(static) > 1
+                else []
+            )
+            return [
+                f"    def {name}(self{', ' if params else ''}{params}) -> typing.Any:",
+                f'        """{doc}"""',
+                f"        if isinstance(self, {cls}):",
+                *mine,
+                *theirs,
+                *close,
+            ]
         if any(o["static"] != first["static"] or len(o["params"]) != len(first["params"]) for o in overloads):
             self.defer(cls, name, "overloads of different shapes")
             return None
         names = [n for n, *_ in first["params"]]
+        body = self.ladder(cls, name, overloads, names, "        ")
+        if body is None:
+            return None
+        differ = [i for i in range(len(names)) if len({o["params"][i][1] for o in overloads}) > 1]
+        params = ", ".join(names)
+        head = f"def {name}({params})" if first["static"] else f"def {name}(self{', ' if params else ''}{params})"
+        lines = ["    @staticmethod"] if first["static"] else []
+        doc = "MEOS functions: " + ", ".join(o["fname"] for o in overloads)
+        lines += [f"    {head} -> typing.Any:", f'        """{doc}"""', *body]
+        lines.append(f"        raise TypeError(f'{name} of {cls} takes no {{type({names[differ[0]]}).__name__}}')")
+        return lines
+
+    def ladder(self, cls: str, name: str, overloads: list[dict], names: list[str], indent: str) -> list[str] | None:
+        """The tests and calls of #dispatcher for overloads of one shape, their
+        parameters renamed to ``names``: each overload is tried on the type of
+        the arguments where the overloads differ, and a lone overload is called
+        as it is."""
         differ = [i for i in range(len(names)) if len({o["params"][i][1] for o in overloads}) > 1]
         tests, seen = [], set()
         for o in overloads:
+            if len(overloads) == 1:
+                tests.append(None)
+                break
             parts = []
             for i in differ:
                 ann = o["params"][i][1]
@@ -726,20 +791,15 @@ class Generator:
                 return None
             seen.add(key)
             tests.append(key)
-        params = ", ".join(names)
-        head = f"def {name}({params})" if first["static"] else f"def {name}(self{', ' if params else ''}{params})"
-        lines = ["    @staticmethod"] if first["static"] else []
-        doc = "MEOS functions: " + ", ".join(o["fname"] for o in overloads)
-        lines += [f"    {head} -> typing.Any:", f'        """{doc}"""']
+        lines = []
         for test, o in zip(tests, overloads, strict=True):
             mapping = {old: new for (old, *_), new in zip(o["params"], names, strict=True)}
             args = [re.sub(r"\b\w+\b", lambda w, mp=mapping: mp.get(w.group(0), w.group(0)), a) for a in o["args"]]
-            lines += [
-                f"        if {test}:",
-                f"            _r = {o['fname']}({', '.join(args)})",
-                f"            return {o['answer']}",
-            ]
-        lines.append(f"        raise TypeError(f'{name} of {cls} takes no {{type({names[differ[0]]}).__name__}}')")
+            call = [f"_r = {o['fname']}({', '.join(args)})", f"return {o['answer']}"]
+            if test is None:
+                lines += [indent + c for c in call]
+            else:
+                lines += [f"{indent}if {test}:", *(indent + "    " + c for c in call)]
         return lines
 
     def forms(self, cls: str, one: dict[str, dict]) -> list[dict]:
