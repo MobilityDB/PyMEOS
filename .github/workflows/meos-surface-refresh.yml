@@ -1,6 +1,6 @@
 #
 # Keeps the committed generated surface of PyMEOS (the mixins of pymeos/main/_generated and the
-# RASTER classes of pymeos/raster/raster.py) tracking MobilityDB master, the MEOS line this
+# classes of pymeos/json/json.py and pymeos/raster/raster.py) tracking MobilityDB master, the MEOS line this
 # package's version maps to while no stable-X.Y branch exists, as test.yml derives it.
 #
 # On a schedule (and on demand) MEOS-API's refresh-binding action derives the catalog at master,
@@ -54,6 +54,6 @@ jobs:
           base: master
           title: Regenerate the generated surface from MobilityDB master
           body: |
-            The committed mixins and RASTER classes drifted from a fresh derivation against MobilityDB master, the line this package's version maps to; this regenerates them.
+            The committed mixins and the JSON and RASTER classes drifted from a fresh derivation against MobilityDB master, the line this package's version maps to; this regenerates them.
 
             Opened by the `Refresh the generated surface from MobilityDB master` workflow.
