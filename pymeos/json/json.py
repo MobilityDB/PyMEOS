@@ -66,6 +66,16 @@ class Jsonb:
         _r = always_ne_jsonb_tjsonb(self._inner, temp._inner)
         return _r
 
+    def always_equal(self, temp: Temporal) -> typing.Any:
+        """MEOS function: always_eq_jsonb_tjsonb"""
+        _r = always_eq_jsonb_tjsonb(self._inner, temp._inner)
+        return _r
+
+    def always_not_equal(self, temp: Temporal) -> typing.Any:
+        """MEOS function: always_ne_jsonb_tjsonb"""
+        _r = always_ne_jsonb_tjsonb(self._inner, temp._inner)
+        return _r
+
     def array_element(self, element: int) -> Jsonb | None:
         """MEOS function: jsonb_array_element"""
         _r = jsonb_array_element(self._inner, element)
@@ -144,6 +154,16 @@ class Jsonb:
     def eq(self, jb2: Jsonb) -> typing.Any:
         """MEOS function: jsonb_eq"""
         _r = jsonb_eq(self._inner, jb2._inner)
+        return _r
+
+    def ever_equal(self, temp: Temporal) -> typing.Any:
+        """MEOS function: ever_eq_jsonb_tjsonb"""
+        _r = ever_eq_jsonb_tjsonb(self._inner, temp._inner)
+        return _r
+
+    def ever_not_equal(self, temp: Temporal) -> typing.Any:
+        """MEOS function: ever_ne_jsonb_tjsonb"""
+        _r = ever_ne_jsonb_tjsonb(self._inner, temp._inner)
         return _r
 
     def exists(self, key: str) -> typing.Any:
@@ -325,6 +345,16 @@ class Jsonb:
         return _TemporalFactory.create_temporal(_r)
 
     def t_not_equal(self, temp: Temporal) -> typing.Any:
+        """MEOS function: tne_jsonb_tjsonb"""
+        _r = tne_jsonb_tjsonb(self._inner, temp._inner)
+        return _TemporalFactory.create_temporal(_r)
+
+    def temporal_equal(self, temp: Temporal) -> typing.Any:
+        """MEOS function: teq_jsonb_tjsonb"""
+        _r = teq_jsonb_tjsonb(self._inner, temp._inner)
+        return _TemporalFactory.create_temporal(_r)
+
+    def temporal_not_equal(self, temp: Temporal) -> typing.Any:
         """MEOS function: tne_jsonb_tjsonb"""
         _r = tne_jsonb_tjsonb(self._inner, temp._inner)
         return _TemporalFactory.create_temporal(_r)

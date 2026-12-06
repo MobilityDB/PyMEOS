@@ -121,21 +121,16 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
 
     # The former names of the comparisons, which chapter 18 names t_, e_ and a_ followed by
     # the operation (tEqual, eLessThan, aGreaterEqual); each answers the method of the class
-    # it is reached through, as from_wkb does.
-    temporal_equal = deprecated_alias("t_equal")
-    temporal_not_equal = deprecated_alias("t_not_equal")
+    # it is reached through, as from_wkb does. The names that spell a prefix out in full
+    # (ever_equal, temporal_equal) are the readable names of pymeos/readable.py.
     temporal_less = deprecated_alias("t_less_than")
     temporal_less_or_equal = deprecated_alias("t_less_equal")
     temporal_greater = deprecated_alias("t_greater_than")
     temporal_greater_or_equal = deprecated_alias("t_greater_equal")
-    ever_equal = deprecated_alias("e_equal")
-    ever_not_equal = deprecated_alias("e_not_equal")
     ever_less = deprecated_alias("e_less_than")
     ever_less_or_equal = deprecated_alias("e_less_equal")
     ever_greater = deprecated_alias("e_greater_than")
     ever_greater_or_equal = deprecated_alias("e_greater_equal")
-    always_equal = deprecated_alias("a_equal")
-    always_not_equal = deprecated_alias("a_not_equal")
     always_less = deprecated_alias("a_less_than")
     always_less_or_equal = deprecated_alias("a_less_equal")
     always_greater = deprecated_alias("a_greater_than")
