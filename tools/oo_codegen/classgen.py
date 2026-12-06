@@ -629,13 +629,22 @@ class Generator:
 
     def from_names(self, entry: dict) -> list[str]:
         """The names of a cast into a class under each SQL type it casts from, as
-        #cast_names reads those it casts to: ``geom_to_cbuffer`` backs
-        ``cbuffer(geometry)``, so it is ``from_geometry``."""
+        #cast_names reads those it casts to: a SQL function of one argument named
+        after the type it returns is a cast, so ``geom_to_cbuffer``, backing
+        ``cbuffer(geometry)``, is ``from_geometry``, and so is ``geompoint_to_npoint``,
+        backing ``npoint(geometry)``."""
         f = self.m.functions.get(entry["function"]) or {}
         out = []
         for s in f.get("sqlSignatures") or []:
             args = s.get("args") or []
-            if len(args) == 1 and re.fullmatch(r"[a-z][a-z0-9]*", args[0]) and f"from_{args[0]}" not in out:
+            sql = s.get("sqlName") or f.get("sqlfn") or ""
+            if (
+                len(args) == 1
+                and sql == s.get("ret")
+                and not s.get("typeSupport")
+                and re.fullmatch(r"[a-z][a-z0-9]*", args[0])
+                and f"from_{args[0]}" not in out
+            ):
                 out.append(f"from_{args[0]}")
         return out
 
@@ -746,6 +755,9 @@ class Generator:
             m = one[name]
             f = self.m.functions.get(m.get("fname") or "") or {}
             sql = {s.get("sqlName") or f.get("sqlfn") for s in f.get("sqlSignatures") or [] if not s.get("typeSupport")}
+            # One function under two names (from_geompoint, from_geometry) is one form
+            if any(o["fname"] == m.get("fname") for o in out):
+                continue
             if m["static"] and m["params"] and sql & types and m["answer"] == f"_wrap({cls}, _r)":
                 out.append(m)
         for a, b in itertools.combinations(out, 2):
@@ -916,6 +928,7 @@ class Generator:
             spec = self.m.om["classes"].get(cls, {})
             members: dict[str, list[dict]] = {}
             casts: list[tuple[dict, dict]] = []
+            casts_in: list[tuple[dict, dict]] = []
             for entry in (spec.get("methods") or []) + (spec.get("operators") or []):
                 if entry.get("ooExclude"):
                     continue
@@ -925,6 +938,8 @@ class Generator:
                     for other in self.reader_names(entry) if m["static"] else []:
                         if other != m["name"]:
                             members.setdefault(other, []).append({**m, "name": other})
+                    if m["static"]:
+                        casts_in.append((entry, m))
                     if not m["static"] and not m["params"]:
                         casts.append((entry, m))
             # A cast takes the name of a SQL type no member of the class already has
@@ -932,10 +947,13 @@ class Generator:
                 for other in self.cast_names(entry):
                     if other not in members:
                         members[other] = [{**m, "name": other}]
-            # A cast into the class from a geometry is a static member of the class
+            # A cast into the class, from a geometry or another value, is a static member of the class
             for entry in self.casts_into(cls):
                 m = self.member(cls, entry)
-                for other in self.from_names(entry) if m and m["static"] else []:
+                if m and m["static"]:
+                    casts_in.append((entry, m))
+            for entry, m in casts_in:
+                for other in self.from_names(entry):
                     if other not in members:
                         members[other] = [{**m, "name": other}]
             for m in self.aggregates(cls):
