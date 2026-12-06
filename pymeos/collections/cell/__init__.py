@@ -1,4 +1,4 @@
-from .h3index import H3Index
+from ...h3 import H3Index
 from .h3indexset import H3IndexSet
 from .quadbin import Quadbin
 from .quadbinset import QuadbinSet

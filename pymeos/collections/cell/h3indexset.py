@@ -4,8 +4,8 @@ from typing import overload
 
 from pymeos_cffi import *
 
+from ...h3 import H3Index
 from ..base import Set
-from .h3index import H3Index
 
 
 class H3IndexSet(Set[H3Index]):
