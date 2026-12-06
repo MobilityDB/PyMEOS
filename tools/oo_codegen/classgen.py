@@ -294,7 +294,17 @@ class Model:
 
     def family_classes(self, family: str) -> list[str]:
         """The classes of a family, read off the catalog as #_family_of reads a
-        function's family: the Value companion nodes the family conditions."""
+        function's family: the Value companion nodes the family conditions, or,
+        for COLLECTION, the concrete sets, spans and span sets no family
+        conditions."""
+        if family == "COLLECTION":
+            node = self.om["companions"]["Collection"]
+            nodes = node.get("nodes") or node
+            return sorted(
+                cls
+                for cls, n in nodes.items()
+                if isinstance(n, dict) and not n.get("conditional") and n.get("kind") not in ("root", "abstract")
+            )
         nodes = self.om["companions"]["Value"]["nodes"]
         return sorted(cls for cls, node in nodes.items() if node.get("conditional") == family)
 
