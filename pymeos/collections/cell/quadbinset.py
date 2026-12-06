@@ -4,8 +4,8 @@ from typing import overload
 
 from pymeos_cffi import *
 
+from ...quadbin import Quadbin
 from ..base import Set
-from .quadbin import Quadbin
 
 
 class QuadbinSet(Set[Quadbin]):

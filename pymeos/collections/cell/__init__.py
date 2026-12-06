@@ -1,6 +1,6 @@
 from ...h3 import H3Index
+from ...quadbin import Quadbin
 from .h3indexset import H3IndexSet
-from .quadbin import Quadbin
 from .quadbinset import QuadbinSet
 from .s2cell import S2Cell
 from .s2cellset import S2CellSet
