@@ -473,6 +473,10 @@ class Generator:
             return expr
         if ctype in CONVERTED_ELEMENTS:
             return f"{CONVERTED_ELEMENTS[ctype]}({expr})"
+        if ctype in TIME_ANSWERS:
+            # A time element is read as a time answer is, as #map_array_item of
+            # MEOS.NET's tools/objectgen.py reads a TimestampTz or a DateADT array
+            return f"{TIME_ANSWERS[ctype][1]}({expr})"
         if not ctype.endswith("*"):
             # A Datum states no type to read it as.
             return None
@@ -498,6 +502,8 @@ class Generator:
             annotation = f"list[{SCALAR_ELEMENTS[ctype]}]"
         elif ctype == "text*":
             annotation = "list[str]"
+        elif ctype in TIME_ANSWERS:
+            annotation = f"list[{TIME_ANSWERS[ctype][0]}]"
         elif cls in self.classes:
             annotation = f"list[{cls}]"
         else:

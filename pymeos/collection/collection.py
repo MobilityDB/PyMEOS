@@ -1603,6 +1603,8 @@ class DateSet(Set):
 
     element_n = deprecated_alias("value_n")
 
+    elements = deprecated_alias("values")
+
     end_element = deprecated_alias("end_value")
 
     start_element = deprecated_alias("start_value")
@@ -1738,6 +1740,11 @@ class DateSet(Set):
         """MEOS function: dateset_value_n"""
         _r = dateset_value_n(self._inner, n)
         return _r
+
+    def values(self) -> list[date] | None:
+        """MEOS function: dateset_values"""
+        _r = dateset_values(self._inner)
+        return [date_adt_to_date(_r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
 
 
 class DateSpan(Span):
