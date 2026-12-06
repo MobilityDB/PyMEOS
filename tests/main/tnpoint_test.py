@@ -209,6 +209,15 @@ class TestNpoint(TestTNpoint):
         assert np.route() == self.np.route()
         assert round(np.position(), 6) == self.np.position()
 
+    def test_from_geompoint_tolerance(self):
+        """Mirrors #test_from_geometry, with the tolerance form."""
+        for np in (
+            NPoint.from_geompoint_tolerance(self.np.to_geometry(), 1.0),
+            NPoint(gs=self.np.to_geometry(), tolerance=1.0),
+        ):
+            assert np.route() == self.np.route()
+            assert round(np.position(), 6) == self.np.position()
+
     def test_to_stbox(self):
         from pymeos import STBox
 
