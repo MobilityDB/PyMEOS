@@ -5,13 +5,13 @@ import pytest
 from shapely import Point
 
 from pymeos import (
-    Cbuffer,
-    CbufferSet,
+    CBuffer,
+    CBufferSet,
     TBool,
-    TCbuffer,
-    TCbufferInst,
-    TCbufferSeq,
-    TCbufferSeqSet,
+    TCBuffer,
+    TCBufferInst,
+    TCBufferSeq,
+    TCBufferSeqSet,
     TsTzSet,
     TsTzSpan,
     TsTzSpanSet,
@@ -24,10 +24,10 @@ class TestTCbuffer(TestPyMEOS):
 
 
 class TestTCbufferConstructors(TestTCbuffer):
-    tci = TCbufferInst("Cbuffer(Point(1 1), 0.5)@2019-09-01")
-    tcds = TCbufferSeq("{Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02}")
-    tcs = TCbufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
-    tcss = TCbufferSeqSet(
+    tci = TCBufferInst("Cbuffer(Point(1 1), 0.5)@2019-09-01")
+    tcds = TCBufferSeq("{Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02}")
+    tcs = TCBufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
+    tcss = TCBufferSeqSet(
         "{[Cbuffer(Point(1 1), 0.5)@2019-09-01,"
         " Cbuffer(Point(2 2), 0.3)@2019-09-02],"
         "[Cbuffer(Point(1 1), 0.5)@2019-09-03,"
@@ -37,10 +37,10 @@ class TestTCbufferConstructors(TestTCbuffer):
     @pytest.mark.parametrize(
         "temporal, expected_type",
         [
-            (tci, TCbufferInst),
-            (tcds, TCbufferSeq),
-            (tcs, TCbufferSeq),
-            (tcss, TCbufferSeqSet),
+            (tci, TCBufferInst),
+            (tcds, TCBufferSeq),
+            (tcs, TCBufferSeq),
+            (tcss, TCBufferSeqSet),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -67,8 +67,8 @@ class TestTCbufferConstructors(TestTCbuffer):
 
 
 class TestTCbufferOutputs(TestTCbuffer):
-    tci = TCbufferInst("Cbuffer(Point(1 1), 0.5)@2019-09-01")
-    tcs = TCbufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
+    tci = TCBufferInst("Cbuffer(Point(1 1), 0.5)@2019-09-01")
+    tcs = TCBufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
 
     def test_repr(self):
         assert isinstance(repr(self.tci), str)
@@ -78,7 +78,7 @@ class TestTCbufferOutputs(TestTCbuffer):
 
 
 class TestTCbufferAccessors(TestTCbuffer):
-    tcs = TCbufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
+    tcs = TCBufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
 
     def test_interpolation(self):
         assert self.tcs.interpolation() == "Linear"
@@ -94,28 +94,28 @@ class TestTCbufferAccessors(TestTCbuffer):
 
 
 class TestTCbufferEverAlways(TestTCbuffer):
-    tcs = TCbufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
+    tcs = TCBufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
 
     def test_ever_equal(self):
-        assert isinstance(self.tcs.e_equal(Cbuffer("Cbuffer(Point(1 1), 0.5)")), bool)
+        assert isinstance(self.tcs.e_equal(CBuffer("Cbuffer(Point(1 1), 0.5)")), bool)
 
     def test_never_not_equal(self):
-        assert isinstance(self.tcs.never_not_equal(Cbuffer("Cbuffer(Point(1 1), 0.5)")), bool)
+        assert isinstance(self.tcs.never_not_equal(CBuffer("Cbuffer(Point(1 1), 0.5)")), bool)
 
 
 class TestTCbufferDistance(TestTCbuffer):
-    tcs = TCbufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
+    tcs = TCBufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
 
     def test_nearest_approach_distance(self):
         assert isinstance(
-            self.tcs.nearest_approach_distance(Cbuffer("Cbuffer(Point(0 0), 0.0)")),
+            self.tcs.nearest_approach_distance(CBuffer("Cbuffer(Point(0 0), 0.0)")),
             float,
         )
 
 
 class TestTCbufferSpatialRelationships(TestTCbuffer):
-    tcs = TCbufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
-    other = Cbuffer("Cbuffer(Point(1 1), 0.5)")
+    tcs = TCBufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
+    other = CBuffer("Cbuffer(Point(1 1), 0.5)")
 
     def test_ever_relationships(self):
         assert isinstance(self.tcs.ever_intersects(self.other), bool)
@@ -130,8 +130,8 @@ class TestTCbufferSpatialRelationships(TestTCbuffer):
     # As #TestTRgeometrySpatialRelationships.test_ever_relationships, values
     # decided by a buffer around the whole motion and a motion far from it.
     def test_containment_and_temporal_arms(self):
-        around = Cbuffer("Cbuffer(Point(1.5 1.5), 10)")
-        far = TCbufferSeq("[Cbuffer(Point(100 100), 0.5)@2019-09-01, Cbuffer(Point(101 101), 0.5)@2019-09-02]")
+        around = CBuffer("Cbuffer(Point(1.5 1.5), 10)")
+        far = TCBufferSeq("[Cbuffer(Point(100 100), 0.5)@2019-09-01, Cbuffer(Point(101 101), 0.5)@2019-09-02]")
         assert self.tcs.is_ever_contained_in(around) is True
         assert self.tcs.is_always_contained_in(around) is True
         assert self.tcs.is_ever_contained_in(Point(100, 100)) is False
@@ -155,16 +155,16 @@ class TestTCbufferSpatialRelationships(TestTCbuffer):
 
 
 class TestCbuffer(TestPyMEOS):
-    c = Cbuffer("Cbuffer(Point(1 1), 0.5)")
+    c = CBuffer("Cbuffer(Point(1 1), 0.5)")
 
     def test_string_constructor(self):
-        assert isinstance(self.c, Cbuffer)
+        assert isinstance(self.c, CBuffer)
 
     def test_str(self):
         assert str(self.c) == "Cbuffer(POINT(1 1),0.5)"
 
     def test_from_as_hexwkb(self):
-        assert self.c == Cbuffer.from_hexwkb(self.c.as_hexwkb())
+        assert self.c == CBuffer.from_hexwkb(self.c.as_hexwkb())
 
     def test_copy(self):
         other = copy(self.c)
@@ -173,8 +173,8 @@ class TestCbuffer(TestPyMEOS):
 
 
 class TestCbufferSet(TestPyMEOS):
-    cs = CbufferSet('{"Cbuffer(Point(1 1),0.5)", "Cbuffer(Point(2 2),0.3)"}')
-    cs_srid = CbufferSet('SRID=4326;{"Cbuffer(Point(1 1),0.5)"}')
+    cs = CBufferSet('{"Cbuffer(Point(1 1),0.5)", "Cbuffer(Point(2 2),0.3)"}')
+    cs_srid = CBufferSet('SRID=4326;{"Cbuffer(Point(1 1),0.5)"}')
 
     def test_str(self):
         assert str(self.cs) == '{"Cbuffer(POINT(1 1),0.5)", "Cbuffer(POINT(2 2),0.3)"}'
@@ -189,29 +189,29 @@ class TestCbufferSet(TestPyMEOS):
 
 
 class TestTCbufferValueFunctions(TestTCbuffer):
-    value = Cbuffer("Cbuffer(Point(1 1), 0.5)")
-    other = Cbuffer("Cbuffer(Point(2 2), 0.3)")
-    ti = TCbufferInst("Cbuffer(Point(1 1), 0.5)@2019-09-01")
-    ts = TCbufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
-    tss = TCbufferSeqSet(
+    value = CBuffer("Cbuffer(Point(1 1), 0.5)")
+    other = CBuffer("Cbuffer(Point(2 2), 0.3)")
+    ti = TCBufferInst("Cbuffer(Point(1 1), 0.5)@2019-09-01")
+    ts = TCBufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
+    tss = TCBufferSeqSet(
         "{[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02], [Cbuffer(Point(1 1), 0.5)@2019-09-03, Cbuffer(Point(1 1), 0.5)@2019-09-05]}"
     )
 
     @pytest.mark.parametrize(
         "base, expected",
         [
-            (datetime(2019, 9, 1, tzinfo=timezone.utc), TCbufferInst("Cbuffer(Point(1 1), 0.5)@2019-09-01")),
+            (datetime(2019, 9, 1, tzinfo=timezone.utc), TCBufferInst("Cbuffer(Point(1 1), 0.5)@2019-09-01")),
             (
                 TsTzSet("{2019-09-01, 2019-09-02}"),
-                TCbufferSeq("{Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(1 1), 0.5)@2019-09-02}"),
+                TCBufferSeq("{Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(1 1), 0.5)@2019-09-02}"),
             ),
             (
                 TsTzSpan("[2019-09-01, 2019-09-02]"),
-                TCbufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(1 1), 0.5)@2019-09-02]"),
+                TCBufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(1 1), 0.5)@2019-09-02]"),
             ),
             (
                 TsTzSpanSet("{[2019-09-01, 2019-09-02], [2019-09-03, 2019-09-05]}"),
-                TCbufferSeqSet(
+                TCBufferSeqSet(
                     "{[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(1 1), 0.5)@2019-09-02], [Cbuffer(Point(1 1), 0.5)@2019-09-03, Cbuffer(Point(1 1), 0.5)@2019-09-05]}"
                 ),
             ),
@@ -219,10 +219,10 @@ class TestTCbufferValueFunctions(TestTCbuffer):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_time_constructor(self, base, expected):
-        assert TCbuffer.from_base_time(self.value, base, "Linear") == expected
+        assert TCBuffer.from_base_time(self.value, base, "Linear") == expected
 
     def test_from_base_temporal_constructor(self):
-        assert TCbuffer.from_base_temporal(self.value, self.tss) == TCbufferSeqSet(
+        assert TCBuffer.from_base_temporal(self.value, self.tss) == TCBufferSeqSet(
             "{[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(1 1), 0.5)@2019-09-02], [Cbuffer(Point(1 1), 0.5)@2019-09-03, Cbuffer(Point(1 1), 0.5)@2019-09-05]}"
         )
 

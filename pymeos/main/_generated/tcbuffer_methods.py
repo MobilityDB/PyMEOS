@@ -8,11 +8,11 @@
 #        --mixin-out pymeos/main/_generated/tcbuffer_methods.py
 # ============================================================================
 #
-# Wired into pymeos.main.TCbuffer via TCbufferRegularMixin.  Every method
+# Wired into pymeos.main.TCBuffer via TCBufferRegularMixin.  Every method
 # dispatches by argument type to the EXACT pymeos_cffi backing the
 # hand-written method used -- same native call, same transforms, same
 # result, never reimplemented: identical by construction.
-"""Generated regular OO methods for the TCbuffer family."""
+"""Generated regular OO methods for the TCBuffer family."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING
 import shapely.geometry.base as shpb
 from pymeos_cffi import *
 
-from ...collections.cbuffer import Cbuffer
+from ...collections.cbuffer import CBuffer
 from ...geometry import gserialized_to_shapely_geometry
 from ...temporal import Temporal
 
@@ -29,9 +29,9 @@ if TYPE_CHECKING:
     pass
 
 
-class TCbufferRegularMixin:
+class TCBufferRegularMixin:
     """Generated regular families (comparison, spatial relationship,
-    distance, restriction) for :class:`TCbuffer`."""
+    distance, restriction) for :class:`TCBuffer`."""
 
     def a_equal(self, other):
         """Generated regular ``a_equal``.
@@ -39,11 +39,11 @@ class TCbufferRegularMixin:
         MEOS Functions:
             always_eq_cbuffer_tcbuffer, always_eq_tcbuffer_cbuffer, always_eq_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
-        if isinstance(other, Cbuffer):
+        if isinstance(other, CBuffer):
             result = always_eq_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = always_eq_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -55,11 +55,11 @@ class TCbufferRegularMixin:
         MEOS Functions:
             always_ne_cbuffer_tcbuffer, always_ne_tcbuffer_cbuffer, always_ne_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
-        if isinstance(other, Cbuffer):
+        if isinstance(other, CBuffer):
             result = always_ne_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = always_ne_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -71,13 +71,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             aintersects_cbuffer_tcbuffer, aintersects_geo_tcbuffer, aintersects_tcbuffer_cbuffer, aintersects_tcbuffer_geo, aintersects_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = aintersects_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = aintersects_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = aintersects_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -89,13 +89,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             atouches_cbuffer_tcbuffer, atouches_geo_tcbuffer, atouches_tcbuffer_cbuffer, atouches_tcbuffer_geo, atouches_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = atouches_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = atouches_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = atouches_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -111,7 +111,7 @@ class TCbufferRegularMixin:
 
         if isinstance(other, shpb.BaseGeometry):
             result = tcbuffer_at_geom(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = tcbuffer_at_cbuffer(self._inner, other._inner)
         elif isinstance(other, STBox):
             result = tcbuffer_at_stbox(self._inner, other._inner, True)
@@ -125,13 +125,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             tcontains_cbuffer_tcbuffer, tcontains_geo_tcbuffer, tcontains_tcbuffer_cbuffer, tcontains_tcbuffer_geo, tcontains_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = tcontains_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = tcontains_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = tcontains_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -143,13 +143,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             tcovers_cbuffer_tcbuffer, tcovers_geo_tcbuffer, tcovers_tcbuffer_cbuffer, tcovers_tcbuffer_geo, tcovers_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = tcovers_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = tcovers_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = tcovers_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -161,13 +161,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             tdisjoint_cbuffer_tcbuffer, tdisjoint_geo_tcbuffer, tdisjoint_tcbuffer_cbuffer, tdisjoint_tcbuffer_geo, tdisjoint_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = tdisjoint_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = tdisjoint_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = tdisjoint_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -179,13 +179,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             tdistance_tcbuffer_cbuffer, tdistance_tcbuffer_geo, tdistance_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = tdistance_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = tdistance_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = tdistance_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -197,11 +197,11 @@ class TCbufferRegularMixin:
         MEOS Functions:
             ever_eq_cbuffer_tcbuffer, ever_eq_tcbuffer_cbuffer, ever_eq_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
-        if isinstance(other, Cbuffer):
+        if isinstance(other, CBuffer):
             result = ever_eq_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = ever_eq_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -213,11 +213,11 @@ class TCbufferRegularMixin:
         MEOS Functions:
             ever_ne_cbuffer_tcbuffer, ever_ne_tcbuffer_cbuffer, ever_ne_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
-        if isinstance(other, Cbuffer):
+        if isinstance(other, CBuffer):
             result = ever_ne_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = ever_ne_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -229,13 +229,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             eintersects_cbuffer_tcbuffer, eintersects_geo_tcbuffer, eintersects_tcbuffer_cbuffer, eintersects_tcbuffer_geo, eintersects_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = eintersects_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = eintersects_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = eintersects_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -247,13 +247,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             etouches_cbuffer_tcbuffer, etouches_geo_tcbuffer, etouches_tcbuffer_cbuffer, etouches_tcbuffer_geo, etouches_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = etouches_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = etouches_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = etouches_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -265,13 +265,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             tintersects_cbuffer_tcbuffer, tintersects_geo_tcbuffer, tintersects_tcbuffer_cbuffer, tintersects_tcbuffer_geo, tintersects_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = tintersects_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = tintersects_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = tintersects_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -283,13 +283,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             acontains_cbuffer_tcbuffer, acontains_geo_tcbuffer, acontains_tcbuffer_cbuffer, acontains_tcbuffer_geo, acontains_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = acontains_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = acontains_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = acontains_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -301,13 +301,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             acovers_cbuffer_tcbuffer, acovers_geo_tcbuffer, acovers_tcbuffer_cbuffer, acovers_tcbuffer_geo, acovers_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = acovers_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = acovers_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = acovers_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -319,13 +319,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             adisjoint_cbuffer_tcbuffer, adisjoint_geo_tcbuffer, adisjoint_tcbuffer_cbuffer, adisjoint_tcbuffer_geo, adisjoint_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = adisjoint_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = adisjoint_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = adisjoint_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -337,13 +337,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             adwithin_cbuffer_tcbuffer, adwithin_geo_tcbuffer, adwithin_tcbuffer_cbuffer, adwithin_tcbuffer_geo, adwithin_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = adwithin_tcbuffer_geo(self._inner, geo_to_gserialized(other, False), distance)
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = adwithin_tcbuffer_cbuffer(self._inner, other._inner, distance)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = adwithin_tcbuffer_tcbuffer(self._inner, other._inner, distance)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -355,13 +355,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             econtains_cbuffer_tcbuffer, econtains_geo_tcbuffer, econtains_tcbuffer_cbuffer, econtains_tcbuffer_geo, econtains_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = econtains_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = econtains_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = econtains_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -373,13 +373,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             ecovers_cbuffer_tcbuffer, ecovers_geo_tcbuffer, ecovers_tcbuffer_cbuffer, ecovers_tcbuffer_geo, ecovers_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = ecovers_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = ecovers_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = ecovers_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -391,13 +391,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             edisjoint_cbuffer_tcbuffer, edisjoint_geo_tcbuffer, edisjoint_tcbuffer_cbuffer, edisjoint_tcbuffer_geo, edisjoint_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = edisjoint_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = edisjoint_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = edisjoint_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -409,13 +409,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             edwithin_cbuffer_tcbuffer, edwithin_geo_tcbuffer, edwithin_tcbuffer_cbuffer, edwithin_tcbuffer_geo, edwithin_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = edwithin_tcbuffer_geo(self._inner, geo_to_gserialized(other, False), distance)
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = edwithin_tcbuffer_cbuffer(self._inner, other._inner, distance)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = edwithin_tcbuffer_tcbuffer(self._inner, other._inner, distance)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -431,7 +431,7 @@ class TCbufferRegularMixin:
 
         if isinstance(other, shpb.BaseGeometry):
             result = tcbuffer_minus_geom(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = tcbuffer_minus_cbuffer(self._inner, other._inner)
         elif isinstance(other, STBox):
             result = tcbuffer_minus_stbox(self._inner, other._inner, True)
@@ -446,13 +446,13 @@ class TCbufferRegularMixin:
             nad_cbuffer_stbox, nad_tcbuffer_cbuffer, nad_tcbuffer_geo, nad_tcbuffer_stbox, nad_tcbuffer_tcbuffer
         """
         from ...boxes import STBox
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = nad_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = nad_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = nad_tcbuffer_tcbuffer(self._inner, other._inner)
         elif isinstance(other, STBox):
             result = nad_tcbuffer_stbox(self._inner, other._inner)
@@ -466,13 +466,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             nai_tcbuffer_cbuffer, nai_tcbuffer_geo, nai_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = nai_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = nai_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = nai_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -484,13 +484,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             shortestline_tcbuffer_cbuffer, shortestline_tcbuffer_geo, shortestline_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = shortestline_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = shortestline_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = shortestline_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -502,7 +502,7 @@ class TCbufferRegularMixin:
         MEOS Functions:
             teq_cbuffer_tcbuffer, teq_tcbuffer_cbuffer
         """
-        if isinstance(other, Cbuffer):
+        if isinstance(other, CBuffer):
             result = teq_tcbuffer_cbuffer(self._inner, other._inner)
         else:
             return super().t_equal(other)
@@ -514,7 +514,7 @@ class TCbufferRegularMixin:
         MEOS Functions:
             tne_cbuffer_tcbuffer, tne_tcbuffer_cbuffer
         """
-        if isinstance(other, Cbuffer):
+        if isinstance(other, CBuffer):
             result = tne_tcbuffer_cbuffer(self._inner, other._inner)
         else:
             return super().t_not_equal(other)
@@ -526,13 +526,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             ttouches_cbuffer_tcbuffer, ttouches_geo_tcbuffer, ttouches_tcbuffer_cbuffer, ttouches_tcbuffer_geo, ttouches_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = ttouches_tcbuffer_geo(self._inner, geo_to_gserialized(other, False))
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = ttouches_tcbuffer_cbuffer(self._inner, other._inner)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = ttouches_tcbuffer_tcbuffer(self._inner, other._inner)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
@@ -544,13 +544,13 @@ class TCbufferRegularMixin:
         MEOS Functions:
             tdwithin_cbuffer_tcbuffer, tdwithin_geo_tcbuffer, tdwithin_tcbuffer_cbuffer, tdwithin_tcbuffer_geo, tdwithin_tcbuffer_tcbuffer
         """
-        from ..tcbuffer import TCbuffer
+        from ..tcbuffer import TCBuffer
 
         if isinstance(other, shpb.BaseGeometry):
             result = tdwithin_tcbuffer_geo(self._inner, geo_to_gserialized(other, False), distance)
-        elif isinstance(other, Cbuffer):
+        elif isinstance(other, CBuffer):
             result = tdwithin_tcbuffer_cbuffer(self._inner, other._inner, distance)
-        elif isinstance(other, TCbuffer):
+        elif isinstance(other, TCBuffer):
             result = tdwithin_tcbuffer_tcbuffer(self._inner, other._inner, distance)
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")

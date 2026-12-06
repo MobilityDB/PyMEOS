@@ -8,23 +8,23 @@ from pymeos_cffi import *
 from pymeos_cffi import interptype_from_string
 
 from ..collections import *
-from ..collections.cbuffer import Cbuffer, CbufferSet
+from ..collections.cbuffer import CBuffer, CBufferSet
 from ..geometry import gserialized_to_shapely_geometry
 from ..mixins import TSpatialIO, TTemporallyComparable
 from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
-from ._generated.tcbuffer_methods import TCbufferRegularMixin
+from ._generated.tcbuffer_methods import TCBufferRegularMixin
 from .tfloat import TFloat
 from .tpoint import TPoint
 
 if TYPE_CHECKING:
     from ..boxes import STBox
 
-Self = TypeVar("Self", bound="TCbuffer")
+Self = TypeVar("Self", bound="TCBuffer")
 
 
-class TCbuffer(
-    TCbufferRegularMixin,
-    Temporal[Cbuffer, "TCbuffer", "TCbufferInst", "TCbufferSeq", "TCbufferSeqSet"],
+class TCBuffer(
+    TCBufferRegularMixin,
+    Temporal[CBuffer, "TCBuffer", "TCBufferInst", "TCBufferSeq", "TCBufferSeqSet"],
     TTemporallyComparable,
     TSpatialIO,
     ABC,
@@ -35,7 +35,7 @@ class TCbuffer(
 
     _mobilitydb_name = "tcbuffer"
 
-    BaseClass = Cbuffer
+    BaseClass = CBuffer
 
     _parse_function = tcbuffer_in
 
@@ -44,7 +44,7 @@ class TCbuffer(
 
     # ------------------------- Constructors ----------------------------------
     @staticmethod
-    def from_point_radius(point: TPoint, radius: TFloat) -> TCbuffer:
+    def from_point_radius(point: TPoint, radius: TFloat) -> TCBuffer:
         """
         Create a temporal circular buffer from a temporal point and a temporal
         float representing the radius.
@@ -54,7 +54,7 @@ class TCbuffer(
             radius: A :class:`TFloat` with the radius.
 
         Returns:
-            A new :class:`TCbuffer` object.
+            A new :class:`TCBuffer` object.
 
         MEOS Functions:
             tcbuffer_make
@@ -166,17 +166,17 @@ class TCbuffer(
         result = tcbuffer_radius(self._inner)
         return Temporal._factory(result)
 
-    def points(self) -> CbufferSet:
+    def points(self) -> CBufferSet:
         """
         Returns the set of points of `self`.
 
         Returns:
-            A :class:`CbufferSet` with the points.
+            A :class:`CBufferSet` with the points.
 
         MEOS Functions:
             tcbuffer_points
         """
-        return CbufferSet(_inner=tcbuffer_points(self._inner))
+        return CBufferSet(_inner=tcbuffer_points(self._inner))
 
     def traversed_area(self) -> shpb.BaseGeometry:
         """
@@ -207,13 +207,13 @@ class TCbuffer(
 
     def set_srid(self: Self, srid: int) -> Self:
         """
-        Returns a new :class:`TCbuffer` with the given SRID.
+        Returns a new :class:`TCBuffer` with the given SRID.
 
         Args:
             srid: The desired SRID.
 
         Returns:
-            A new :class:`TCbuffer` instance.
+            A new :class:`TCBuffer` instance.
 
         MEOS Functions:
             tspatial_set_srid
@@ -221,12 +221,12 @@ class TCbuffer(
         return self.__class__(_inner=tspatial_set_srid(self._inner, srid))
 
     # ------------------------- Transformations -------------------------------
-    def round(self, max_decimals: int = 0) -> TCbuffer:
+    def round(self, max_decimals: int = 0) -> TCBuffer:
         """
         Round the coordinate values to a number of decimal places.
 
         Returns:
-            A new :class:`TCbuffer` object.
+            A new :class:`TCBuffer` object.
 
         MEOS Functions:
             temporal_round
@@ -236,13 +236,13 @@ class TCbuffer(
 
     def transform(self: Self, srid: int) -> Self:
         """
-        Returns a new :class:`TCbuffer` transformed to another SRID.
+        Returns a new :class:`TCBuffer` transformed to another SRID.
 
         Args:
             srid: The desired SRID.
 
         Returns:
-            A new :class:`TCbuffer` instance.
+            A new :class:`TCBuffer` instance.
 
         MEOS Functions:
             tspatial_transform
@@ -251,44 +251,44 @@ class TCbuffer(
         return Temporal._factory(result)
 
     # ------------------------- Value Accessors -------------------------------
-    def start_value(self) -> Cbuffer:
+    def start_value(self) -> CBuffer:
         """
         Returns the start value of `self`.
 
         Returns:
-            A :class:`Cbuffer` with the start value.
+            A :class:`CBuffer` with the start value.
 
         MEOS Functions:
             tcbuffer_start_value
         """
-        return Cbuffer(_inner=tcbuffer_start_value(self._inner))
+        return CBuffer(_inner=tcbuffer_start_value(self._inner))
 
-    def end_value(self) -> Cbuffer:
+    def end_value(self) -> CBuffer:
         """
         Returns the end value of `self`.
 
         Returns:
-            A :class:`Cbuffer` with the end value.
+            A :class:`CBuffer` with the end value.
 
         MEOS Functions:
             tcbuffer_end_value
         """
-        return Cbuffer(_inner=tcbuffer_end_value(self._inner))
+        return CBuffer(_inner=tcbuffer_end_value(self._inner))
 
-    def value_set(self) -> set[Cbuffer]:
+    def value_set(self) -> set[CBuffer]:
         """
         Returns the set of values of `self`.
 
         Returns:
-            A :class:`set` of :class:`Cbuffer` with the values.
+            A :class:`set` of :class:`CBuffer` with the values.
 
         MEOS Functions:
             tcbuffer_values
         """
         values, count = tcbuffer_values(self._inner)
-        return {Cbuffer(_inner=values[i]) for i in range(count)}
+        return {CBuffer(_inner=values[i]) for i in range(count)}
 
-    def value_at_timestamp(self, timestamp: datetime) -> Cbuffer:
+    def value_at_timestamp(self, timestamp: datetime) -> CBuffer:
         """
         Returns the value of `self` at the given timestamp.
 
@@ -296,27 +296,27 @@ class TCbuffer(
             timestamp: A :class:`datetime` representing the timestamp.
 
         Returns:
-            A :class:`Cbuffer` with the value.
+            A :class:`CBuffer` with the value.
 
         MEOS Functions:
             tcbuffer_value_at_timestamptz
         """
         _, value = tcbuffer_value_at_timestamptz(self._inner, datetime_to_timestamptz(timestamp), True)
-        return Cbuffer(_inner=value)
+        return CBuffer(_inner=value)
 
     # ------------------------- Constructors ----------------------------------
     @staticmethod
-    def from_base_temporal(value: Cbuffer, base: Temporal) -> TCbuffer:
+    def from_base_temporal(value: CBuffer, base: Temporal) -> TCBuffer:
         """
         Create a temporal circular buffer from a circular buffer and the time frame of another
         temporal object.
 
         Args:
-            value: Cbuffer value of the temporal.
+            value: CBuffer value of the temporal.
             base: Temporal object to use as time frame.
 
         Returns:
-            A new :class:`TCbuffer` object.
+            A new :class:`TCBuffer` object.
 
         MEOS Functions:
             tcbuffer_from_base_temp
@@ -326,27 +326,27 @@ class TCbuffer(
 
     @staticmethod
     @overload
-    def from_base_time(value: Cbuffer, base: datetime, interpolation: None = None) -> TCbufferInst: ...
+    def from_base_time(value: CBuffer, base: datetime, interpolation: None = None) -> TCBufferInst: ...
 
     @staticmethod
     @overload
-    def from_base_time(value: Cbuffer, base: TsTzSet, interpolation: None = None) -> TCbufferSeq: ...
+    def from_base_time(value: CBuffer, base: TsTzSet, interpolation: None = None) -> TCBufferSeq: ...
 
     @staticmethod
     @overload
-    def from_base_time(value: Cbuffer, base: TsTzSpan, interpolation: str = None) -> TCbufferSeq: ...
+    def from_base_time(value: CBuffer, base: TsTzSpan, interpolation: str = None) -> TCBufferSeq: ...
 
     @staticmethod
     @overload
-    def from_base_time(value: Cbuffer, base: TsTzSpanSet, interpolation: str = None) -> TCbufferSeqSet: ...
+    def from_base_time(value: CBuffer, base: TsTzSpanSet, interpolation: str = None) -> TCBufferSeqSet: ...
 
     @staticmethod
-    def from_base_time(value: Cbuffer, base: Time, interpolation: str = None) -> TCbuffer:
+    def from_base_time(value: CBuffer, base: Time, interpolation: str = None) -> TCBuffer:
         """
         Create a temporal circular buffer from a circular buffer and a time object.
 
         Args:
-            value: Cbuffer value.
+            value: CBuffer value.
             base: Time object to use as temporal dimension.
             interpolation: Interpolation of the temporal circular buffer.
 
@@ -358,15 +358,15 @@ class TCbuffer(
             tcbufferseq_from_base_tstzspan, tcbufferseqset_from_base_tstzspanset
         """
         if isinstance(base, datetime):
-            return TCbufferInst(_inner=tcbufferinst_make(value._inner, datetime_to_timestamptz(base)))
+            return TCBufferInst(_inner=tcbufferinst_make(value._inner, datetime_to_timestamptz(base)))
         elif isinstance(base, TsTzSet):
-            return TCbufferSeq(_inner=tcbufferseq_from_base_tstzset(value._inner, base._inner))
+            return TCBufferSeq(_inner=tcbufferseq_from_base_tstzset(value._inner, base._inner))
         elif isinstance(base, TsTzSpan):
-            return TCbufferSeq(
+            return TCBufferSeq(
                 _inner=tcbufferseq_from_base_tstzspan(value._inner, base._inner, interptype_from_string(interpolation))
             )
         elif isinstance(base, TsTzSpanSet):
-            return TCbufferSeqSet(
+            return TCBufferSeqSet(
                 _inner=tcbufferseqset_from_base_tstzspanset(
                     value._inner, base._inner, interptype_from_string(interpolation)
                 )
@@ -391,12 +391,12 @@ class TCbuffer(
         return Temporal._factory(result)
 
     # ------------------------- Ever and Always Comparisons -------------------
-    def never_equal(self, value: Cbuffer | TCbuffer) -> bool:
+    def never_equal(self, value: CBuffer | TCBuffer) -> bool:
         """
         Returns whether the values of `self` are never equal to `value`.
 
         Args:
-            value: :class:`Cbuffer` or :class:`TCbuffer` to compare.
+            value: :class:`CBuffer` or :class:`TCBuffer` to compare.
 
         Returns:
             `True` if the values of `self` are never equal to `value`, `False`
@@ -407,12 +407,12 @@ class TCbuffer(
         """
         return not self.e_equal(value)
 
-    def never_not_equal(self, value: Cbuffer | TCbuffer) -> bool:
+    def never_not_equal(self, value: CBuffer | TCBuffer) -> bool:
         """
         Returns whether the values of `self` are never not equal to `value`.
 
         Args:
-            value: :class:`Cbuffer` or :class:`TCbuffer` to compare.
+            value: :class:`CBuffer` or :class:`TCBuffer` to compare.
 
         Returns:
             `True` if the values of `self` are never not equal to `value`,
@@ -427,7 +427,7 @@ class TCbuffer(
     # ------------------------- Restrictions ----------------------------------
     # ------------------------- Distance Operations ---------------------------
     # ------------------------- Ever Spatial Relationships --------------------
-    def is_ever_contained_in(self, container: shpb.BaseGeometry | Cbuffer) -> bool:
+    def is_ever_contained_in(self, container: shpb.BaseGeometry | CBuffer) -> bool:
         """
         Returns whether `self` is ever contained by `container`, as
         #TPoint.is_ever_contained_in.
@@ -437,16 +437,16 @@ class TCbuffer(
         """
         if isinstance(container, shpb.BaseGeometry):
             result = econtains_geo_tcbuffer(geo_to_gserialized(container, False), self._inner)
-        elif isinstance(container, Cbuffer):
+        elif isinstance(container, CBuffer):
             result = econtains_cbuffer_tcbuffer(container._inner, self._inner)
         else:
             raise TypeError(f"Operation not supported with type {container.__class__}")
         return result == 1
 
-    def is_ever_coveredby(self, container: shpb.BaseGeometry | Cbuffer) -> bool:
+    def is_ever_coveredby(self, container: shpb.BaseGeometry | CBuffer) -> bool:
         """
         Returns whether `self` is ever covered by `container`: the covers
-        relationship with `container` first, as #TCbuffer.is_ever_contained_in
+        relationship with `container` first, as #TCBuffer.is_ever_contained_in
         is for contains and as PostGIS's coveredby is for covers.
 
         MEOS Functions:
@@ -454,14 +454,14 @@ class TCbuffer(
         """
         if isinstance(container, shpb.BaseGeometry):
             result = ecovers_geo_tcbuffer(geo_to_gserialized(container, False), self._inner)
-        elif isinstance(container, Cbuffer):
+        elif isinstance(container, CBuffer):
             result = ecovers_cbuffer_tcbuffer(container._inner, self._inner)
         else:
             raise TypeError(f"Operation not supported with type {container.__class__}")
         return result == 1
 
     # ------------------------- Always Spatial Relationships ------------------
-    def is_always_contained_in(self, container: shpb.BaseGeometry | Cbuffer) -> bool:
+    def is_always_contained_in(self, container: shpb.BaseGeometry | CBuffer) -> bool:
         """
         Returns whether `self` is always contained by `container`, as
         #TPoint.is_ever_contained_in for the ever relationship.
@@ -471,24 +471,24 @@ class TCbuffer(
         """
         if isinstance(container, shpb.BaseGeometry):
             result = acontains_geo_tcbuffer(geo_to_gserialized(container, False), self._inner)
-        elif isinstance(container, Cbuffer):
+        elif isinstance(container, CBuffer):
             result = acontains_cbuffer_tcbuffer(container._inner, self._inner)
         else:
             raise TypeError(f"Operation not supported with type {container.__class__}")
         return result == 1
 
-    def is_always_coveredby(self, container: shpb.BaseGeometry | Cbuffer) -> bool:
+    def is_always_coveredby(self, container: shpb.BaseGeometry | CBuffer) -> bool:
         """
         Returns whether `self` is always covered by `container`: the covers
         relationship with `container` first, as
-        #TCbuffer.is_always_contained_in is for contains.
+        #TCBuffer.is_always_contained_in is for contains.
 
         MEOS Functions:
             acovers_geo_tcbuffer, acovers_cbuffer_tcbuffer
         """
         if isinstance(container, shpb.BaseGeometry):
             result = acovers_geo_tcbuffer(geo_to_gserialized(container, False), self._inner)
-        elif isinstance(container, Cbuffer):
+        elif isinstance(container, CBuffer):
             result = acovers_cbuffer_tcbuffer(container._inner, self._inner)
         else:
             raise TypeError(f"Operation not supported with type {container.__class__}")
@@ -499,27 +499,27 @@ class TCbuffer(
     @staticmethod
     def read_from_cursor(value, _=None):
         """
-        Reads a :class:`TCbuffer` from a database cursor. Used when
+        Reads a :class:`TCBuffer` from a database cursor. Used when
         automatically loading objects from the database.
         Users should use the class constructor instead.
         """
         if not value:
             return None
         if value[0] != "{" and value[0] != "[" and value[0] != "(":
-            return TCbufferInst(string=value)
+            return TCBufferInst(string=value)
         elif value[0] == "[" or value[0] == "(":
-            return TCbufferSeq(string=value)
+            return TCBufferSeq(string=value)
         elif value[0] == "{":
             if value[1] == "[" or value[1] == "(":
-                return TCbufferSeqSet(string=value)
+                return TCBufferSeqSet(string=value)
             else:
-                return TCbufferSeq(string=value)
+                return TCBufferSeq(string=value)
         raise Exception("ERROR: Could not parse temporal circular buffer value")
 
 
-class TCbufferInst(
-    TInstant[Cbuffer, "TCbuffer", "TCbufferInst", "TCbufferSeq", "TCbufferSeqSet"],
-    TCbuffer,
+class TCBufferInst(
+    TInstant[CBuffer, "TCBuffer", "TCBufferInst", "TCBufferSeq", "TCBufferSeqSet"],
+    TCBuffer,
 ):
     """
     Class for representing temporal circular buffers at a single instant.
@@ -537,21 +537,21 @@ class TCbufferInst(
         super().__init__(string=string, _inner=_inner)
 
 
-class TCbufferSeq(
-    TSequence[Cbuffer, "TCbuffer", "TCbufferInst", "TCbufferSeq", "TCbufferSeqSet"],
-    TCbuffer,
+class TCBufferSeq(
+    TSequence[CBuffer, "TCBuffer", "TCBufferInst", "TCBufferSeq", "TCBufferSeqSet"],
+    TCBuffer,
 ):
     """
     Class for representing temporal circular buffers over a tstzspan of time.
     """
 
-    ComponentClass = TCbufferInst
+    ComponentClass = TCBufferInst
 
     def __init__(
         self,
         string: str | None = None,
         *,
-        instant_list: list[str | TCbufferInst] | None = None,
+        instant_list: list[str | TCBufferInst] | None = None,
         lower_inc: bool = True,
         upper_inc: bool = False,
         interpolation: str = "Linear",
@@ -569,22 +569,22 @@ class TCbufferSeq(
         )
 
 
-class TCbufferSeqSet(
-    TSequenceSet[Cbuffer, "TCbuffer", "TCbufferInst", "TCbufferSeq", "TCbufferSeqSet"],
-    TCbuffer,
+class TCBufferSeqSet(
+    TSequenceSet[CBuffer, "TCBuffer", "TCBufferInst", "TCBufferSeq", "TCBufferSeqSet"],
+    TCBuffer,
 ):
     """
     Class for representing temporal circular buffers over a tstzspan of time
     with gaps.
     """
 
-    ComponentClass = TCbufferSeq
+    ComponentClass = TCBufferSeq
 
     def __init__(
         self,
         string: str | None = None,
         *,
-        sequence_list: list[str | TCbufferSeq] | None = None,
+        sequence_list: list[str | TCBufferSeq] | None = None,
         normalize: bool = True,
         _inner=None,
     ):

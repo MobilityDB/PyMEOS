@@ -239,11 +239,11 @@ def collect(idl: dict) -> tuple[dict[str, dict[str, Method]], Stats]:
 # family's map are reported (never silently dropped).
 FAMILY_MODEL = {
     "cbuffer": {
-        "mixin_class": "TCbufferRegularMixin",
-        "base_class": "Cbuffer",
-        "base_import": "from ...collections.cbuffer import Cbuffer",
-        "temporal_class": "TCbuffer",
-        "temporal_import": "from ..tcbuffer import TCbuffer",
+        "mixin_class": "TCBufferRegularMixin",
+        "base_class": "CBuffer",
+        "base_import": "from ...collections.cbuffer import CBuffer",
+        "temporal_class": "TCBuffer",
+        "temporal_import": "from ..tcbuffer import TCBuffer",
         # The temporal operand's C-name token.  A faithful temporal-type
         # mixin uses ONLY `<member>_<temporal_token>_<arg>` overloads (the
         # temporal value is the left operand); the reversed `<member>_
@@ -251,8 +251,8 @@ FAMILY_MODEL = {
         # scalar class, not here -- exactly as the hand-written code does.
         "temporal_token": "tcbuffer",
         "tokens": {
-            "cbuffer": ("Cbuffer", "$o._inner"),
-            "tcbuffer": ("TCbuffer", "$o._inner"),
+            "cbuffer": ("CBuffer", "$o._inner"),
+            "tcbuffer": ("TCBuffer", "$o._inner"),
             "geo": ("shpb.BaseGeometry", "geo_to_gserialized($o, False)"),
             "geom": ("shpb.BaseGeometry", "geo_to_gserialized($o, False)"),
             "stbox": ("STBox", "$o._inner"),

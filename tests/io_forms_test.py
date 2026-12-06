@@ -1,8 +1,8 @@
 import pytest
 
 from pymeos import (
-    Cbuffer,
-    CbufferSet,
+    CBuffer,
+    CBufferSet,
     FloatSet,
     FloatSpan,
     GeometrySet,
@@ -23,7 +23,7 @@ from pymeos import (
     STBox,
     TBoolInst,
     TBox,
-    TCbufferInst,
+    TCBufferInst,
     TextSet,
     TFloatSeq,
     TGeogPointInst,
@@ -53,7 +53,7 @@ TEXT = [
         "[POINT(1 1)@2001-01-01 00:00:00+00, POINT(2 2)@2001-01-02 00:00:00+00]",
     ),
     (TGeogPointInst("SRID=4326;Point(1 1)@2001-01-01"), "POINT(1 1)@2001-01-01 00:00:00+00"),
-    (TCbufferInst("SRID=3812;Cbuffer(Point(1 1),0.5)@2001-01-01"), "Cbuffer(POINT(1 1),0.5)@2001-01-01 00:00:00+00"),
+    (TCBufferInst("SRID=3812;Cbuffer(Point(1 1),0.5)@2001-01-01"), "Cbuffer(POINT(1 1),0.5)@2001-01-01 00:00:00+00"),
     (TPoseInst("SRID=3812;Pose(Point(1 1),0.5)@2001-01-01"), "Pose(POINT(1 1),0.5)@2001-01-01 00:00:00+00"),
     (TNpointInst("NPoint(1,0.5)@2001-01-01"), "NPoint(1,0.5)@2001-01-01 00:00:00+00"),
     (
@@ -66,7 +66,7 @@ TEXT = [
     (TsTzSet("{2001-01-01, 2001-01-02}"), '{"2001-01-01 00:00:00+00", "2001-01-02 00:00:00+00"}'),
     (GeometrySet("SRID=4326;{Point(1 1), Point(2 2)}"), '{"POINT(1 1)", "POINT(2 2)"}'),
     (PoseSet('SRID=3812;{"Pose(Point(1 1),0.5)"}'), '{"Pose(POINT(1 1),0.5)"}'),
-    (CbufferSet('SRID=3812;{"Cbuffer(Point(1 1),0.5)"}'), '{"Cbuffer(POINT(1 1),0.5)"}'),
+    (CBufferSet('SRID=3812;{"Cbuffer(Point(1 1),0.5)"}'), '{"Cbuffer(POINT(1 1),0.5)"}'),
     (NpointSet('{"NPoint(1,0.5)"}'), '{"NPoint(1,0.5)"}'),
     (IntSpan("[1, 3)"), "[1, 3)"),
     (FloatSpan("[1.5, 2.5]"), "[1.5, 2.5]"),
@@ -82,7 +82,7 @@ TEXT = [
         "SRID=4326;STBOX XT(((1,1),(2,2)),[2001-01-01 00:00:00+00, 2001-01-02 00:00:00+00])",
     ),
     (Pose("SRID=3812;Pose(Point(1 1),0.5)"), "Pose(POINT(1 1),0.5)"),
-    (Cbuffer("SRID=3812;Cbuffer(Point(1 1),0.5)"), "Cbuffer(POINT(1 1),0.5)"),
+    (CBuffer("SRID=3812;Cbuffer(Point(1 1),0.5)"), "Cbuffer(POINT(1 1),0.5)"),
     (Npoint("NPoint(1,0.5)"), "NPoint(1,0.5)"),
     (Nsegment("NSegment(1,0.2,0.5)"), "NSegment(1,0.2,0.5)"),
     # The cells, which carry no SRID, as MobilityDB's 350_quadbin, 600_s2cell,

@@ -1,5 +1,5 @@
 from .tbool import TBool, TBoolInst, TBoolSeq, TBoolSeqSet
-from .tcbuffer import TCbuffer, TCbufferInst, TCbufferSeq, TCbufferSeqSet
+from .tcbuffer import TCBuffer, TCBufferInst, TCBufferSeq, TCBufferSeqSet
 from .tcellindex import TCellIndex
 from .tfloat import TFloat, TFloatInst, TFloatSeq, TFloatSeqSet
 from .th3index import TH3Index, TH3IndexInst, TH3IndexSeq, TH3IndexSeqSet
@@ -65,10 +65,10 @@ __all__ = [
     "TNpointInst",
     "TNpointSeq",
     "TNpointSeqSet",
-    "TCbuffer",
-    "TCbufferInst",
-    "TCbufferSeq",
-    "TCbufferSeqSet",
+    "TCBuffer",
+    "TCBufferInst",
+    "TCBufferSeq",
+    "TCBufferSeqSet",
     "TPose",
     "TPoseInst",
     "TPoseSeq",

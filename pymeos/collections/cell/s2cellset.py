@@ -33,8 +33,8 @@ class S2CellSet(Set[S2Cell]):
     _make_function = s2cellset_make
 
     # ------------------------- Constructors ----------------------------------
-    # The SRID forms of a spatial set, as #CbufferSet.from_ewkb and
-    # #CbufferSet.as_ewkt carry them.
+    # The SRID forms of a spatial set, as #CBufferSet.from_ewkb and
+    # #CBufferSet.as_ewkt carry them.
 
     @classmethod
     def from_ewkb(cls: type[Self], ewkb: bytes) -> Self:

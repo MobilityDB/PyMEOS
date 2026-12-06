@@ -568,7 +568,7 @@ class TRgeometry(
 
     # ------------------------- Temporal Comparisons --------------------------
     # ------------------------- Ever Spatial Relationships --------------------
-    # The names and dispatch are those of #TCbuffer.is_ever_covers and its
+    # The names and dispatch are those of #TCBuffer.is_ever_covers and its
     # siblings, and #TPoint.is_ever_contained_in for a geometry containing self.
     def is_ever_contained_in(self, container: shpb.BaseGeometry) -> bool:
         """

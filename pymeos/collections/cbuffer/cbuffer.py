@@ -12,20 +12,20 @@ if TYPE_CHECKING:
     from ...boxes import STBox
 
 
-class Cbuffer:
+class CBuffer:
     """
     Class for representing a circular buffer, that is, a point together with a
     radius.
 
-    ``Cbuffer`` objects can be created with a single argument of type string as
+    ``CBuffer`` objects can be created with a single argument of type string as
     in MobilityDB.
 
-        >>> Cbuffer('Cbuffer(Point(1 1), 2)')
+        >>> CBuffer('Cbuffer(Point(1 1), 2)')
 
     Another possibility is to provide the ``point`` and the ``radius``
     arguments.
 
-        >>> Cbuffer(point=Point(1, 1), radius=2.0)
+        >>> CBuffer(point=Point(1, 1), radius=2.0)
 
     """
 
@@ -56,54 +56,54 @@ class Cbuffer:
                 gs = geometry_to_gserialized(point)
             self._inner = cbuffer_make(gs, float(radius))
 
-    def __copy__(self) -> Cbuffer:
+    def __copy__(self) -> CBuffer:
         """
         Returns a copy of ``self``.
 
         Returns:
-            A :class:`Cbuffer` instance.
+            A :class:`CBuffer` instance.
 
         MEOS Functions:
             cbuffer_copy
         """
         inner_copy = cbuffer_copy(self._inner)
-        return Cbuffer(_inner=inner_copy)
+        return CBuffer(_inner=inner_copy)
 
     from_wkb = deprecated_alias("from_binary")
 
     @staticmethod
-    def from_binary(wkb: bytes) -> Cbuffer:
+    def from_binary(wkb: bytes) -> CBuffer:
         """
-        Returns a `Cbuffer` from its WKB representation.
+        Returns a `CBuffer` from its WKB representation.
 
         Args:
             wkb: WKB representation
 
         Returns:
-            A new :class:`Cbuffer` instance
+            A new :class:`CBuffer` instance
 
         MEOS Functions:
             cbuffer_from_wkb
         """
         result = cbuffer_from_wkb(wkb)
-        return Cbuffer(_inner=result)
+        return CBuffer(_inner=result)
 
     @staticmethod
-    def from_hexwkb(hexwkb: str) -> Cbuffer:
+    def from_hexwkb(hexwkb: str) -> CBuffer:
         """
-        Returns a `Cbuffer` from its WKB representation in hex-encoded ASCII.
+        Returns a `CBuffer` from its WKB representation in hex-encoded ASCII.
 
         Args:
             hexwkb: WKB representation in hex-encoded ASCII
 
         Returns:
-            A new :class:`Cbuffer` instance
+            A new :class:`CBuffer` instance
 
         MEOS Functions:
             cbuffer_from_hexwkb
         """
         result = cbuffer_from_hexwkb(hexwkb)
-        return Cbuffer(_inner=result)
+        return CBuffer(_inner=result)
 
     # ------------------------- Output ----------------------------------------
     def __str__(self, max_decimals: int = 15):
@@ -211,68 +211,68 @@ class Cbuffer:
         return cbuffer_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
 
     @staticmethod
-    def from_text(string: str) -> Cbuffer:
+    def from_text(string: str) -> CBuffer:
         """
-        Returns a :class:`Cbuffer` from its text, the inverse of :meth:`as_text`.
+        Returns a :class:`CBuffer` from its text, the inverse of :meth:`as_text`.
 
         Args:
             string: The text representation.
 
         Returns:
-            A new :class:`Cbuffer` instance.
+            A new :class:`CBuffer` instance.
 
         MEOS Functions:
             cbuffer_in
         """
-        return Cbuffer(_inner=cbuffer_in(string))
+        return CBuffer(_inner=cbuffer_in(string))
 
     @staticmethod
-    def from_ewkt(ewkt: str) -> Cbuffer:
+    def from_ewkt(ewkt: str) -> CBuffer:
         """
-        Returns a :class:`Cbuffer` from its EWKT, the inverse of :meth:`as_ewkt`.
+        Returns a :class:`CBuffer` from its EWKT, the inverse of :meth:`as_ewkt`.
 
         Args:
             ewkt: The EWKT representation.
 
         Returns:
-            A new :class:`Cbuffer` instance.
+            A new :class:`CBuffer` instance.
 
         MEOS Functions:
             cbuffer_in
         """
-        return Cbuffer(_inner=cbuffer_in(ewkt))
+        return CBuffer(_inner=cbuffer_in(ewkt))
 
     @staticmethod
-    def from_ewkb(ewkb: bytes) -> Cbuffer:
+    def from_ewkb(ewkb: bytes) -> CBuffer:
         """
-        Returns a :class:`Cbuffer` from its EWKB, the inverse of :meth:`as_ewkb`.
+        Returns a :class:`CBuffer` from its EWKB, the inverse of :meth:`as_ewkb`.
 
         Args:
             ewkb: The EWKB representation.
 
         Returns:
-            A new :class:`Cbuffer` instance.
+            A new :class:`CBuffer` instance.
 
         MEOS Functions:
             cbuffer_from_wkb
         """
-        return Cbuffer(_inner=cbuffer_from_wkb(ewkb))
+        return CBuffer(_inner=cbuffer_from_wkb(ewkb))
 
     @staticmethod
-    def from_hexewkb(hexewkb: str) -> Cbuffer:
+    def from_hexewkb(hexewkb: str) -> CBuffer:
         """
-        Returns a :class:`Cbuffer` from its hex-encoded EWKB, the inverse of :meth:`as_hexewkb`.
+        Returns a :class:`CBuffer` from its hex-encoded EWKB, the inverse of :meth:`as_hexewkb`.
 
         Args:
             hexewkb: The HEXEWKB representation.
 
         Returns:
-            A new :class:`Cbuffer` instance.
+            A new :class:`CBuffer` instance.
 
         MEOS Functions:
             cbuffer_from_hexwkb
         """
-        return Cbuffer(_inner=cbuffer_from_hexwkb(hexewkb))
+        return CBuffer(_inner=cbuffer_from_hexwkb(hexewkb))
 
     def as_ewkb(self, endian: str = "") -> bytes:
         """
@@ -337,21 +337,21 @@ class Cbuffer:
         return STBox(_inner=cbuffer_to_stbox(self._inner))
 
     @staticmethod
-    def from_geometry(geom: shp.BaseGeometry) -> Cbuffer:
+    def from_geometry(geom: shp.BaseGeometry) -> CBuffer:
         """
-        Returns a `Cbuffer` from a geometry.
+        Returns a `CBuffer` from a geometry.
 
         Args:
             geom: A :class:`~shapely.geometry.base.BaseGeometry` instance.
 
         Returns:
-            A new :class:`Cbuffer` instance.
+            A new :class:`CBuffer` instance.
 
         MEOS Functions:
             geom_to_cbuffer
         """
         result = geom_to_cbuffer(geometry_to_gserialized(geom))
-        return Cbuffer(_inner=result)
+        return CBuffer(_inner=result)
 
     # ------------------------- Accessors -------------------------------------
     def point(self, precision: int = 15) -> shp.BaseGeometry:
@@ -418,7 +418,7 @@ class Cbuffer:
         return cbuffer_hash(self._inner)
 
     # ------------------------- Transformations -------------------------------
-    def round(self, max_decimals: int = 0) -> Cbuffer:
+    def round(self, max_decimals: int = 0) -> CBuffer:
         """
         Returns `self` rounded to the given number of decimal digits.
 
@@ -426,52 +426,52 @@ class Cbuffer:
             max_decimals: Maximum number of decimal digits.
 
         Returns:
-            A new :class:`Cbuffer` instance.
+            A new :class:`CBuffer` instance.
 
         MEOS Functions:
             cbuffer_round
         """
-        return Cbuffer(_inner=cbuffer_round(self._inner, max_decimals))
+        return CBuffer(_inner=cbuffer_round(self._inner, max_decimals))
 
-    def set_srid(self, srid: int) -> Cbuffer:
+    def set_srid(self, srid: int) -> CBuffer:
         """
-        Returns a new :class:`Cbuffer` with the SRID set to ``srid``.
+        Returns a new :class:`CBuffer` with the SRID set to ``srid``.
 
         Args:
             srid: The SRID to set.
 
         Returns:
-            A new :class:`Cbuffer` instance.
+            A new :class:`CBuffer` instance.
 
         MEOS Functions:
             cbuffer_set_srid
         """
         new_inner = cbuffer_copy(self._inner)
         cbuffer_set_srid(new_inner, srid)
-        return Cbuffer(_inner=new_inner)
+        return CBuffer(_inner=new_inner)
 
-    def transform(self, srid: int) -> Cbuffer:
+    def transform(self, srid: int) -> CBuffer:
         """
-        Returns a new :class:`Cbuffer` transformed to another SRID.
+        Returns a new :class:`CBuffer` transformed to another SRID.
 
         Args:
             srid: The desired SRID.
 
         Returns:
-            A new :class:`Cbuffer` instance.
+            A new :class:`CBuffer` instance.
 
         MEOS Functions:
             cbuffer_transform
         """
-        return Cbuffer(_inner=cbuffer_transform(self._inner, srid))
+        return CBuffer(_inner=cbuffer_transform(self._inner, srid))
 
     # ------------------------- Distance Operations ---------------------------
-    def distance(self, other: Cbuffer | shp.BaseGeometry | STBox) -> float:
+    def distance(self, other: CBuffer | shp.BaseGeometry | STBox) -> float:
         """
         Returns the distance between ``self`` and ``other``.
 
         Args:
-            other: A :class:`Cbuffer`, geometry or
+            other: A :class:`CBuffer`, geometry or
                 :class:`~pymeos.boxes.STBox` instance.
 
         Returns:
@@ -483,7 +483,7 @@ class Cbuffer:
         """
         from ...boxes import STBox
 
-        if isinstance(other, Cbuffer):
+        if isinstance(other, CBuffer):
             return distance_cbuffer_cbuffer(self._inner, other._inner)
         elif isinstance(other, shp.BaseGeometry):
             return distance_cbuffer_geo(self._inner, geometry_to_gserialized(other))
@@ -513,12 +513,12 @@ class Cbuffer:
             raise TypeError(f"Operation not supported with type {other.__class__}")
 
     # ------------------------- Spatial Relationships -------------------------
-    def contains(self, other: Cbuffer) -> bool:
+    def contains(self, other: CBuffer) -> bool:
         """
         Returns whether ``self`` contains ``other``.
 
         Args:
-            other: A :class:`Cbuffer` instance.
+            other: A :class:`CBuffer` instance.
 
         Returns:
             ``True`` if ``self`` contains ``other``, ``False`` otherwise.
@@ -528,12 +528,12 @@ class Cbuffer:
         """
         return contains_cbuffer_cbuffer(self._inner, other._inner) == 1
 
-    def covers(self, other: Cbuffer) -> bool:
+    def covers(self, other: CBuffer) -> bool:
         """
         Returns whether ``self`` covers ``other``.
 
         Args:
-            other: A :class:`Cbuffer` instance.
+            other: A :class:`CBuffer` instance.
 
         Returns:
             ``True`` if ``self`` covers ``other``, ``False`` otherwise.
@@ -543,12 +543,12 @@ class Cbuffer:
         """
         return covers_cbuffer_cbuffer(self._inner, other._inner) == 1
 
-    def is_disjoint(self, other: Cbuffer) -> bool:
+    def is_disjoint(self, other: CBuffer) -> bool:
         """
         Returns whether ``self`` is disjoint from ``other``.
 
         Args:
-            other: A :class:`Cbuffer` instance.
+            other: A :class:`CBuffer` instance.
 
         Returns:
             ``True`` if ``self`` is disjoint from ``other``, ``False``
@@ -559,12 +559,12 @@ class Cbuffer:
         """
         return disjoint_cbuffer_cbuffer(self._inner, other._inner) == 1
 
-    def intersects(self, other: Cbuffer) -> bool:
+    def intersects(self, other: CBuffer) -> bool:
         """
         Returns whether ``self`` intersects ``other``.
 
         Args:
-            other: A :class:`Cbuffer` instance.
+            other: A :class:`CBuffer` instance.
 
         Returns:
             ``True`` if ``self`` intersects ``other``, ``False`` otherwise.
@@ -574,12 +574,12 @@ class Cbuffer:
         """
         return intersects_cbuffer_cbuffer(self._inner, other._inner) == 1
 
-    def touches(self, other: Cbuffer) -> bool:
+    def touches(self, other: CBuffer) -> bool:
         """
         Returns whether ``self`` touches ``other``.
 
         Args:
-            other: A :class:`Cbuffer` instance.
+            other: A :class:`CBuffer` instance.
 
         Returns:
             ``True`` if ``self`` touches ``other``, ``False`` otherwise.
@@ -589,12 +589,12 @@ class Cbuffer:
         """
         return touches_cbuffer_cbuffer(self._inner, other._inner) == 1
 
-    def is_within_distance(self, other: Cbuffer, distance: float) -> bool:
+    def is_within_distance(self, other: CBuffer, distance: float) -> bool:
         """
         Returns whether ``self`` is within ``distance`` of ``other``.
 
         Args:
-            other: A :class:`Cbuffer` instance.
+            other: A :class:`CBuffer` instance.
             distance: The distance to check.
 
         Returns:
@@ -713,13 +713,13 @@ class Cbuffer:
             return cbuffer_ge(self._inner, other._inner)
         raise TypeError(f"Operation not supported with type {other.__class__}")
 
-    def cmp(self, other: Cbuffer) -> int:
+    def cmp(self, other: CBuffer) -> int:
         """
         Returns -1, 0, or 1 depending on whether ``self`` is less than, equal
         to, or greater than ``other``.
 
         Args:
-            other: A :class:`Cbuffer` instance.
+            other: A :class:`CBuffer` instance.
 
         Returns:
             An :class:`int` instance.
@@ -733,10 +733,10 @@ class Cbuffer:
     @staticmethod
     def read_from_cursor(value, _=None):
         """
-        Reads a :class:`Cbuffer` from a database cursor. Used when
+        Reads a :class:`CBuffer` from a database cursor. Used when
         automatically loading objects from the database.
         Users should use the class constructor instead.
         """
         if not value:
             return None
-        return Cbuffer(string=value)
+        return CBuffer(string=value)
