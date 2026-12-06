@@ -247,6 +247,7 @@ class Slot:
         """Read a pymeos_cffi annotation as #_arg_token reads a C member name."""
         self.optional = False
         self.is_list = False
+        self.boxed = False
         self.ctype = None
         # The annotation a scalar keeps, the Python type pymeos_cffi states.
         self.python = getattr(hint, "__name__", None) if hint in (int, float, bool, str, bytes) else "typing.Any"
@@ -270,6 +271,9 @@ class Slot:
             self.raw = args[0].__name__ in ("_CDataBase", "CData")
             if args[0] is list and self.ctype.endswith("**"):
                 self.is_list, self.raw, self.ctype = True, True, self.ctype[:-1]
+                # As an answer, the box of the one value an out-parameter writes, which
+                # the hand classes read at [0] (poseset_value_n(s, n)[0])
+                self.boxed = True
         else:
             self.raw = False
 
@@ -485,6 +489,14 @@ class Generator:
         collection as the PyMEOS core's factories wrap them, and another class
         of the core by its own constructor."""
         slot = hint if isinstance(hint, Slot) else Slot(hint)
+        if slot.boxed:
+            one = copy.copy(slot)
+            one.is_list, one.boxed = False, False
+            # A boxed text is read as a text element is (#element)
+            inner = "text_to_cstring(_v)" if one.ctype == "text*" else self.answer(one, "_v", ret)
+            if inner is None:
+                return None
+            return f"(lambda _v: {inner})({expr}[0]) if {expr} is not None else None"
         held = self.by_value(ret)
         if held:
             return f"_wrap({held}, {expr})" if held in self.classes else f"_wrap(pymeos.{held}, {expr})"
