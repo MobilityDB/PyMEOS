@@ -8,7 +8,7 @@ from pymeos_cffi.functions import _ffi
 
 import pymeos
 
-from ..factory import _TemporalFactory
+from .._deprecated import deprecated_alias
 
 __all__ = ["BandStats", "RaQuet", "Raster"]
 
@@ -16,6 +16,21 @@ __all__ = ["BandStats", "RaQuet", "Raster"]
 def _wrap(cls, inner):
     """The object of a class around a MEOS pointer, None for NULL."""
     return None if inner is None or inner == _ffi.NULL else cls(_inner=inner)
+
+
+def _temporal(inner):
+    """The temporal value of a MEOS pointer, by the factory of the PyMEOS core, reached
+    when called since the core imports this module while it loads."""
+    from ..factory import _TemporalFactory
+
+    return _TemporalFactory.create_temporal(inner)
+
+
+def _collection(inner):
+    """The set, span or span set of a MEOS pointer, by the factory of the PyMEOS core."""
+    from ..factory import _CollectionFactory
+
+    return _CollectionFactory.create_collection(inner)
 
 
 class BandStats:
@@ -81,9 +96,34 @@ class RaQuet:
     def __init__(self, *, _inner):
         self._inner = _inner
 
-    def as_binary(self, variant: int) -> typing.Any:
+    def __eq__(self, other):
+        return self.eq(other) if isinstance(other, RaQuet) else NotImplemented
+
+    def __ne__(self, other):
+        return self.ne(other) if isinstance(other, RaQuet) else NotImplemented
+
+    def __lt__(self, other):
+        return self.lt(other) if isinstance(other, RaQuet) else NotImplemented
+
+    def __le__(self, other):
+        return self.le(other) if isinstance(other, RaQuet) else NotImplemented
+
+    def __gt__(self, other):
+        return self.gt(other) if isinstance(other, RaQuet) else NotImplemented
+
+    def __ge__(self, other):
+        return self.ge(other) if isinstance(other, RaQuet) else NotImplemented
+
+    def __hash__(self):
+        return self.hash()
+
+    as_wkb = deprecated_alias("as_binary")
+
+    from_wkb = deprecated_alias("from_binary")
+
+    def as_binary(self, endian: str = "") -> typing.Any:
         """MEOS function: raquet_as_wkb"""
-        _r = raquet_as_wkb(self._inner, variant)
+        _r = raquet_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
     def as_coverage_json(self) -> typing.Any:
@@ -91,9 +131,9 @@ class RaQuet:
         _r = raquet_as_coveragejson(self._inner)
         return _r
 
-    def as_hex_wkb(self, variant: int) -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> typing.Any:
         """MEOS function: raquet_as_hexwkb"""
-        _r = raquet_as_hexwkb(self._inner, variant)
+        _r = raquet_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
     def band_has_no_data_value(self) -> typing.Any:
@@ -111,9 +151,9 @@ class RaQuet:
         _r = raquet_band_pixel_type(self._inner)
         return _r
 
-    def cmp(self, rq2: RaQuet) -> typing.Any:
+    def cmp(self, other: RaQuet) -> typing.Any:
         """MEOS function: raquet_cmp"""
-        _r = raquet_cmp(self._inner, rq2._inner)
+        _r = raquet_cmp(self._inner, other._inner)
         return _r
 
     def copy(self) -> RaQuet | None:
@@ -121,9 +161,9 @@ class RaQuet:
         _r = raquet_copy(self._inner)
         return _wrap(RaQuet, _r)
 
-    def eq(self, rq2: RaQuet) -> typing.Any:
+    def eq(self, other: RaQuet) -> typing.Any:
         """MEOS function: raquet_eq"""
-        _r = raquet_eq(self._inner, rq2._inner)
+        _r = raquet_eq(self._inner, other._inner)
         return _r
 
     @staticmethod
@@ -133,25 +173,25 @@ class RaQuet:
         return _wrap(RaQuet, _r)
 
     @staticmethod
-    def from_hex_wkb(hexwkb: str) -> RaQuet | None:
+    def from_hexwkb(hexwkb: str) -> RaQuet | None:
         """MEOS function: raquet_from_hexwkb"""
         _r = raquet_from_hexwkb(hexwkb)
         return _wrap(RaQuet, _r)
 
     @staticmethod
-    def from_row(block: int, data: bytes, metadata: str, band: int) -> RaQuet | None:
+    def from_row(block: int, data: bytes, metadata: str, band: int = 1) -> RaQuet | None:
         """MEOS function: raquet_from_row"""
         _r = raquet_from_row(block, data, metadata, band)
         return _wrap(RaQuet, _r)
 
-    def ge(self, rq2: RaQuet) -> typing.Any:
+    def ge(self, other: RaQuet) -> typing.Any:
         """MEOS function: raquet_ge"""
-        _r = raquet_ge(self._inner, rq2._inner)
+        _r = raquet_ge(self._inner, other._inner)
         return _r
 
-    def gt(self, rq2: RaQuet) -> typing.Any:
+    def gt(self, other: RaQuet) -> typing.Any:
         """MEOS function: raquet_gt"""
-        _r = raquet_gt(self._inner, rq2._inner)
+        _r = raquet_gt(self._inner, other._inner)
         return _r
 
     def hash(self) -> typing.Any:
@@ -175,14 +215,14 @@ class RaQuet:
         _r = raquet_in(string)
         return _wrap(RaQuet, _r)
 
-    def le(self, rq2: RaQuet) -> typing.Any:
+    def le(self, other: RaQuet) -> typing.Any:
         """MEOS function: raquet_le"""
-        _r = raquet_le(self._inner, rq2._inner)
+        _r = raquet_le(self._inner, other._inner)
         return _r
 
-    def lt(self, rq2: RaQuet) -> typing.Any:
+    def lt(self, other: RaQuet) -> typing.Any:
         """MEOS function: raquet_lt"""
-        _r = raquet_lt(self._inner, rq2._inner)
+        _r = raquet_lt(self._inner, other._inner)
         return _r
 
     @staticmethod
@@ -198,9 +238,9 @@ class RaQuet:
         _r = raquet_mem_size(self._inner)
         return _r
 
-    def ne(self, rq2: RaQuet) -> typing.Any:
+    def ne(self, other: RaQuet) -> typing.Any:
         """MEOS function: raquet_ne"""
-        _r = raquet_ne(self._inner, rq2._inner)
+        _r = raquet_ne(self._inner, other._inner)
         return _r
 
     def out(self) -> typing.Any:
@@ -222,12 +262,12 @@ class RaQuet:
     def quadbin(self) -> typing.Any:
         """MEOS function: raquet_quadbin"""
         _r = raquet_quadbin(self._inner)
-        return _r
+        return _wrap(pymeos.Quadbin, _r)
 
     @staticmethod
-    def read(path: str, quadbin: int) -> RaQuet | None:
+    def read(path: str, quadbin: Quadbin) -> RaQuet | None:
         """MEOS function: raquet_read"""
-        _r = raquet_read(path, quadbin)
+        _r = raquet_read(path, quadbin._inner)
         return _wrap(RaQuet, _r)
 
     @staticmethod
@@ -260,6 +300,13 @@ class Raster:
     def __init__(self, *, _inner):
         self._inner = _inner
 
+    def __hash__(self):
+        return self.hash()
+
+    as_wkb = deprecated_alias("as_binary")
+
+    from_wkb = deprecated_alias("from_binary")
+
     @staticmethod
     def a_tile_value(traj: Temporal, rq: RaQuet, vspan: Span) -> typing.Any:
         """MEOS function: araster_tile_value"""
@@ -279,19 +326,21 @@ class Raster:
         return _r
 
     @staticmethod
-    def a_value(traj: Temporal, rast: Raster, band: int, vspan: Span) -> typing.Any:
+    def a_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> typing.Any:
         """MEOS function: araster_value"""
         _r = araster_value(traj._inner, rast._inner, band, vspan._inner)
         return _r
 
     @staticmethod
-    def a_value_gdal(traj: Temporal, path: str, band: int, vspan: Span) -> typing.Any:
+    def a_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> typing.Any:
         """MEOS function: araster_value_gdal"""
         _r = araster_value_gdal(traj._inner, path, band, vspan._inner)
         return _r
 
     @staticmethod
-    def a_value_series(traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span) -> typing.Any:
+    def a_value_series(
+        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
+    ) -> typing.Any:
         """MEOS function: araster_value_series"""
         _r = araster_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
         return _r
@@ -337,28 +386,28 @@ class Raster:
         return _r
 
     @staticmethod
-    def always_value(traj: Temporal, rast: Raster, band: int, vspan: Span) -> typing.Any:
+    def always_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> typing.Any:
         """MEOS function: araster_value"""
         _r = araster_value(traj._inner, rast._inner, band, vspan._inner)
         return _r
 
     @staticmethod
-    def always_value_gdal(traj: Temporal, path: str, band: int, vspan: Span) -> typing.Any:
+    def always_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> typing.Any:
         """MEOS function: araster_value_gdal"""
         _r = araster_value_gdal(traj._inner, path, band, vspan._inner)
         return _r
 
     @staticmethod
     def always_value_series(
-        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span
+        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
     ) -> typing.Any:
         """MEOS function: araster_value_series"""
         _r = araster_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
         return _r
 
-    def as_binary(self, variant: int) -> typing.Any:
+    def as_binary(self, endian: str = "") -> typing.Any:
         """MEOS function: raster_as_wkb"""
-        _r = raster_as_wkb(self._inner, variant)
+        _r = raster_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
     def as_coverage_json(self) -> typing.Any:
@@ -371,9 +420,9 @@ class Raster:
         _r = raster_as_gdal(self._inner, format, options, srid)
         return _r
 
-    def as_hex_wkb(self, variant: int) -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> typing.Any:
         """MEOS function: raster_as_hexwkb"""
-        _r = raster_as_hexwkb(self._inner, variant)
+        _r = raster_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
     def as_jpeg(self, options: typing.Any) -> typing.Any:
@@ -392,39 +441,41 @@ class Raster:
         return _r
 
     @staticmethod
-    def at_value(traj: Temporal, rast: Raster, band: int, vspan: Span) -> typing.Any:
+    def at_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> typing.Any:
         """MEOS function: raster_at_value"""
         _r = raster_at_value(traj._inner, rast._inner, band, vspan._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
-    def at_value_gdal(traj: Temporal, path: str, band: int, vspan: Span) -> typing.Any:
+    def at_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> typing.Any:
         """MEOS function: raster_at_value_gdal"""
         _r = raster_at_value_gdal(traj._inner, path, band, vspan._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
-    def at_value_series(traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span) -> typing.Any:
+    def at_value_series(
+        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
+    ) -> typing.Any:
         """MEOS function: raster_at_value_series"""
         _r = raster_at_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
-    def band_has_no_data_value(self, band: int) -> typing.Any:
+    def band_has_no_data_value(self, band: int = 1) -> typing.Any:
         """MEOS function: raster_band_has_nodata_value"""
         _r = raster_band_has_nodata_value(self._inner, band)
         return _r
 
-    def band_no_data_value(self, band: int) -> typing.Any:
+    def band_no_data_value(self, band: int = 1) -> typing.Any:
         """MEOS function: raster_band_nodata_value"""
         _r = raster_band_nodata_value(self._inner, band)
         return _r
 
-    def band_pixel_type(self, band: int) -> typing.Any:
+    def band_pixel_type(self, band: int = 1) -> typing.Any:
         """MEOS function: raster_band_pixel_type"""
         _r = raster_band_pixel_type(self._inner, band)
         return _r
 
-    def band_pixels(self, band: int) -> typing.Any:
+    def band_pixels(self, band: int = 1) -> typing.Any:
         """MEOS function: raster_band_pixels"""
         _r = raster_band_pixels(self._inner, band)
         return _r
@@ -453,19 +504,21 @@ class Raster:
         return _r
 
     @staticmethod
-    def e_value(traj: Temporal, rast: Raster, band: int, vspan: Span) -> typing.Any:
+    def e_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> typing.Any:
         """MEOS function: eraster_value"""
         _r = eraster_value(traj._inner, rast._inner, band, vspan._inner)
         return _r
 
     @staticmethod
-    def e_value_gdal(traj: Temporal, path: str, band: int, vspan: Span) -> typing.Any:
+    def e_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> typing.Any:
         """MEOS function: eraster_value_gdal"""
         _r = eraster_value_gdal(traj._inner, path, band, vspan._inner)
         return _r
 
     @staticmethod
-    def e_value_series(traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span) -> typing.Any:
+    def e_value_series(
+        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
+    ) -> typing.Any:
         """MEOS function: eraster_value_series"""
         _r = eraster_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
         return _r
@@ -489,19 +542,21 @@ class Raster:
         return _r
 
     @staticmethod
-    def ever_value(traj: Temporal, rast: Raster, band: int, vspan: Span) -> typing.Any:
+    def ever_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> typing.Any:
         """MEOS function: eraster_value"""
         _r = eraster_value(traj._inner, rast._inner, band, vspan._inner)
         return _r
 
     @staticmethod
-    def ever_value_gdal(traj: Temporal, path: str, band: int, vspan: Span) -> typing.Any:
+    def ever_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> typing.Any:
         """MEOS function: eraster_value_gdal"""
         _r = eraster_value_gdal(traj._inner, path, band, vspan._inner)
         return _r
 
     @staticmethod
-    def ever_value_series(traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span) -> typing.Any:
+    def ever_value_series(
+        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
+    ) -> typing.Any:
         """MEOS function: eraster_value_series"""
         _r = eraster_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
         return _r
@@ -513,13 +568,13 @@ class Raster:
         return _wrap(Raster, _r)
 
     @staticmethod
-    def from_gdal(data: bytes, srid: int) -> Raster | None:
+    def from_gdal(data: bytes, srid: int = 0) -> Raster | None:
         """MEOS function: raster_from_gdal"""
         _r = raster_from_gdal(data, srid)
         return _wrap(Raster, _r)
 
     @staticmethod
-    def from_hex_wkb(hexwkb: str) -> Raster | None:
+    def from_hexwkb(hexwkb: str) -> Raster | None:
         """MEOS function: raster_from_hexwkb"""
         _r = raster_from_hexwkb(hexwkb)
         return _wrap(Raster, _r)
@@ -583,7 +638,7 @@ class Raster:
         scaley: float,
         skewx: float,
         skewy: float,
-        srid: int,
+        srid: int = 0,
     ) -> Raster | None:
         """MEOS function: raster_make_empty"""
         _r = raster_make_empty(width, height, upperleftx, upperlefty, scalex, scaley, skewx, skewy, srid)
@@ -596,8 +651,8 @@ class Raster:
         pixeltype: typing.Any,
         extenttype: typing.Any,
         customextent: Raster,
-        distancex: int,
-        distancey: int,
+        distancex: int = 0,
+        distancey: int = 0,
     ) -> Raster | None:
         """MEOS function: raster_map_algebra"""
         _r = raster_map_algebra(
@@ -618,24 +673,24 @@ class Raster:
         return _r
 
     @staticmethod
-    def minus_value(traj: Temporal, rast: Raster, band: int, vspan: Span) -> typing.Any:
+    def minus_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> typing.Any:
         """MEOS function: raster_minus_value"""
         _r = raster_minus_value(traj._inner, rast._inner, band, vspan._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
-    def minus_value_gdal(traj: Temporal, path: str, band: int, vspan: Span) -> typing.Any:
+    def minus_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> typing.Any:
         """MEOS function: raster_minus_value_gdal"""
         _r = raster_minus_value_gdal(traj._inner, path, band, vspan._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
     def minus_value_series(
-        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span
+        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
     ) -> typing.Any:
         """MEOS function: raster_minus_value_series"""
         _r = raster_minus_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     def mul(self, d) -> typing.Any:
         """MEOS functions: mul_raster_float, mul_raster_raster"""
@@ -671,7 +726,7 @@ class Raster:
         _r = raster_reclass(self._inner, band, expr, pixeltype, has_nodata, nodataval)
         return _wrap(Raster, _r)
 
-    def rescale(self, scale_x: float, scale_y: float, algorithm: str, max_err: float) -> Raster | None:
+    def rescale(self, scale_x: float, scale_y: float, algorithm: str, max_err: float = 0.125) -> Raster | None:
         """MEOS function: raster_rescale"""
         _r = raster_rescale(self._inner, scale_x, scale_y, algorithm, max_err)
         return _wrap(Raster, _r)
@@ -711,7 +766,13 @@ class Raster:
         return _r
 
     def slope(
-        self, band: int, customextent: Raster, pixeltype: str, units: str, scale: float, interpolate_nodata: bool
+        self,
+        band: int,
+        customextent: Raster,
+        pixeltype: str,
+        units: str,
+        scale: float = 1.0,
+        interpolate_nodata: bool = False,
     ) -> Raster | None:
         """MEOS function: raster_slope"""
         _r = raster_slope(
@@ -730,7 +791,7 @@ class Raster:
         _r = raster_srid(self._inner)
         return _r
 
-    def summary_stats(self, band: int, exclude_nodata: bool) -> BandStats | None:
+    def summary_stats(self, band: int = 1, exclude_nodata: bool = True) -> BandStats | None:
         """MEOS function: raster_summary_stats"""
         _r = raster_summary_stats(self._inner, band, exclude_nodata)
         return _wrap(BandStats, _r)
@@ -748,49 +809,49 @@ class Raster:
     def tile_at_value(traj: Temporal, rq: RaQuet, vspan: Span) -> typing.Any:
         """MEOS function: raster_tile_at_value"""
         _r = raster_tile_at_value(traj._inner, rq._inner, vspan._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
     def tile_at_value_array(traj: Temporal, rqarr: list[RaQuet], vspan: Span) -> typing.Any:
         """MEOS function: raster_tile_at_value_array"""
         _r = raster_tile_at_value_array(traj._inner, [x._inner for x in rqarr], vspan._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
     def tile_at_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> typing.Any:
         """MEOS function: raster_tile_at_value_series"""
         _r = raster_tile_at_value_series(traj._inner, [x._inner for x in rqarr], spans, vspan._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
     def tile_minus_value(traj: Temporal, rq: RaQuet, vspan: Span) -> typing.Any:
         """MEOS function: raster_tile_minus_value"""
         _r = raster_tile_minus_value(traj._inner, rq._inner, vspan._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
     def tile_minus_value_array(traj: Temporal, rqarr: list[RaQuet], vspan: Span) -> typing.Any:
         """MEOS function: raster_tile_minus_value_array"""
         _r = raster_tile_minus_value_array(traj._inner, [x._inner for x in rqarr], vspan._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
     def tile_minus_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> typing.Any:
         """MEOS function: raster_tile_minus_value_series"""
         _r = raster_tile_minus_value_series(traj._inner, [x._inner for x in rqarr], spans, vspan._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
     def tile_value(traj: Temporal, rq: RaQuet) -> typing.Any:
         """MEOS function: raster_tile_value"""
         _r = raster_tile_value(traj._inner, rq._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
     def tile_value_array(traj: Temporal, rqarr: list[RaQuet]) -> typing.Any:
         """MEOS function: raster_tile_value_array"""
         _r = raster_tile_value_array(traj._inner, [x._inner for x in rqarr])
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
     def tile_value_quadbin(
@@ -805,27 +866,29 @@ class Raster:
     ) -> typing.Any:
         """MEOS function: raster_tile_value_quadbin"""
         _r = raster_tile_value_quadbin(traj._inner, pixels, width, height, quadbin, pixtype, nodata, has_nodata)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
     def tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any) -> typing.Any:
         """MEOS function: raster_tile_value_series"""
         _r = raster_tile_value_series(traj._inner, [x._inner for x in rqarr], spans)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     def to_stbox(self) -> typing.Any:
         """MEOS function: raster_to_stbox"""
         _r = raster_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tpi(self, band: int, customextent: Raster, pixeltype: str, interpolate_nodata: bool) -> Raster | None:
+    def tpi(self, band: int, customextent: Raster, pixeltype: str, interpolate_nodata: bool = False) -> Raster | None:
         """MEOS function: raster_tpi"""
         _r = raster_tpi(
             self._inner, band, customextent._inner if customextent is not None else None, pixeltype, interpolate_nodata
         )
         return _wrap(Raster, _r)
 
-    def transform(self, srid: int, algorithm: str, max_err: float, scale_x: float, scale_y: float) -> Raster | None:
+    def transform(
+        self, srid: int, algorithm: str, max_err: float = 0.125, scale_x: float = 0, scale_y: float = 0
+    ) -> Raster | None:
         """MEOS function: raster_transform"""
         _r = raster_transform(self._inner, srid, algorithm, max_err, scale_x, scale_y)
         return _wrap(Raster, _r)
@@ -836,20 +899,20 @@ class Raster:
         srid: int,
         is_forward: bool,
         algorithm: str,
-        max_err: float,
-        scale_x: float,
-        scale_y: float,
+        max_err: float = 0.125,
+        scale_x: float = 0,
+        scale_y: float = 0,
     ) -> Raster | None:
         """MEOS function: raster_transform_pipeline"""
         _r = raster_transform_pipeline(self._inner, pipelinestr, srid, is_forward, algorithm, max_err, scale_x, scale_y)
         return _wrap(Raster, _r)
 
-    def transform_raster(self, alignto: Raster, algorithm: str, max_err: float) -> Raster | None:
+    def transform_raster(self, alignto: Raster, algorithm: str, max_err: float = 0.125) -> Raster | None:
         """MEOS function: raster_transform_raster"""
         _r = raster_transform_raster(self._inner, alignto._inner, algorithm, max_err)
         return _wrap(Raster, _r)
 
-    def tri(self, band: int, customextent: Raster, pixeltype: str, interpolate_nodata: bool) -> Raster | None:
+    def tri(self, band: int, customextent: Raster, pixeltype: str, interpolate_nodata: bool = False) -> Raster | None:
         """MEOS function: raster_tri"""
         _r = raster_tri(
             self._inner, band, customextent._inner if customextent is not None else None, pixeltype, interpolate_nodata
@@ -870,19 +933,19 @@ class Raster:
     def value(traj: Temporal, rast: Raster, band: int, exclude_nodata: bool, resample: str) -> typing.Any:
         """MEOS function: raster_value"""
         _r = raster_value(traj._inner, rast._inner, band, exclude_nodata, resample)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
-    def value_gdal(traj: Temporal, path: str, band: int) -> typing.Any:
+    def value_gdal(traj: Temporal, path: str, band: int = 1) -> typing.Any:
         """MEOS function: raster_value_gdal"""
         _r = raster_value_gdal(traj._inner, path, band)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     @staticmethod
-    def value_series(traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int) -> typing.Any:
+    def value_series(traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int = 1) -> typing.Any:
         """MEOS function: raster_value_series"""
         _r = raster_value_series(traj._inner, [x._inner for x in rasts], spans, band)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     def width(self) -> typing.Any:
         """MEOS function: raster_width"""

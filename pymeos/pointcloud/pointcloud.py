@@ -6,7 +6,7 @@ import typing
 from pymeos_cffi import *
 from pymeos_cffi.functions import _ffi
 
-from ..factory import _CollectionFactory, _TemporalFactory
+from .._deprecated import deprecated_alias
 
 __all__ = ["PCPatch", "PCPoint", "Pcschema"]
 
@@ -16,6 +16,21 @@ def _wrap(cls, inner):
     return None if inner is None or inner == _ffi.NULL else cls(_inner=inner)
 
 
+def _temporal(inner):
+    """The temporal value of a MEOS pointer, by the factory of the PyMEOS core, reached
+    when called since the core imports this module while it loads."""
+    from ..factory import _TemporalFactory
+
+    return _TemporalFactory.create_temporal(inner)
+
+
+def _collection(inner):
+    """The set, span or span set of a MEOS pointer, by the factory of the PyMEOS core."""
+    from ..factory import _CollectionFactory
+
+    return _CollectionFactory.create_collection(inner)
+
+
 class PCPatch:
     """A MEOS PCPatch."""
 
@@ -23,6 +38,31 @@ class PCPatch:
 
     def __init__(self, *, _inner):
         self._inner = _inner
+
+    def __eq__(self, other):
+        return self.eq(other) if isinstance(other, PCPatch) else NotImplemented
+
+    def __ne__(self, other):
+        return self.ne(other) if isinstance(other, PCPatch) else NotImplemented
+
+    def __lt__(self, other):
+        return self.lt(other) if isinstance(other, PCPatch) else NotImplemented
+
+    def __le__(self, other):
+        return self.le(other) if isinstance(other, PCPatch) else NotImplemented
+
+    def __gt__(self, other):
+        return self.gt(other) if isinstance(other, PCPatch) else NotImplemented
+
+    def __ge__(self, other):
+        return self.ge(other) if isinstance(other, PCPatch) else NotImplemented
+
+    def __hash__(self):
+        return self.hash()
+
+    as_wkb = deprecated_alias("as_binary")
+
+    from_wkb = deprecated_alias("from_binary")
 
     def a_equal(self, temp: Temporal) -> typing.Any:
         """MEOS function: always_eq_pcpatch_tpcpatch"""
@@ -44,19 +84,19 @@ class PCPatch:
         _r = always_ne_pcpatch_tpcpatch(self._inner, temp._inner)
         return _r
 
-    def as_binary(self, variant: int) -> typing.Any:
+    def as_binary(self, endian: str = "") -> typing.Any:
         """MEOS function: pcpatch_as_wkb"""
-        _r = pcpatch_as_wkb(self._inner, variant)
+        _r = pcpatch_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hex_wkb(self, variant: int) -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> typing.Any:
         """MEOS function: pcpatch_as_hexwkb"""
-        _r = pcpatch_as_hexwkb(self._inner, variant)
+        _r = pcpatch_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def cmp(self, pa2: PCPatch) -> typing.Any:
+    def cmp(self, other: PCPatch) -> typing.Any:
         """MEOS function: pcpatch_cmp"""
-        _r = pcpatch_cmp(self._inner, pa2._inner)
+        _r = pcpatch_cmp(self._inner, other._inner)
         return _r
 
     def contained(self, s: Set) -> typing.Any:
@@ -79,9 +119,9 @@ class PCPatch:
         _r = ever_ne_pcpatch_tpcpatch(self._inner, temp._inner)
         return _r
 
-    def eq(self, pa2: PCPatch) -> typing.Any:
+    def eq(self, other: PCPatch) -> typing.Any:
         """MEOS function: pcpatch_eq"""
-        _r = pcpatch_eq(self._inner, pa2._inner)
+        _r = pcpatch_eq(self._inner, other._inner)
         return _r
 
     def ever_equal(self, temp: Temporal) -> typing.Any:
@@ -101,14 +141,14 @@ class PCPatch:
         return _wrap(PCPatch, _r)
 
     @staticmethod
-    def from_hex_wkb(hexwkb: str) -> PCPatch | None:
+    def from_hexwkb(hexwkb: str) -> PCPatch | None:
         """MEOS function: pcpatch_from_hexwkb"""
         _r = pcpatch_from_hexwkb(hexwkb)
         return _wrap(PCPatch, _r)
 
-    def ge(self, pa2: PCPatch) -> typing.Any:
+    def ge(self, other: PCPatch) -> typing.Any:
         """MEOS function: pcpatch_ge"""
-        _r = pcpatch_ge(self._inner, pa2._inner)
+        _r = pcpatch_ge(self._inner, other._inner)
         return _r
 
     def get_pcid(self) -> typing.Any:
@@ -116,9 +156,9 @@ class PCPatch:
         _r = pcpatch_get_pcid(self._inner)
         return _r
 
-    def gt(self, pa2: PCPatch) -> typing.Any:
+    def gt(self, other: PCPatch) -> typing.Any:
         """MEOS function: pcpatch_gt"""
-        _r = pcpatch_gt(self._inner, pa2._inner)
+        _r = pcpatch_gt(self._inner, other._inner)
         return _r
 
     def hash(self) -> typing.Any:
@@ -145,16 +185,16 @@ class PCPatch:
     def intersection(self, s: Set) -> typing.Any:
         """MEOS function: intersection_pcpatch_set"""
         _r = intersection_pcpatch_set(self._inner, s._inner)
-        return _CollectionFactory.create_collection(_r)
+        return _collection(_r)
 
-    def le(self, pa2: PCPatch) -> typing.Any:
+    def le(self, other: PCPatch) -> typing.Any:
         """MEOS function: pcpatch_le"""
-        _r = pcpatch_le(self._inner, pa2._inner)
+        _r = pcpatch_le(self._inner, other._inner)
         return _r
 
-    def lt(self, pa2: PCPatch) -> typing.Any:
+    def lt(self, other: PCPatch) -> typing.Any:
         """MEOS function: pcpatch_lt"""
-        _r = pcpatch_lt(self._inner, pa2._inner)
+        _r = pcpatch_lt(self._inner, other._inner)
         return _r
 
     @staticmethod
@@ -177,11 +217,11 @@ class PCPatch:
     def minus(self, s: Set) -> typing.Any:
         """MEOS function: minus_pcpatch_set"""
         _r = minus_pcpatch_set(self._inner, s._inner)
-        return _CollectionFactory.create_collection(_r)
+        return _collection(_r)
 
-    def ne(self, pa2: PCPatch) -> typing.Any:
+    def ne(self, other: PCPatch) -> typing.Any:
         """MEOS function: pcpatch_ne"""
-        _r = pcpatch_ne(self._inner, pa2._inner)
+        _r = pcpatch_ne(self._inner, other._inner)
         return _r
 
     def num_points(self) -> typing.Any:
@@ -206,32 +246,32 @@ class PCPatch:
         for _v in values:
             _state = pcpatch_union_transfn(_state, _v._inner)
         _r = set_union_finalfn(_state)
-        return _CollectionFactory.create_collection(_r)
+        return _collection(_r)
 
     def t_equal(self, temp: Temporal) -> typing.Any:
         """MEOS function: teq_pcpatch_tpcpatch"""
         _r = teq_pcpatch_tpcpatch(self._inner, temp._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     def t_not_equal(self, temp: Temporal) -> typing.Any:
         """MEOS function: tne_pcpatch_tpcpatch"""
         _r = tne_pcpatch_tpcpatch(self._inner, temp._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     def temporal_equal(self, temp: Temporal) -> typing.Any:
         """MEOS function: teq_pcpatch_tpcpatch"""
         _r = teq_pcpatch_tpcpatch(self._inner, temp._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     def temporal_not_equal(self, temp: Temporal) -> typing.Any:
         """MEOS function: tne_pcpatch_tpcpatch"""
         _r = tne_pcpatch_tpcpatch(self._inner, temp._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     def to_set(self) -> typing.Any:
         """MEOS function: pcpatch_to_set"""
         _r = pcpatch_to_set(self._inner)
-        return _CollectionFactory.create_collection(_r)
+        return _collection(_r)
 
     def transform(self, pcid: int) -> PCPatch | None:
         """MEOS function: pcpatch_transform"""
@@ -241,7 +281,7 @@ class PCPatch:
     def union(self, s: Set) -> typing.Any:
         """MEOS function: union_pcpatch_set"""
         _r = union_pcpatch_set(self._inner, s._inner)
-        return _CollectionFactory.create_collection(_r)
+        return _collection(_r)
 
 
 class PCPoint:
@@ -251,6 +291,31 @@ class PCPoint:
 
     def __init__(self, *, _inner):
         self._inner = _inner
+
+    def __eq__(self, other):
+        return self.eq(other) if isinstance(other, PCPoint) else NotImplemented
+
+    def __ne__(self, other):
+        return self.ne(other) if isinstance(other, PCPoint) else NotImplemented
+
+    def __lt__(self, other):
+        return self.lt(other) if isinstance(other, PCPoint) else NotImplemented
+
+    def __le__(self, other):
+        return self.le(other) if isinstance(other, PCPoint) else NotImplemented
+
+    def __gt__(self, other):
+        return self.gt(other) if isinstance(other, PCPoint) else NotImplemented
+
+    def __ge__(self, other):
+        return self.ge(other) if isinstance(other, PCPoint) else NotImplemented
+
+    def __hash__(self):
+        return self.hash()
+
+    as_wkb = deprecated_alias("as_binary")
+
+    from_wkb = deprecated_alias("from_binary")
 
     def a_equal(self, temp: Temporal) -> typing.Any:
         """MEOS function: always_eq_pcpoint_tpcpoint"""
@@ -272,19 +337,19 @@ class PCPoint:
         _r = always_ne_pcpoint_tpcpoint(self._inner, temp._inner)
         return _r
 
-    def as_binary(self, variant: int) -> typing.Any:
+    def as_binary(self, endian: str = "") -> typing.Any:
         """MEOS function: pcpoint_as_wkb"""
-        _r = pcpoint_as_wkb(self._inner, variant)
+        _r = pcpoint_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hex_wkb(self, variant: int) -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> typing.Any:
         """MEOS function: pcpoint_as_hexwkb"""
-        _r = pcpoint_as_hexwkb(self._inner, variant)
+        _r = pcpoint_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def cmp(self, pt2: PCPoint) -> typing.Any:
+    def cmp(self, other: PCPoint) -> typing.Any:
         """MEOS function: pcpoint_cmp"""
-        _r = pcpoint_cmp(self._inner, pt2._inner)
+        _r = pcpoint_cmp(self._inner, other._inner)
         return _r
 
     def contained(self, s: Set) -> typing.Any:
@@ -307,9 +372,9 @@ class PCPoint:
         _r = ever_ne_pcpoint_tpcpoint(self._inner, temp._inner)
         return _r
 
-    def eq(self, pt2: PCPoint) -> typing.Any:
+    def eq(self, other: PCPoint) -> typing.Any:
         """MEOS function: pcpoint_eq"""
-        _r = pcpoint_eq(self._inner, pt2._inner)
+        _r = pcpoint_eq(self._inner, other._inner)
         return _r
 
     def ever_equal(self, temp: Temporal) -> typing.Any:
@@ -329,14 +394,14 @@ class PCPoint:
         return _wrap(PCPoint, _r)
 
     @staticmethod
-    def from_hex_wkb(hexwkb: str) -> PCPoint | None:
+    def from_hexwkb(hexwkb: str) -> PCPoint | None:
         """MEOS function: pcpoint_from_hexwkb"""
         _r = pcpoint_from_hexwkb(hexwkb)
         return _wrap(PCPoint, _r)
 
-    def ge(self, pt2: PCPoint) -> typing.Any:
+    def ge(self, other: PCPoint) -> typing.Any:
         """MEOS function: pcpoint_ge"""
-        _r = pcpoint_ge(self._inner, pt2._inner)
+        _r = pcpoint_ge(self._inner, other._inner)
         return _r
 
     def get_dim(self, name: str) -> tuple:
@@ -364,9 +429,9 @@ class PCPoint:
         _r = pcpoint_get_z(self._inner)
         return (_r[0], _r[1])
 
-    def gt(self, pt2: PCPoint) -> typing.Any:
+    def gt(self, other: PCPoint) -> typing.Any:
         """MEOS function: pcpoint_gt"""
-        _r = pcpoint_gt(self._inner, pt2._inner)
+        _r = pcpoint_gt(self._inner, other._inner)
         return _r
 
     def hash(self) -> typing.Any:
@@ -393,16 +458,16 @@ class PCPoint:
     def intersection(self, s: Set) -> typing.Any:
         """MEOS function: intersection_pcpoint_set"""
         _r = intersection_pcpoint_set(self._inner, s._inner)
-        return _CollectionFactory.create_collection(_r)
+        return _collection(_r)
 
-    def le(self, pt2: PCPoint) -> typing.Any:
+    def le(self, other: PCPoint) -> typing.Any:
         """MEOS function: pcpoint_le"""
-        _r = pcpoint_le(self._inner, pt2._inner)
+        _r = pcpoint_le(self._inner, other._inner)
         return _r
 
-    def lt(self, pt2: PCPoint) -> typing.Any:
+    def lt(self, other: PCPoint) -> typing.Any:
         """MEOS function: pcpoint_lt"""
-        _r = pcpoint_lt(self._inner, pt2._inner)
+        _r = pcpoint_lt(self._inner, other._inner)
         return _r
 
     @staticmethod
@@ -419,11 +484,11 @@ class PCPoint:
     def minus(self, s: Set) -> typing.Any:
         """MEOS function: minus_pcpoint_set"""
         _r = minus_pcpoint_set(self._inner, s._inner)
-        return _CollectionFactory.create_collection(_r)
+        return _collection(_r)
 
-    def ne(self, pt2: PCPoint) -> typing.Any:
+    def ne(self, other: PCPoint) -> typing.Any:
         """MEOS function: pcpoint_ne"""
-        _r = pcpoint_ne(self._inner, pt2._inner)
+        _r = pcpoint_ne(self._inner, other._inner)
         return _r
 
     @staticmethod
@@ -433,32 +498,32 @@ class PCPoint:
         for _v in values:
             _state = pcpoint_union_transfn(_state, _v._inner)
         _r = set_union_finalfn(_state)
-        return _CollectionFactory.create_collection(_r)
+        return _collection(_r)
 
     def t_equal(self, temp: Temporal) -> typing.Any:
         """MEOS function: teq_pcpoint_tpcpoint"""
         _r = teq_pcpoint_tpcpoint(self._inner, temp._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     def t_not_equal(self, temp: Temporal) -> typing.Any:
         """MEOS function: tne_pcpoint_tpcpoint"""
         _r = tne_pcpoint_tpcpoint(self._inner, temp._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     def temporal_equal(self, temp: Temporal) -> typing.Any:
         """MEOS function: teq_pcpoint_tpcpoint"""
         _r = teq_pcpoint_tpcpoint(self._inner, temp._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     def temporal_not_equal(self, temp: Temporal) -> typing.Any:
         """MEOS function: tne_pcpoint_tpcpoint"""
         _r = tne_pcpoint_tpcpoint(self._inner, temp._inner)
-        return _TemporalFactory.create_temporal(_r)
+        return _temporal(_r)
 
     def to_set(self) -> typing.Any:
         """MEOS function: pcpoint_to_set"""
         _r = pcpoint_to_set(self._inner)
-        return _CollectionFactory.create_collection(_r)
+        return _collection(_r)
 
     def transform(self, pcid: int) -> PCPoint | None:
         """MEOS function: pcpoint_transform"""
@@ -468,7 +533,7 @@ class PCPoint:
     def union(self, s: Set) -> typing.Any:
         """MEOS function: union_pcpoint_set"""
         _r = union_pcpoint_set(self._inner, s._inner)
-        return _CollectionFactory.create_collection(_r)
+        return _collection(_r)
 
 
 class Pcschema:
