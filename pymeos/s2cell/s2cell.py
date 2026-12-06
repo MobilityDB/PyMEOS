@@ -4,12 +4,14 @@ from __future__ import annotations
 import typing
 from datetime import datetime
 
+import shapely.geometry.base as shpb
 from pymeos_cffi import *
 from pymeos_cffi.functions import _ffi
 
 import pymeos
 
 from .._deprecated import deprecated_alias
+from ..geometry import gserialized_to_shapely_geometry
 
 __all__ = ["S2Cell"]
 
@@ -125,6 +127,16 @@ class S2Cell:
         """MEOS function: s2cell_cell_to_cover"""
         _r = s2cell_cell_to_cover(self._inner, resolution)
         return _collection(_r)
+
+    def cell_to_geog(self) -> shpb.BaseGeometry | None:
+        """MEOS function: s2cell_cell_to_geog"""
+        _r = s2cell_cell_to_geog(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def cell_to_geogpoint(self) -> shpb.BaseGeometry | None:
+        """MEOS function: s2cell_cell_to_geogpoint"""
+        _r = s2cell_cell_to_geogpoint(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
     def cell_to_parent(self, resolution: int) -> S2Cell | None:
         """MEOS function: s2cell_cell_to_parent"""
