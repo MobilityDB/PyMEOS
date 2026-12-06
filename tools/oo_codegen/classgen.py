@@ -439,7 +439,7 @@ class Generator:
         base = clean((param or {}).get("cType") or "")
         if base in TIME_ARGUMENTS:
             python, convert = TIME_ARGUMENTS[base]
-            return python, f"{convert}({name})"
+            return self.read_text(sql_type, name, python, f"{convert}({name})")
         if (param or {}).get("name") == "variant" and sql_type == "text":
             # The SQL function takes the byte order, named as the hand classes name it
             # in as_hexwkb(endian), read through wkb_variant_from_endian(endian)
@@ -461,7 +461,23 @@ class Generator:
             return "shpb.BaseGeometry", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if slot.raw and slot.ctype and slot.ctype.endswith("*"):
             return None
-        return slot.python, name
+        return self.read_text(sql_type, name, slot.python, name)
+
+    def read_text(self, sql_type: str | None, name: str, python: str, expr: str) -> tuple[str, str]:
+        """(annotation, expression) of a base value that may also be given as its text,
+        read by the text reader the catalog states for its SQL type (``sqlTypes``,
+        ``element.codec.decoder``: ``int32_in`` for an integer, ``timestamptz_in`` for
+        a timestamptz), as the hand classes read ``IntSpan(lower="7", ...)`` through
+        int_in and a TsTzSpan's bounds through pg_timestamptz_in."""
+        element = ((self.m.idl.get("sqlTypes") or {}).get(sql_type or "") or {}).get("element") or {}
+        codec = element.get("codec") or {}
+        if python == "str" or codec.get("kind") != "text" or not codec.get("decoder") or not element.get("byValue"):
+            return python, expr
+        if not hasattr(self.m.cffi, codec["decoder"]):
+            return python, expr
+        aux = "".join(f", {a['default']}" for a in codec.get("decoderAux") or [])
+        # The annotation stays the value's own: #dispatcher tells overloads apart by it
+        return python, f"({codec['decoder']}({name}{aux}) if isinstance({name}, str) else {expr})"
 
     def answer(self, hint: typing.Any, expr: str, ret: dict | None = None) -> str | None:
         """The expression of one answer, as #_result_return post-processes one:
