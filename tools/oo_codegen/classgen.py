@@ -515,12 +515,19 @@ class Generator:
     def name(self, entry: dict) -> str:
         """The name of a member: snake(ooName), or for the text reader and writer the
         portable name its SQL function has (``asText`` is ``as_text``,
-        ``h3indexFromText`` is ``from_text``), as the I/O plan of MobilityDB names them."""
-        sqlfn = (self.m.functions.get(entry["function"]) or {}).get("sqlfn") or ""
+        ``h3indexFromText`` is ``from_text``), as the I/O plan of MobilityDB names them.
+        The names are those of the SQL signatures other than the type's input and output
+        functions (``typeSupport``), which ``CREATE TYPE`` binds and the dialect never names:
+        ``quadbin_in`` reaches ``quadbin_in(cstring)`` and ``quadbinFromText(text)``."""
+        f = self.m.functions.get(entry["function"]) or {}
+        sqlfns = [
+            s.get("sqlName") or f.get("sqlfn") or "" for s in f.get("sqlSignatures") or [] if not s.get("typeSupport")
+        ]
+        sqlfns = sqlfns or [f.get("sqlfn") or ""]
         if "io" in (entry.get("ooSugar") or []):
-            if entry.get("role") == "output" and sqlfn == "asText":
+            if entry.get("role") == "output" and "asText" in sqlfns:
                 return "as_text"
-            if entry.get("role") == "constructor" and sqlfn.endswith("FromText"):
+            if entry.get("role") == "constructor" and any(n.endswith("FromText") for n in sqlfns):
                 return "from_text"
         return snake(entry["ooName"])
 
