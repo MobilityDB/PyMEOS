@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import typing
 
+import shapely.geometry.base as shpb
 from pymeos_cffi import *
 from pymeos_cffi.functions import _ffi
 
@@ -40,6 +41,9 @@ class BandStats:
 
     def __init__(self, *, _inner):
         self._inner = _inner
+
+    def __copy__(self):
+        return self.copy()
 
     def copy(self) -> BandStats | None:
         """MEOS function: bandstats_copy"""
@@ -116,6 +120,9 @@ class RaQuet:
 
     def __hash__(self):
         return self.hash()
+
+    def __copy__(self):
+        return self.copy()
 
     as_wkb = deprecated_alias("as_binary")
 
@@ -303,6 +310,9 @@ class Raster:
     def __hash__(self):
         return self.hash()
 
+    def __copy__(self):
+        return self.copy()
+
     as_wkb = deprecated_alias("as_binary")
 
     from_wkb = deprecated_alias("from_binary")
@@ -479,6 +489,13 @@ class Raster:
         """MEOS function: raster_band_pixels"""
         _r = raster_band_pixels(self._inner, band)
         return _r
+
+    def clip(
+        self, bands: typing.Any, gs: shpb.BaseGeometry, nodata: typing.Any, crop: bool = True, touched: bool = False
+    ) -> Raster | None:
+        """MEOS function: raster_clip"""
+        _r = raster_clip(self._inner, bands, geo_to_gserialized(gs, False), nodata, crop, touched)
+        return _wrap(Raster, _r)
 
     def copy(self) -> Raster | None:
         """MEOS function: raster_copy"""

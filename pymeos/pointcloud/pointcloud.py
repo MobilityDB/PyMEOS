@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import typing
 
+import shapely.geometry.base as shpb
 from pymeos_cffi import *
 from pymeos_cffi.functions import _ffi
 
 from .._deprecated import deprecated_alias
+from ..geometry import gserialized_to_shapely_geometry
 
 __all__ = ["PCPatch", "PCPoint", "Pcschema"]
 
@@ -59,6 +61,9 @@ class PCPatch:
 
     def __hash__(self):
         return self.hash()
+
+    def __copy__(self):
+        return self.copy()
 
     as_wkb = deprecated_alias("as_binary")
 
@@ -268,6 +273,26 @@ class PCPatch:
         _r = tne_pcpatch_tpcpatch(self._inner, temp._inner)
         return _temporal(_r)
 
+    def to_geog(self) -> shpb.BaseGeometry | None:
+        """MEOS function: pcpatch_to_geog"""
+        _r = pcpatch_to_geog(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def to_geography(self) -> shpb.BaseGeometry | None:
+        """MEOS function: pcpatch_to_geog"""
+        _r = pcpatch_to_geog(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def to_geom(self) -> shpb.BaseGeometry | None:
+        """MEOS function: pcpatch_to_geom"""
+        _r = pcpatch_to_geom(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def to_geometry(self) -> shpb.BaseGeometry | None:
+        """MEOS function: pcpatch_to_geom"""
+        _r = pcpatch_to_geom(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
     def to_set(self) -> typing.Any:
         """MEOS function: pcpatch_to_set"""
         _r = pcpatch_to_set(self._inner)
@@ -312,6 +337,9 @@ class PCPoint:
 
     def __hash__(self):
         return self.hash()
+
+    def __copy__(self):
+        return self.copy()
 
     as_wkb = deprecated_alias("as_binary")
 

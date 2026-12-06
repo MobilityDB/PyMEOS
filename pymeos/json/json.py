@@ -53,6 +53,9 @@ class JsonPath:
     def __repr__(self):
         return f"{self.__class__.__name__}({self})"
 
+    def __copy__(self):
+        return self.copy()
+
     def as_text(self) -> typing.Any:
         """MEOS function: jsonpath_out"""
         _r = jsonpath_out(self._inner)
@@ -103,6 +106,9 @@ class Jsonb:
 
     def __hash__(self):
         return self.hash()
+
+    def __copy__(self):
+        return self.copy()
 
     def a_equal(self, temp: Temporal) -> typing.Any:
         """MEOS function: always_eq_jsonb_tjsonb"""

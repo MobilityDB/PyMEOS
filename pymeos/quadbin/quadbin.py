@@ -4,12 +4,14 @@ from __future__ import annotations
 import typing
 from datetime import datetime
 
+import shapely.geometry.base as shpb
 from pymeos_cffi import *
 from pymeos_cffi.functions import _ffi
 
 import pymeos
 
 from .._deprecated import deprecated_alias
+from ..geometry import gserialized_to_shapely_geometry
 
 __all__ = ["Quadbin"]
 
@@ -120,6 +122,16 @@ class Quadbin:
         """MEOS function: quadbin_cell_to_cover"""
         _r = quadbin_cell_to_cover(self._inner, resolution)
         return _collection(_r)
+
+    def cell_to_geom(self) -> shpb.BaseGeometry | None:
+        """MEOS function: quadbin_cell_to_geom"""
+        _r = quadbin_cell_to_geom(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def cell_to_geompoint(self) -> shpb.BaseGeometry | None:
+        """MEOS function: quadbin_cell_to_geompoint"""
+        _r = quadbin_cell_to_geompoint(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
     def cell_to_parent(self, resolution: int) -> Quadbin | None:
         """MEOS function: quadbin_cell_to_parent"""

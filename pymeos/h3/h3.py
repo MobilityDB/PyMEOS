@@ -4,12 +4,14 @@ from __future__ import annotations
 import typing
 from datetime import datetime
 
+import shapely.geometry.base as shpb
 from pymeos_cffi import *
 from pymeos_cffi.functions import _ffi
 
 import pymeos
 
 from .._deprecated import deprecated_alias
+from ..geometry import gserialized_to_shapely_geometry
 
 __all__ = ["H3Index"]
 
@@ -101,6 +103,11 @@ class H3Index:
         _r = h3index_cell_area(self._inner)
         return _r
 
+    def cell_to_boundary(self) -> shpb.BaseGeometry | None:
+        """MEOS function: h3index_cell_to_boundary"""
+        _r = h3index_cell_to_boundary(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
     def cell_to_cover(self, resolution: int) -> typing.Any:
         """MEOS function: h3index_cell_to_cover"""
         _r = h3index_cell_to_cover(self._inner, resolution)
@@ -110,6 +117,11 @@ class H3Index:
         """MEOS function: h3index_cell_to_parent"""
         _r = h3index_cell_to_parent(self._inner, resolution)
         return _wrap(H3Index, _r)
+
+    def cell_to_point(self) -> shpb.BaseGeometry | None:
+        """MEOS function: h3index_cell_to_point"""
+        _r = h3index_cell_to_point(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
     def cmp(self, other: H3Index) -> typing.Any:
         """MEOS function: h3index_cmp"""

@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import itertools
 import json
 import keyword
 import re
@@ -155,6 +156,10 @@ SCALAR_ELEMENTS = {"int": "int", "int64_t": "int", "double": "float", "bool": "b
 # classes read text_to_cstring(values[i]) and a geometry through shapely.
 CONVERTED_ELEMENTS = {"text*": "text_to_cstring", "GSERIALIZED*": "gserialized_to_shapely_geometry"}
 
+# The C type of a geometry or geography, which crosses as a shapely geometry as an
+# element of CONVERTED_ELEMENTS does
+GEOMETRY = "GSERIALIZED*"
+
 
 # The C types of a time argument and the pymeos_cffi function crossing it from
 # its Python type, as the hand classes pass datetime_to_timestamptz(t)
@@ -266,6 +271,17 @@ class Model:
                 return sig["args"], sig.get("argDefaults") or [None] * count
         return [None] * count, [None] * count
 
+    def sql_types_at(self, fname: str, count: int, i: int) -> set[str]:
+        """The SQL types argument ``i`` of a function takes over all its SQL signatures
+        of as many arguments, where #sql_arguments reads the first: ``pose(geometry,
+        float)`` and ``geodpose(geography, float)`` give ``{geometry, geography}``. A
+        signature reordering the C arguments (``sqlArgParams``) states another order."""
+        return {
+            sig["args"][i]
+            for sig in (self.functions.get(fname) or {}).get("sqlSignatures") or []
+            if len(sig.get("args") or []) == count and not sig.get("sqlArgParams")
+        }
+
     def is_temporal(self, cls: str) -> bool:
         """Whether a class is of the temporal lattice, as #_family_of reads a
         temporal function's family."""
@@ -331,12 +347,18 @@ class Generator:
         return None
 
     def argument(
-        self, name: str, slot: Slot, param: dict | None = None, sql_type: str | None = None
+        self,
+        name: str,
+        slot: Slot,
+        param: dict | None = None,
+        sql_type: str | None = None,
+        geodetic: str = "False",
     ) -> tuple[str, ...] | None:
         """(annotation, expression[, name]) of one argument, as #_faithful_overloads
         unwraps an argument to its _inner; a by-value class, a time and a WKB
         variant as the catalog states them, the variant under the name of the
-        byte order it is read from."""
+        byte order it is read from, a geometry as a shapely geometry read as a
+        geography when ``geodetic``, a Python expression, holds."""
         cls = self.by_value(param)
         if cls:
             return cls, f"{name}._inner"
@@ -358,6 +380,11 @@ class Generator:
             # An interval crosses as a timedelta, as the hand classes pass timedelta_to_interval(delta).
             expr = f"timedelta_to_interval({name})"
             return "timedelta", (f"{expr} if {name} is not None else None" if slot.optional else expr)
+        if slot.raw and slot.ctype == GEOMETRY and not slot.is_list:
+            # A geometry crosses as a shapely geometry, as the hand classes pass
+            # geo_to_gserialized(geom, geodetic); geodetic is the flag #member decides.
+            expr = f"geo_to_gserialized({name}, {geodetic})"
+            return "shpb.BaseGeometry", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if slot.raw and slot.ctype and slot.ctype.endswith("*"):
             return None
         return slot.python, name
@@ -386,6 +413,9 @@ class Generator:
         if slot.raw and slot.ctype == "Interval*":
             # An interval answers a timedelta, as the hand classes read interval_to_timedelta(...).
             return f"interval_to_timedelta({expr}) if {expr} is not None else None"
+        if slot.raw and slot.ctype == GEOMETRY:
+            # A geometry answers a shapely geometry, as #element reads one of an array.
+            return f"None if {expr} is None or {expr} == _ffi.NULL else gserialized_to_shapely_geometry({expr})"
         if slot.raw and slot.ctype and slot.ctype.endswith("*"):
             return None
         return expr
@@ -454,6 +484,8 @@ class Generator:
         cls = self.m.class_of_ctype.get(Slot(ret).ctype or "")
         if Slot(ret).ctype == "Interval*":
             return one, "timedelta | None"
+        if Slot(ret).ctype == GEOMETRY:
+            return one, "shpb.BaseGeometry | None"
         return one, (f"{cls} | None" if cls in self.classes else "typing.Any")
 
     def member(self, cls: str, entry: dict) -> dict | None:
@@ -478,11 +510,21 @@ class Generator:
         params, args = [], []
         # The one operand of an operator is the other value, as the hand classes name it (cmp(other))
         operand = "operator" in (entry.get("ooSugar") or []) and receiver is not None and len(names) == 2
-        for name, slot, sql_type, sql_default in zip(names, slots, sql_types, sql_defaults, strict=True):
+        flag = None
+        for i, (name, slot, sql_type, sql_default) in enumerate(
+            zip(names, slots, sql_types, sql_defaults, strict=True)
+        ):
             if name == receiver:
                 args.append("self._inner")
                 continue
-            arg = self.argument(name, Slot(hints.get(name)), slot, sql_type)
+            # A geometry is a geography where the SQL function takes only one, and for a
+            # value made from one where it takes either (pose and geodpose), as the caller
+            # states by the geodetic flag the hand constructors take; otherwise a geometry.
+            kinds = self.m.sql_types_at(fname, len(names), i)
+            geodetic = "True" if kinds == {"geography"} else "False"
+            if {"geometry", "geography"} <= kinds and receiver is None and "geodetic" not in names:
+                geodetic = flag = "geodetic"
+            arg = self.argument(name, Slot(hints.get(name)), slot, sql_type, geodetic)
             if arg is not None and operand:
                 arg = (arg[0], re.sub(rf"\b{re.escape(name)}\b", "other", arg[1]), "other")
             if arg is None:
@@ -491,6 +533,8 @@ class Generator:
             # An argument crossing as another value takes the name of that value
             params.append((arg[2] if len(arg) > 2 else name, arg[0], sql_literal(sql_default)))
             args.append(arg[1])
+        if flag:
+            params.append((flag, "bool", "False"))
         # A default holds only where every later argument has one, as Python requires
         for i in range(len(params) - 1, -1, -1):
             if params[i][2] is None:
@@ -530,6 +574,35 @@ class Generator:
             if entry.get("role") == "constructor" and any(n.endswith("FromText") for n in sqlfns):
                 return "from_text"
         return snake(entry["ooName"])
+
+    def reader_names(self, entry: dict) -> list[str]:
+        """The names of a reader under each SQL function it backs, as #name reads the
+        SQL names of its signatures: ``pose_from_text`` backs ``poseFromText`` and
+        ``poseFromEWKT``, so it is ``from_text`` and ``from_ewkt``; ``HexEWKB`` is one
+        word, as ``as_hexewkb`` writes it."""
+        f = self.m.functions.get(entry["function"]) or {}
+        out = []
+        for s in f.get("sqlSignatures") or []:
+            hit = re.fullmatch(r"[a-z0-9]+From([A-Z][A-Za-z0-9]*)", s.get("sqlName") or "")
+            if hit and not s.get("typeSupport") and f"from_{hit.group(1).lower()}" not in out:
+                out.append(f"from_{hit.group(1).lower()}")
+        return out
+
+    def cast_names(self, entry: dict) -> list[str]:
+        """The names of a cast under each SQL type it casts to, as #reader_names reads
+        the SQL names of a reader: ``pose_to_point`` backs ``geometry(pose)`` and
+        ``point(pose)``, so it is also ``to_geometry`` and ``to_point``. A SQL name
+        that is a type's is one word in lower case, where a function's (``cellToPoint``)
+        is not."""
+        if "cast" not in (entry.get("ooSugar") or []):
+            return []
+        f = self.m.functions.get(entry["function"]) or {}
+        out = []
+        for s in f.get("sqlSignatures") or []:
+            sql = s.get("sqlName") or f.get("sqlfn") or ""
+            if re.fullmatch(r"[a-z][a-z0-9]*", sql) and not s.get("typeSupport") and f"to_{sql}" not in out:
+                out.append(f"to_{sql}")
+        return out
 
     def aggregates(self, cls: str) -> list[dict]:
         """Every aggregate of the catalog over the values of a class, a static
@@ -596,7 +669,7 @@ class Generator:
                 ann = o["params"][i][1]
                 if ann in ("int", "float"):
                     parts.append(f"isinstance({names[i]}, (int, float))")
-                elif ann in ("bool", "str", "bytes", "timedelta") or ann in self.classes:
+                elif ann in ("bool", "str", "bytes", "timedelta", "shpb.BaseGeometry") or ann in self.classes:
                     parts.append(f"isinstance({names[i]}, {ann})")
                 elif ann != "typing.Any" and hasattr(self.m.pymeos, ann):
                     parts.append(f"isinstance({names[i]}, pymeos.{ann})")
@@ -625,16 +698,84 @@ class Generator:
         lines.append(f"        raise TypeError(f'{name} of {cls} takes no {{type({names[differ[0]]}).__name__}}')")
         return lines
 
+    def forms(self, cls: str, one: dict[str, dict]) -> list[dict]:
+        """The constructors of a class: its static members answering it whose SQL
+        function is named after its SQL type, as ``pose(geometry, float)`` is
+        pose_make_point2d, so that ``Pose(gs=..., theta=...)`` reaches it as
+        ``pose(...)`` does in SQL. Two forms a set of keywords could both reach leave
+        every form out, as #dispatcher leaves out overloads no argument tells apart."""
+        node = self.m.om["companions"]["Value"]["nodes"].get(cls) or {}
+        types = set(node.get("prefixes") or [])
+        out = []
+        for name in sorted(one):
+            m = one[name]
+            f = self.m.functions.get(m.get("fname") or "") or {}
+            sql = {s.get("sqlName") or f.get("sqlfn") for s in f.get("sqlSignatures") or [] if not s.get("typeSupport")}
+            if m["static"] and m["params"] and sql & types and m["answer"] == f"_wrap({cls}, _r)":
+                out.append(m)
+        for a, b in itertools.combinations(out, 2):
+            need = {n for n, _, d in a["params"] if d is None} | {n for n, _, d in b["params"] if d is None}
+            if need <= {n for n, *_ in a["params"]} & {n for n, *_ in b["params"]}:
+                self.defer(cls, "__init__", f"keywords of {a['name']} and {b['name']}")
+                return []
+        return out
+
+    def constructor(self, cls: str, reader: dict, forms: list[dict]) -> list[str]:
+        """``__init__`` of a class with constructors (#forms): from its text as #protocol
+        writes it, or from the keywords of the one form they fill, its arguments
+        without a default given and no keyword it does not take."""
+        kinds: dict[str, set[str]] = {}
+        for m in forms:
+            for n, t, _ in m["params"]:
+                kinds.setdefault(n, set()).add(t)
+        keywords = "".join(
+            f"{n}: {next(iter(t)) if len(t) == 1 else 'typing.Any'} | None = None, " for n, t in kinds.items()
+        )
+        given = ", ".join(f'"{n}": {n}' for n in kinds)
+        lines = [
+            f"    def __init__(self, string: str | None = None, *, {keywords}_inner=None):",
+            '        """The value a text writes, the value a constructor makes of the keywords',
+            '        given, or the value around a MEOS one."""',
+            f"        _kw = {{k: v for k, v in {{{given}}}.items() if v is not None}}",
+            "        if (string is not None) + (_inner is not None) + bool(_kw) != 1:",
+            '            raise ValueError("Either string, _inner or the keywords of a constructor must be given")',
+            "        if _inner is not None:",
+            "            self._inner = _inner",
+            "        elif string is not None:",
+            f"            self._inner = {reader['fname']}(string)",
+        ]
+        for m in forms:
+            need = "{" + ", ".join(f'"{n}"' for n, _, d in m["params"] if d is None) + "}"
+            allowed = "{" + ", ".join(f'"{n}"' for n, *_ in m["params"]) + "}"
+            lines += [
+                f"        elif {need} <= _kw.keys() <= {allowed}:",
+                f"            self._inner = {cls}.{m['name']}(**_kw)._inner",
+            ]
+        lines += [
+            "        else:",
+            f"            raise ValueError(f\"No constructor of {cls} takes the keywords {{', '.join(_kw)}}\")",
+            "",
+            "    @staticmethod",
+            "    def read_from_cursor(value, _=None):",
+            '        """The value a database cursor reads, None for SQL NULL."""',
+            f"        return {cls}(string=value) if value else None",
+            "",
+        ]
+        return lines
+
     def protocol(self, cls: str, members: dict[str, list[dict]]) -> list[str]:
         """The Python protocol of a class, read off its members as the object model
         assigns them, as the hand classes of the core answer it (#read_from_cursor
         of their database adapter, #deprecated_alias of a former name): the
         constructor from its text reader (``ooSugar`` io), ``str`` its text writer,
         the comparison operators its comparisons (``ooSugar`` operator), ``hash``
-        its hash, and each name of #RENAMED a deprecated alias."""
+        its hash, ``copy.copy`` its copy, and each name of #RENAMED a deprecated alias."""
         one = {name: o[0] for name, o in members.items() if len(o) == 1}
         reader = one.get("from_text")
-        if reader and reader["static"] and len(reader["params"]) == 1:
+        forms = self.forms(cls, one)
+        if reader and reader["static"] and len(reader["params"]) == 1 and forms:
+            lines = self.constructor(cls, reader, forms)
+        elif reader and reader["static"] and len(reader["params"]) == 1:
             lines = [
                 "    def __init__(self, string: str | None = None, *, _inner=None):",
                 '        """The value a text writes, or the value around a MEOS one."""',
@@ -671,6 +812,10 @@ class Generator:
         digest = one.get("hash")
         if digest and not digest["static"] and not digest["params"]:
             lines += ["    def __hash__(self):", "        return self.hash()", ""]
+        duplicate = one.get("copy")
+        if duplicate and not duplicate["static"] and not duplicate["params"]:
+            # copy.copy(value) is its copy, as the hand classes' __copy__ answers pose_copy
+            lines += ["    def __copy__(self):", "        return self.copy()", ""]
         for old, new in RENAMED.items():
             if new in members and old not in members:
                 lines += [f"    {old} = deprecated_alias({new!r})", ""]
@@ -735,12 +880,23 @@ class Generator:
         for cls in self.classes:
             spec = self.m.om["classes"].get(cls, {})
             members: dict[str, list[dict]] = {}
+            casts: list[tuple[dict, dict]] = []
             for entry in (spec.get("methods") or []) + (spec.get("operators") or []):
                 if entry.get("ooExclude"):
                     continue
                 m = self.member(cls, entry)
                 if m:
                     members.setdefault(m["name"], []).append(m)
+                    for other in self.reader_names(entry) if m["static"] else []:
+                        if other != m["name"]:
+                            members.setdefault(other, []).append({**m, "name": other})
+                    if not m["static"] and not m["params"]:
+                        casts.append((entry, m))
+            # A cast takes the name of a SQL type no member of the class already has
+            for entry, m in casts:
+                for other in self.cast_names(entry):
+                    if other not in members:
+                        members[other] = [{**m, "name": other}]
             for m in self.aggregates(cls):
                 members.setdefault(m["name"], []).append(m)
             doc = (self.m.om["companions"]["Value"]["nodes"].get(cls) or {}).get("doc") or f"A MEOS {cls}."
@@ -759,6 +915,10 @@ class Generator:
         if times:
             # The Python types a time crosses as, as the hand classes import them.
             out.insert(out.index("import typing") + 1, f"from datetime import {', '.join(times)}")
+        if "shpb." in text:
+            # A geometry is a shapely geometry, as codegen.py's mixins import it.
+            out.insert(out.index("import typing") + 1, "")
+            out.insert(out.index("import typing") + 2, "import shapely.geometry.base as shpb")
         if "deprecated_alias(" in text:
             out.insert(out.index("import pymeos") + 1, "from .._deprecated import deprecated_alias")
         if any("gserialized_to_shapely_geometry(" in line for line in out):
