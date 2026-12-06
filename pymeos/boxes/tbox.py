@@ -492,13 +492,13 @@ class TBox:
             A new :class:`TBox` instance.
 
         MEOS Functions:
-            tbox_expand_value, tbox_expand_time
+            tfloatbox_expand, tintbox_expand, tbox_expand_time
         """
         if isinstance(other, (int, float)):
             if self._is_float():
-                result = tbox_expand_float(self._inner, float(other))
+                result = tfloatbox_expand(self._inner, float(other))
             else:
-                result = tbox_expand_int(self._inner, int(other))
+                result = tintbox_expand(self._inner, int(other))
         elif isinstance(other, timedelta):
             result = tbox_expand_time(self._inner, timedelta_to_interval(other))
         else:
@@ -599,32 +599,33 @@ class TBox:
             A new :class:`TBox` instance
 
         MEOS Functions:
-            span_shift_scale
+            tintbox_shift_value, tintbox_scale_value, tintbox_shift_scale_value,
+            tfloatbox_shift_value, tfloatbox_scale_value, tfloatbox_shift_scale_value
 
         See Also:
             :meth:`Span.shift_scale`
         """
         assert shift is not None or width is not None, "shift and width deltas must not be both None"
-        hasshift = shift is not None
-        haswidth = width is not None
         if (shift is None or isinstance(shift, int)) and (width is None or isinstance(width, int)):
-            result = tbox_shift_scale_int(
-                self._inner,
-                shift if shift else 0,
-                width if width else 0,
-                hasshift,
-                haswidth,
+            shift_value, scale_value, shift_scale_value = (
+                tintbox_shift_value,
+                tintbox_scale_value,
+                tintbox_shift_scale_value,
             )
         elif (shift is None or isinstance(shift, float)) and (width is None or isinstance(width, float)):
-            result = tbox_shift_scale_float(
-                self._inner,
-                shift if shift else 0.0,
-                width if width else 0.0,
-                hasshift,
-                haswidth,
+            shift_value, scale_value, shift_scale_value = (
+                tfloatbox_shift_value,
+                tfloatbox_scale_value,
+                tfloatbox_shift_scale_value,
             )
         else:
             raise TypeError(f"Operation not supported with type {self.__class__}")
+        if width is None:
+            result = shift_value(self._inner, shift)
+        elif shift is None:
+            result = scale_value(self._inner, width)
+        else:
+            result = shift_scale_value(self._inner, shift, width)
         return TBox(_inner=result)
 
     def shift_scale_time(self, shift: timedelta | None = None, duration: timedelta | None = None) -> TBox:
