@@ -102,6 +102,18 @@ class Set:
 
     from_wkb = deprecated_alias("from_binary")
 
+    is_contained_in = deprecated_alias("contained")
+
+    is_left = deprecated_alias("left")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_right = deprecated_alias("right")
+
+    num_elements = deprecated_alias("num_values")
+
     def as_binary(self, endian: str = "") -> typing.Any:
         """MEOS function: set_as_wkb"""
         _r = set_as_wkb(self._inner, wkb_variant_from_endian(endian))
@@ -366,6 +378,20 @@ class Span:
     as_wkb = deprecated_alias("as_binary")
 
     from_wkb = deprecated_alias("from_binary")
+
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_contained_in = deprecated_alias("contained")
+
+    is_left = deprecated_alias("left")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_right = deprecated_alias("right")
+
+    is_same = deprecated_alias("same")
 
     def adjacent(self, s2) -> typing.Any:
         """MEOS functions: adjacent_span_span, adjacent_span_spanset"""
@@ -644,6 +670,18 @@ class SpanSet:
     as_wkb = deprecated_alias("as_binary")
 
     from_wkb = deprecated_alias("from_binary")
+
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_contained_in = deprecated_alias("contained")
+
+    is_left = deprecated_alias("left")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_right = deprecated_alias("right")
 
     def adjacent(self, s) -> typing.Any:
         """MEOS functions: adjacent_spanset_span, adjacent_spanset_spanset"""
@@ -958,6 +996,22 @@ class BigIntSet(Set):
         """The value a database cursor reads, None for SQL NULL."""
         return BigIntSet(string=value) if value else None
 
+    is_left = deprecated_alias("left")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_right = deprecated_alias("right")
+
+    element_n = deprecated_alias("value_n")
+
+    elements = deprecated_alias("values")
+
+    end_element = deprecated_alias("end_value")
+
+    start_element = deprecated_alias("start_value")
+
     def contained_rid(self, temp: Temporal) -> typing.Any:
         """MEOS function: contained_rid_bigintset_tnpoint"""
         _r = contained_rid_bigintset_tnpoint(self._inner, temp._inner)
@@ -1131,6 +1185,16 @@ class BigIntSpan(Span):
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return BigIntSpan(string=value) if value else None
+
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_left = deprecated_alias("left")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_right = deprecated_alias("right")
 
     def adjacent(self, i) -> typing.Any:
         """MEOS functions: adjacent_span_bigint, adjacent_span_span, adjacent_span_spanset"""
@@ -1340,6 +1404,16 @@ class BigIntSpanSet(SpanSet):
         """The value a database cursor reads, None for SQL NULL."""
         return BigIntSpanSet(string=value) if value else None
 
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_left = deprecated_alias("left")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_right = deprecated_alias("right")
+
     def adjacent(self, i) -> typing.Any:
         """MEOS functions: adjacent_spanset_bigint, adjacent_spanset_span, adjacent_spanset_spanset"""
         if isinstance(i, (int, float)):
@@ -1519,6 +1593,20 @@ class DateSet(Set):
         """The value a database cursor reads, None for SQL NULL."""
         return DateSet(string=value) if value else None
 
+    is_after = deprecated_alias("after")
+
+    is_before = deprecated_alias("before")
+
+    is_over_or_after = deprecated_alias("overafter")
+
+    is_over_or_before = deprecated_alias("overbefore")
+
+    element_n = deprecated_alias("value_n")
+
+    end_element = deprecated_alias("end_value")
+
+    start_element = deprecated_alias("start_value")
+
     def after(self, d: date) -> typing.Any:
         """MEOS function: after_set_date"""
         _r = after_set_date(self._inner, date_to_date_adt(d))
@@ -1667,6 +1755,16 @@ class DateSpan(Span):
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return DateSpan(string=value) if value else None
+
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_after = deprecated_alias("after")
+
+    is_before = deprecated_alias("before")
+
+    is_over_or_after = deprecated_alias("overafter")
+
+    is_over_or_before = deprecated_alias("overbefore")
 
     def adjacent(self, d) -> typing.Any:
         """MEOS functions: adjacent_span_date, adjacent_span_span, adjacent_span_spanset"""
@@ -1849,6 +1947,16 @@ class DateSpanSet(SpanSet):
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return DateSpanSet(string=value) if value else None
+
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_after = deprecated_alias("after")
+
+    is_before = deprecated_alias("before")
+
+    is_over_or_after = deprecated_alias("overafter")
+
+    is_over_or_before = deprecated_alias("overbefore")
 
     def adjacent(self, d) -> typing.Any:
         """MEOS functions: adjacent_spanset_date, adjacent_spanset_span, adjacent_spanset_spanset"""
@@ -2043,6 +2151,22 @@ class FloatSet(Set):
         """The value a database cursor reads, None for SQL NULL."""
         return FloatSet(string=value) if value else None
 
+    is_left = deprecated_alias("left")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_right = deprecated_alias("right")
+
+    element_n = deprecated_alias("value_n")
+
+    elements = deprecated_alias("values")
+
+    end_element = deprecated_alias("end_value")
+
+    start_element = deprecated_alias("start_value")
+
     def ceil(self) -> Set | None:
         """MEOS function: floatset_ceil"""
         _r = floatset_ceil(self._inner)
@@ -2221,6 +2345,16 @@ class FloatSpan(Span):
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return FloatSpan(string=value) if value else None
+
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_left = deprecated_alias("left")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_right = deprecated_alias("right")
 
     def adjacent(self, d) -> typing.Any:
         """MEOS functions: adjacent_span_float, adjacent_span_span, adjacent_span_spanset"""
@@ -2455,6 +2589,16 @@ class FloatSpanSet(SpanSet):
         """The value a database cursor reads, None for SQL NULL."""
         return FloatSpanSet(string=value) if value else None
 
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_left = deprecated_alias("left")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_right = deprecated_alias("right")
+
     def adjacent(self, d) -> typing.Any:
         """MEOS functions: adjacent_spanset_float, adjacent_spanset_span, adjacent_spanset_spanset"""
         if isinstance(d, (int, float)):
@@ -2664,6 +2808,22 @@ class IntSet(Set):
         """The value a database cursor reads, None for SQL NULL."""
         return IntSet(string=value) if value else None
 
+    is_left = deprecated_alias("left")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_right = deprecated_alias("right")
+
+    element_n = deprecated_alias("value_n")
+
+    elements = deprecated_alias("values")
+
+    end_element = deprecated_alias("end_value")
+
+    start_element = deprecated_alias("start_value")
+
     def contains(self, i) -> typing.Any:
         """MEOS functions: contains_set_int, contains_set_set"""
         if isinstance(i, (int, float)):
@@ -2822,6 +2982,16 @@ class IntSpan(Span):
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return IntSpan(string=value) if value else None
+
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_left = deprecated_alias("left")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_right = deprecated_alias("right")
 
     def adjacent(self, i) -> typing.Any:
         """MEOS functions: adjacent_span_int, adjacent_span_span, adjacent_span_spanset"""
@@ -3030,6 +3200,16 @@ class IntSpanSet(SpanSet):
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return IntSpanSet(string=value) if value else None
+
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_left = deprecated_alias("left")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_right = deprecated_alias("right")
 
     def adjacent(self, i) -> typing.Any:
         """MEOS functions: adjacent_spanset_int, adjacent_spanset_span, adjacent_spanset_spanset"""
@@ -3264,6 +3444,20 @@ class TextSet(Set):
         """The value a database cursor reads, None for SQL NULL."""
         return TextSet(string=value) if value else None
 
+    is_left = deprecated_alias("left")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_right = deprecated_alias("right")
+
+    elements = deprecated_alias("values")
+
+    end_element = deprecated_alias("end_value")
+
+    start_element = deprecated_alias("start_value")
+
     def concat(self, txt: str) -> Set | None:
         """MEOS function: textcat_textset_text"""
         _r = textcat_textset_text(self._inner, txt)
@@ -3412,6 +3606,22 @@ class TsTzSet(Set):
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return TsTzSet(string=value) if value else None
+
+    is_after = deprecated_alias("after")
+
+    is_before = deprecated_alias("before")
+
+    is_over_or_after = deprecated_alias("overafter")
+
+    is_over_or_before = deprecated_alias("overbefore")
+
+    element_n = deprecated_alias("value_n")
+
+    elements = deprecated_alias("values")
+
+    end_element = deprecated_alias("end_value")
+
+    start_element = deprecated_alias("start_value")
 
     def after(self, t: datetime) -> typing.Any:
         """MEOS function: after_set_timestamptz"""
@@ -3571,6 +3781,20 @@ class TsTzSpan(Span):
     def read_from_cursor(value, _=None):
         """The value a database cursor reads, None for SQL NULL."""
         return TsTzSpan(string=value) if value else None
+
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_after = deprecated_alias("after")
+
+    is_before = deprecated_alias("before")
+
+    is_contained_in = deprecated_alias("contained")
+
+    is_over_or_after = deprecated_alias("overafter")
+
+    is_over_or_before = deprecated_alias("overbefore")
+
+    is_same = deprecated_alias("same")
 
     def a_overlaps(self, temp: Temporal) -> bool | None:
         """MEOS function: always_overlaps_tstzspan_temporal"""
@@ -3875,6 +4099,16 @@ class TsTzSpanSet(SpanSet):
         """The value a database cursor reads, None for SQL NULL."""
         return TsTzSpanSet(string=value) if value else None
 
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_after = deprecated_alias("after")
+
+    is_before = deprecated_alias("before")
+
+    is_over_or_after = deprecated_alias("overafter")
+
+    is_over_or_before = deprecated_alias("overbefore")
+
     def adjacent(self, t) -> typing.Any:
         """MEOS functions: adjacent_spanset_timestamptz, adjacent_spanset_span, adjacent_spanset_spanset"""
         if isinstance(t, pymeos.datetime):
@@ -4071,6 +4305,14 @@ class GeoSet(SpatialSet):
 
     def __init__(self, *, _inner):
         self._inner = _inner
+
+    element_n = deprecated_alias("value_n")
+
+    elements = deprecated_alias("values")
+
+    end_element = deprecated_alias("end_value")
+
+    start_element = deprecated_alias("start_value")
 
     def contains(self, gs) -> typing.Any:
         """MEOS functions: contains_set_geo, contains_set_set"""

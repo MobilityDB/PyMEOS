@@ -170,7 +170,28 @@ TIME_ANSWERS = {"TimestampTz": ("datetime", "timestamptz_to_datetime"), "DateADT
 
 # A name a released PyMEOS gave a member and the name it has now, kept one
 # release as a deprecated alias (pymeos/_deprecated.py)
-RENAMED = {"as_wkb": "as_binary", "from_wkb": "from_binary"}
+RENAMED = {
+    "as_wkb": "as_binary",
+    "from_wkb": "from_binary",
+    # The released collections spelled the position and topological predicates
+    # as questions and named a set's values its elements
+    "is_adjacent": "adjacent",
+    "is_after": "after",
+    "is_before": "before",
+    "is_contained_in": "contained",
+    "is_left": "left",
+    "is_over_or_after": "overafter",
+    "is_over_or_before": "overbefore",
+    "is_over_or_left": "overleft",
+    "is_over_or_right": "overright",
+    "is_right": "right",
+    "is_same": "same",
+    "element_n": "value_n",
+    "elements": "values",
+    "end_element": "end_value",
+    "num_elements": "num_values",
+    "start_element": "start_value",
+}
 
 # The comparisons a class answers as Python's operators, by the name of the
 # member answering each
