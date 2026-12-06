@@ -22,6 +22,7 @@ import shapely.geometry.base as shpb
 from pymeos_cffi import *
 
 from ...collections.pose import Pose
+from ...geometry import gserialized_to_shapely_geometry
 from ...temporal import Temporal
 from ..tpoint import TPoint
 

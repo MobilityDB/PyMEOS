@@ -13,6 +13,7 @@ from pymeos_cffi import *
 from pymeos_cffi import interptype_from_string
 
 from ..collections import *
+from ..geometry import gserialized_to_shapely_geometry, gserialized_to_shapely_point
 from ..mixins import TSimplifiable, TSpatialIO
 from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 from ._generated.tgeogpoint_methods import TGeogPointRegularMixin

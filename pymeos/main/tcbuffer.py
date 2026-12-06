@@ -9,6 +9,7 @@ from pymeos_cffi import interptype_from_string
 
 from ..collections import *
 from ..collections.cbuffer import Cbuffer, CbufferSet
+from ..geometry import gserialized_to_shapely_geometry
 from ..mixins import TSpatialIO, TTemporallyComparable
 from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 from ._generated.tcbuffer_methods import TCbufferRegularMixin

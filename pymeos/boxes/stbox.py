@@ -7,6 +7,7 @@ from pymeos_cffi import *
 
 from .._deprecated import deprecated_alias
 from ..collections import *
+from ..geometry import gserialized_to_shapely_geometry
 from ..main import TPoint
 from ..temporal import Temporal
 

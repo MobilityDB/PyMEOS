@@ -23,6 +23,7 @@ import shapely.geometry.base as shpb
 from pymeos_cffi import *
 
 from ...collections import FloatSpan
+from ...geometry import gserialized_to_shapely_geometry
 from ...temporal import Temporal
 
 if TYPE_CHECKING:

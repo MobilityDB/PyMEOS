@@ -9,6 +9,7 @@ from pymeos_cffi import interptype_from_string
 
 from ..collections import *
 from ..collections.pose import Pose, PoseSet
+from ..geometry import gserialized_to_shapely_geometry
 from ..mixins import TSpatialIO, TTemporallyComparable
 from ..temporal import Temporal, TInstant, TSequence, TSequenceSet
 from ._generated.tpose_methods import TPoseRegularMixin

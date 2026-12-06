@@ -23,6 +23,7 @@ from pymeos_cffi import *
 
 from ...collections import FloatSpan
 from ...collections.pose import Pose
+from ...geometry import gserialized_to_shapely_geometry
 from ...temporal import Temporal
 
 if TYPE_CHECKING:

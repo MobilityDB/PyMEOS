@@ -16,7 +16,6 @@ from pymeos_cffi import (
     geoset_start_value,
     geoset_value_n,
     geoset_values,
-    gserialized_to_shapely_geometry,
     intersection_set_geo,
     intersection_set_set,
     minus_geo_set,
@@ -35,6 +34,7 @@ from pymeos_cffi import (
     wkb_variant_from_endian,
 )
 
+from ...geometry import gserialized_to_shapely_geometry
 from ..base import Set
 
 Self = TypeVar("Self", bound="GeoSet")
