@@ -46,13 +46,14 @@ class NPoint:
         string: str | None = None,
         *,
         gs: shpb.BaseGeometry | None = None,
+        tolerance: float | None = None,
         rid: int | None = None,
         pos: float | None = None,
         _inner=None,
     ):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
-        _kw = {k: v for k, v in {"gs": gs, "rid": rid, "pos": pos}.items() if v is not None}
+        _kw = {k: v for k, v in {"gs": gs, "tolerance": tolerance, "rid": rid, "pos": pos}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
@@ -61,6 +62,8 @@ class NPoint:
             self._inner = npoint_in(string)
         elif {"gs"} <= _kw.keys() <= {"gs"}:
             self._inner = NPoint.from_geometry(**_kw)._inner
+        elif {"gs", "tolerance"} <= _kw.keys() <= {"gs", "tolerance"}:
+            self._inner = NPoint.from_geompoint_tolerance(**_kw)._inner
         elif {"rid", "pos"} <= _kw.keys() <= {"rid", "pos"}:
             self._inner = NPoint.make(**_kw)._inner
         else:
@@ -228,6 +231,12 @@ class NPoint:
     def from_geompoint(gs: shpb.BaseGeometry) -> NPoint | None:
         """MEOS function: geompoint_to_npoint"""
         _r = geompoint_to_npoint(geo_to_gserialized(gs, False))
+        return _wrap(NPoint, _r)
+
+    @staticmethod
+    def from_geompoint_tolerance(gs: shpb.BaseGeometry, tolerance: float) -> NPoint | None:
+        """MEOS function: geompoint_to_npoint_tolerance"""
+        _r = geompoint_to_npoint_tolerance(geo_to_gserialized(gs, False), tolerance)
         return _wrap(NPoint, _r)
 
     @staticmethod
