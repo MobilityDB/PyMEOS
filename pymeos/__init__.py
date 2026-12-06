@@ -30,6 +30,8 @@ from .json import *
 from .json import __all__ as _json_all
 from .main import *
 from .meos_init import *
+from .pointcloud import *
+from .pointcloud import __all__ as _pointcloud_all
 from .raster import *
 from .raster import __all__ as _raster_all
 from .temporal import *
@@ -182,6 +184,7 @@ __all__ = [
 ]
 # The classes classgen.py generates, by the names their module exports.
 __all__ += _json_all
+__all__ += _pointcloud_all
 __all__ += _raster_all
 
 # The readable names classgen.py --readable gives the classes above (ever_less_than on
