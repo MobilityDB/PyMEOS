@@ -4,8 +4,8 @@ from typing import overload
 
 from pymeos_cffi import *
 
+from ...s2cell import S2Cell
 from ..base import Set
-from .s2cell import S2Cell
 
 
 class S2CellSet(Set[S2Cell]):
