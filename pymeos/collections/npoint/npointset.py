@@ -4,8 +4,8 @@ from typing import overload
 
 from pymeos_cffi import *
 
+from ...npoint import NPoint
 from ..base import Set
-from .npoint import NPoint
 
 
 class NPointSet(Set[NPoint]):
@@ -20,7 +20,7 @@ class NPointSet(Set[NPoint]):
     Another possibility is to create a ``NPointSet`` object from a list of
     network points.
 
-        >>> NPointSet(elements=[NPoint(route=1, position=0.5), NPoint(route=2, position=0.3)])
+        >>> NPointSet(elements=[NPoint(rid=1, pos=0.5), NPoint(rid=2, pos=0.3)])
 
     """
 

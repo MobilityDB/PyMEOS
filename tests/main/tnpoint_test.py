@@ -66,7 +66,7 @@ class TestTNpointConstructors(TestTNpoint):
         assert temporal is not other
 
     def test_instant_value_timestamp_constructor(self):
-        tpi = TNPointInst(value=NPoint(route=1, position=0.5), timestamp="2019-09-01")
+        tpi = TNPointInst(value=NPoint(rid=1, pos=0.5), timestamp="2019-09-01")
         assert isinstance(tpi, TNPointInst)
         assert tpi.route() == 1
 
@@ -143,15 +143,15 @@ class TestTNpointComparisons(TestTNpoint):
         assert self.tps == self.other
 
     def test_ever_equal(self):
-        assert self.tps.e_equal(NPoint(route=1, position=0.5))
+        assert self.tps.e_equal(NPoint(rid=1, pos=0.5))
 
     def test_never_not_equal(self):
-        assert isinstance(self.tps.never_not_equal(NPoint(route=1, position=0.5)), bool)
+        assert isinstance(self.tps.never_not_equal(NPoint(rid=1, pos=0.5)), bool)
 
     def test_temporal_equal(self):
         from pymeos import TBool
 
-        assert isinstance(self.tps.t_equal(NPoint(route=1, position=0.5)), TBool)
+        assert isinstance(self.tps.t_equal(NPoint(rid=1, pos=0.5)), TBool)
 
     def test_distance(self):
         assert isinstance(self.tps.distance(self.other), TFloat)
@@ -189,7 +189,7 @@ class TestNpoint(TestTNpoint):
         assert self.np.position() == 0.5
 
     def test_make_constructor(self):
-        assert NPoint(route=1, position=0.5) == self.np
+        assert NPoint(rid=1, pos=0.5) == self.np
 
     def test_from_as_wkb(self):
         assert self.np == NPoint.from_binary(self.np.as_binary())
@@ -214,7 +214,7 @@ class TestNpointSet(TestTNpoint):
         assert isinstance(self.nps, NPointSet)
 
     def test_elements_constructor(self):
-        other = NPointSet(elements=[NPoint(route=1, position=0.5), NPoint(route=2, position=0.3)])
+        other = NPointSet(elements=[NPoint(rid=1, pos=0.5), NPoint(rid=2, pos=0.3)])
         assert other == self.nps
 
     def test_start_end_element(self):
