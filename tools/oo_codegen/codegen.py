@@ -698,7 +698,16 @@ def emit_faithful_mixin(family: str, methods: dict[str, Method]) -> str:
             f"            {meos_fns}\n"
             f'        """\n' + "".join(body)
         )
-    return "".join(out)
+    src = "".join(out)
+    # The shapely conversion of an answer is PyMEOS's own (pymeos/geometry.py), imported
+    # where a method calls it.
+    if "gserialized_to_shapely_geometry(" in src:
+        src = src.replace(
+            "from pymeos_cffi import *\n",
+            "from pymeos_cffi import *\n\nfrom ...geometry import gserialized_to_shapely_geometry\n",
+            1,
+        )
+    return src
 
 
 # --- driver -------------------------------------------------------------

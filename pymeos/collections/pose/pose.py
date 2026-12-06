@@ -6,6 +6,7 @@ import shapely.geometry.base as shp
 from pymeos_cffi import *
 
 from ..._deprecated import deprecated_alias
+from ...geometry import gserialized_to_shapely_geometry
 
 if TYPE_CHECKING:
     from ...boxes import STBox
