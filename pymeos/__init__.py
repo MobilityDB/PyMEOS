@@ -183,3 +183,7 @@ __all__ = [
 # The classes classgen.py generates, by the names their module exports.
 __all__ += _json_all
 __all__ += _raster_all
+
+# The readable names classgen.py --readable gives the classes above (ever_less_than on
+# e_less_than), set once every class is defined.
+from . import readable as _readable  # noqa: E402,F401

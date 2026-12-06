@@ -1,3 +1,4 @@
+import warnings
 from copy import copy
 from datetime import datetime, timedelta, timezone
 from operator import not_
@@ -3123,14 +3124,34 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
         assert temporal.never_equal(argument) == not_(expected)
 
     @pytest.mark.parametrize(
-        "old, new",
+        "readable, name",
         [
             ("temporal_equal", "t_equal"),
-            ("temporal_less", "t_less_than"),
-            ("temporal_greater_or_equal", "t_greater_equal"),
+            ("temporal_less_than", "t_less_than"),
             ("ever_equal", "e_equal"),
-            ("ever_less_or_equal", "e_less_equal"),
+            ("ever_less_than", "e_less_than"),
             ("always_not_equal", "a_not_equal"),
+            ("always_greater_equal", "a_greater_equal"),
+        ],
+    )
+    def test_comparison_readable_names(self, readable, name):
+        # A readable name of pymeos/readable.py answers as the chapter 18 name it
+        # spells out, as #test_comparison_deprecated_aliases reads a former name, and
+        # warns of nothing
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            got = getattr(self.tfs, readable)(1.5)
+        assert got == getattr(self.tfs, name)(1.5)
+
+    @pytest.mark.parametrize(
+        "old, new",
+        [
+            ("temporal_less", "t_less_than"),
+            ("temporal_greater", "t_greater_than"),
+            ("temporal_greater_or_equal", "t_greater_equal"),
+            ("ever_less", "e_less_than"),
+            ("ever_less_or_equal", "e_less_equal"),
+            ("always_less_or_equal", "a_less_equal"),
             ("always_greater", "a_greater_than"),
         ],
     )
