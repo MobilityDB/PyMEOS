@@ -463,6 +463,11 @@ class Generator:
     def returned(self, hints, fname: str | None = None) -> tuple[str, str] | None:
         """(expression over ``_r``, annotation) of a function's answer."""
         catalog = (self.m.functions.get(fname) or {}).get("returnType") if fname else None
+        # A predicate MEOS answers as an int of three values, its SQL function a boolean,
+        # is a bool or None, as the PostgreSQL wrapper writes NULL for a negative answer
+        rets = {s.get("ret") for s in (self.m.functions.get(fname) or {}).get("sqlSignatures") or []}
+        if clean((catalog or {}).get("c") or "") == "int" and rets == {"boolean"}:
+            return "None if _r < 0 else _r > 0", "bool | None"
         held = self.by_value(catalog)
         if held:
             return self.answer(None, "_r", catalog), (f"{held} | None" if held in self.classes else "typing.Any")
@@ -602,6 +607,36 @@ class Generator:
             sql = s.get("sqlName") or f.get("sqlfn") or ""
             if re.fullmatch(r"[a-z][a-z0-9]*", sql) and not s.get("typeSupport") and f"to_{sql}" not in out:
                 out.append(f"to_{sql}")
+        return out
+
+    def casts_into(self, cls: str) -> list[dict]:
+        """The casts of the object model into a class from a geometry, which PyMEOS holds as a
+        shapely geometry and gives no class: ``geom_to_cbuffer``, a member of the companion
+        Geometry, makes a CBuffer."""
+        out = []
+        for spec in self.m.om["classes"].values():
+            for entry in spec.get("methods") or []:
+                f = self.m.functions.get(entry["function"]) or {}
+                params = f.get("params") or []
+                if (
+                    "cast" in (entry.get("ooSugar") or [])
+                    and any(r.get("returnClass") == cls for r in entry.get("returnInstantiations") or [])
+                    and len(params) == 1
+                    and clean(params[0]["cType"]) == GEOMETRY
+                ):
+                    out.append(entry)
+        return out
+
+    def from_names(self, entry: dict) -> list[str]:
+        """The names of a cast into a class under each SQL type it casts from, as
+        #cast_names reads those it casts to: ``geom_to_cbuffer`` backs
+        ``cbuffer(geometry)``, so it is ``from_geometry``."""
+        f = self.m.functions.get(entry["function"]) or {}
+        out = []
+        for s in f.get("sqlSignatures") or []:
+            args = s.get("args") or []
+            if len(args) == 1 and re.fullmatch(r"[a-z][a-z0-9]*", args[0]) and f"from_{args[0]}" not in out:
+                out.append(f"from_{args[0]}")
         return out
 
     def aggregates(self, cls: str) -> list[dict]:
@@ -895,6 +930,12 @@ class Generator:
             # A cast takes the name of a SQL type no member of the class already has
             for entry, m in casts:
                 for other in self.cast_names(entry):
+                    if other not in members:
+                        members[other] = [{**m, "name": other}]
+            # A cast into the class from a geometry is a static member of the class
+            for entry in self.casts_into(cls):
+                m = self.member(cls, entry)
+                for other in self.from_names(entry) if m and m["static"] else []:
                     if other not in members:
                         members[other] = [{**m, "name": other}]
             for m in self.aggregates(cls):
