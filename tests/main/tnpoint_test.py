@@ -201,6 +201,14 @@ class TestNpoint(TestTNpoint):
     def test_hash(self):
         assert isinstance(hash(self.np), int)
 
+    def test_from_geometry(self):
+        """Mirrors #test_from_geometry_constructor of the STBox tests; the position is
+        computed by projecting the point on its route, so it is compared as a computed
+        length is in the tgeogpoint tests, rounded."""
+        np = NPoint.from_geometry(self.np.to_geometry())
+        assert np.route() == self.np.route()
+        assert round(np.position(), 6) == self.np.position()
+
     def test_to_stbox(self):
         from pymeos import STBox
 
@@ -269,6 +277,13 @@ class TestNsegment(TestPyMEOS):
 
     def test_round(self):
         assert isinstance(self.ns.round(2), NSegment)
+
+    def test_hash(self):
+        """Mirrors #test_comparisons of the Quadbin tests: equal segments hash alike."""
+        assert hash(self.ns) == self.ns.hash()
+        assert hash(self.ns) == hash(NSegment(rid=1, pos1=0.2, pos2=0.6))
+        assert hash(self.ns) != hash(NSegment(rid=1, pos1=0.2, pos2=0.7))
+        assert self.ns.hash_extended(1) == NSegment(str(self.ns)).hash_extended(1)
 
 
 class TestTNpointValueFunctions(TestTNpoint):

@@ -190,9 +190,9 @@ class Pose:
         _r = pose_as_ewkt(self._inner, maxdd)
         return _r
 
-    def as_geo_pose(self, conformance: int = 0, precision: int = -1) -> typing.Any:
+    def as_geo_pose(self, conformance: int = 0, maxdd: int = 15) -> typing.Any:
         """MEOS function: pose_as_geopose"""
-        _r = pose_as_geopose(self._inner, conformance, precision)
+        _r = pose_as_geopose(self._inner, conformance, maxdd)
         return _r
 
     def as_hexewkb(self, endian: str = "") -> typing.Any:

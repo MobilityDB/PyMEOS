@@ -8,7 +8,7 @@ and ``temporal_equal`` as ``t_equal``."""
 
 import inspect
 
-from . import TBool, Temporal, TFloat, TH3Index, TInt, TPose, TQuadbin, TS2Cell, TText
+from . import TBool, TCBuffer, Temporal, TFloat, TH3Index, TInt, TNPoint, TPose, TQuadbin, TS2Cell, TText
 
 
 class readable_alias:
@@ -24,6 +24,12 @@ class readable_alias:
 READABLE_NAMES = [
     (TBool, "temporal_equal", "t_equal"),
     (TBool, "temporal_not_equal", "t_not_equal"),
+    (TCBuffer, "always_equal", "a_equal"),
+    (TCBuffer, "always_not_equal", "a_not_equal"),
+    (TCBuffer, "ever_equal", "e_equal"),
+    (TCBuffer, "ever_not_equal", "e_not_equal"),
+    (TCBuffer, "temporal_equal", "t_equal"),
+    (TCBuffer, "temporal_not_equal", "t_not_equal"),
     (TFloat, "always_equal", "a_equal"),
     (TFloat, "always_greater_equal", "a_greater_equal"),
     (TFloat, "always_greater_than", "a_greater_than"),
@@ -66,6 +72,12 @@ READABLE_NAMES = [
     (TInt, "temporal_less_equal", "t_less_equal"),
     (TInt, "temporal_less_than", "t_less_than"),
     (TInt, "temporal_not_equal", "t_not_equal"),
+    (TNPoint, "always_equal", "a_equal"),
+    (TNPoint, "always_not_equal", "a_not_equal"),
+    (TNPoint, "ever_equal", "e_equal"),
+    (TNPoint, "ever_not_equal", "e_not_equal"),
+    (TNPoint, "temporal_equal", "t_equal"),
+    (TNPoint, "temporal_not_equal", "t_not_equal"),
     (TPose, "always_equal", "a_equal"),
     (TPose, "always_not_equal", "a_not_equal"),
     (TPose, "ever_equal", "e_equal"),

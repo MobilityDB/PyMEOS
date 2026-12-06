@@ -46,21 +46,20 @@ class NPoint:
         string: str | None = None,
         *,
         gs: shpb.BaseGeometry | None = None,
-        tolerance: float | None = None,
         rid: int | None = None,
         pos: float | None = None,
         _inner=None,
     ):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
-        _kw = {k: v for k, v in {"gs": gs, "tolerance": tolerance, "rid": rid, "pos": pos}.items() if v is not None}
+        _kw = {k: v for k, v in {"gs": gs, "rid": rid, "pos": pos}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = npoint_in(string)
-        elif {"gs", "tolerance"} <= _kw.keys() <= {"gs", "tolerance"}:
+        elif {"gs"} <= _kw.keys() <= {"gs"}:
             self._inner = NPoint.from_geometry(**_kw)._inner
         elif {"rid", "pos"} <= _kw.keys() <= {"rid", "pos"}:
             self._inner = NPoint.make(**_kw)._inner
@@ -220,15 +219,15 @@ class NPoint:
         return _wrap(NPoint, _r)
 
     @staticmethod
-    def from_geometry(gs: shpb.BaseGeometry, tolerance: float) -> NPoint | None:
+    def from_geometry(gs: shpb.BaseGeometry) -> NPoint | None:
         """MEOS function: geompoint_to_npoint"""
-        _r = geompoint_to_npoint(geo_to_gserialized(gs, False), tolerance)
+        _r = geompoint_to_npoint(geo_to_gserialized(gs, False))
         return _wrap(NPoint, _r)
 
     @staticmethod
-    def from_geompoint(gs: shpb.BaseGeometry, tolerance: float) -> NPoint | None:
+    def from_geompoint(gs: shpb.BaseGeometry) -> NPoint | None:
         """MEOS function: geompoint_to_npoint"""
-        _r = geompoint_to_npoint(geo_to_gserialized(gs, False), tolerance)
+        _r = geompoint_to_npoint(geo_to_gserialized(gs, False))
         return _wrap(NPoint, _r)
 
     @staticmethod
@@ -450,6 +449,9 @@ class NSegment:
     def __ge__(self, other):
         return self.ge(other) if isinstance(other, NSegment) else NotImplemented
 
+    def __hash__(self):
+        return self.hash()
+
     def __copy__(self):
         return self.copy()
 
@@ -557,6 +559,16 @@ class NSegment:
     def gt(self, other: NSegment) -> typing.Any:
         """MEOS function: nsegment_gt"""
         _r = nsegment_gt(self._inner, other._inner)
+        return _r
+
+    def hash(self) -> typing.Any:
+        """MEOS function: nsegment_hash"""
+        _r = nsegment_hash(self._inner)
+        return _r
+
+    def hash_extended(self, seed: int) -> typing.Any:
+        """MEOS function: nsegment_hash_extended"""
+        _r = nsegment_hash_extended(self._inner, seed)
         return _r
 
     def le(self, other: NSegment) -> typing.Any:
