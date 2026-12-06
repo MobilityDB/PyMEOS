@@ -298,15 +298,28 @@ class Model:
         for COLLECTION, the concrete sets, spans and span sets no family
         conditions."""
         if family == "COLLECTION":
-            node = self.om["companions"]["Collection"]
-            nodes = node.get("nodes") or node
+            nodes = self.companion_nodes("Collection")
+            # Each parent before its children, as #emit declares a class after its base
             return sorted(
-                cls
-                for cls, n in nodes.items()
-                if isinstance(n, dict) and not n.get("conditional") and n.get("kind") not in ("root", "abstract")
+                (cls for cls, n in nodes.items() if not n.get("conditional") and n.get("kind") != "root"),
+                key=lambda cls: (nodes[cls].get("depth", 0), cls),
             )
         nodes = self.om["companions"]["Value"]["nodes"]
         return sorted(cls for cls, node in nodes.items() if node.get("conditional") == family)
+
+    def companion_nodes(self, companion: str) -> dict[str, dict]:
+        """The nodes of an object-model companion, as #family_classes reads the Value companion's."""
+        node = self.om["companions"][companion]
+        return {cls: n for cls, n in (node.get("nodes") or node).items() if isinstance(n, dict)}
+
+    def parent(self, cls: str) -> str | None:
+        """The parent the catalog names for a class, in the Collection or the Value
+        companion, as #family_classes reads its nodes."""
+        for companion in ("Collection", "Value"):
+            node = self.companion_nodes(companion).get(cls)
+            if node:
+                return node.get("parent")
+        return None
 
     def signature(self, fname: str):
         """The type hints and argument names pymeos_cffi exports for a function,
@@ -957,6 +970,66 @@ class Generator:
         lines.append(f"        return {m['answer']}")
         return lines
 
+    def class_members(self, cls: str) -> dict[str, list[dict]]:
+        """The members a class declares, by name: its methods and operators as
+        #member builds each, the casts named after a SQL type, the casts into it
+        and its aggregates, as #emit wrote them for each class."""
+        spec = self.m.om["classes"].get(cls, {})
+        members: dict[str, list[dict]] = {}
+        casts: list[tuple[dict, dict]] = []
+        casts_in: list[tuple[dict, dict]] = []
+        for entry in (spec.get("methods") or []) + (spec.get("operators") or []):
+            if entry.get("ooExclude"):
+                continue
+            m = self.member(cls, entry)
+            if m:
+                members.setdefault(m["name"], []).append(m)
+                for other in self.reader_names(entry) if m["static"] else []:
+                    if other != m["name"]:
+                        members.setdefault(other, []).append({**m, "name": other})
+                if m["static"]:
+                    casts_in.append((entry, m))
+                if not m["static"] and not m["params"]:
+                    casts.append((entry, m))
+        # A cast takes the name of a SQL type no member of the class already has
+        for entry, m in casts:
+            for other in self.cast_names(entry):
+                if other not in members:
+                    members[other] = [{**m, "name": other}]
+        # A cast into the class, from a geometry or another value, is a static member of the class
+        for entry in self.casts_into(cls):
+            m = self.member(cls, entry)
+            if m and m["static"]:
+                casts_in.append((entry, m))
+        for entry, m in casts_in:
+            for other in self.from_names(entry):
+                if other not in members:
+                    members[other] = [{**m, "name": other}]
+        for m in self.aggregates(cls):
+            members.setdefault(m["name"], []).append(m)
+        return members
+
+    def inherited(self, cls: str, every: dict[str, dict[str, list[dict]]]) -> dict[str, list[dict]]:
+        """The members a class defines: each of its own names followed by the
+        overloads its ancestors in the family declare under that name, so
+        ``IntSet.minus`` takes an int and then any Set, as the hand IntSet.minus
+        falls back to Set.minus, and #dispatcher tells them apart by the operand.
+        A name only an ancestor declares is inherited. Where the overloads joined
+        have different shapes the class keeps its own, overriding the ancestor's.
+        No sibling joins a hierarchy: the families before COLLECTION are flat."""
+        out = {}
+        for name, overloads in every[cls].items():
+            joined, seen = list(overloads), {o.get("fname") or o["doc"] for o in overloads}
+            ancestor = self.m.parent(cls)
+            while ancestor in every:
+                more = [o for o in every[ancestor].get(name, []) if (o.get("fname") or o["doc"]) not in seen]
+                joined += more
+                seen |= {o.get("fname") or o["doc"] for o in more}
+                ancestor = self.m.parent(ancestor)
+            shapes = {(o["static"], len(o["params"])) for o in joined}
+            out[name] = joined if len(shapes) == 1 else overloads
+        return out
+
     def emit(self) -> str:
         """The module of the family's classes, as #emit_faithful_mixin writes a
         mixin; members of one name that no argument tells apart are left out."""
@@ -994,42 +1067,15 @@ class Generator:
             "    return _CollectionFactory.create_collection(inner)",
             "",
         ]
+        every = {cls: self.class_members(cls) for cls in self.classes}
         for cls in self.classes:
-            spec = self.m.om["classes"].get(cls, {})
-            members: dict[str, list[dict]] = {}
-            casts: list[tuple[dict, dict]] = []
-            casts_in: list[tuple[dict, dict]] = []
-            for entry in (spec.get("methods") or []) + (spec.get("operators") or []):
-                if entry.get("ooExclude"):
-                    continue
-                m = self.member(cls, entry)
-                if m:
-                    members.setdefault(m["name"], []).append(m)
-                    for other in self.reader_names(entry) if m["static"] else []:
-                        if other != m["name"]:
-                            members.setdefault(other, []).append({**m, "name": other})
-                    if m["static"]:
-                        casts_in.append((entry, m))
-                    if not m["static"] and not m["params"]:
-                        casts.append((entry, m))
-            # A cast takes the name of a SQL type no member of the class already has
-            for entry, m in casts:
-                for other in self.cast_names(entry):
-                    if other not in members:
-                        members[other] = [{**m, "name": other}]
-            # A cast into the class, from a geometry or another value, is a static member of the class
-            for entry in self.casts_into(cls):
-                m = self.member(cls, entry)
-                if m and m["static"]:
-                    casts_in.append((entry, m))
-            for entry, m in casts_in:
-                for other in self.from_names(entry):
-                    if other not in members:
-                        members[other] = [{**m, "name": other}]
-            for m in self.aggregates(cls):
-                members.setdefault(m["name"], []).append(m)
+            members = self.inherited(cls, every)
             doc = (self.m.om["companions"]["Value"]["nodes"].get(cls) or {}).get("doc") or f"A MEOS {cls}."
-            out += ["", f"class {cls}:", f'    """{doc}"""', "", '    __slots__ = ["_inner"]', ""]
+            parent = self.m.parent(cls)
+            if parent in self.classes:
+                out += ["", f"class {cls}({parent}):", f'    """{doc}"""', "", "    __slots__ = ()", ""]
+            else:
+                out += ["", f"class {cls}:", f'    """{doc}"""', "", '    __slots__ = ["_inner"]', ""]
             out += self.protocol(cls, members)
             for name in sorted(members):
                 overloads = members[name]

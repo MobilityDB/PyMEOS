@@ -4,12 +4,19 @@ from __future__ import annotations
 import typing
 from datetime import date, datetime, timedelta
 
+import shapely.geometry.base as shpb
 from pymeos_cffi import *
 from pymeos_cffi.functions import _ffi
 
 import pymeos
 
+from .._deprecated import deprecated_alias
+from ..geometry import gserialized_to_shapely_geometry
+
 __all__ = [
+    "Set",
+    "Span",
+    "SpanSet",
     "BigIntSet",
     "BigIntSpan",
     "BigIntSpanSet",
@@ -19,15 +26,17 @@ __all__ = [
     "FloatSet",
     "FloatSpan",
     "FloatSpanSet",
-    "GeogSet",
-    "GeomSet",
     "IntSet",
     "IntSpan",
     "IntSpanSet",
+    "SpatialSet",
     "TextSet",
     "TsTzSet",
     "TsTzSpan",
     "TsTzSpanSet",
+    "GeoSet",
+    "GeogSet",
+    "GeomSet",
 ]
 
 
@@ -51,10 +60,892 @@ def _collection(inner):
     return _CollectionFactory.create_collection(inner)
 
 
-class BigIntSet:
-    """A MEOS BigIntSet."""
+class Set:
+    """A MEOS Set."""
 
     __slots__ = ["_inner"]
+
+    def __init__(self, *, _inner):
+        self._inner = _inner
+
+    def __str__(self):
+        return self.as_text()
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}({self})"
+
+    def __eq__(self, other):
+        return self.eq(other) if isinstance(other, Set) else NotImplemented
+
+    def __ne__(self, other):
+        return self.ne(other) if isinstance(other, Set) else NotImplemented
+
+    def __lt__(self, other):
+        return self.lt(other) if isinstance(other, Set) else NotImplemented
+
+    def __le__(self, other):
+        return self.le(other) if isinstance(other, Set) else NotImplemented
+
+    def __gt__(self, other):
+        return self.gt(other) if isinstance(other, Set) else NotImplemented
+
+    def __ge__(self, other):
+        return self.ge(other) if isinstance(other, Set) else NotImplemented
+
+    def __hash__(self):
+        return self.hash()
+
+    def __copy__(self):
+        return self.copy()
+
+    as_wkb = deprecated_alias("as_binary")
+
+    from_wkb = deprecated_alias("from_binary")
+
+    def as_binary(self, endian: str = "") -> typing.Any:
+        """MEOS function: set_as_wkb"""
+        _r = set_as_wkb(self._inner, wkb_variant_from_endian(endian))
+        return _r
+
+    def as_hexwkb(self, endian: str = "") -> typing.Any:
+        """MEOS function: set_as_hexwkb"""
+        _r = set_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
+        return _r
+
+    def as_text(self, maxdd: int = 15) -> typing.Any:
+        """MEOS function: set_out"""
+        _r = set_out(self._inner, maxdd)
+        return _r
+
+    def cmp(self, other: Set) -> typing.Any:
+        """MEOS function: set_cmp"""
+        _r = set_cmp(self._inner, other._inner)
+        return _r
+
+    def contained(self, s2: Set) -> typing.Any:
+        """MEOS function: contained_set_set"""
+        _r = contained_set_set(self._inner, s2._inner)
+        return _r
+
+    def contains(self, s2: Set) -> typing.Any:
+        """MEOS function: contains_set_set"""
+        _r = contains_set_set(self._inner, s2._inner)
+        return _r
+
+    def copy(self) -> Set | None:
+        """MEOS function: set_copy"""
+        _r = set_copy(self._inner)
+        return _wrap(Set, _r)
+
+    def eq(self, other: Set) -> typing.Any:
+        """MEOS function: set_eq"""
+        _r = set_eq(self._inner, other._inner)
+        return _r
+
+    @staticmethod
+    def from_binary(wkb: bytes) -> Set | None:
+        """MEOS function: set_from_wkb"""
+        _r = set_from_wkb(wkb)
+        return _wrap(Set, _r)
+
+    @staticmethod
+    def from_ewkb(wkb: bytes) -> Set | None:
+        """MEOS function: set_from_wkb"""
+        _r = set_from_wkb(wkb)
+        return _wrap(Set, _r)
+
+    @staticmethod
+    def from_hexewkb(hexwkb: str) -> Set | None:
+        """MEOS function: set_from_hexwkb"""
+        _r = set_from_hexwkb(hexwkb)
+        return _wrap(Set, _r)
+
+    @staticmethod
+    def from_hexwkb(hexwkb: str) -> Set | None:
+        """MEOS function: set_from_hexwkb"""
+        _r = set_from_hexwkb(hexwkb)
+        return _wrap(Set, _r)
+
+    def ge(self, other: Set) -> typing.Any:
+        """MEOS function: set_ge"""
+        _r = set_ge(self._inner, other._inner)
+        return _r
+
+    def gt(self, other: Set) -> typing.Any:
+        """MEOS function: set_gt"""
+        _r = set_gt(self._inner, other._inner)
+        return _r
+
+    def hash(self) -> typing.Any:
+        """MEOS function: set_hash"""
+        _r = set_hash(self._inner)
+        return _r
+
+    def hash_extended(self, seed: int) -> typing.Any:
+        """MEOS function: set_hash_extended"""
+        _r = set_hash_extended(self._inner, seed)
+        return _r
+
+    def intersection(self, s2: Set) -> Set | None:
+        """MEOS function: intersection_set_set"""
+        _r = intersection_set_set(self._inner, s2._inner)
+        return _wrap(Set, _r)
+
+    def le(self, other: Set) -> typing.Any:
+        """MEOS function: set_le"""
+        _r = set_le(self._inner, other._inner)
+        return _r
+
+    def left(self, s2: Set) -> typing.Any:
+        """MEOS function: left_set_set"""
+        _r = left_set_set(self._inner, s2._inner)
+        return _r
+
+    def lt(self, other: Set) -> typing.Any:
+        """MEOS function: set_lt"""
+        _r = set_lt(self._inner, other._inner)
+        return _r
+
+    def mem_size(self) -> typing.Any:
+        """MEOS function: set_mem_size"""
+        _r = set_mem_size(self._inner)
+        return _r
+
+    def merge_each_n_spans(self, elems_per_span: int) -> tuple:
+        """MEOS function: set_merge_each_n_spans"""
+        _r = set_merge_each_n_spans(self._inner, elems_per_span)
+        return (_wrap(Span, _r[0]), _r[1])
+
+    def merge_n_spans(self, span_count: int) -> tuple:
+        """MEOS function: set_merge_n_spans"""
+        _r = set_merge_n_spans(self._inner, span_count)
+        return (_wrap(Span, _r[0]), _r[1])
+
+    def merge_query_spans(self, query: Span) -> tuple:
+        """MEOS function: set_merge_query_spans"""
+        _r = set_merge_query_spans(self._inner, query._inner)
+        return (_wrap(Span, _r[0]), _r[1])
+
+    def minus(self, s2: Set) -> Set | None:
+        """MEOS function: minus_set_set"""
+        _r = minus_set_set(self._inner, s2._inner)
+        return _wrap(Set, _r)
+
+    def ne(self, other: Set) -> typing.Any:
+        """MEOS function: set_ne"""
+        _r = set_ne(self._inner, other._inner)
+        return _r
+
+    def num_values(self) -> typing.Any:
+        """MEOS function: set_num_values"""
+        _r = set_num_values(self._inner)
+        return _r
+
+    def overlaps(self, s2: Set) -> typing.Any:
+        """MEOS function: overlaps_set_set"""
+        _r = overlaps_set_set(self._inner, s2._inner)
+        return _r
+
+    def overleft(self, s2: Set) -> typing.Any:
+        """MEOS function: overleft_set_set"""
+        _r = overleft_set_set(self._inner, s2._inner)
+        return _r
+
+    def overright(self, s2: Set) -> typing.Any:
+        """MEOS function: overright_set_set"""
+        _r = overright_set_set(self._inner, s2._inner)
+        return _r
+
+    def right(self, s2: Set) -> typing.Any:
+        """MEOS function: right_set_set"""
+        _r = right_set_set(self._inner, s2._inner)
+        return _r
+
+    def round(self, maxdd: int = 0) -> Set | None:
+        """MEOS function: set_round"""
+        _r = set_round(self._inner, maxdd)
+        return _wrap(Set, _r)
+
+    @staticmethod
+    def set_union_agg(values: list[Set]) -> Set | None:
+        """Aggregate setUnion: MEOS set_union_transfn over the values, then set_union_finalfn"""
+        _state = None
+        for _v in values:
+            _state = set_union_transfn(_state, _v._inner)
+        _r = set_union_finalfn(_state)
+        return _wrap(Set, _r)
+
+    def sortkey(self) -> typing.Any:
+        """MEOS function: set_sortkey"""
+        _r = set_sortkey(self._inner)
+        return _r
+
+    def spans(self) -> tuple:
+        """MEOS function: set_spans"""
+        _r = set_spans(self._inner)
+        return (_wrap(Span, _r[0]), _r[1])
+
+    def split_each_n_spans(self, elems_per_span: int) -> tuple:
+        """MEOS function: set_split_each_n_spans"""
+        _r = set_split_each_n_spans(self._inner, elems_per_span)
+        return (_wrap(Span, _r[0]), _r[1])
+
+    def split_n_spans(self, span_count: int) -> tuple:
+        """MEOS function: set_split_n_spans"""
+        _r = set_split_n_spans(self._inner, span_count)
+        return (_wrap(Span, _r[0]), _r[1])
+
+    @staticmethod
+    def t_count(values: list[Set]) -> typing.Any:
+        """Aggregate tCount: MEOS tstzset_tcount_transfn over the values, then temporal_tagg_finalfn"""
+        _state = None
+        for _v in values:
+            _state = tstzset_tcount_transfn(_state, _v._inner)
+        _r = temporal_tagg_finalfn(_state)
+        return _temporal(_r)
+
+    def to_span(self) -> Span | None:
+        """MEOS function: set_to_span"""
+        _r = set_to_span(self._inner)
+        return _wrap(Span, _r)
+
+    def to_spanset(self) -> SpanSet | None:
+        """MEOS function: set_to_spanset"""
+        _r = set_to_spanset(self._inner)
+        return _wrap(SpanSet, _r)
+
+    def to_tbox(self) -> typing.Any:
+        """MEOS function: set_to_tbox"""
+        _r = set_to_tbox(self._inner)
+        return _wrap(pymeos.TBox, _r)
+
+    def union(self, s2: Set) -> Set | None:
+        """MEOS function: union_set_set"""
+        _r = union_set_set(self._inner, s2._inner)
+        return _wrap(Set, _r)
+
+
+class Span:
+    """A MEOS Span."""
+
+    __slots__ = ["_inner"]
+
+    def __init__(self, *, _inner):
+        self._inner = _inner
+
+    def __str__(self):
+        return self.as_text()
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}({self})"
+
+    def __eq__(self, other):
+        return self.eq(other) if isinstance(other, Span) else NotImplemented
+
+    def __ne__(self, other):
+        return self.ne(other) if isinstance(other, Span) else NotImplemented
+
+    def __lt__(self, other):
+        return self.lt(other) if isinstance(other, Span) else NotImplemented
+
+    def __le__(self, other):
+        return self.le(other) if isinstance(other, Span) else NotImplemented
+
+    def __gt__(self, other):
+        return self.gt(other) if isinstance(other, Span) else NotImplemented
+
+    def __ge__(self, other):
+        return self.ge(other) if isinstance(other, Span) else NotImplemented
+
+    def __hash__(self):
+        return self.hash()
+
+    def __copy__(self):
+        return self.copy()
+
+    as_wkb = deprecated_alias("as_binary")
+
+    from_wkb = deprecated_alias("from_binary")
+
+    def adjacent(self, s2) -> typing.Any:
+        """MEOS functions: adjacent_span_span, adjacent_span_spanset"""
+        if isinstance(s2, Span):
+            _r = adjacent_span_span(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, SpanSet):
+            _r = adjacent_span_spanset(self._inner, s2._inner)
+            return _r
+        raise TypeError(f"adjacent of Span takes no {type(s2).__name__}")
+
+    def as_binary(self, endian: str = "") -> typing.Any:
+        """MEOS function: span_as_wkb"""
+        _r = span_as_wkb(self._inner, wkb_variant_from_endian(endian))
+        return _r
+
+    def as_hexwkb(self, endian: str = "") -> typing.Any:
+        """MEOS function: span_as_hexwkb"""
+        _r = span_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
+        return _r
+
+    def as_text(self, maxdd: int = 15) -> typing.Any:
+        """MEOS function: span_out"""
+        _r = span_out(self._inner, maxdd)
+        return _r
+
+    def cmp(self, other: Span) -> typing.Any:
+        """MEOS function: span_cmp"""
+        _r = span_cmp(self._inner, other._inner)
+        return _r
+
+    def contained(self, s2) -> typing.Any:
+        """MEOS functions: contained_span_span, contained_span_spanset"""
+        if isinstance(s2, Span):
+            _r = contained_span_span(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, SpanSet):
+            _r = contained_span_spanset(self._inner, s2._inner)
+            return _r
+        raise TypeError(f"contained of Span takes no {type(s2).__name__}")
+
+    def contains(self, s2) -> typing.Any:
+        """MEOS functions: contains_span_span, contains_span_spanset"""
+        if isinstance(s2, Span):
+            _r = contains_span_span(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, SpanSet):
+            _r = contains_span_spanset(self._inner, s2._inner)
+            return _r
+        raise TypeError(f"contains of Span takes no {type(s2).__name__}")
+
+    def copy(self) -> Span | None:
+        """MEOS function: span_copy"""
+        _r = span_copy(self._inner)
+        return _wrap(Span, _r)
+
+    def eq(self, other: Span) -> typing.Any:
+        """MEOS function: span_eq"""
+        _r = span_eq(self._inner, other._inner)
+        return _r
+
+    @staticmethod
+    def from_binary(wkb: bytes) -> Span | None:
+        """MEOS function: span_from_wkb"""
+        _r = span_from_wkb(wkb)
+        return _wrap(Span, _r)
+
+    @staticmethod
+    def from_hexwkb(hexwkb: str) -> Span | None:
+        """MEOS function: span_from_hexwkb"""
+        _r = span_from_hexwkb(hexwkb)
+        return _wrap(Span, _r)
+
+    def ge(self, other: Span) -> typing.Any:
+        """MEOS function: span_ge"""
+        _r = span_ge(self._inner, other._inner)
+        return _r
+
+    def gt(self, other: Span) -> typing.Any:
+        """MEOS function: span_gt"""
+        _r = span_gt(self._inner, other._inner)
+        return _r
+
+    def hash(self) -> typing.Any:
+        """MEOS function: span_hash"""
+        _r = span_hash(self._inner)
+        return _r
+
+    def hash_extended(self, seed: int) -> typing.Any:
+        """MEOS function: span_hash_extended"""
+        _r = span_hash_extended(self._inner, seed)
+        return _r
+
+    def intersection(self, s2) -> typing.Any:
+        """MEOS functions: intersection_span_span, intersection_span_spanset"""
+        if isinstance(s2, Span):
+            _r = intersection_span_span(self._inner, s2._inner)
+            return _wrap(Span, _r)
+        if isinstance(s2, SpanSet):
+            _r = intersection_span_spanset(self._inner, s2._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"intersection of Span takes no {type(s2).__name__}")
+
+    def le(self, other: Span) -> typing.Any:
+        """MEOS function: span_le"""
+        _r = span_le(self._inner, other._inner)
+        return _r
+
+    def left(self, s2) -> typing.Any:
+        """MEOS functions: left_span_span, left_span_spanset"""
+        if isinstance(s2, Span):
+            _r = left_span_span(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, SpanSet):
+            _r = left_span_spanset(self._inner, s2._inner)
+            return _r
+        raise TypeError(f"left of Span takes no {type(s2).__name__}")
+
+    def lower_inc(self) -> typing.Any:
+        """MEOS function: span_lower_inc"""
+        _r = span_lower_inc(self._inner)
+        return _r
+
+    def lt(self, other: Span) -> typing.Any:
+        """MEOS function: span_lt"""
+        _r = span_lt(self._inner, other._inner)
+        return _r
+
+    def minus(self, s2) -> typing.Any:
+        """MEOS functions: minus_span_span, minus_span_spanset"""
+        if isinstance(s2, Span):
+            _r = minus_span_span(self._inner, s2._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(s2, SpanSet):
+            _r = minus_span_spanset(self._inner, s2._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"minus of Span takes no {type(s2).__name__}")
+
+    def ne(self, other: Span) -> typing.Any:
+        """MEOS function: span_ne"""
+        _r = span_ne(self._inner, other._inner)
+        return _r
+
+    def overlaps(self, s2) -> typing.Any:
+        """MEOS functions: overlaps_span_span, overlaps_span_spanset"""
+        if isinstance(s2, Span):
+            _r = overlaps_span_span(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, SpanSet):
+            _r = overlaps_span_spanset(self._inner, s2._inner)
+            return _r
+        raise TypeError(f"overlaps of Span takes no {type(s2).__name__}")
+
+    def overleft(self, s2) -> typing.Any:
+        """MEOS functions: overleft_span_span, overleft_span_spanset"""
+        if isinstance(s2, Span):
+            _r = overleft_span_span(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, SpanSet):
+            _r = overleft_span_spanset(self._inner, s2._inner)
+            return _r
+        raise TypeError(f"overleft of Span takes no {type(s2).__name__}")
+
+    def overright(self, s2) -> typing.Any:
+        """MEOS functions: overright_span_span, overright_span_spanset"""
+        if isinstance(s2, Span):
+            _r = overright_span_span(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, SpanSet):
+            _r = overright_span_spanset(self._inner, s2._inner)
+            return _r
+        raise TypeError(f"overright of Span takes no {type(s2).__name__}")
+
+    def right(self, s2) -> typing.Any:
+        """MEOS functions: right_span_span, right_span_spanset"""
+        if isinstance(s2, Span):
+            _r = right_span_span(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, SpanSet):
+            _r = right_span_spanset(self._inner, s2._inner)
+            return _r
+        raise TypeError(f"right of Span takes no {type(s2).__name__}")
+
+    def same(self, s2: Span) -> typing.Any:
+        """MEOS function: same_span_span"""
+        _r = same_span_span(self._inner, s2._inner)
+        return _r
+
+    def sortkey(self) -> typing.Any:
+        """MEOS function: span_sortkey"""
+        _r = span_sortkey(self._inner)
+        return _r
+
+    @staticmethod
+    def span_union_agg(values: list[Span]) -> SpanSet | None:
+        """Aggregate spanUnion: MEOS span_union_transfn over the values, then spanset_union_finalfn"""
+        _state = None
+        for _v in values:
+            _state = span_union_transfn(_state, _v._inner)
+        _r = spanset_union_finalfn(_state)
+        return _wrap(SpanSet, _r)
+
+    @staticmethod
+    def t_count(values: list[Span]) -> typing.Any:
+        """Aggregate tCount: MEOS tstzspan_tcount_transfn over the values, then temporal_tagg_finalfn"""
+        _state = None
+        for _v in values:
+            _state = tstzspan_tcount_transfn(_state, _v._inner)
+        _r = temporal_tagg_finalfn(_state)
+        return _temporal(_r)
+
+    def to_spanset(self) -> SpanSet | None:
+        """MEOS function: span_to_spanset"""
+        _r = span_to_spanset(self._inner)
+        return _wrap(SpanSet, _r)
+
+    def to_tbox(self) -> typing.Any:
+        """MEOS function: span_to_tbox"""
+        _r = span_to_tbox(self._inner)
+        return _wrap(pymeos.TBox, _r)
+
+    def union(self, s2) -> typing.Any:
+        """MEOS functions: union_span_span, union_span_spanset"""
+        if isinstance(s2, Span):
+            _r = union_span_span(self._inner, s2._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(s2, SpanSet):
+            _r = union_span_spanset(self._inner, s2._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"union of Span takes no {type(s2).__name__}")
+
+    def upper_inc(self) -> typing.Any:
+        """MEOS function: span_upper_inc"""
+        _r = span_upper_inc(self._inner)
+        return _r
+
+
+class SpanSet:
+    """A MEOS SpanSet."""
+
+    __slots__ = ["_inner"]
+
+    def __init__(self, *, _inner):
+        self._inner = _inner
+
+    def __str__(self):
+        return self.as_text()
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}({self})"
+
+    def __eq__(self, other):
+        return self.eq(other) if isinstance(other, SpanSet) else NotImplemented
+
+    def __ne__(self, other):
+        return self.ne(other) if isinstance(other, SpanSet) else NotImplemented
+
+    def __lt__(self, other):
+        return self.lt(other) if isinstance(other, SpanSet) else NotImplemented
+
+    def __le__(self, other):
+        return self.le(other) if isinstance(other, SpanSet) else NotImplemented
+
+    def __gt__(self, other):
+        return self.gt(other) if isinstance(other, SpanSet) else NotImplemented
+
+    def __ge__(self, other):
+        return self.ge(other) if isinstance(other, SpanSet) else NotImplemented
+
+    def __hash__(self):
+        return self.hash()
+
+    def __copy__(self):
+        return self.copy()
+
+    as_wkb = deprecated_alias("as_binary")
+
+    from_wkb = deprecated_alias("from_binary")
+
+    def adjacent(self, s) -> typing.Any:
+        """MEOS functions: adjacent_spanset_span, adjacent_spanset_spanset"""
+        if isinstance(s, Span):
+            _r = adjacent_spanset_span(self._inner, s._inner)
+            return _r
+        if isinstance(s, SpanSet):
+            _r = adjacent_spanset_spanset(self._inner, s._inner)
+            return _r
+        raise TypeError(f"adjacent of SpanSet takes no {type(s).__name__}")
+
+    def as_binary(self, endian: str = "") -> typing.Any:
+        """MEOS function: spanset_as_wkb"""
+        _r = spanset_as_wkb(self._inner, wkb_variant_from_endian(endian))
+        return _r
+
+    def as_hexwkb(self, endian: str = "") -> typing.Any:
+        """MEOS function: spanset_as_hexwkb"""
+        _r = spanset_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
+        return _r
+
+    def as_text(self, maxdd: int = 15) -> typing.Any:
+        """MEOS function: spanset_out"""
+        _r = spanset_out(self._inner, maxdd)
+        return _r
+
+    def cmp(self, other: SpanSet) -> typing.Any:
+        """MEOS function: spanset_cmp"""
+        _r = spanset_cmp(self._inner, other._inner)
+        return _r
+
+    def contained(self, s) -> typing.Any:
+        """MEOS functions: contained_spanset_span, contained_spanset_spanset"""
+        if isinstance(s, Span):
+            _r = contained_spanset_span(self._inner, s._inner)
+            return _r
+        if isinstance(s, SpanSet):
+            _r = contained_spanset_spanset(self._inner, s._inner)
+            return _r
+        raise TypeError(f"contained of SpanSet takes no {type(s).__name__}")
+
+    def contains(self, s) -> typing.Any:
+        """MEOS functions: contains_spanset_span, contains_spanset_spanset"""
+        if isinstance(s, Span):
+            _r = contains_spanset_span(self._inner, s._inner)
+            return _r
+        if isinstance(s, SpanSet):
+            _r = contains_spanset_spanset(self._inner, s._inner)
+            return _r
+        raise TypeError(f"contains of SpanSet takes no {type(s).__name__}")
+
+    def copy(self) -> SpanSet | None:
+        """MEOS function: spanset_copy"""
+        _r = spanset_copy(self._inner)
+        return _wrap(SpanSet, _r)
+
+    def end_span(self) -> Span | None:
+        """MEOS function: spanset_end_span"""
+        _r = spanset_end_span(self._inner)
+        return _wrap(Span, _r)
+
+    def eq(self, other: SpanSet) -> typing.Any:
+        """MEOS function: spanset_eq"""
+        _r = spanset_eq(self._inner, other._inner)
+        return _r
+
+    @staticmethod
+    def from_binary(wkb: bytes) -> SpanSet | None:
+        """MEOS function: spanset_from_wkb"""
+        _r = spanset_from_wkb(wkb)
+        return _wrap(SpanSet, _r)
+
+    @staticmethod
+    def from_hexwkb(hexwkb: str) -> SpanSet | None:
+        """MEOS function: spanset_from_hexwkb"""
+        _r = spanset_from_hexwkb(hexwkb)
+        return _wrap(SpanSet, _r)
+
+    def ge(self, other: SpanSet) -> typing.Any:
+        """MEOS function: spanset_ge"""
+        _r = spanset_ge(self._inner, other._inner)
+        return _r
+
+    def gt(self, other: SpanSet) -> typing.Any:
+        """MEOS function: spanset_gt"""
+        _r = spanset_gt(self._inner, other._inner)
+        return _r
+
+    def hash(self) -> typing.Any:
+        """MEOS function: spanset_hash"""
+        _r = spanset_hash(self._inner)
+        return _r
+
+    def hash_extended(self, seed: int) -> typing.Any:
+        """MEOS function: spanset_hash_extended"""
+        _r = spanset_hash_extended(self._inner, seed)
+        return _r
+
+    def intersection(self, s) -> typing.Any:
+        """MEOS functions: intersection_spanset_span, intersection_spanset_spanset"""
+        if isinstance(s, Span):
+            _r = intersection_spanset_span(self._inner, s._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(s, SpanSet):
+            _r = intersection_spanset_spanset(self._inner, s._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"intersection of SpanSet takes no {type(s).__name__}")
+
+    def le(self, other: SpanSet) -> typing.Any:
+        """MEOS function: spanset_le"""
+        _r = spanset_le(self._inner, other._inner)
+        return _r
+
+    def left(self, s) -> typing.Any:
+        """MEOS functions: left_spanset_span, left_spanset_spanset"""
+        if isinstance(s, Span):
+            _r = left_spanset_span(self._inner, s._inner)
+            return _r
+        if isinstance(s, SpanSet):
+            _r = left_spanset_spanset(self._inner, s._inner)
+            return _r
+        raise TypeError(f"left of SpanSet takes no {type(s).__name__}")
+
+    def lower_inc(self) -> typing.Any:
+        """MEOS function: spanset_lower_inc"""
+        _r = spanset_lower_inc(self._inner)
+        return _r
+
+    def lt(self, other: SpanSet) -> typing.Any:
+        """MEOS function: spanset_lt"""
+        _r = spanset_lt(self._inner, other._inner)
+        return _r
+
+    @staticmethod
+    def make(spans: typing.Any) -> SpanSet | None:
+        """MEOS function: spanset_make"""
+        _r = spanset_make(spans)
+        return _wrap(SpanSet, _r)
+
+    def mem_size(self) -> typing.Any:
+        """MEOS function: spanset_mem_size"""
+        _r = spanset_mem_size(self._inner)
+        return _r
+
+    def merge_each_n_spans(self, elems_per_span: int) -> tuple:
+        """MEOS function: spanset_merge_each_n_spans"""
+        _r = spanset_merge_each_n_spans(self._inner, elems_per_span)
+        return (_wrap(Span, _r[0]), _r[1])
+
+    def merge_n_spans(self, span_count: int) -> tuple:
+        """MEOS function: spanset_merge_n_spans"""
+        _r = spanset_merge_n_spans(self._inner, span_count)
+        return (_wrap(Span, _r[0]), _r[1])
+
+    def merge_query_spans(self, query: Span) -> tuple:
+        """MEOS function: spanset_merge_query_spans"""
+        _r = spanset_merge_query_spans(self._inner, query._inner)
+        return (_wrap(Span, _r[0]), _r[1])
+
+    def minus(self, s) -> typing.Any:
+        """MEOS functions: minus_spanset_span, minus_spanset_spanset"""
+        if isinstance(s, Span):
+            _r = minus_spanset_span(self._inner, s._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(s, SpanSet):
+            _r = minus_spanset_spanset(self._inner, s._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"minus of SpanSet takes no {type(s).__name__}")
+
+    def ne(self, other: SpanSet) -> typing.Any:
+        """MEOS function: spanset_ne"""
+        _r = spanset_ne(self._inner, other._inner)
+        return _r
+
+    def num_spans(self) -> typing.Any:
+        """MEOS function: spanset_num_spans"""
+        _r = spanset_num_spans(self._inner)
+        return _r
+
+    def overlaps(self, s) -> typing.Any:
+        """MEOS functions: overlaps_spanset_span, overlaps_spanset_spanset"""
+        if isinstance(s, Span):
+            _r = overlaps_spanset_span(self._inner, s._inner)
+            return _r
+        if isinstance(s, SpanSet):
+            _r = overlaps_spanset_spanset(self._inner, s._inner)
+            return _r
+        raise TypeError(f"overlaps of SpanSet takes no {type(s).__name__}")
+
+    def overleft(self, s) -> typing.Any:
+        """MEOS functions: overleft_spanset_span, overleft_spanset_spanset"""
+        if isinstance(s, Span):
+            _r = overleft_spanset_span(self._inner, s._inner)
+            return _r
+        if isinstance(s, SpanSet):
+            _r = overleft_spanset_spanset(self._inner, s._inner)
+            return _r
+        raise TypeError(f"overleft of SpanSet takes no {type(s).__name__}")
+
+    def overright(self, s) -> typing.Any:
+        """MEOS functions: overright_spanset_span, overright_spanset_spanset"""
+        if isinstance(s, Span):
+            _r = overright_spanset_span(self._inner, s._inner)
+            return _r
+        if isinstance(s, SpanSet):
+            _r = overright_spanset_spanset(self._inner, s._inner)
+            return _r
+        raise TypeError(f"overright of SpanSet takes no {type(s).__name__}")
+
+    def right(self, s) -> typing.Any:
+        """MEOS functions: right_spanset_span, right_spanset_spanset"""
+        if isinstance(s, Span):
+            _r = right_spanset_span(self._inner, s._inner)
+            return _r
+        if isinstance(s, SpanSet):
+            _r = right_spanset_spanset(self._inner, s._inner)
+            return _r
+        raise TypeError(f"right of SpanSet takes no {type(s).__name__}")
+
+    def sortkey(self) -> typing.Any:
+        """MEOS function: spanset_sortkey"""
+        _r = spanset_sortkey(self._inner)
+        return _r
+
+    def span(self) -> Span | None:
+        """MEOS function: spanset_span"""
+        _r = spanset_span(self._inner)
+        return _wrap(Span, _r)
+
+    def span_n(self, i: int) -> Span | None:
+        """MEOS function: spanset_span_n"""
+        _r = spanset_span_n(self._inner, i)
+        return _wrap(Span, _r)
+
+    def spanarr(self) -> list[Span] | None:
+        """MEOS function: spanset_spanarr"""
+        _r = spanset_spanarr(self._inner)
+        return [_wrap(Span, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
+
+    def spans(self) -> tuple:
+        """MEOS function: spanset_spans"""
+        _r = spanset_spans(self._inner)
+        return (_wrap(Span, _r[0]), _r[1])
+
+    @staticmethod
+    def spanset_union_agg(values: list[SpanSet]) -> SpanSet | None:
+        """Aggregate spansetUnion: MEOS spanset_union_transfn over the values, then spanset_union_finalfn"""
+        _state = None
+        for _v in values:
+            _state = spanset_union_transfn(_state, _v._inner)
+        _r = spanset_union_finalfn(_state)
+        return _wrap(SpanSet, _r)
+
+    def split_each_n_spans(self, elems_per_span: int) -> tuple:
+        """MEOS function: spanset_split_each_n_spans"""
+        _r = spanset_split_each_n_spans(self._inner, elems_per_span)
+        return (_wrap(Span, _r[0]), _r[1])
+
+    def split_n_spans(self, span_count: int) -> tuple:
+        """MEOS function: spanset_split_n_spans"""
+        _r = spanset_split_n_spans(self._inner, span_count)
+        return (_wrap(Span, _r[0]), _r[1])
+
+    def start_span(self) -> Span | None:
+        """MEOS function: spanset_start_span"""
+        _r = spanset_start_span(self._inner)
+        return _wrap(Span, _r)
+
+    @staticmethod
+    def t_count(values: list[SpanSet]) -> typing.Any:
+        """Aggregate tCount: MEOS tstzspanset_tcount_transfn over the values, then temporal_tagg_finalfn"""
+        _state = None
+        for _v in values:
+            _state = tstzspanset_tcount_transfn(_state, _v._inner)
+        _r = temporal_tagg_finalfn(_state)
+        return _temporal(_r)
+
+    def to_tbox(self) -> typing.Any:
+        """MEOS function: spanset_to_tbox"""
+        _r = spanset_to_tbox(self._inner)
+        return _wrap(pymeos.TBox, _r)
+
+    def union(self, s) -> typing.Any:
+        """MEOS functions: union_spanset_span, union_spanset_spanset"""
+        if isinstance(s, Span):
+            _r = union_spanset_span(self._inner, s._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(s, SpanSet):
+            _r = union_spanset_spanset(self._inner, s._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"union of SpanSet takes no {type(s).__name__}")
+
+    def upper_inc(self) -> typing.Any:
+        """MEOS function: spanset_upper_inc"""
+        _r = spanset_upper_inc(self._inner)
+        return _r
+
+
+class BigIntSet(Set):
+    """A MEOS BigIntSet."""
+
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -72,10 +963,15 @@ class BigIntSet:
         _r = contained_rid_bigintset_tnpoint(self._inner, temp._inner)
         return _r
 
-    def contains(self, i: int) -> typing.Any:
-        """MEOS function: contains_set_bigint"""
-        _r = contains_set_bigint(self._inner, i)
-        return _r
+    def contains(self, i) -> typing.Any:
+        """MEOS functions: contains_set_bigint, contains_set_set"""
+        if isinstance(i, (int, float)):
+            _r = contains_set_bigint(self._inner, i)
+            return _r
+        if isinstance(i, Set):
+            _r = contains_set_set(self._inner, i._inner)
+            return _r
+        raise TypeError(f"contains of BigIntSet takes no {type(i).__name__}")
 
     def contains_rid(self, temp: Temporal) -> typing.Any:
         """MEOS function: contains_rid_bigintset_tnpoint"""
@@ -84,7 +980,7 @@ class BigIntSet:
 
     def distance(self, s2) -> typing.Any:
         """MEOS functions: distance_bigintset_bigintset, distance_set_bigint"""
-        if isinstance(s2, pymeos.Set):
+        if isinstance(s2, Set):
             _r = distance_bigintset_bigintset(self._inner, s2._inner)
             return _r
         if isinstance(s2, (int, float)):
@@ -98,72 +994,116 @@ class BigIntSet:
         return _r
 
     @staticmethod
-    def from_bigint(i: int) -> typing.Any:
+    def from_bigint(i: int) -> Set | None:
         """MEOS function: bigint_to_set"""
         _r = bigint_to_set(i)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> Set | None:
         """MEOS function: bigintset_in"""
         _r = bigintset_in(string)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def intersection(self, i: int) -> typing.Any:
-        """MEOS function: intersection_set_bigint"""
-        _r = intersection_set_bigint(self._inner, i)
-        return _collection(_r)
+    def intersection(self, i) -> typing.Any:
+        """MEOS functions: intersection_set_bigint, intersection_set_set"""
+        if isinstance(i, (int, float)):
+            _r = intersection_set_bigint(self._inner, i)
+            return _wrap(Set, _r)
+        if isinstance(i, Set):
+            _r = intersection_set_set(self._inner, i._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"intersection of BigIntSet takes no {type(i).__name__}")
 
-    def left(self, i: int) -> typing.Any:
-        """MEOS function: left_set_bigint"""
-        _r = left_set_bigint(self._inner, i)
-        return _r
+    def left(self, i) -> typing.Any:
+        """MEOS functions: left_set_bigint, left_set_set"""
+        if isinstance(i, (int, float)):
+            _r = left_set_bigint(self._inner, i)
+            return _r
+        if isinstance(i, Set):
+            _r = left_set_set(self._inner, i._inner)
+            return _r
+        raise TypeError(f"left of BigIntSet takes no {type(i).__name__}")
 
     @staticmethod
-    def make(values: typing.Any) -> typing.Any:
+    def make(values: typing.Any) -> Set | None:
         """MEOS function: bigintset_make"""
         _r = bigintset_make(values)
-        return _collection(_r)
+        return _wrap(Set, _r)
+
+    def minus(self, i) -> typing.Any:
+        """MEOS functions: minus_bigint_set, minus_set_bigint"""
+        if isinstance(self, BigIntSet):
+            _r = minus_set_bigint(self._inner, i)
+            return _wrap(Set, _r)
+        _r = minus_bigint_set(self, i._inner)
+        return _wrap(Set, _r)
 
     def overlaps_rid(self, temp: Temporal) -> typing.Any:
         """MEOS function: overlaps_rid_bigintset_tnpoint"""
         _r = overlaps_rid_bigintset_tnpoint(self._inner, temp._inner)
         return _r
 
-    def right(self, i: int) -> typing.Any:
-        """MEOS function: right_set_bigint"""
-        _r = right_set_bigint(self._inner, i)
+    def overleft(self, i) -> typing.Any:
+        """MEOS functions: overleft_bigint_set, overleft_set_bigint"""
+        if isinstance(self, BigIntSet):
+            _r = overleft_set_bigint(self._inner, i)
+            return _r
+        _r = overleft_bigint_set(self, i._inner)
         return _r
+
+    def overright(self, i) -> typing.Any:
+        """MEOS functions: overright_bigint_set, overright_set_bigint"""
+        if isinstance(self, BigIntSet):
+            _r = overright_set_bigint(self._inner, i)
+            return _r
+        _r = overright_bigint_set(self, i._inner)
+        return _r
+
+    def right(self, i) -> typing.Any:
+        """MEOS functions: right_set_bigint, right_set_set"""
+        if isinstance(i, (int, float)):
+            _r = right_set_bigint(self._inner, i)
+            return _r
+        if isinstance(i, Set):
+            _r = right_set_set(self._inner, i._inner)
+            return _r
+        raise TypeError(f"right of BigIntSet takes no {type(i).__name__}")
 
     def same_rid(self, temp: Temporal) -> typing.Any:
         """MEOS function: same_rid_bigintset_tnpoint"""
         _r = same_rid_bigintset_tnpoint(self._inner, temp._inner)
         return _r
 
-    def scale(self, width: int) -> typing.Any:
+    def scale(self, width: int) -> Set | None:
         """MEOS function: bigintset_scale"""
         _r = bigintset_scale(self._inner, width)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def shift(self, shift: int) -> typing.Any:
+    def shift(self, shift: int) -> Set | None:
         """MEOS function: bigintset_shift"""
         _r = bigintset_shift(self._inner, shift)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def shift_scale(self, shift: int, width: int) -> typing.Any:
+    def shift_scale(self, shift: int, width: int) -> Set | None:
         """MEOS function: bigintset_shift_scale"""
         _r = bigintset_shift_scale(self._inner, shift, width)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     def start_value(self) -> typing.Any:
         """MEOS function: bigintset_start_value"""
         _r = bigintset_start_value(self._inner)
         return _r
 
-    def union(self, i: int) -> typing.Any:
-        """MEOS function: union_set_bigint"""
-        _r = union_set_bigint(self._inner, i)
-        return _collection(_r)
+    def union(self, i) -> typing.Any:
+        """MEOS functions: union_set_bigint, union_set_set"""
+        if isinstance(i, (int, float)):
+            _r = union_set_bigint(self._inner, i)
+            return _wrap(Set, _r)
+        if isinstance(i, Set):
+            _r = union_set_set(self._inner, i._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"union of BigIntSet takes no {type(i).__name__}")
 
     def value_n(self, n: int) -> typing.Any:
         """MEOS function: bigintset_value_n"""
@@ -176,10 +1116,10 @@ class BigIntSet:
         return [_r[0][i] for i in range(_r[1])] if _r[0] is not None else None
 
 
-class BigIntSpan:
+class BigIntSpan(Span):
     """A MEOS BigIntSpan."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -192,24 +1132,40 @@ class BigIntSpan:
         """The value a database cursor reads, None for SQL NULL."""
         return BigIntSpan(string=value) if value else None
 
-    def adjacent(self, i: int) -> typing.Any:
-        """MEOS function: adjacent_span_bigint"""
-        _r = adjacent_span_bigint(self._inner, i)
-        return _r
+    def adjacent(self, i) -> typing.Any:
+        """MEOS functions: adjacent_span_bigint, adjacent_span_span, adjacent_span_spanset"""
+        if isinstance(i, (int, float)):
+            _r = adjacent_span_bigint(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = adjacent_span_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = adjacent_span_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"adjacent of BigIntSpan takes no {type(i).__name__}")
 
     def bins(self, vsize: int, vorigin: int, border_inc: bool) -> tuple:
         """MEOS function: bigintspan_bins"""
         _r = bigintspan_bins(self._inner, vsize, vorigin, border_inc)
-        return (_collection(_r[0]), _r[1])
+        return (_wrap(Span, _r[0]), _r[1])
 
-    def contains(self, i: int) -> typing.Any:
-        """MEOS function: contains_span_bigint"""
-        _r = contains_span_bigint(self._inner, i)
-        return _r
+    def contains(self, i) -> typing.Any:
+        """MEOS functions: contains_span_bigint, contains_span_span, contains_span_spanset"""
+        if isinstance(i, (int, float)):
+            _r = contains_span_bigint(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = contains_span_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = contains_span_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"contains of BigIntSpan takes no {type(i).__name__}")
 
     def distance(self, s2) -> typing.Any:
         """MEOS functions: distance_bigintspan_bigintspan, distance_span_bigint"""
-        if isinstance(s2, pymeos.Span):
+        if isinstance(s2, Span):
             _r = distance_bigintspan_bigintspan(self._inner, s2._inner)
             return _r
         if isinstance(s2, (int, float)):
@@ -217,38 +1173,54 @@ class BigIntSpan:
             return _r
         raise TypeError(f"distance of BigIntSpan takes no {type(s2).__name__}")
 
-    def expand(self, value: int) -> typing.Any:
+    def expand(self, value: int) -> Span | None:
         """MEOS function: bigintspan_expand"""
         _r = bigintspan_expand(self._inner, value)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def from_bigint(i: int) -> typing.Any:
+    def from_bigint(i: int) -> Span | None:
         """MEOS function: bigint_to_span"""
         _r = bigint_to_span(i)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> Span | None:
         """MEOS function: bigintspan_in"""
         _r = bigintspan_in(string)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def get_bin(value: int, vsize: int, vorigin: int = 0) -> typing.Any:
+    def get_bin(value: int, vsize: int, vorigin: int = 0) -> Span | None:
         """MEOS function: bigintspan_get_bin"""
         _r = bigintspan_get_bin(value, vsize, vorigin)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def intersection(self, i: int) -> typing.Any:
-        """MEOS function: intersection_span_bigint"""
-        _r = intersection_span_bigint(self._inner, i)
-        return _collection(_r)
+    def intersection(self, i) -> typing.Any:
+        """MEOS functions: intersection_span_bigint, intersection_span_span, intersection_span_spanset"""
+        if isinstance(i, (int, float)):
+            _r = intersection_span_bigint(self._inner, i)
+            return _wrap(Span, _r)
+        if isinstance(i, Span):
+            _r = intersection_span_span(self._inner, i._inner)
+            return _wrap(Span, _r)
+        if isinstance(i, SpanSet):
+            _r = intersection_span_spanset(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"intersection of BigIntSpan takes no {type(i).__name__}")
 
-    def left(self, i: int) -> typing.Any:
-        """MEOS function: left_span_bigint"""
-        _r = left_span_bigint(self._inner, i)
-        return _r
+    def left(self, i) -> typing.Any:
+        """MEOS functions: left_span_bigint, left_span_span, left_span_spanset"""
+        if isinstance(i, (int, float)):
+            _r = left_span_bigint(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = left_span_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = left_span_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"left of BigIntSpan takes no {type(i).__name__}")
 
     def lower(self) -> typing.Any:
         """MEOS function: bigintspan_lower"""
@@ -256,50 +1228,90 @@ class BigIntSpan:
         return _r
 
     @staticmethod
-    def make(lower: int, upper: int, lower_inc: bool = True, upper_inc: bool = False) -> typing.Any:
+    def make(lower: int, upper: int, lower_inc: bool = True, upper_inc: bool = False) -> Span | None:
         """MEOS function: bigintspan_make"""
         _r = bigintspan_make(lower, upper, lower_inc, upper_inc)
-        return _collection(_r)
+        return _wrap(Span, _r)
+
+    def minus(self, i) -> typing.Any:
+        """MEOS functions: minus_bigint_span, minus_span_bigint"""
+        if isinstance(self, BigIntSpan):
+            _r = minus_span_bigint(self._inner, i)
+            return _wrap(SpanSet, _r)
+        _r = minus_bigint_span(self, i._inner)
+        return _wrap(SpanSet, _r)
 
     def nad(self, bbox: TBox) -> typing.Any:
         """MEOS function: nad_bigintspan_tbox"""
         _r = nad_bigintspan_tbox(self._inner, bbox._inner)
         return _r
 
-    def right(self, i: int) -> typing.Any:
-        """MEOS function: right_span_bigint"""
-        _r = right_span_bigint(self._inner, i)
+    def overleft(self, i) -> typing.Any:
+        """MEOS functions: overleft_bigint_span, overleft_span_bigint"""
+        if isinstance(self, BigIntSpan):
+            _r = overleft_span_bigint(self._inner, i)
+            return _r
+        _r = overleft_bigint_span(self, i._inner)
         return _r
 
-    def scale(self, width: int) -> typing.Any:
+    def overright(self, i) -> typing.Any:
+        """MEOS functions: overright_bigint_span, overright_span_bigint"""
+        if isinstance(self, BigIntSpan):
+            _r = overright_span_bigint(self._inner, i)
+            return _r
+        _r = overright_bigint_span(self, i._inner)
+        return _r
+
+    def right(self, i) -> typing.Any:
+        """MEOS functions: right_span_bigint, right_span_span, right_span_spanset"""
+        if isinstance(i, (int, float)):
+            _r = right_span_bigint(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = right_span_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = right_span_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"right of BigIntSpan takes no {type(i).__name__}")
+
+    def scale(self, width: int) -> Span | None:
         """MEOS function: bigintspan_scale"""
         _r = bigintspan_scale(self._inner, width)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def shift(self, shift: int) -> typing.Any:
+    def shift(self, shift: int) -> Span | None:
         """MEOS function: bigintspan_shift"""
         _r = bigintspan_shift(self._inner, shift)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def shift_scale(self, shift: int, width: int) -> typing.Any:
+    def shift_scale(self, shift: int, width: int) -> Span | None:
         """MEOS function: bigintspan_shift_scale"""
         _r = bigintspan_shift_scale(self._inner, shift, width)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def to_floatspan(self) -> typing.Any:
+    def to_floatspan(self) -> Span | None:
         """MEOS function: bigintspan_to_floatspan"""
         _r = bigintspan_to_floatspan(self._inner)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def to_intspan(self) -> typing.Any:
+    def to_intspan(self) -> Span | None:
         """MEOS function: bigintspan_to_intspan"""
         _r = bigintspan_to_intspan(self._inner)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def union(self, i: int) -> typing.Any:
-        """MEOS function: union_span_bigint"""
-        _r = union_span_bigint(self._inner, i)
-        return _collection(_r)
+    def union(self, i) -> typing.Any:
+        """MEOS functions: union_span_bigint, union_span_span, union_span_spanset"""
+        if isinstance(i, (int, float)):
+            _r = union_span_bigint(self._inner, i)
+            return _wrap(SpanSet, _r)
+        if isinstance(i, Span):
+            _r = union_span_span(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(i, SpanSet):
+            _r = union_span_spanset(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"union of BigIntSpan takes no {type(i).__name__}")
 
     def upper(self) -> typing.Any:
         """MEOS function: bigintspan_upper"""
@@ -312,10 +1324,10 @@ class BigIntSpan:
         return _r
 
 
-class BigIntSpanSet:
+class BigIntSpanSet(SpanSet):
     """A MEOS BigIntSpanSet."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -328,27 +1340,43 @@ class BigIntSpanSet:
         """The value a database cursor reads, None for SQL NULL."""
         return BigIntSpanSet(string=value) if value else None
 
-    def adjacent(self, i: int) -> typing.Any:
-        """MEOS function: adjacent_spanset_bigint"""
-        _r = adjacent_spanset_bigint(self._inner, i)
-        return _r
+    def adjacent(self, i) -> typing.Any:
+        """MEOS functions: adjacent_spanset_bigint, adjacent_spanset_span, adjacent_spanset_spanset"""
+        if isinstance(i, (int, float)):
+            _r = adjacent_spanset_bigint(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = adjacent_spanset_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = adjacent_spanset_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"adjacent of BigIntSpanSet takes no {type(i).__name__}")
 
     def bins(self, vsize: int, vorigin: int, border_inc: bool) -> tuple:
         """MEOS function: bigintspanset_bins"""
         _r = bigintspanset_bins(self._inner, vsize, vorigin, border_inc)
-        return (_collection(_r[0]), _r[1])
+        return (_wrap(Span, _r[0]), _r[1])
 
-    def contains(self, i: int) -> typing.Any:
-        """MEOS function: contains_spanset_bigint"""
-        _r = contains_spanset_bigint(self._inner, i)
-        return _r
+    def contains(self, i) -> typing.Any:
+        """MEOS functions: contains_spanset_bigint, contains_spanset_span, contains_spanset_spanset"""
+        if isinstance(i, (int, float)):
+            _r = contains_spanset_bigint(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = contains_spanset_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = contains_spanset_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"contains of BigIntSpanSet takes no {type(i).__name__}")
 
     def distance(self, s) -> typing.Any:
         """MEOS functions: distance_bigintspanset_bigintspan, distance_bigintspanset_bigintspanset, distance_spanset_bigint"""
-        if isinstance(s, pymeos.Span):
+        if isinstance(s, Span):
             _r = distance_bigintspanset_bigintspan(self._inner, s._inner)
             return _r
-        if isinstance(s, pymeos.SpanSet):
+        if isinstance(s, SpanSet):
             _r = distance_bigintspanset_bigintspanset(self._inner, s._inner)
             return _r
         if isinstance(s, (int, float)):
@@ -357,56 +1385,112 @@ class BigIntSpanSet:
         raise TypeError(f"distance of BigIntSpanSet takes no {type(s).__name__}")
 
     @staticmethod
-    def from_bigint(i: int) -> typing.Any:
+    def from_bigint(i: int) -> SpanSet | None:
         """MEOS function: bigint_to_spanset"""
         _r = bigint_to_spanset(i)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> SpanSet | None:
         """MEOS function: bigintspanset_in"""
         _r = bigintspanset_in(string)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def intersection(self, i: int) -> typing.Any:
-        """MEOS function: intersection_spanset_bigint"""
-        _r = intersection_spanset_bigint(self._inner, i)
-        return _collection(_r)
+    def intersection(self, i) -> typing.Any:
+        """MEOS functions: intersection_spanset_bigint, intersection_spanset_span, intersection_spanset_spanset"""
+        if isinstance(i, (int, float)):
+            _r = intersection_spanset_bigint(self._inner, i)
+            return _wrap(SpanSet, _r)
+        if isinstance(i, Span):
+            _r = intersection_spanset_span(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(i, SpanSet):
+            _r = intersection_spanset_spanset(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"intersection of BigIntSpanSet takes no {type(i).__name__}")
 
-    def left(self, i: int) -> typing.Any:
-        """MEOS function: left_spanset_bigint"""
-        _r = left_spanset_bigint(self._inner, i)
-        return _r
+    def left(self, i) -> typing.Any:
+        """MEOS functions: left_spanset_bigint, left_spanset_span, left_spanset_spanset"""
+        if isinstance(i, (int, float)):
+            _r = left_spanset_bigint(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = left_spanset_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = left_spanset_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"left of BigIntSpanSet takes no {type(i).__name__}")
 
     def lower(self) -> typing.Any:
         """MEOS function: bigintspanset_lower"""
         _r = bigintspanset_lower(self._inner)
         return _r
 
-    def right(self, i: int) -> typing.Any:
-        """MEOS function: right_spanset_bigint"""
-        _r = right_spanset_bigint(self._inner, i)
+    def minus(self, i) -> typing.Any:
+        """MEOS functions: minus_bigint_spanset, minus_spanset_bigint"""
+        if isinstance(self, BigIntSpanSet):
+            _r = minus_spanset_bigint(self._inner, i)
+            return _wrap(SpanSet, _r)
+        _r = minus_bigint_spanset(self, i._inner)
+        return _wrap(SpanSet, _r)
+
+    def overleft(self, i) -> typing.Any:
+        """MEOS functions: overleft_bigint_spanset, overleft_spanset_bigint"""
+        if isinstance(self, BigIntSpanSet):
+            _r = overleft_spanset_bigint(self._inner, i)
+            return _r
+        _r = overleft_bigint_spanset(self, i._inner)
         return _r
 
-    def scale(self, width: int) -> typing.Any:
+    def overright(self, i) -> typing.Any:
+        """MEOS functions: overright_bigint_spanset, overright_spanset_bigint"""
+        if isinstance(self, BigIntSpanSet):
+            _r = overright_spanset_bigint(self._inner, i)
+            return _r
+        _r = overright_bigint_spanset(self, i._inner)
+        return _r
+
+    def right(self, i) -> typing.Any:
+        """MEOS functions: right_spanset_bigint, right_spanset_span, right_spanset_spanset"""
+        if isinstance(i, (int, float)):
+            _r = right_spanset_bigint(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = right_spanset_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = right_spanset_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"right of BigIntSpanSet takes no {type(i).__name__}")
+
+    def scale(self, width: int) -> SpanSet | None:
         """MEOS function: bigintspanset_scale"""
         _r = bigintspanset_scale(self._inner, width)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def shift(self, shift: int) -> typing.Any:
+    def shift(self, shift: int) -> SpanSet | None:
         """MEOS function: bigintspanset_shift"""
         _r = bigintspanset_shift(self._inner, shift)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def shift_scale(self, shift: int, width: int) -> typing.Any:
+    def shift_scale(self, shift: int, width: int) -> SpanSet | None:
         """MEOS function: bigintspanset_shift_scale"""
         _r = bigintspanset_shift_scale(self._inner, shift, width)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def union(self, i: int) -> typing.Any:
-        """MEOS function: union_spanset_bigint"""
-        _r = union_spanset_bigint(self._inner, i)
-        return _collection(_r)
+    def union(self, i) -> typing.Any:
+        """MEOS functions: union_spanset_bigint, union_spanset_span, union_spanset_spanset"""
+        if isinstance(i, (int, float)):
+            _r = union_spanset_bigint(self._inner, i)
+            return _wrap(SpanSet, _r)
+        if isinstance(i, Span):
+            _r = union_spanset_span(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(i, SpanSet):
+            _r = union_spanset_spanset(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"union of BigIntSpanSet takes no {type(i).__name__}")
 
     def upper(self) -> typing.Any:
         """MEOS function: bigintspanset_upper"""
@@ -419,10 +1503,10 @@ class BigIntSpanSet:
         return _r
 
 
-class DateSet:
+class DateSet(Set):
     """A MEOS DateSet."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -445,14 +1529,19 @@ class DateSet:
         _r = before_set_date(self._inner, date_to_date_adt(d))
         return _r
 
-    def contains(self, d: date) -> typing.Any:
-        """MEOS function: contains_set_date"""
-        _r = contains_set_date(self._inner, date_to_date_adt(d))
-        return _r
+    def contains(self, d) -> typing.Any:
+        """MEOS functions: contains_set_date, contains_set_set"""
+        if isinstance(d, pymeos.date):
+            _r = contains_set_date(self._inner, date_to_date_adt(d))
+            return _r
+        if isinstance(d, Set):
+            _r = contains_set_set(self._inner, d._inner)
+            return _r
+        raise TypeError(f"contains of DateSet takes no {type(d).__name__}")
 
     def distance(self, s2) -> typing.Any:
         """MEOS functions: distance_dateset_dateset, distance_set_date"""
-        if isinstance(s2, pymeos.Set):
+        if isinstance(s2, Set):
             _r = distance_dateset_dateset(self._inner, s2._inner)
             return _r
         if isinstance(s2, pymeos.date):
@@ -466,62 +1555,96 @@ class DateSet:
         return date_adt_to_date(_r) if _r is not None else None
 
     @staticmethod
-    def from_date(d: date) -> typing.Any:
+    def from_date(d: date) -> Set | None:
         """MEOS function: date_to_set"""
         _r = date_to_set(date_to_date_adt(d))
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> Set | None:
         """MEOS function: dateset_in"""
         _r = dateset_in(string)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def intersection(self, d: date) -> typing.Any:
-        """MEOS function: intersection_set_date"""
-        _r = intersection_set_date(self._inner, date_to_date_adt(d))
-        return _collection(_r)
+    def intersection(self, d) -> typing.Any:
+        """MEOS functions: intersection_set_date, intersection_set_set"""
+        if isinstance(d, pymeos.date):
+            _r = intersection_set_date(self._inner, date_to_date_adt(d))
+            return _wrap(Set, _r)
+        if isinstance(d, Set):
+            _r = intersection_set_set(self._inner, d._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"intersection of DateSet takes no {type(d).__name__}")
 
     @staticmethod
-    def make(values: typing.Any) -> typing.Any:
+    def make(values: typing.Any) -> Set | None:
         """MEOS function: dateset_make"""
         _r = dateset_make(values)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def origins(self, zone: str) -> typing.Any:
+    def minus(self, d) -> typing.Any:
+        """MEOS functions: minus_date_set, minus_set_date"""
+        if isinstance(self, DateSet):
+            _r = minus_set_date(self._inner, date_to_date_adt(d))
+            return _wrap(Set, _r)
+        _r = minus_date_set(date_to_date_adt(self), d._inner)
+        return _wrap(Set, _r)
+
+    def origins(self, zone: str) -> Set | None:
         """MEOS function: dateset_origins"""
         _r = dateset_origins(self._inner, zone)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def scale(self, width: int) -> typing.Any:
+    def overafter(self, d) -> typing.Any:
+        """MEOS functions: overafter_date_set, overafter_set_date"""
+        if isinstance(self, DateSet):
+            _r = overafter_set_date(self._inner, date_to_date_adt(d))
+            return _r
+        _r = overafter_date_set(date_to_date_adt(self), d._inner)
+        return _r
+
+    def overbefore(self, d) -> typing.Any:
+        """MEOS functions: overbefore_date_set, overbefore_set_date"""
+        if isinstance(self, DateSet):
+            _r = overbefore_set_date(self._inner, date_to_date_adt(d))
+            return _r
+        _r = overbefore_date_set(date_to_date_adt(self), d._inner)
+        return _r
+
+    def scale(self, width: int) -> Set | None:
         """MEOS function: dateset_scale"""
         _r = dateset_scale(self._inner, width)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def shift(self, shift: int) -> typing.Any:
+    def shift(self, shift: int) -> Set | None:
         """MEOS function: dateset_shift"""
         _r = dateset_shift(self._inner, shift)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def shift_scale(self, shift: int, width: int) -> typing.Any:
+    def shift_scale(self, shift: int, width: int) -> Set | None:
         """MEOS function: dateset_shift_scale"""
         _r = dateset_shift_scale(self._inner, shift, width)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     def start_value(self) -> date | None:
         """MEOS function: dateset_start_value"""
         _r = dateset_start_value(self._inner)
         return date_adt_to_date(_r) if _r is not None else None
 
-    def to_tstzset(self) -> typing.Any:
+    def to_tstzset(self) -> Set | None:
         """MEOS function: dateset_to_tstzset"""
         _r = dateset_to_tstzset(self._inner)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def union(self, d: date) -> typing.Any:
-        """MEOS function: union_set_date"""
-        _r = union_set_date(self._inner, date_to_date_adt(d))
-        return _collection(_r)
+    def union(self, d) -> typing.Any:
+        """MEOS functions: union_set_date, union_set_set"""
+        if isinstance(d, pymeos.date):
+            _r = union_set_date(self._inner, date_to_date_adt(d))
+            return _wrap(Set, _r)
+        if isinstance(d, Set):
+            _r = union_set_set(self._inner, d._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"union of DateSet takes no {type(d).__name__}")
 
     def value_n(self, n: int) -> typing.Any:
         """MEOS function: dateset_value_n"""
@@ -529,10 +1652,10 @@ class DateSet:
         return _r
 
 
-class DateSpan:
+class DateSpan(Span):
     """A MEOS DateSpan."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -545,10 +1668,18 @@ class DateSpan:
         """The value a database cursor reads, None for SQL NULL."""
         return DateSpan(string=value) if value else None
 
-    def adjacent(self, d: date) -> typing.Any:
-        """MEOS function: adjacent_span_date"""
-        _r = adjacent_span_date(self._inner, date_to_date_adt(d))
-        return _r
+    def adjacent(self, d) -> typing.Any:
+        """MEOS functions: adjacent_span_date, adjacent_span_span, adjacent_span_spanset"""
+        if isinstance(d, pymeos.date):
+            _r = adjacent_span_date(self._inner, date_to_date_adt(d))
+            return _r
+        if isinstance(d, Span):
+            _r = adjacent_span_span(self._inner, d._inner)
+            return _r
+        if isinstance(d, SpanSet):
+            _r = adjacent_span_spanset(self._inner, d._inner)
+            return _r
+        raise TypeError(f"adjacent of DateSpan takes no {type(d).__name__}")
 
     def after(self, d: date) -> typing.Any:
         """MEOS function: after_span_date"""
@@ -563,16 +1694,24 @@ class DateSpan:
     def bins(self, duration: timedelta, torigin: date, border_inc: bool) -> tuple:
         """MEOS function: datespan_bins"""
         _r = datespan_bins(self._inner, timedelta_to_interval(duration), date_to_date_adt(torigin), border_inc)
-        return (_collection(_r[0]), _r[1])
+        return (_wrap(Span, _r[0]), _r[1])
 
-    def contains(self, d: date) -> typing.Any:
-        """MEOS function: contains_span_date"""
-        _r = contains_span_date(self._inner, date_to_date_adt(d))
-        return _r
+    def contains(self, d) -> typing.Any:
+        """MEOS functions: contains_span_date, contains_span_span, contains_span_spanset"""
+        if isinstance(d, pymeos.date):
+            _r = contains_span_date(self._inner, date_to_date_adt(d))
+            return _r
+        if isinstance(d, Span):
+            _r = contains_span_span(self._inner, d._inner)
+            return _r
+        if isinstance(d, SpanSet):
+            _r = contains_span_spanset(self._inner, d._inner)
+            return _r
+        raise TypeError(f"contains of DateSpan takes no {type(d).__name__}")
 
     def distance(self, s2) -> typing.Any:
         """MEOS functions: distance_datespan_datespan, distance_span_date"""
-        if isinstance(s2, pymeos.Span):
+        if isinstance(s2, Span):
             _r = distance_datespan_datespan(self._inner, s2._inner)
             return _r
         if isinstance(s2, pymeos.date):
@@ -586,27 +1725,35 @@ class DateSpan:
         return interval_to_timedelta(_r) if _r is not None else None
 
     @staticmethod
-    def from_date(d: date) -> typing.Any:
+    def from_date(d: date) -> Span | None:
         """MEOS function: date_to_span"""
         _r = date_to_span(date_to_date_adt(d))
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> Span | None:
         """MEOS function: datespan_in"""
         _r = datespan_in(string)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def get_bin(d: date, duration: timedelta, torigin: date) -> typing.Any:
+    def get_bin(d: date, duration: timedelta, torigin: date) -> Span | None:
         """MEOS function: datespan_get_bin"""
         _r = datespan_get_bin(date_to_date_adt(d), timedelta_to_interval(duration), date_to_date_adt(torigin))
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def intersection(self, d: date) -> typing.Any:
-        """MEOS function: intersection_span_date"""
-        _r = intersection_span_date(self._inner, date_to_date_adt(d))
-        return _collection(_r)
+    def intersection(self, d) -> typing.Any:
+        """MEOS functions: intersection_span_date, intersection_span_span, intersection_span_spanset"""
+        if isinstance(d, pymeos.date):
+            _r = intersection_span_date(self._inner, date_to_date_adt(d))
+            return _wrap(Span, _r)
+        if isinstance(d, Span):
+            _r = intersection_span_span(self._inner, d._inner)
+            return _wrap(Span, _r)
+        if isinstance(d, SpanSet):
+            _r = intersection_span_spanset(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"intersection of DateSpan takes no {type(d).__name__}")
 
     def lower(self) -> date | None:
         """MEOS function: datespan_lower"""
@@ -614,51 +1761,83 @@ class DateSpan:
         return date_adt_to_date(_r) if _r is not None else None
 
     @staticmethod
-    def make(lower: date, upper: date, lower_inc: bool = True, upper_inc: bool = False) -> typing.Any:
+    def make(lower: date, upper: date, lower_inc: bool = True, upper_inc: bool = False) -> Span | None:
         """MEOS function: datespan_make"""
         _r = datespan_make(date_to_date_adt(lower), date_to_date_adt(upper), lower_inc, upper_inc)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def scale(self, width: int) -> typing.Any:
+    def minus(self, d) -> typing.Any:
+        """MEOS functions: minus_date_span, minus_span_date"""
+        if isinstance(self, DateSpan):
+            _r = minus_span_date(self._inner, date_to_date_adt(d))
+            return _wrap(SpanSet, _r)
+        _r = minus_date_span(date_to_date_adt(self), d._inner)
+        return _wrap(SpanSet, _r)
+
+    def overafter(self, d) -> typing.Any:
+        """MEOS functions: overafter_date_span, overafter_span_date"""
+        if isinstance(self, DateSpan):
+            _r = overafter_span_date(self._inner, date_to_date_adt(d))
+            return _r
+        _r = overafter_date_span(date_to_date_adt(self), d._inner)
+        return _r
+
+    def overbefore(self, d) -> typing.Any:
+        """MEOS functions: overbefore_date_span, overbefore_span_date"""
+        if isinstance(self, DateSpan):
+            _r = overbefore_span_date(self._inner, date_to_date_adt(d))
+            return _r
+        _r = overbefore_date_span(date_to_date_adt(self), d._inner)
+        return _r
+
+    def scale(self, width: int) -> Span | None:
         """MEOS function: datespan_scale"""
         _r = datespan_scale(self._inner, width)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def shift(self, shift: int) -> typing.Any:
+    def shift(self, shift: int) -> Span | None:
         """MEOS function: datespan_shift"""
         _r = datespan_shift(self._inner, shift)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def shift_scale(self, shift: int, width: int) -> typing.Any:
+    def shift_scale(self, shift: int, width: int) -> Span | None:
         """MEOS function: datespan_shift_scale"""
         _r = datespan_shift_scale(self._inner, shift, width)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def to_tstzspan(self) -> typing.Any:
+    def to_tstzspan(self) -> Span | None:
         """MEOS function: datespan_to_tstzspan"""
         _r = datespan_to_tstzspan(self._inner)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def union(self, d: date) -> typing.Any:
-        """MEOS function: union_span_date"""
-        _r = union_span_date(self._inner, date_to_date_adt(d))
-        return _collection(_r)
+    def union(self, d) -> typing.Any:
+        """MEOS functions: union_span_date, union_span_span, union_span_spanset"""
+        if isinstance(d, pymeos.date):
+            _r = union_span_date(self._inner, date_to_date_adt(d))
+            return _wrap(SpanSet, _r)
+        if isinstance(d, Span):
+            _r = union_span_span(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(d, SpanSet):
+            _r = union_span_spanset(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"union of DateSpan takes no {type(d).__name__}")
 
     def upper(self) -> date | None:
         """MEOS function: datespan_upper"""
         _r = datespan_upper(self._inner)
         return date_adt_to_date(_r) if _r is not None else None
 
-    def weekdays(self, weekdays: int) -> typing.Any:
+    def weekdays(self, weekdays: int) -> Set | None:
         """MEOS function: datespan_weekdays"""
         _r = datespan_weekdays(self._inner, weekdays)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
 
-class DateSpanSet:
+class DateSpanSet(SpanSet):
     """A MEOS DateSpanSet."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -671,10 +1850,18 @@ class DateSpanSet:
         """The value a database cursor reads, None for SQL NULL."""
         return DateSpanSet(string=value) if value else None
 
-    def adjacent(self, d: date) -> typing.Any:
-        """MEOS function: adjacent_spanset_date"""
-        _r = adjacent_spanset_date(self._inner, date_to_date_adt(d))
-        return _r
+    def adjacent(self, d) -> typing.Any:
+        """MEOS functions: adjacent_spanset_date, adjacent_spanset_span, adjacent_spanset_spanset"""
+        if isinstance(d, pymeos.date):
+            _r = adjacent_spanset_date(self._inner, date_to_date_adt(d))
+            return _r
+        if isinstance(d, Span):
+            _r = adjacent_spanset_span(self._inner, d._inner)
+            return _r
+        if isinstance(d, SpanSet):
+            _r = adjacent_spanset_spanset(self._inner, d._inner)
+            return _r
+        raise TypeError(f"adjacent of DateSpanSet takes no {type(d).__name__}")
 
     def after(self, d: date) -> typing.Any:
         """MEOS function: after_spanset_date"""
@@ -689,29 +1876,37 @@ class DateSpanSet:
     def bins(self, duration: timedelta, torigin: date, border_inc: bool) -> tuple:
         """MEOS function: datespanset_bins"""
         _r = datespanset_bins(self._inner, timedelta_to_interval(duration), date_to_date_adt(torigin), border_inc)
-        return (_collection(_r[0]), _r[1])
+        return (_wrap(Span, _r[0]), _r[1])
 
-    def contains(self, d: date) -> typing.Any:
-        """MEOS function: contains_spanset_date"""
-        _r = contains_spanset_date(self._inner, date_to_date_adt(d))
-        return _r
+    def contains(self, d) -> typing.Any:
+        """MEOS functions: contains_spanset_date, contains_spanset_span, contains_spanset_spanset"""
+        if isinstance(d, pymeos.date):
+            _r = contains_spanset_date(self._inner, date_to_date_adt(d))
+            return _r
+        if isinstance(d, Span):
+            _r = contains_spanset_span(self._inner, d._inner)
+            return _r
+        if isinstance(d, SpanSet):
+            _r = contains_spanset_spanset(self._inner, d._inner)
+            return _r
+        raise TypeError(f"contains of DateSpanSet takes no {type(d).__name__}")
 
     def date_n(self, n: int) -> typing.Any:
         """MEOS function: datespanset_date_n"""
         _r = datespanset_date_n(self._inner, n)
         return _r
 
-    def dates(self) -> typing.Any:
+    def dates(self) -> Set | None:
         """MEOS function: datespanset_dates"""
         _r = datespanset_dates(self._inner)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     def distance(self, s) -> typing.Any:
         """MEOS functions: distance_datespanset_datespan, distance_datespanset_datespanset, distance_spanset_date"""
-        if isinstance(s, pymeos.Span):
+        if isinstance(s, Span):
             _r = distance_datespanset_datespan(self._inner, s._inner)
             return _r
-        if isinstance(s, pymeos.SpanSet):
+        if isinstance(s, SpanSet):
             _r = distance_datespanset_datespanset(self._inner, s._inner)
             return _r
         if isinstance(s, pymeos.date):
@@ -730,61 +1925,101 @@ class DateSpanSet:
         return date_adt_to_date(_r) if _r is not None else None
 
     @staticmethod
-    def from_date(d: date) -> typing.Any:
+    def from_date(d: date) -> SpanSet | None:
         """MEOS function: date_to_spanset"""
         _r = date_to_spanset(date_to_date_adt(d))
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> SpanSet | None:
         """MEOS function: datespanset_in"""
         _r = datespanset_in(string)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def intersection(self, d: date) -> typing.Any:
-        """MEOS function: intersection_spanset_date"""
-        _r = intersection_spanset_date(self._inner, date_to_date_adt(d))
-        return _collection(_r)
+    def intersection(self, d) -> typing.Any:
+        """MEOS functions: intersection_spanset_date, intersection_spanset_span, intersection_spanset_spanset"""
+        if isinstance(d, pymeos.date):
+            _r = intersection_spanset_date(self._inner, date_to_date_adt(d))
+            return _wrap(SpanSet, _r)
+        if isinstance(d, Span):
+            _r = intersection_spanset_span(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(d, SpanSet):
+            _r = intersection_spanset_spanset(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"intersection of DateSpanSet takes no {type(d).__name__}")
 
     def lower(self) -> date | None:
         """MEOS function: datespanset_lower"""
         _r = datespanset_lower(self._inner)
         return date_adt_to_date(_r) if _r is not None else None
 
+    def minus(self, d) -> typing.Any:
+        """MEOS functions: minus_date_spanset, minus_spanset_date"""
+        if isinstance(self, DateSpanSet):
+            _r = minus_spanset_date(self._inner, date_to_date_adt(d))
+            return _wrap(SpanSet, _r)
+        _r = minus_date_spanset(date_to_date_adt(self), d._inner)
+        return _wrap(SpanSet, _r)
+
     def num_dates(self) -> typing.Any:
         """MEOS function: datespanset_num_dates"""
         _r = datespanset_num_dates(self._inner)
         return _r
 
-    def scale(self, width: int) -> typing.Any:
+    def overafter(self, d) -> typing.Any:
+        """MEOS functions: overafter_date_spanset, overafter_spanset_date"""
+        if isinstance(self, DateSpanSet):
+            _r = overafter_spanset_date(self._inner, date_to_date_adt(d))
+            return _r
+        _r = overafter_date_spanset(date_to_date_adt(self), d._inner)
+        return _r
+
+    def overbefore(self, d) -> typing.Any:
+        """MEOS functions: overbefore_date_spanset, overbefore_spanset_date"""
+        if isinstance(self, DateSpanSet):
+            _r = overbefore_spanset_date(self._inner, date_to_date_adt(d))
+            return _r
+        _r = overbefore_date_spanset(date_to_date_adt(self), d._inner)
+        return _r
+
+    def scale(self, width: int) -> SpanSet | None:
         """MEOS function: datespanset_scale"""
         _r = datespanset_scale(self._inner, width)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def shift(self, shift: int) -> typing.Any:
+    def shift(self, shift: int) -> SpanSet | None:
         """MEOS function: datespanset_shift"""
         _r = datespanset_shift(self._inner, shift)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def shift_scale(self, shift: int, width: int) -> typing.Any:
+    def shift_scale(self, shift: int, width: int) -> SpanSet | None:
         """MEOS function: datespanset_shift_scale"""
         _r = datespanset_shift_scale(self._inner, shift, width)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
     def start_date(self) -> date | None:
         """MEOS function: datespanset_start_date"""
         _r = datespanset_start_date(self._inner)
         return date_adt_to_date(_r) if _r is not None else None
 
-    def to_tstzspanset(self) -> typing.Any:
+    def to_tstzspanset(self) -> SpanSet | None:
         """MEOS function: datespanset_to_tstzspanset"""
         _r = datespanset_to_tstzspanset(self._inner)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def union(self, d: date) -> typing.Any:
-        """MEOS function: union_spanset_date"""
-        _r = union_spanset_date(self._inner, date_to_date_adt(d))
-        return _collection(_r)
+    def union(self, d) -> typing.Any:
+        """MEOS functions: union_spanset_date, union_spanset_span, union_spanset_spanset"""
+        if isinstance(d, pymeos.date):
+            _r = union_spanset_date(self._inner, date_to_date_adt(d))
+            return _wrap(SpanSet, _r)
+        if isinstance(d, Span):
+            _r = union_spanset_span(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(d, SpanSet):
+            _r = union_spanset_spanset(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"union of DateSpanSet takes no {type(d).__name__}")
 
     def upper(self) -> date | None:
         """MEOS function: datespanset_upper"""
@@ -792,10 +2027,10 @@ class DateSpanSet:
         return date_adt_to_date(_r) if _r is not None else None
 
 
-class FloatSet:
+class FloatSet(Set):
     """A MEOS FloatSet."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -808,24 +2043,29 @@ class FloatSet:
         """The value a database cursor reads, None for SQL NULL."""
         return FloatSet(string=value) if value else None
 
-    def ceil(self) -> typing.Any:
+    def ceil(self) -> Set | None:
         """MEOS function: floatset_ceil"""
         _r = floatset_ceil(self._inner)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def contains(self, d: float) -> typing.Any:
-        """MEOS function: contains_set_float"""
-        _r = contains_set_float(self._inner, d)
-        return _r
+    def contains(self, d) -> typing.Any:
+        """MEOS functions: contains_set_float, contains_set_set"""
+        if isinstance(d, (int, float)):
+            _r = contains_set_float(self._inner, d)
+            return _r
+        if isinstance(d, Set):
+            _r = contains_set_set(self._inner, d._inner)
+            return _r
+        raise TypeError(f"contains of FloatSet takes no {type(d).__name__}")
 
-    def degrees(self, normalize: bool) -> typing.Any:
+    def degrees(self, normalize: bool) -> Set | None:
         """MEOS function: floatset_degrees"""
         _r = floatset_degrees(self._inner, normalize)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     def distance(self, s2) -> typing.Any:
         """MEOS functions: distance_floatset_floatset, distance_set_float"""
-        if isinstance(s2, pymeos.Set):
+        if isinstance(s2, Set):
             _r = distance_floatset_floatset(self._inner, s2._inner)
             return _r
         if isinstance(s2, (int, float)):
@@ -838,78 +2078,122 @@ class FloatSet:
         _r = floatset_end_value(self._inner)
         return _r
 
-    def floor(self) -> typing.Any:
+    def floor(self) -> Set | None:
         """MEOS function: floatset_floor"""
         _r = floatset_floor(self._inner)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     @staticmethod
-    def from_float(d: float) -> typing.Any:
+    def from_float(d: float) -> Set | None:
         """MEOS function: float_to_set"""
         _r = float_to_set(d)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> Set | None:
         """MEOS function: floatset_in"""
         _r = floatset_in(string)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def intersection(self, d: float) -> typing.Any:
-        """MEOS function: intersection_set_float"""
-        _r = intersection_set_float(self._inner, d)
-        return _collection(_r)
+    def intersection(self, d) -> typing.Any:
+        """MEOS functions: intersection_set_float, intersection_set_set"""
+        if isinstance(d, (int, float)):
+            _r = intersection_set_float(self._inner, d)
+            return _wrap(Set, _r)
+        if isinstance(d, Set):
+            _r = intersection_set_set(self._inner, d._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"intersection of FloatSet takes no {type(d).__name__}")
 
-    def left(self, d: float) -> typing.Any:
-        """MEOS function: left_set_float"""
-        _r = left_set_float(self._inner, d)
-        return _r
+    def left(self, d) -> typing.Any:
+        """MEOS functions: left_set_float, left_set_set"""
+        if isinstance(d, (int, float)):
+            _r = left_set_float(self._inner, d)
+            return _r
+        if isinstance(d, Set):
+            _r = left_set_set(self._inner, d._inner)
+            return _r
+        raise TypeError(f"left of FloatSet takes no {type(d).__name__}")
 
     @staticmethod
-    def make(values: typing.Any) -> typing.Any:
+    def make(values: typing.Any) -> Set | None:
         """MEOS function: floatset_make"""
         _r = floatset_make(values)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def radians(self) -> typing.Any:
-        """MEOS function: floatset_radians"""
-        _r = floatset_radians(self._inner)
-        return _collection(_r)
+    def minus(self, d) -> typing.Any:
+        """MEOS functions: minus_float_set, minus_set_float"""
+        if isinstance(self, FloatSet):
+            _r = minus_set_float(self._inner, d)
+            return _wrap(Set, _r)
+        _r = minus_float_set(self, d._inner)
+        return _wrap(Set, _r)
 
-    def right(self, d: float) -> typing.Any:
-        """MEOS function: right_set_float"""
-        _r = right_set_float(self._inner, d)
+    def overleft(self, d) -> typing.Any:
+        """MEOS functions: overleft_float_set, overleft_set_float"""
+        if isinstance(self, FloatSet):
+            _r = overleft_set_float(self._inner, d)
+            return _r
+        _r = overleft_float_set(self, d._inner)
         return _r
 
-    def scale(self, width: float) -> typing.Any:
+    def overright(self, d) -> typing.Any:
+        """MEOS functions: overright_float_set, overright_set_float"""
+        if isinstance(self, FloatSet):
+            _r = overright_set_float(self._inner, d)
+            return _r
+        _r = overright_float_set(self, d._inner)
+        return _r
+
+    def radians(self) -> Set | None:
+        """MEOS function: floatset_radians"""
+        _r = floatset_radians(self._inner)
+        return _wrap(Set, _r)
+
+    def right(self, d) -> typing.Any:
+        """MEOS functions: right_set_float, right_set_set"""
+        if isinstance(d, (int, float)):
+            _r = right_set_float(self._inner, d)
+            return _r
+        if isinstance(d, Set):
+            _r = right_set_set(self._inner, d._inner)
+            return _r
+        raise TypeError(f"right of FloatSet takes no {type(d).__name__}")
+
+    def scale(self, width: float) -> Set | None:
         """MEOS function: floatset_scale"""
         _r = floatset_scale(self._inner, width)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def shift(self, shift: float) -> typing.Any:
+    def shift(self, shift: float) -> Set | None:
         """MEOS function: floatset_shift"""
         _r = floatset_shift(self._inner, shift)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def shift_scale(self, shift: float, width: float) -> typing.Any:
+    def shift_scale(self, shift: float, width: float) -> Set | None:
         """MEOS function: floatset_shift_scale"""
         _r = floatset_shift_scale(self._inner, shift, width)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     def start_value(self) -> typing.Any:
         """MEOS function: floatset_start_value"""
         _r = floatset_start_value(self._inner)
         return _r
 
-    def to_intset(self) -> typing.Any:
+    def to_intset(self) -> Set | None:
         """MEOS function: floatset_to_intset"""
         _r = floatset_to_intset(self._inner)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def union(self, d: float) -> typing.Any:
-        """MEOS function: union_set_float"""
-        _r = union_set_float(self._inner, d)
-        return _collection(_r)
+    def union(self, d) -> typing.Any:
+        """MEOS functions: union_set_float, union_set_set"""
+        if isinstance(d, (int, float)):
+            _r = union_set_float(self._inner, d)
+            return _wrap(Set, _r)
+        if isinstance(d, Set):
+            _r = union_set_set(self._inner, d._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"union of FloatSet takes no {type(d).__name__}")
 
     def value_n(self, n: int) -> typing.Any:
         """MEOS function: floatset_value_n"""
@@ -922,10 +2206,10 @@ class FloatSet:
         return [_r[0][i] for i in range(_r[1])] if _r[0] is not None else None
 
 
-class FloatSpan:
+class FloatSpan(Span):
     """A MEOS FloatSpan."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -938,34 +2222,50 @@ class FloatSpan:
         """The value a database cursor reads, None for SQL NULL."""
         return FloatSpan(string=value) if value else None
 
-    def adjacent(self, d: float) -> typing.Any:
-        """MEOS function: adjacent_span_float"""
-        _r = adjacent_span_float(self._inner, d)
-        return _r
+    def adjacent(self, d) -> typing.Any:
+        """MEOS functions: adjacent_span_float, adjacent_span_span, adjacent_span_spanset"""
+        if isinstance(d, (int, float)):
+            _r = adjacent_span_float(self._inner, d)
+            return _r
+        if isinstance(d, Span):
+            _r = adjacent_span_span(self._inner, d._inner)
+            return _r
+        if isinstance(d, SpanSet):
+            _r = adjacent_span_spanset(self._inner, d._inner)
+            return _r
+        raise TypeError(f"adjacent of FloatSpan takes no {type(d).__name__}")
 
     def bins(self, vsize: float, vorigin: float, border_inc: bool) -> tuple:
         """MEOS function: floatspan_bins"""
         _r = floatspan_bins(self._inner, vsize, vorigin, border_inc)
-        return (_collection(_r[0]), _r[1])
+        return (_wrap(Span, _r[0]), _r[1])
 
-    def ceil(self) -> typing.Any:
+    def ceil(self) -> Span | None:
         """MEOS function: floatspan_ceil"""
         _r = floatspan_ceil(self._inner)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def contains(self, d: float) -> typing.Any:
-        """MEOS function: contains_span_float"""
-        _r = contains_span_float(self._inner, d)
-        return _r
+    def contains(self, d) -> typing.Any:
+        """MEOS functions: contains_span_float, contains_span_span, contains_span_spanset"""
+        if isinstance(d, (int, float)):
+            _r = contains_span_float(self._inner, d)
+            return _r
+        if isinstance(d, Span):
+            _r = contains_span_span(self._inner, d._inner)
+            return _r
+        if isinstance(d, SpanSet):
+            _r = contains_span_spanset(self._inner, d._inner)
+            return _r
+        raise TypeError(f"contains of FloatSpan takes no {type(d).__name__}")
 
-    def degrees(self, normalize: bool) -> typing.Any:
+    def degrees(self, normalize: bool) -> Span | None:
         """MEOS function: floatspan_degrees"""
         _r = floatspan_degrees(self._inner, normalize)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     def distance(self, s2) -> typing.Any:
         """MEOS functions: distance_floatspan_floatspan, distance_span_float"""
-        if isinstance(s2, pymeos.Span):
+        if isinstance(s2, Span):
             _r = distance_floatspan_floatspan(self._inner, s2._inner)
             return _r
         if isinstance(s2, (int, float)):
@@ -973,43 +2273,59 @@ class FloatSpan:
             return _r
         raise TypeError(f"distance of FloatSpan takes no {type(s2).__name__}")
 
-    def expand(self, value: float) -> typing.Any:
+    def expand(self, value: float) -> Span | None:
         """MEOS function: floatspan_expand"""
         _r = floatspan_expand(self._inner, value)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def floor(self) -> typing.Any:
+    def floor(self) -> Span | None:
         """MEOS function: floatspan_floor"""
         _r = floatspan_floor(self._inner)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def from_float(d: float) -> typing.Any:
+    def from_float(d: float) -> Span | None:
         """MEOS function: float_to_span"""
         _r = float_to_span(d)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> Span | None:
         """MEOS function: floatspan_in"""
         _r = floatspan_in(string)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def get_bin(value: float, vsize: float, vorigin: float = 0.0) -> typing.Any:
+    def get_bin(value: float, vsize: float, vorigin: float = 0.0) -> Span | None:
         """MEOS function: floatspan_get_bin"""
         _r = floatspan_get_bin(value, vsize, vorigin)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def intersection(self, d: float) -> typing.Any:
-        """MEOS function: intersection_span_float"""
-        _r = intersection_span_float(self._inner, d)
-        return _collection(_r)
+    def intersection(self, d) -> typing.Any:
+        """MEOS functions: intersection_span_float, intersection_span_span, intersection_span_spanset"""
+        if isinstance(d, (int, float)):
+            _r = intersection_span_float(self._inner, d)
+            return _wrap(Span, _r)
+        if isinstance(d, Span):
+            _r = intersection_span_span(self._inner, d._inner)
+            return _wrap(Span, _r)
+        if isinstance(d, SpanSet):
+            _r = intersection_span_spanset(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"intersection of FloatSpan takes no {type(d).__name__}")
 
-    def left(self, d: float) -> typing.Any:
-        """MEOS function: left_span_float"""
-        _r = left_span_float(self._inner, d)
-        return _r
+    def left(self, d) -> typing.Any:
+        """MEOS functions: left_span_float, left_span_span, left_span_spanset"""
+        if isinstance(d, (int, float)):
+            _r = left_span_float(self._inner, d)
+            return _r
+        if isinstance(d, Span):
+            _r = left_span_span(self._inner, d._inner)
+            return _r
+        if isinstance(d, SpanSet):
+            _r = left_span_spanset(self._inner, d._inner)
+            return _r
+        raise TypeError(f"left of FloatSpan takes no {type(d).__name__}")
 
     def lower(self) -> typing.Any:
         """MEOS function: floatspan_lower"""
@@ -1017,60 +2333,100 @@ class FloatSpan:
         return _r
 
     @staticmethod
-    def make(lower: float, upper: float, lower_inc: bool = True, upper_inc: bool = False) -> typing.Any:
+    def make(lower: float, upper: float, lower_inc: bool = True, upper_inc: bool = False) -> Span | None:
         """MEOS function: floatspan_make"""
         _r = floatspan_make(lower, upper, lower_inc, upper_inc)
-        return _collection(_r)
+        return _wrap(Span, _r)
+
+    def minus(self, d) -> typing.Any:
+        """MEOS functions: minus_float_span, minus_span_float"""
+        if isinstance(self, FloatSpan):
+            _r = minus_span_float(self._inner, d)
+            return _wrap(SpanSet, _r)
+        _r = minus_float_span(self, d._inner)
+        return _wrap(SpanSet, _r)
 
     def nad(self, bbox: TBox) -> typing.Any:
         """MEOS function: nad_floatspan_tbox"""
         _r = nad_floatspan_tbox(self._inner, bbox._inner)
         return _r
 
-    def radians(self) -> typing.Any:
-        """MEOS function: floatspan_radians"""
-        _r = floatspan_radians(self._inner)
-        return _collection(_r)
-
-    def right(self, d: float) -> typing.Any:
-        """MEOS function: right_span_float"""
-        _r = right_span_float(self._inner, d)
+    def overleft(self, d) -> typing.Any:
+        """MEOS functions: overleft_float_span, overleft_span_float"""
+        if isinstance(self, FloatSpan):
+            _r = overleft_span_float(self._inner, d)
+            return _r
+        _r = overleft_float_span(self, d._inner)
         return _r
 
-    def round(self, maxdd: int = 0) -> typing.Any:
+    def overright(self, d) -> typing.Any:
+        """MEOS functions: overright_float_span, overright_span_float"""
+        if isinstance(self, FloatSpan):
+            _r = overright_span_float(self._inner, d)
+            return _r
+        _r = overright_float_span(self, d._inner)
+        return _r
+
+    def radians(self) -> Span | None:
+        """MEOS function: floatspan_radians"""
+        _r = floatspan_radians(self._inner)
+        return _wrap(Span, _r)
+
+    def right(self, d) -> typing.Any:
+        """MEOS functions: right_span_float, right_span_span, right_span_spanset"""
+        if isinstance(d, (int, float)):
+            _r = right_span_float(self._inner, d)
+            return _r
+        if isinstance(d, Span):
+            _r = right_span_span(self._inner, d._inner)
+            return _r
+        if isinstance(d, SpanSet):
+            _r = right_span_spanset(self._inner, d._inner)
+            return _r
+        raise TypeError(f"right of FloatSpan takes no {type(d).__name__}")
+
+    def round(self, maxdd: int = 0) -> Span | None:
         """MEOS function: floatspan_round"""
         _r = floatspan_round(self._inner, maxdd)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def scale(self, width: float) -> typing.Any:
+    def scale(self, width: float) -> Span | None:
         """MEOS function: floatspan_scale"""
         _r = floatspan_scale(self._inner, width)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def shift(self, shift: float) -> typing.Any:
+    def shift(self, shift: float) -> Span | None:
         """MEOS function: floatspan_shift"""
         _r = floatspan_shift(self._inner, shift)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def shift_scale(self, shift: float, width: float) -> typing.Any:
+    def shift_scale(self, shift: float, width: float) -> Span | None:
         """MEOS function: floatspan_shift_scale"""
         _r = floatspan_shift_scale(self._inner, shift, width)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def to_bigintspan(self) -> typing.Any:
+    def to_bigintspan(self) -> Span | None:
         """MEOS function: floatspan_to_bigintspan"""
         _r = floatspan_to_bigintspan(self._inner)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def to_intspan(self) -> typing.Any:
+    def to_intspan(self) -> Span | None:
         """MEOS function: floatspan_to_intspan"""
         _r = floatspan_to_intspan(self._inner)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def union(self, d: float) -> typing.Any:
-        """MEOS function: union_span_float"""
-        _r = union_span_float(self._inner, d)
-        return _collection(_r)
+    def union(self, d) -> typing.Any:
+        """MEOS functions: union_span_float, union_span_span, union_span_spanset"""
+        if isinstance(d, (int, float)):
+            _r = union_span_float(self._inner, d)
+            return _wrap(SpanSet, _r)
+        if isinstance(d, Span):
+            _r = union_span_span(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(d, SpanSet):
+            _r = union_span_spanset(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"union of FloatSpan takes no {type(d).__name__}")
 
     def upper(self) -> typing.Any:
         """MEOS function: floatspan_upper"""
@@ -1083,10 +2439,10 @@ class FloatSpan:
         return _r
 
 
-class FloatSpanSet:
+class FloatSpanSet(SpanSet):
     """A MEOS FloatSpanSet."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -1099,37 +2455,53 @@ class FloatSpanSet:
         """The value a database cursor reads, None for SQL NULL."""
         return FloatSpanSet(string=value) if value else None
 
-    def adjacent(self, d: float) -> typing.Any:
-        """MEOS function: adjacent_spanset_float"""
-        _r = adjacent_spanset_float(self._inner, d)
-        return _r
+    def adjacent(self, d) -> typing.Any:
+        """MEOS functions: adjacent_spanset_float, adjacent_spanset_span, adjacent_spanset_spanset"""
+        if isinstance(d, (int, float)):
+            _r = adjacent_spanset_float(self._inner, d)
+            return _r
+        if isinstance(d, Span):
+            _r = adjacent_spanset_span(self._inner, d._inner)
+            return _r
+        if isinstance(d, SpanSet):
+            _r = adjacent_spanset_spanset(self._inner, d._inner)
+            return _r
+        raise TypeError(f"adjacent of FloatSpanSet takes no {type(d).__name__}")
 
     def bins(self, vsize: float, vorigin: float, border_inc: bool) -> tuple:
         """MEOS function: floatspanset_bins"""
         _r = floatspanset_bins(self._inner, vsize, vorigin, border_inc)
-        return (_collection(_r[0]), _r[1])
+        return (_wrap(Span, _r[0]), _r[1])
 
-    def ceil(self) -> typing.Any:
+    def ceil(self) -> SpanSet | None:
         """MEOS function: floatspanset_ceil"""
         _r = floatspanset_ceil(self._inner)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def contains(self, d: float) -> typing.Any:
-        """MEOS function: contains_spanset_float"""
-        _r = contains_spanset_float(self._inner, d)
-        return _r
+    def contains(self, d) -> typing.Any:
+        """MEOS functions: contains_spanset_float, contains_spanset_span, contains_spanset_spanset"""
+        if isinstance(d, (int, float)):
+            _r = contains_spanset_float(self._inner, d)
+            return _r
+        if isinstance(d, Span):
+            _r = contains_spanset_span(self._inner, d._inner)
+            return _r
+        if isinstance(d, SpanSet):
+            _r = contains_spanset_spanset(self._inner, d._inner)
+            return _r
+        raise TypeError(f"contains of FloatSpanSet takes no {type(d).__name__}")
 
-    def degrees(self, normalize: bool) -> typing.Any:
+    def degrees(self, normalize: bool) -> SpanSet | None:
         """MEOS function: floatspanset_degrees"""
         _r = floatspanset_degrees(self._inner, normalize)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
     def distance(self, s) -> typing.Any:
         """MEOS functions: distance_floatspanset_floatspan, distance_floatspanset_floatspanset, distance_spanset_float"""
-        if isinstance(s, pymeos.Span):
+        if isinstance(s, Span):
             _r = distance_floatspanset_floatspan(self._inner, s._inner)
             return _r
-        if isinstance(s, pymeos.SpanSet):
+        if isinstance(s, SpanSet):
             _r = distance_floatspanset_floatspanset(self._inner, s._inner)
             return _r
         if isinstance(s, (int, float)):
@@ -1137,77 +2509,133 @@ class FloatSpanSet:
             return _r
         raise TypeError(f"distance of FloatSpanSet takes no {type(s).__name__}")
 
-    def floor(self) -> typing.Any:
+    def floor(self) -> SpanSet | None:
         """MEOS function: floatspanset_floor"""
         _r = floatspanset_floor(self._inner)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
     @staticmethod
-    def from_float(d: float) -> typing.Any:
+    def from_float(d: float) -> SpanSet | None:
         """MEOS function: float_to_spanset"""
         _r = float_to_spanset(d)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> SpanSet | None:
         """MEOS function: floatspanset_in"""
         _r = floatspanset_in(string)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def intersection(self, d: float) -> typing.Any:
-        """MEOS function: intersection_spanset_float"""
-        _r = intersection_spanset_float(self._inner, d)
-        return _collection(_r)
+    def intersection(self, d) -> typing.Any:
+        """MEOS functions: intersection_spanset_float, intersection_spanset_span, intersection_spanset_spanset"""
+        if isinstance(d, (int, float)):
+            _r = intersection_spanset_float(self._inner, d)
+            return _wrap(SpanSet, _r)
+        if isinstance(d, Span):
+            _r = intersection_spanset_span(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(d, SpanSet):
+            _r = intersection_spanset_spanset(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"intersection of FloatSpanSet takes no {type(d).__name__}")
 
-    def left(self, d: float) -> typing.Any:
-        """MEOS function: left_spanset_float"""
-        _r = left_spanset_float(self._inner, d)
-        return _r
+    def left(self, d) -> typing.Any:
+        """MEOS functions: left_spanset_float, left_spanset_span, left_spanset_spanset"""
+        if isinstance(d, (int, float)):
+            _r = left_spanset_float(self._inner, d)
+            return _r
+        if isinstance(d, Span):
+            _r = left_spanset_span(self._inner, d._inner)
+            return _r
+        if isinstance(d, SpanSet):
+            _r = left_spanset_spanset(self._inner, d._inner)
+            return _r
+        raise TypeError(f"left of FloatSpanSet takes no {type(d).__name__}")
 
     def lower(self) -> typing.Any:
         """MEOS function: floatspanset_lower"""
         _r = floatspanset_lower(self._inner)
         return _r
 
-    def radians(self) -> typing.Any:
-        """MEOS function: floatspanset_radians"""
-        _r = floatspanset_radians(self._inner)
-        return _collection(_r)
+    def minus(self, d) -> typing.Any:
+        """MEOS functions: minus_float_spanset, minus_spanset_float"""
+        if isinstance(self, FloatSpanSet):
+            _r = minus_spanset_float(self._inner, d)
+            return _wrap(SpanSet, _r)
+        _r = minus_float_spanset(self, d._inner)
+        return _wrap(SpanSet, _r)
 
-    def right(self, d: float) -> typing.Any:
-        """MEOS function: right_spanset_float"""
-        _r = right_spanset_float(self._inner, d)
+    def overleft(self, d) -> typing.Any:
+        """MEOS functions: overleft_float_spanset, overleft_spanset_float"""
+        if isinstance(self, FloatSpanSet):
+            _r = overleft_spanset_float(self._inner, d)
+            return _r
+        _r = overleft_float_spanset(self, d._inner)
         return _r
 
-    def round(self, maxdd: int = 0) -> typing.Any:
+    def overright(self, d) -> typing.Any:
+        """MEOS functions: overright_float_spanset, overright_spanset_float"""
+        if isinstance(self, FloatSpanSet):
+            _r = overright_spanset_float(self._inner, d)
+            return _r
+        _r = overright_float_spanset(self, d._inner)
+        return _r
+
+    def radians(self) -> SpanSet | None:
+        """MEOS function: floatspanset_radians"""
+        _r = floatspanset_radians(self._inner)
+        return _wrap(SpanSet, _r)
+
+    def right(self, d) -> typing.Any:
+        """MEOS functions: right_spanset_float, right_spanset_span, right_spanset_spanset"""
+        if isinstance(d, (int, float)):
+            _r = right_spanset_float(self._inner, d)
+            return _r
+        if isinstance(d, Span):
+            _r = right_spanset_span(self._inner, d._inner)
+            return _r
+        if isinstance(d, SpanSet):
+            _r = right_spanset_spanset(self._inner, d._inner)
+            return _r
+        raise TypeError(f"right of FloatSpanSet takes no {type(d).__name__}")
+
+    def round(self, maxdd: int = 0) -> SpanSet | None:
         """MEOS function: floatspanset_round"""
         _r = floatspanset_round(self._inner, maxdd)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def scale(self, width: float) -> typing.Any:
+    def scale(self, width: float) -> SpanSet | None:
         """MEOS function: floatspanset_scale"""
         _r = floatspanset_scale(self._inner, width)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def shift(self, shift: float) -> typing.Any:
+    def shift(self, shift: float) -> SpanSet | None:
         """MEOS function: floatspanset_shift"""
         _r = floatspanset_shift(self._inner, shift)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def shift_scale(self, shift: float, width: float) -> typing.Any:
+    def shift_scale(self, shift: float, width: float) -> SpanSet | None:
         """MEOS function: floatspanset_shift_scale"""
         _r = floatspanset_shift_scale(self._inner, shift, width)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def to_intspanset(self) -> typing.Any:
+    def to_intspanset(self) -> SpanSet | None:
         """MEOS function: floatspanset_to_intspanset"""
         _r = floatspanset_to_intspanset(self._inner)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def union(self, d: float) -> typing.Any:
-        """MEOS function: union_spanset_float"""
-        _r = union_spanset_float(self._inner, d)
-        return _collection(_r)
+    def union(self, d) -> typing.Any:
+        """MEOS functions: union_spanset_float, union_spanset_span, union_spanset_spanset"""
+        if isinstance(d, (int, float)):
+            _r = union_spanset_float(self._inner, d)
+            return _wrap(SpanSet, _r)
+        if isinstance(d, Span):
+            _r = union_spanset_span(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(d, SpanSet):
+            _r = union_spanset_spanset(self._inner, d._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"union of FloatSpanSet takes no {type(d).__name__}")
 
     def upper(self) -> typing.Any:
         """MEOS function: floatspanset_upper"""
@@ -1220,78 +2648,10 @@ class FloatSpanSet:
         return _r
 
 
-class GeogSet:
-    """A MEOS GeogSet."""
-
-    __slots__ = ["_inner"]
-
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else geogset_in(string)
-
-    @staticmethod
-    def read_from_cursor(value, _=None):
-        """The value a database cursor reads, None for SQL NULL."""
-        return GeogSet(string=value) if value else None
-
-    @staticmethod
-    def from_ewkt(string: str) -> typing.Any:
-        """MEOS function: geogset_in"""
-        _r = geogset_in(string)
-        return _collection(_r)
-
-    @staticmethod
-    def from_text(string: str) -> typing.Any:
-        """MEOS function: geogset_in"""
-        _r = geogset_in(string)
-        return _collection(_r)
-
-    def to_geomset(self) -> typing.Any:
-        """MEOS function: geogset_to_geomset"""
-        _r = geogset_to_geomset(self._inner)
-        return _collection(_r)
-
-
-class GeomSet:
-    """A MEOS GeomSet."""
-
-    __slots__ = ["_inner"]
-
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else geomset_in(string)
-
-    @staticmethod
-    def read_from_cursor(value, _=None):
-        """The value a database cursor reads, None for SQL NULL."""
-        return GeomSet(string=value) if value else None
-
-    @staticmethod
-    def from_ewkt(string: str) -> typing.Any:
-        """MEOS function: geomset_in"""
-        _r = geomset_in(string)
-        return _collection(_r)
-
-    @staticmethod
-    def from_text(string: str) -> typing.Any:
-        """MEOS function: geomset_in"""
-        _r = geomset_in(string)
-        return _collection(_r)
-
-    def to_geogset(self) -> typing.Any:
-        """MEOS function: geomset_to_geogset"""
-        _r = geomset_to_geogset(self._inner)
-        return _collection(_r)
-
-
-class IntSet:
+class IntSet(Set):
     """A MEOS IntSet."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -1304,14 +2664,19 @@ class IntSet:
         """The value a database cursor reads, None for SQL NULL."""
         return IntSet(string=value) if value else None
 
-    def contains(self, i: int) -> typing.Any:
-        """MEOS function: contains_set_int"""
-        _r = contains_set_int(self._inner, i)
-        return _r
+    def contains(self, i) -> typing.Any:
+        """MEOS functions: contains_set_int, contains_set_set"""
+        if isinstance(i, (int, float)):
+            _r = contains_set_int(self._inner, i)
+            return _r
+        if isinstance(i, Set):
+            _r = contains_set_set(self._inner, i._inner)
+            return _r
+        raise TypeError(f"contains of IntSet takes no {type(i).__name__}")
 
     def distance(self, s2) -> typing.Any:
         """MEOS functions: distance_intset_intset, distance_set_int"""
-        if isinstance(s2, pymeos.Set):
+        if isinstance(s2, Set):
             _r = distance_intset_intset(self._inner, s2._inner)
             return _r
         if isinstance(s2, (int, float)):
@@ -1325,67 +2690,111 @@ class IntSet:
         return _r
 
     @staticmethod
-    def from_int(i: int) -> typing.Any:
+    def from_int(i: int) -> Set | None:
         """MEOS function: int_to_set"""
         _r = int_to_set(i)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> Set | None:
         """MEOS function: intset_in"""
         _r = intset_in(string)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def intersection(self, i: int) -> typing.Any:
-        """MEOS function: intersection_set_int"""
-        _r = intersection_set_int(self._inner, i)
-        return _collection(_r)
+    def intersection(self, i) -> typing.Any:
+        """MEOS functions: intersection_set_int, intersection_set_set"""
+        if isinstance(i, (int, float)):
+            _r = intersection_set_int(self._inner, i)
+            return _wrap(Set, _r)
+        if isinstance(i, Set):
+            _r = intersection_set_set(self._inner, i._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"intersection of IntSet takes no {type(i).__name__}")
 
-    def left(self, i: int) -> typing.Any:
-        """MEOS function: left_set_int"""
-        _r = left_set_int(self._inner, i)
-        return _r
+    def left(self, i) -> typing.Any:
+        """MEOS functions: left_set_int, left_set_set"""
+        if isinstance(i, (int, float)):
+            _r = left_set_int(self._inner, i)
+            return _r
+        if isinstance(i, Set):
+            _r = left_set_set(self._inner, i._inner)
+            return _r
+        raise TypeError(f"left of IntSet takes no {type(i).__name__}")
 
     @staticmethod
-    def make(values: typing.Any) -> typing.Any:
+    def make(values: typing.Any) -> Set | None:
         """MEOS function: intset_make"""
         _r = intset_make(values)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def right(self, i: int) -> typing.Any:
-        """MEOS function: right_set_int"""
-        _r = right_set_int(self._inner, i)
+    def minus(self, i) -> typing.Any:
+        """MEOS functions: minus_int_set, minus_set_int"""
+        if isinstance(self, IntSet):
+            _r = minus_set_int(self._inner, i)
+            return _wrap(Set, _r)
+        _r = minus_int_set(self, i._inner)
+        return _wrap(Set, _r)
+
+    def overleft(self, i) -> typing.Any:
+        """MEOS functions: overleft_int_set, overleft_set_int"""
+        if isinstance(self, IntSet):
+            _r = overleft_set_int(self._inner, i)
+            return _r
+        _r = overleft_int_set(self, i._inner)
         return _r
 
-    def scale(self, width: int) -> typing.Any:
+    def overright(self, i) -> typing.Any:
+        """MEOS functions: overright_int_set, overright_set_int"""
+        if isinstance(self, IntSet):
+            _r = overright_set_int(self._inner, i)
+            return _r
+        _r = overright_int_set(self, i._inner)
+        return _r
+
+    def right(self, i) -> typing.Any:
+        """MEOS functions: right_set_int, right_set_set"""
+        if isinstance(i, (int, float)):
+            _r = right_set_int(self._inner, i)
+            return _r
+        if isinstance(i, Set):
+            _r = right_set_set(self._inner, i._inner)
+            return _r
+        raise TypeError(f"right of IntSet takes no {type(i).__name__}")
+
+    def scale(self, width: int) -> Set | None:
         """MEOS function: intset_scale"""
         _r = intset_scale(self._inner, width)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def shift(self, shift: int) -> typing.Any:
+    def shift(self, shift: int) -> Set | None:
         """MEOS function: intset_shift"""
         _r = intset_shift(self._inner, shift)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def shift_scale(self, shift: int, width: int) -> typing.Any:
+    def shift_scale(self, shift: int, width: int) -> Set | None:
         """MEOS function: intset_shift_scale"""
         _r = intset_shift_scale(self._inner, shift, width)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     def start_value(self) -> typing.Any:
         """MEOS function: intset_start_value"""
         _r = intset_start_value(self._inner)
         return _r
 
-    def to_floatset(self) -> typing.Any:
+    def to_floatset(self) -> Set | None:
         """MEOS function: intset_to_floatset"""
         _r = intset_to_floatset(self._inner)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def union(self, i: int) -> typing.Any:
-        """MEOS function: union_set_int"""
-        _r = union_set_int(self._inner, i)
-        return _collection(_r)
+    def union(self, i) -> typing.Any:
+        """MEOS functions: union_set_int, union_set_set"""
+        if isinstance(i, (int, float)):
+            _r = union_set_int(self._inner, i)
+            return _wrap(Set, _r)
+        if isinstance(i, Set):
+            _r = union_set_set(self._inner, i._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"union of IntSet takes no {type(i).__name__}")
 
     def value_n(self, n: int) -> typing.Any:
         """MEOS function: intset_value_n"""
@@ -1398,10 +2807,10 @@ class IntSet:
         return [_r[0][i] for i in range(_r[1])] if _r[0] is not None else None
 
 
-class IntSpan:
+class IntSpan(Span):
     """A MEOS IntSpan."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -1414,24 +2823,40 @@ class IntSpan:
         """The value a database cursor reads, None for SQL NULL."""
         return IntSpan(string=value) if value else None
 
-    def adjacent(self, i: int) -> typing.Any:
-        """MEOS function: adjacent_span_int"""
-        _r = adjacent_span_int(self._inner, i)
-        return _r
+    def adjacent(self, i) -> typing.Any:
+        """MEOS functions: adjacent_span_int, adjacent_span_span, adjacent_span_spanset"""
+        if isinstance(i, (int, float)):
+            _r = adjacent_span_int(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = adjacent_span_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = adjacent_span_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"adjacent of IntSpan takes no {type(i).__name__}")
 
     def bins(self, vsize: int, vorigin: int, border_inc: bool) -> tuple:
         """MEOS function: intspan_bins"""
         _r = intspan_bins(self._inner, vsize, vorigin, border_inc)
-        return (_collection(_r[0]), _r[1])
+        return (_wrap(Span, _r[0]), _r[1])
 
-    def contains(self, i: int) -> typing.Any:
-        """MEOS function: contains_span_int"""
-        _r = contains_span_int(self._inner, i)
-        return _r
+    def contains(self, i) -> typing.Any:
+        """MEOS functions: contains_span_int, contains_span_span, contains_span_spanset"""
+        if isinstance(i, (int, float)):
+            _r = contains_span_int(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = contains_span_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = contains_span_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"contains of IntSpan takes no {type(i).__name__}")
 
     def distance(self, s2) -> typing.Any:
         """MEOS functions: distance_intspan_intspan, distance_span_int"""
-        if isinstance(s2, pymeos.Span):
+        if isinstance(s2, Span):
             _r = distance_intspan_intspan(self._inner, s2._inner)
             return _r
         if isinstance(s2, (int, float)):
@@ -1439,38 +2864,54 @@ class IntSpan:
             return _r
         raise TypeError(f"distance of IntSpan takes no {type(s2).__name__}")
 
-    def expand(self, value: int) -> typing.Any:
+    def expand(self, value: int) -> Span | None:
         """MEOS function: intspan_expand"""
         _r = intspan_expand(self._inner, value)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def from_int(i: int) -> typing.Any:
+    def from_int(i: int) -> Span | None:
         """MEOS function: int_to_span"""
         _r = int_to_span(i)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> Span | None:
         """MEOS function: intspan_in"""
         _r = intspan_in(string)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def get_bin(value: int, vsize: int, vorigin: int = 0) -> typing.Any:
+    def get_bin(value: int, vsize: int, vorigin: int = 0) -> Span | None:
         """MEOS function: intspan_get_bin"""
         _r = intspan_get_bin(value, vsize, vorigin)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def intersection(self, i: int) -> typing.Any:
-        """MEOS function: intersection_span_int"""
-        _r = intersection_span_int(self._inner, i)
-        return _collection(_r)
+    def intersection(self, i) -> typing.Any:
+        """MEOS functions: intersection_span_int, intersection_span_span, intersection_span_spanset"""
+        if isinstance(i, (int, float)):
+            _r = intersection_span_int(self._inner, i)
+            return _wrap(Span, _r)
+        if isinstance(i, Span):
+            _r = intersection_span_span(self._inner, i._inner)
+            return _wrap(Span, _r)
+        if isinstance(i, SpanSet):
+            _r = intersection_span_spanset(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"intersection of IntSpan takes no {type(i).__name__}")
 
-    def left(self, i: int) -> typing.Any:
-        """MEOS function: left_span_int"""
-        _r = left_span_int(self._inner, i)
-        return _r
+    def left(self, i) -> typing.Any:
+        """MEOS functions: left_span_int, left_span_span, left_span_spanset"""
+        if isinstance(i, (int, float)):
+            _r = left_span_int(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = left_span_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = left_span_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"left of IntSpan takes no {type(i).__name__}")
 
     def lower(self) -> typing.Any:
         """MEOS function: intspan_lower"""
@@ -1478,50 +2919,90 @@ class IntSpan:
         return _r
 
     @staticmethod
-    def make(lower: int, upper: int, lower_inc: bool = True, upper_inc: bool = False) -> typing.Any:
+    def make(lower: int, upper: int, lower_inc: bool = True, upper_inc: bool = False) -> Span | None:
         """MEOS function: intspan_make"""
         _r = intspan_make(lower, upper, lower_inc, upper_inc)
-        return _collection(_r)
+        return _wrap(Span, _r)
+
+    def minus(self, i) -> typing.Any:
+        """MEOS functions: minus_int_span, minus_span_int"""
+        if isinstance(self, IntSpan):
+            _r = minus_span_int(self._inner, i)
+            return _wrap(SpanSet, _r)
+        _r = minus_int_span(self, i._inner)
+        return _wrap(SpanSet, _r)
 
     def nad(self, bbox: TBox) -> typing.Any:
         """MEOS function: nad_intspan_tbox"""
         _r = nad_intspan_tbox(self._inner, bbox._inner)
         return _r
 
-    def right(self, i: int) -> typing.Any:
-        """MEOS function: right_span_int"""
-        _r = right_span_int(self._inner, i)
+    def overleft(self, i) -> typing.Any:
+        """MEOS functions: overleft_int_span, overleft_span_int"""
+        if isinstance(self, IntSpan):
+            _r = overleft_span_int(self._inner, i)
+            return _r
+        _r = overleft_int_span(self, i._inner)
         return _r
 
-    def scale(self, width: int) -> typing.Any:
+    def overright(self, i) -> typing.Any:
+        """MEOS functions: overright_int_span, overright_span_int"""
+        if isinstance(self, IntSpan):
+            _r = overright_span_int(self._inner, i)
+            return _r
+        _r = overright_int_span(self, i._inner)
+        return _r
+
+    def right(self, i) -> typing.Any:
+        """MEOS functions: right_span_int, right_span_span, right_span_spanset"""
+        if isinstance(i, (int, float)):
+            _r = right_span_int(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = right_span_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = right_span_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"right of IntSpan takes no {type(i).__name__}")
+
+    def scale(self, width: int) -> Span | None:
         """MEOS function: intspan_scale"""
         _r = intspan_scale(self._inner, width)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def shift(self, shift: int) -> typing.Any:
+    def shift(self, shift: int) -> Span | None:
         """MEOS function: intspan_shift"""
         _r = intspan_shift(self._inner, shift)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def shift_scale(self, shift: int, width: int) -> typing.Any:
+    def shift_scale(self, shift: int, width: int) -> Span | None:
         """MEOS function: intspan_shift_scale"""
         _r = intspan_shift_scale(self._inner, shift, width)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def to_bigintspan(self) -> typing.Any:
+    def to_bigintspan(self) -> Span | None:
         """MEOS function: intspan_to_bigintspan"""
         _r = intspan_to_bigintspan(self._inner)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def to_floatspan(self) -> typing.Any:
+    def to_floatspan(self) -> Span | None:
         """MEOS function: intspan_to_floatspan"""
         _r = intspan_to_floatspan(self._inner)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def union(self, i: int) -> typing.Any:
-        """MEOS function: union_span_int"""
-        _r = union_span_int(self._inner, i)
-        return _collection(_r)
+    def union(self, i) -> typing.Any:
+        """MEOS functions: union_span_int, union_span_span, union_span_spanset"""
+        if isinstance(i, (int, float)):
+            _r = union_span_int(self._inner, i)
+            return _wrap(SpanSet, _r)
+        if isinstance(i, Span):
+            _r = union_span_span(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(i, SpanSet):
+            _r = union_span_spanset(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"union of IntSpan takes no {type(i).__name__}")
 
     def upper(self) -> typing.Any:
         """MEOS function: intspan_upper"""
@@ -1534,10 +3015,10 @@ class IntSpan:
         return _r
 
 
-class IntSpanSet:
+class IntSpanSet(SpanSet):
     """A MEOS IntSpanSet."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -1550,27 +3031,43 @@ class IntSpanSet:
         """The value a database cursor reads, None for SQL NULL."""
         return IntSpanSet(string=value) if value else None
 
-    def adjacent(self, i: int) -> typing.Any:
-        """MEOS function: adjacent_spanset_int"""
-        _r = adjacent_spanset_int(self._inner, i)
-        return _r
+    def adjacent(self, i) -> typing.Any:
+        """MEOS functions: adjacent_spanset_int, adjacent_spanset_span, adjacent_spanset_spanset"""
+        if isinstance(i, (int, float)):
+            _r = adjacent_spanset_int(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = adjacent_spanset_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = adjacent_spanset_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"adjacent of IntSpanSet takes no {type(i).__name__}")
 
     def bins(self, vsize: int, vorigin: int, border_inc: bool) -> tuple:
         """MEOS function: intspanset_bins"""
         _r = intspanset_bins(self._inner, vsize, vorigin, border_inc)
-        return (_collection(_r[0]), _r[1])
+        return (_wrap(Span, _r[0]), _r[1])
 
-    def contains(self, i: int) -> typing.Any:
-        """MEOS function: contains_spanset_int"""
-        _r = contains_spanset_int(self._inner, i)
-        return _r
+    def contains(self, i) -> typing.Any:
+        """MEOS functions: contains_spanset_int, contains_spanset_span, contains_spanset_spanset"""
+        if isinstance(i, (int, float)):
+            _r = contains_spanset_int(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = contains_spanset_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = contains_spanset_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"contains of IntSpanSet takes no {type(i).__name__}")
 
     def distance(self, s) -> typing.Any:
         """MEOS functions: distance_intspanset_intspan, distance_intspanset_intspanset, distance_spanset_int"""
-        if isinstance(s, pymeos.Span):
+        if isinstance(s, Span):
             _r = distance_intspanset_intspan(self._inner, s._inner)
             return _r
-        if isinstance(s, pymeos.SpanSet):
+        if isinstance(s, SpanSet):
             _r = distance_intspanset_intspanset(self._inner, s._inner)
             return _r
         if isinstance(s, (int, float)):
@@ -1579,61 +3076,117 @@ class IntSpanSet:
         raise TypeError(f"distance of IntSpanSet takes no {type(s).__name__}")
 
     @staticmethod
-    def from_int(i: int) -> typing.Any:
+    def from_int(i: int) -> SpanSet | None:
         """MEOS function: int_to_spanset"""
         _r = int_to_spanset(i)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> SpanSet | None:
         """MEOS function: intspanset_in"""
         _r = intspanset_in(string)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def intersection(self, i: int) -> typing.Any:
-        """MEOS function: intersection_spanset_int"""
-        _r = intersection_spanset_int(self._inner, i)
-        return _collection(_r)
+    def intersection(self, i) -> typing.Any:
+        """MEOS functions: intersection_spanset_int, intersection_spanset_span, intersection_spanset_spanset"""
+        if isinstance(i, (int, float)):
+            _r = intersection_spanset_int(self._inner, i)
+            return _wrap(SpanSet, _r)
+        if isinstance(i, Span):
+            _r = intersection_spanset_span(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(i, SpanSet):
+            _r = intersection_spanset_spanset(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"intersection of IntSpanSet takes no {type(i).__name__}")
 
-    def left(self, i: int) -> typing.Any:
-        """MEOS function: left_spanset_int"""
-        _r = left_spanset_int(self._inner, i)
-        return _r
+    def left(self, i) -> typing.Any:
+        """MEOS functions: left_spanset_int, left_spanset_span, left_spanset_spanset"""
+        if isinstance(i, (int, float)):
+            _r = left_spanset_int(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = left_spanset_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = left_spanset_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"left of IntSpanSet takes no {type(i).__name__}")
 
     def lower(self) -> typing.Any:
         """MEOS function: intspanset_lower"""
         _r = intspanset_lower(self._inner)
         return _r
 
-    def right(self, i: int) -> typing.Any:
-        """MEOS function: right_spanset_int"""
-        _r = right_spanset_int(self._inner, i)
+    def minus(self, i) -> typing.Any:
+        """MEOS functions: minus_int_spanset, minus_spanset_int"""
+        if isinstance(self, IntSpanSet):
+            _r = minus_spanset_int(self._inner, i)
+            return _wrap(SpanSet, _r)
+        _r = minus_int_spanset(self, i._inner)
+        return _wrap(SpanSet, _r)
+
+    def overleft(self, i) -> typing.Any:
+        """MEOS functions: overleft_int_spanset, overleft_spanset_int"""
+        if isinstance(self, IntSpanSet):
+            _r = overleft_spanset_int(self._inner, i)
+            return _r
+        _r = overleft_int_spanset(self, i._inner)
         return _r
 
-    def scale(self, width: int) -> typing.Any:
+    def overright(self, i) -> typing.Any:
+        """MEOS functions: overright_int_spanset, overright_spanset_int"""
+        if isinstance(self, IntSpanSet):
+            _r = overright_spanset_int(self._inner, i)
+            return _r
+        _r = overright_int_spanset(self, i._inner)
+        return _r
+
+    def right(self, i) -> typing.Any:
+        """MEOS functions: right_spanset_int, right_spanset_span, right_spanset_spanset"""
+        if isinstance(i, (int, float)):
+            _r = right_spanset_int(self._inner, i)
+            return _r
+        if isinstance(i, Span):
+            _r = right_spanset_span(self._inner, i._inner)
+            return _r
+        if isinstance(i, SpanSet):
+            _r = right_spanset_spanset(self._inner, i._inner)
+            return _r
+        raise TypeError(f"right of IntSpanSet takes no {type(i).__name__}")
+
+    def scale(self, width: int) -> SpanSet | None:
         """MEOS function: intspanset_scale"""
         _r = intspanset_scale(self._inner, width)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def shift(self, shift: int) -> typing.Any:
+    def shift(self, shift: int) -> SpanSet | None:
         """MEOS function: intspanset_shift"""
         _r = intspanset_shift(self._inner, shift)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def shift_scale(self, shift: int, width: int) -> typing.Any:
+    def shift_scale(self, shift: int, width: int) -> SpanSet | None:
         """MEOS function: intspanset_shift_scale"""
         _r = intspanset_shift_scale(self._inner, shift, width)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def to_floatspanset(self) -> typing.Any:
+    def to_floatspanset(self) -> SpanSet | None:
         """MEOS function: intspanset_to_floatspanset"""
         _r = intspanset_to_floatspanset(self._inner)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def union(self, i: int) -> typing.Any:
-        """MEOS function: union_spanset_int"""
-        _r = union_spanset_int(self._inner, i)
-        return _collection(_r)
+    def union(self, i) -> typing.Any:
+        """MEOS functions: union_spanset_int, union_spanset_span, union_spanset_spanset"""
+        if isinstance(i, (int, float)):
+            _r = union_spanset_int(self._inner, i)
+            return _wrap(SpanSet, _r)
+        if isinstance(i, Span):
+            _r = union_spanset_span(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(i, SpanSet):
+            _r = union_spanset_spanset(self._inner, i._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"union of IntSpanSet takes no {type(i).__name__}")
 
     def upper(self) -> typing.Any:
         """MEOS function: intspanset_upper"""
@@ -1646,10 +3199,59 @@ class IntSpanSet:
         return _r
 
 
-class TextSet:
+class SpatialSet(Set):
+    """A MEOS SpatialSet."""
+
+    __slots__ = ()
+
+    def __init__(self, *, _inner):
+        self._inner = _inner
+
+    def as_ewkb(self, endian: str = "") -> typing.Any:
+        """MEOS function: spatialset_as_ewkb"""
+        _r = spatialset_as_ewkb(self._inner, wkb_variant_from_endian(endian))
+        return _r
+
+    def as_ewkt(self, maxdd: int = 15) -> typing.Any:
+        """MEOS function: spatialset_as_ewkt"""
+        _r = spatialset_as_ewkt(self._inner, maxdd)
+        return _r
+
+    def as_hexewkb(self, endian: str = "") -> typing.Any:
+        """MEOS function: spatialset_as_hexewkb"""
+        _r = spatialset_as_hexewkb(self._inner, wkb_variant_from_endian(endian))
+        return _r
+
+    def set_srid(self, srid: int) -> Set | None:
+        """MEOS function: spatialset_set_srid"""
+        _r = spatialset_set_srid(self._inner, srid)
+        return _wrap(Set, _r)
+
+    def srid(self) -> typing.Any:
+        """MEOS function: spatialset_srid"""
+        _r = spatialset_srid(self._inner)
+        return _r
+
+    def to_stbox(self) -> typing.Any:
+        """MEOS function: spatialset_to_stbox"""
+        _r = spatialset_to_stbox(self._inner)
+        return _wrap(pymeos.STBox, _r)
+
+    def transform(self, srid: int) -> Set | None:
+        """MEOS function: spatialset_transform"""
+        _r = spatialset_transform(self._inner, srid)
+        return _wrap(Set, _r)
+
+    def transform_pipeline(self, pipelinestr: str, srid: int = 0, is_forward: bool = True) -> Set | None:
+        """MEOS function: spatialset_transform_pipeline"""
+        _r = spatialset_transform_pipeline(self._inner, pipelinestr, srid, is_forward)
+        return _wrap(Set, _r)
+
+
+class TextSet(Set):
     """A MEOS TextSet."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -1662,15 +3264,20 @@ class TextSet:
         """The value a database cursor reads, None for SQL NULL."""
         return TextSet(string=value) if value else None
 
-    def concat(self, txt: str) -> typing.Any:
+    def concat(self, txt: str) -> Set | None:
         """MEOS function: textcat_textset_text"""
         _r = textcat_textset_text(self._inner, txt)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def contains(self, t: str) -> typing.Any:
-        """MEOS function: contains_set_text"""
-        _r = contains_set_text(self._inner, t)
-        return _r
+    def contains(self, t) -> typing.Any:
+        """MEOS functions: contains_set_text, contains_set_set"""
+        if isinstance(t, str):
+            _r = contains_set_text(self._inner, t)
+            return _r
+        if isinstance(t, Set):
+            _r = contains_set_set(self._inner, t._inner)
+            return _r
+        raise TypeError(f"contains of TextSet takes no {type(t).__name__}")
 
     def end_value(self) -> typing.Any:
         """MEOS function: textset_end_value"""
@@ -1678,76 +3285,111 @@ class TextSet:
         return _r
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> Set | None:
         """MEOS function: textset_in"""
         _r = textset_in(string)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def initcap(self) -> typing.Any:
+    def initcap(self) -> Set | None:
         """MEOS function: textset_initcap"""
         _r = textset_initcap(self._inner)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def intersection(self, txt: str) -> typing.Any:
-        """MEOS function: intersection_set_text"""
-        _r = intersection_set_text(self._inner, txt)
-        return _collection(_r)
+    def intersection(self, txt) -> typing.Any:
+        """MEOS functions: intersection_set_text, intersection_set_set"""
+        if isinstance(txt, str):
+            _r = intersection_set_text(self._inner, txt)
+            return _wrap(Set, _r)
+        if isinstance(txt, Set):
+            _r = intersection_set_set(self._inner, txt._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"intersection of TextSet takes no {type(txt).__name__}")
 
-    def left(self, txt: str) -> typing.Any:
-        """MEOS function: left_set_text"""
-        _r = left_set_text(self._inner, txt)
-        return _r
+    def left(self, txt) -> typing.Any:
+        """MEOS functions: left_set_text, left_set_set"""
+        if isinstance(txt, str):
+            _r = left_set_text(self._inner, txt)
+            return _r
+        if isinstance(txt, Set):
+            _r = left_set_set(self._inner, txt._inner)
+            return _r
+        raise TypeError(f"left of TextSet takes no {type(txt).__name__}")
 
-    def lower(self) -> typing.Any:
+    def lower(self) -> Set | None:
         """MEOS function: textset_lower"""
         _r = textset_lower(self._inner)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     @staticmethod
-    def make(values: typing.Any) -> typing.Any:
+    def make(values: typing.Any) -> Set | None:
         """MEOS function: textset_make"""
         _r = textset_make(values)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def minus(self, txt: str) -> typing.Any:
-        """MEOS function: minus_set_text"""
-        _r = minus_set_text(self._inner, txt)
-        return _collection(_r)
+    def minus(self, txt) -> typing.Any:
+        """MEOS functions: minus_set_text, minus_set_set"""
+        if isinstance(txt, str):
+            _r = minus_set_text(self._inner, txt)
+            return _wrap(Set, _r)
+        if isinstance(txt, Set):
+            _r = minus_set_set(self._inner, txt._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"minus of TextSet takes no {type(txt).__name__}")
 
-    def overleft(self, txt: str) -> typing.Any:
-        """MEOS function: overleft_set_text"""
-        _r = overleft_set_text(self._inner, txt)
-        return _r
+    def overleft(self, txt) -> typing.Any:
+        """MEOS functions: overleft_set_text, overleft_set_set"""
+        if isinstance(txt, str):
+            _r = overleft_set_text(self._inner, txt)
+            return _r
+        if isinstance(txt, Set):
+            _r = overleft_set_set(self._inner, txt._inner)
+            return _r
+        raise TypeError(f"overleft of TextSet takes no {type(txt).__name__}")
 
-    def overright(self, txt: str) -> typing.Any:
-        """MEOS function: overright_set_text"""
-        _r = overright_set_text(self._inner, txt)
-        return _r
+    def overright(self, txt) -> typing.Any:
+        """MEOS functions: overright_set_text, overright_set_set"""
+        if isinstance(txt, str):
+            _r = overright_set_text(self._inner, txt)
+            return _r
+        if isinstance(txt, Set):
+            _r = overright_set_set(self._inner, txt._inner)
+            return _r
+        raise TypeError(f"overright of TextSet takes no {type(txt).__name__}")
 
-    def right(self, txt: str) -> typing.Any:
-        """MEOS function: right_set_text"""
-        _r = right_set_text(self._inner, txt)
-        return _r
+    def right(self, txt) -> typing.Any:
+        """MEOS functions: right_set_text, right_set_set"""
+        if isinstance(txt, str):
+            _r = right_set_text(self._inner, txt)
+            return _r
+        if isinstance(txt, Set):
+            _r = right_set_set(self._inner, txt._inner)
+            return _r
+        raise TypeError(f"right of TextSet takes no {type(txt).__name__}")
 
     def start_value(self) -> typing.Any:
         """MEOS function: textset_start_value"""
         _r = textset_start_value(self._inner)
         return _r
 
-    def to_jsonbset(self) -> typing.Any:
+    def to_jsonbset(self) -> Set | None:
         """MEOS function: textset_to_jsonbset"""
         _r = textset_to_jsonbset(self._inner)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def union(self, txt: str) -> typing.Any:
-        """MEOS function: union_set_text"""
-        _r = union_set_text(self._inner, txt)
-        return _collection(_r)
+    def union(self, txt) -> typing.Any:
+        """MEOS functions: union_set_text, union_set_set"""
+        if isinstance(txt, str):
+            _r = union_set_text(self._inner, txt)
+            return _wrap(Set, _r)
+        if isinstance(txt, Set):
+            _r = union_set_set(self._inner, txt._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"union of TextSet takes no {type(txt).__name__}")
 
-    def upper(self) -> typing.Any:
+    def upper(self) -> Set | None:
         """MEOS function: textset_upper"""
         _r = textset_upper(self._inner)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     def values(self) -> list[str] | None:
         """MEOS function: textset_values"""
@@ -1755,10 +3397,10 @@ class TextSet:
         return [text_to_cstring(_r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
 
 
-class TsTzSet:
+class TsTzSet(Set):
     """A MEOS TsTzSet."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -1781,17 +3423,22 @@ class TsTzSet:
         _r = before_set_timestamptz(self._inner, datetime_to_timestamptz(t))
         return _r
 
-    def contains(self, t: datetime) -> typing.Any:
-        """MEOS function: contains_set_timestamptz"""
-        _r = contains_set_timestamptz(self._inner, datetime_to_timestamptz(t))
-        return _r
+    def contains(self, t) -> typing.Any:
+        """MEOS functions: contains_set_timestamptz, contains_set_set"""
+        if isinstance(t, pymeos.datetime):
+            _r = contains_set_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _r
+        if isinstance(t, Set):
+            _r = contains_set_set(self._inner, t._inner)
+            return _r
+        raise TypeError(f"contains of TsTzSet takes no {type(t).__name__}")
 
     def distance(self, t) -> typing.Any:
         """MEOS functions: distance_set_timestamptz, distance_tstzset_tstzset"""
         if isinstance(t, pymeos.datetime):
             _r = distance_set_timestamptz(self._inner, datetime_to_timestamptz(t))
             return interval_to_timedelta(_r) if _r is not None else None
-        if isinstance(t, pymeos.Set):
+        if isinstance(t, Set):
             _r = distance_tstzset_tstzset(self._inner, t._inner)
             return interval_to_timedelta(_r) if _r is not None else None
         raise TypeError(f"distance of TsTzSet takes no {type(t).__name__}")
@@ -1802,67 +3449,101 @@ class TsTzSet:
         return timestamptz_to_datetime(_r) if _r is not None else None
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> Set | None:
         """MEOS function: tstzset_in"""
         _r = tstzset_in(string)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     @staticmethod
-    def from_timestamptz(t: datetime) -> typing.Any:
+    def from_timestamptz(t: datetime) -> Set | None:
         """MEOS function: timestamptz_to_set"""
         _r = timestamptz_to_set(datetime_to_timestamptz(t))
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def intersection(self, t: datetime) -> typing.Any:
-        """MEOS function: intersection_set_timestamptz"""
-        _r = intersection_set_timestamptz(self._inner, datetime_to_timestamptz(t))
-        return _collection(_r)
+    def intersection(self, t) -> typing.Any:
+        """MEOS functions: intersection_set_timestamptz, intersection_set_set"""
+        if isinstance(t, pymeos.datetime):
+            _r = intersection_set_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _wrap(Set, _r)
+        if isinstance(t, Set):
+            _r = intersection_set_set(self._inner, t._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"intersection of TsTzSet takes no {type(t).__name__}")
 
     @staticmethod
-    def make(values: typing.Any) -> typing.Any:
+    def make(values: typing.Any) -> Set | None:
         """MEOS function: tstzset_make"""
         _r = tstzset_make(values)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def scale(self, duration: timedelta) -> typing.Any:
+    def minus(self, t) -> typing.Any:
+        """MEOS functions: minus_set_timestamptz, minus_timestamptz_set"""
+        if isinstance(self, TsTzSet):
+            _r = minus_set_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _wrap(Set, _r)
+        _r = minus_timestamptz_set(datetime_to_timestamptz(self), t._inner)
+        return _wrap(Set, _r)
+
+    def overafter(self, t) -> typing.Any:
+        """MEOS functions: overafter_set_timestamptz, overafter_timestamptz_set"""
+        if isinstance(self, TsTzSet):
+            _r = overafter_set_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _r
+        _r = overafter_timestamptz_set(datetime_to_timestamptz(self), t._inner)
+        return _r
+
+    def overbefore(self, t) -> typing.Any:
+        """MEOS functions: overbefore_set_timestamptz, overbefore_timestamptz_set"""
+        if isinstance(self, TsTzSet):
+            _r = overbefore_set_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _r
+        _r = overbefore_timestamptz_set(datetime_to_timestamptz(self), t._inner)
+        return _r
+
+    def scale(self, duration: timedelta) -> Set | None:
         """MEOS function: tstzset_scale"""
         _r = tstzset_scale(self._inner, timedelta_to_interval(duration))
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def shift(self, shift: timedelta) -> typing.Any:
+    def shift(self, shift: timedelta) -> Set | None:
         """MEOS function: tstzset_shift"""
         _r = tstzset_shift(self._inner, timedelta_to_interval(shift))
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def shift_scale(self, shift: timedelta, duration: timedelta) -> typing.Any:
+    def shift_scale(self, shift: timedelta, duration: timedelta) -> Set | None:
         """MEOS function: tstzset_shift_scale"""
         _r = tstzset_shift_scale(self._inner, timedelta_to_interval(shift), timedelta_to_interval(duration))
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     def start_value(self) -> datetime | None:
         """MEOS function: tstzset_start_value"""
         _r = tstzset_start_value(self._inner)
         return timestamptz_to_datetime(_r) if _r is not None else None
 
-    def to_dateset(self) -> typing.Any:
+    def to_dateset(self) -> Set | None:
         """MEOS function: tstzset_to_dateset"""
         _r = tstzset_to_dateset(self._inner)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     def to_stbox(self) -> typing.Any:
         """MEOS function: tstzset_to_stbox"""
         _r = tstzset_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tprecision(self, duration: timedelta, torigin: datetime) -> typing.Any:
+    def tprecision(self, duration: timedelta, torigin: datetime) -> Set | None:
         """MEOS function: tstzset_tprecision"""
         _r = tstzset_tprecision(self._inner, timedelta_to_interval(duration), datetime_to_timestamptz(torigin))
-        return _collection(_r)
+        return _wrap(Set, _r)
 
-    def union(self, t: datetime) -> typing.Any:
-        """MEOS function: union_set_timestamptz"""
-        _r = union_set_timestamptz(self._inner, datetime_to_timestamptz(t))
-        return _collection(_r)
+    def union(self, t) -> typing.Any:
+        """MEOS functions: union_set_timestamptz, union_set_set"""
+        if isinstance(t, pymeos.datetime):
+            _r = union_set_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _wrap(Set, _r)
+        if isinstance(t, Set):
+            _r = union_set_set(self._inner, t._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"union of TsTzSet takes no {type(t).__name__}")
 
     def value_n(self, n: int) -> typing.Any:
         """MEOS function: tstzset_value_n"""
@@ -1875,10 +3556,10 @@ class TsTzSet:
         return (_r[0], _r[1])
 
 
-class TsTzSpan:
+class TsTzSpan(Span):
     """A MEOS TsTzSpan."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -1897,7 +3578,7 @@ class TsTzSpan:
         return None if _r < 0 else _r > 0
 
     def adjacent(self, t) -> typing.Any:
-        """MEOS functions: adjacent_span_timestamptz, adjacent_tstzspan_tbox, adjacent_tstzspan_temporal"""
+        """MEOS functions: adjacent_span_timestamptz, adjacent_tstzspan_tbox, adjacent_tstzspan_temporal, adjacent_span_span, adjacent_span_spanset"""
         if isinstance(t, pymeos.datetime):
             _r = adjacent_span_timestamptz(self._inner, datetime_to_timestamptz(t))
             return _r
@@ -1906,6 +3587,12 @@ class TsTzSpan:
             return _r
         if isinstance(t, pymeos.Temporal):
             _r = adjacent_tstzspan_temporal(self._inner, t._inner)
+            return _r
+        if isinstance(t, Span):
+            _r = adjacent_span_span(self._inner, t._inner)
+            return _r
+        if isinstance(t, SpanSet):
+            _r = adjacent_span_spanset(self._inner, t._inner)
             return _r
         raise TypeError(f"adjacent of TsTzSpan takes no {type(t).__name__}")
 
@@ -1943,20 +3630,26 @@ class TsTzSpan:
     def bins(self, duration: timedelta, torigin: datetime, border_inc: bool) -> tuple:
         """MEOS function: tstzspan_bins"""
         _r = tstzspan_bins(self._inner, timedelta_to_interval(duration), datetime_to_timestamptz(torigin), border_inc)
-        return (_collection(_r[0]), _r[1])
+        return (_wrap(Span, _r[0]), _r[1])
 
     def contained(self, bbox) -> typing.Any:
-        """MEOS functions: contained_tstzspan_tbox, contained_tstzspan_temporal"""
+        """MEOS functions: contained_tstzspan_tbox, contained_tstzspan_temporal, contained_span_span, contained_span_spanset"""
         if isinstance(bbox, pymeos.TBox):
             _r = contained_tstzspan_tbox(self._inner, bbox._inner)
             return _r
         if isinstance(bbox, pymeos.Temporal):
             _r = contained_tstzspan_temporal(self._inner, bbox._inner)
             return _r
+        if isinstance(bbox, Span):
+            _r = contained_span_span(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, SpanSet):
+            _r = contained_span_spanset(self._inner, bbox._inner)
+            return _r
         raise TypeError(f"contained of TsTzSpan takes no {type(bbox).__name__}")
 
     def contains(self, t) -> typing.Any:
-        """MEOS functions: contains_span_timestamptz, contains_tstzspan_tbox, contains_tstzspan_temporal"""
+        """MEOS functions: contains_span_timestamptz, contains_tstzspan_tbox, contains_tstzspan_temporal, contains_span_span, contains_span_spanset"""
         if isinstance(t, pymeos.datetime):
             _r = contains_span_timestamptz(self._inner, datetime_to_timestamptz(t))
             return _r
@@ -1966,6 +3659,12 @@ class TsTzSpan:
         if isinstance(t, pymeos.Temporal):
             _r = contains_tstzspan_temporal(self._inner, t._inner)
             return _r
+        if isinstance(t, Span):
+            _r = contains_span_span(self._inner, t._inner)
+            return _r
+        if isinstance(t, SpanSet):
+            _r = contains_span_spanset(self._inner, t._inner)
+            return _r
         raise TypeError(f"contains of TsTzSpan takes no {type(t).__name__}")
 
     def distance(self, t) -> typing.Any:
@@ -1973,7 +3672,7 @@ class TsTzSpan:
         if isinstance(t, pymeos.datetime):
             _r = distance_span_timestamptz(self._inner, datetime_to_timestamptz(t))
             return interval_to_timedelta(_r) if _r is not None else None
-        if isinstance(t, pymeos.Span):
+        if isinstance(t, Span):
             _r = distance_tstzspan_tstzspan(self._inner, t._inner)
             return interval_to_timedelta(_r) if _r is not None else None
         raise TypeError(f"distance of TsTzSpan takes no {type(t).__name__}")
@@ -1993,35 +3692,43 @@ class TsTzSpan:
         _r = ever_overlaps_tstzspan_temporal(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def expand(self, interv: timedelta) -> typing.Any:
+    def expand(self, interv: timedelta) -> Span | None:
         """MEOS function: tstzspan_expand"""
         _r = tstzspan_expand(self._inner, timedelta_to_interval(interv))
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> Span | None:
         """MEOS function: tstzspan_in"""
         _r = tstzspan_in(string)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def from_timestamptz(t: datetime) -> typing.Any:
+    def from_timestamptz(t: datetime) -> Span | None:
         """MEOS function: timestamptz_to_span"""
         _r = timestamptz_to_span(datetime_to_timestamptz(t))
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     @staticmethod
-    def get_bin(t: datetime, duration: timedelta, torigin: datetime) -> typing.Any:
+    def get_bin(t: datetime, duration: timedelta, torigin: datetime) -> Span | None:
         """MEOS function: tstzspan_get_bin"""
         _r = tstzspan_get_bin(
             datetime_to_timestamptz(t), timedelta_to_interval(duration), datetime_to_timestamptz(torigin)
         )
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def intersection(self, t: datetime) -> typing.Any:
-        """MEOS function: intersection_span_timestamptz"""
-        _r = intersection_span_timestamptz(self._inner, datetime_to_timestamptz(t))
-        return _collection(_r)
+    def intersection(self, t) -> typing.Any:
+        """MEOS functions: intersection_span_timestamptz, intersection_span_span, intersection_span_spanset"""
+        if isinstance(t, pymeos.datetime):
+            _r = intersection_span_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _wrap(Span, _r)
+        if isinstance(t, Span):
+            _r = intersection_span_span(self._inner, t._inner)
+            return _wrap(Span, _r)
+        if isinstance(t, SpanSet):
+            _r = intersection_span_spanset(self._inner, t._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"intersection of TsTzSpan takes no {type(t).__name__}")
 
     def lower(self) -> datetime | None:
         """MEOS function: tstzspan_lower"""
@@ -2029,65 +3736,122 @@ class TsTzSpan:
         return timestamptz_to_datetime(_r) if _r is not None else None
 
     @staticmethod
-    def make(lower: datetime, upper: datetime, lower_inc: bool = True, upper_inc: bool = False) -> typing.Any:
+    def make(lower: datetime, upper: datetime, lower_inc: bool = True, upper_inc: bool = False) -> Span | None:
         """MEOS function: tstzspan_make"""
         _r = tstzspan_make(datetime_to_timestamptz(lower), datetime_to_timestamptz(upper), lower_inc, upper_inc)
-        return _collection(_r)
+        return _wrap(Span, _r)
+
+    def minus(self, t) -> typing.Any:
+        """MEOS functions: minus_span_timestamptz, minus_timestamptz_span"""
+        if isinstance(self, TsTzSpan):
+            _r = minus_span_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _wrap(SpanSet, _r)
+        _r = minus_timestamptz_span(datetime_to_timestamptz(self), t._inner)
+        return _wrap(SpanSet, _r)
+
+    def overafter(self, t) -> typing.Any:
+        """MEOS functions: overafter_span_timestamptz, overafter_timestamptz_span, overafter_tstzspan_tbox, overafter_tstzspan_temporal"""
+        if isinstance(self, TsTzSpan):
+            if isinstance(t, pymeos.datetime):
+                _r = overafter_span_timestamptz(self._inner, datetime_to_timestamptz(t))
+                return _r
+            if isinstance(t, pymeos.TBox):
+                _r = overafter_tstzspan_tbox(self._inner, t._inner)
+                return _r
+            if isinstance(t, pymeos.Temporal):
+                _r = overafter_tstzspan_temporal(self._inner, t._inner)
+                return _r
+            raise TypeError(f"overafter of TsTzSpan takes no {type(t).__name__}")
+        _r = overafter_timestamptz_span(datetime_to_timestamptz(self), t._inner)
+        return _r
+
+    def overbefore(self, t) -> typing.Any:
+        """MEOS functions: overbefore_span_timestamptz, overbefore_timestamptz_span, overbefore_tstzspan_tbox, overbefore_tstzspan_temporal"""
+        if isinstance(self, TsTzSpan):
+            if isinstance(t, pymeos.datetime):
+                _r = overbefore_span_timestamptz(self._inner, datetime_to_timestamptz(t))
+                return _r
+            if isinstance(t, pymeos.TBox):
+                _r = overbefore_tstzspan_tbox(self._inner, t._inner)
+                return _r
+            if isinstance(t, pymeos.Temporal):
+                _r = overbefore_tstzspan_temporal(self._inner, t._inner)
+                return _r
+            raise TypeError(f"overbefore of TsTzSpan takes no {type(t).__name__}")
+        _r = overbefore_timestamptz_span(datetime_to_timestamptz(self), t._inner)
+        return _r
 
     def overlaps(self, bbox) -> typing.Any:
-        """MEOS functions: overlaps_tstzspan_tbox, overlaps_tstzspan_temporal"""
+        """MEOS functions: overlaps_tstzspan_tbox, overlaps_tstzspan_temporal, overlaps_span_span, overlaps_span_spanset"""
         if isinstance(bbox, pymeos.TBox):
             _r = overlaps_tstzspan_tbox(self._inner, bbox._inner)
             return _r
         if isinstance(bbox, pymeos.Temporal):
             _r = overlaps_tstzspan_temporal(self._inner, bbox._inner)
             return _r
+        if isinstance(bbox, Span):
+            _r = overlaps_span_span(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, SpanSet):
+            _r = overlaps_span_spanset(self._inner, bbox._inner)
+            return _r
         raise TypeError(f"overlaps of TsTzSpan takes no {type(bbox).__name__}")
 
     def same(self, bbox) -> typing.Any:
-        """MEOS functions: same_tstzspan_tbox, same_tstzspan_temporal"""
+        """MEOS functions: same_tstzspan_tbox, same_tstzspan_temporal, same_span_span"""
         if isinstance(bbox, pymeos.TBox):
             _r = same_tstzspan_tbox(self._inner, bbox._inner)
             return _r
         if isinstance(bbox, pymeos.Temporal):
             _r = same_tstzspan_temporal(self._inner, bbox._inner)
             return _r
+        if isinstance(bbox, Span):
+            _r = same_span_span(self._inner, bbox._inner)
+            return _r
         raise TypeError(f"same of TsTzSpan takes no {type(bbox).__name__}")
 
-    def scale(self, duration: timedelta) -> typing.Any:
+    def scale(self, duration: timedelta) -> Span | None:
         """MEOS function: tstzspan_scale"""
         _r = tstzspan_scale(self._inner, timedelta_to_interval(duration))
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def shift(self, shift: timedelta) -> typing.Any:
+    def shift(self, shift: timedelta) -> Span | None:
         """MEOS function: tstzspan_shift"""
         _r = tstzspan_shift(self._inner, timedelta_to_interval(shift))
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def shift_scale(self, shift: timedelta, duration: timedelta) -> typing.Any:
+    def shift_scale(self, shift: timedelta, duration: timedelta) -> Span | None:
         """MEOS function: tstzspan_shift_scale"""
         _r = tstzspan_shift_scale(self._inner, timedelta_to_interval(shift), timedelta_to_interval(duration))
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def to_datespan(self) -> typing.Any:
+    def to_datespan(self) -> Span | None:
         """MEOS function: tstzspan_to_datespan"""
         _r = tstzspan_to_datespan(self._inner)
-        return _collection(_r)
+        return _wrap(Span, _r)
 
     def to_stbox(self) -> typing.Any:
         """MEOS function: tstzspan_to_stbox"""
         _r = tstzspan_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tprecision(self, duration: timedelta, torigin: datetime) -> typing.Any:
+    def tprecision(self, duration: timedelta, torigin: datetime) -> Span | None:
         """MEOS function: tstzspan_tprecision"""
         _r = tstzspan_tprecision(self._inner, timedelta_to_interval(duration), datetime_to_timestamptz(torigin))
-        return _collection(_r)
+        return _wrap(Span, _r)
 
-    def union(self, t: datetime) -> typing.Any:
-        """MEOS function: union_span_timestamptz"""
-        _r = union_span_timestamptz(self._inner, datetime_to_timestamptz(t))
-        return _collection(_r)
+    def union(self, t) -> typing.Any:
+        """MEOS functions: union_span_timestamptz, union_span_span, union_span_spanset"""
+        if isinstance(t, pymeos.datetime):
+            _r = union_span_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _wrap(SpanSet, _r)
+        if isinstance(t, Span):
+            _r = union_span_span(self._inner, t._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(t, SpanSet):
+            _r = union_span_spanset(self._inner, t._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"union of TsTzSpan takes no {type(t).__name__}")
 
     def upper(self) -> datetime | None:
         """MEOS function: tstzspan_upper"""
@@ -2095,10 +3859,10 @@ class TsTzSpan:
         return timestamptz_to_datetime(_r) if _r is not None else None
 
 
-class TsTzSpanSet:
+class TsTzSpanSet(SpanSet):
     """A MEOS TsTzSpanSet."""
 
-    __slots__ = ["_inner"]
+    __slots__ = ()
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
@@ -2111,10 +3875,18 @@ class TsTzSpanSet:
         """The value a database cursor reads, None for SQL NULL."""
         return TsTzSpanSet(string=value) if value else None
 
-    def adjacent(self, t: datetime) -> typing.Any:
-        """MEOS function: adjacent_spanset_timestamptz"""
-        _r = adjacent_spanset_timestamptz(self._inner, datetime_to_timestamptz(t))
-        return _r
+    def adjacent(self, t) -> typing.Any:
+        """MEOS functions: adjacent_spanset_timestamptz, adjacent_spanset_span, adjacent_spanset_spanset"""
+        if isinstance(t, pymeos.datetime):
+            _r = adjacent_spanset_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _r
+        if isinstance(t, Span):
+            _r = adjacent_spanset_span(self._inner, t._inner)
+            return _r
+        if isinstance(t, SpanSet):
+            _r = adjacent_spanset_spanset(self._inner, t._inner)
+            return _r
+        raise TypeError(f"adjacent of TsTzSpanSet takes no {type(t).__name__}")
 
     def after(self, t: datetime) -> typing.Any:
         """MEOS function: after_spanset_timestamptz"""
@@ -2131,22 +3903,30 @@ class TsTzSpanSet:
         _r = tstzspanset_bins(
             self._inner, timedelta_to_interval(duration), datetime_to_timestamptz(torigin), border_inc
         )
-        return (_collection(_r[0]), _r[1])
+        return (_wrap(Span, _r[0]), _r[1])
 
-    def contains(self, t: datetime) -> typing.Any:
-        """MEOS function: contains_spanset_timestamptz"""
-        _r = contains_spanset_timestamptz(self._inner, datetime_to_timestamptz(t))
-        return _r
+    def contains(self, t) -> typing.Any:
+        """MEOS functions: contains_spanset_timestamptz, contains_spanset_span, contains_spanset_spanset"""
+        if isinstance(t, pymeos.datetime):
+            _r = contains_spanset_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _r
+        if isinstance(t, Span):
+            _r = contains_spanset_span(self._inner, t._inner)
+            return _r
+        if isinstance(t, SpanSet):
+            _r = contains_spanset_spanset(self._inner, t._inner)
+            return _r
+        raise TypeError(f"contains of TsTzSpanSet takes no {type(t).__name__}")
 
     def distance(self, t) -> typing.Any:
         """MEOS functions: distance_spanset_timestamptz, distance_tstzspanset_tstzspan, distance_tstzspanset_tstzspanset"""
         if isinstance(t, pymeos.datetime):
             _r = distance_spanset_timestamptz(self._inner, datetime_to_timestamptz(t))
             return interval_to_timedelta(_r) if _r is not None else None
-        if isinstance(t, pymeos.Span):
+        if isinstance(t, Span):
             _r = distance_tstzspanset_tstzspan(self._inner, t._inner)
             return interval_to_timedelta(_r) if _r is not None else None
-        if isinstance(t, pymeos.SpanSet):
+        if isinstance(t, SpanSet):
             _r = distance_tstzspanset_tstzspanset(self._inner, t._inner)
             return interval_to_timedelta(_r) if _r is not None else None
         raise TypeError(f"distance of TsTzSpanSet takes no {type(t).__name__}")
@@ -2162,83 +3942,285 @@ class TsTzSpanSet:
         return timestamptz_to_datetime(_r) if _r is not None else None
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> SpanSet | None:
         """MEOS function: tstzspanset_in"""
         _r = tstzspanset_in(string)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
     @staticmethod
-    def from_timestamptz(t: datetime) -> typing.Any:
+    def from_timestamptz(t: datetime) -> SpanSet | None:
         """MEOS function: timestamptz_to_spanset"""
         _r = timestamptz_to_spanset(datetime_to_timestamptz(t))
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def intersection(self, t: datetime) -> typing.Any:
-        """MEOS function: intersection_spanset_timestamptz"""
-        _r = intersection_spanset_timestamptz(self._inner, datetime_to_timestamptz(t))
-        return _collection(_r)
+    def intersection(self, t) -> typing.Any:
+        """MEOS functions: intersection_spanset_timestamptz, intersection_spanset_span, intersection_spanset_spanset"""
+        if isinstance(t, pymeos.datetime):
+            _r = intersection_spanset_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _wrap(SpanSet, _r)
+        if isinstance(t, Span):
+            _r = intersection_spanset_span(self._inner, t._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(t, SpanSet):
+            _r = intersection_spanset_spanset(self._inner, t._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"intersection of TsTzSpanSet takes no {type(t).__name__}")
 
     def lower(self) -> datetime | None:
         """MEOS function: tstzspanset_lower"""
         _r = tstzspanset_lower(self._inner)
         return timestamptz_to_datetime(_r) if _r is not None else None
 
+    def minus(self, t) -> typing.Any:
+        """MEOS functions: minus_spanset_timestamptz, minus_timestamptz_spanset"""
+        if isinstance(self, TsTzSpanSet):
+            _r = minus_spanset_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _wrap(SpanSet, _r)
+        _r = minus_timestamptz_spanset(datetime_to_timestamptz(self), t._inner)
+        return _wrap(SpanSet, _r)
+
     def num_timestamps(self) -> typing.Any:
         """MEOS function: tstzspanset_num_timestamps"""
         _r = tstzspanset_num_timestamps(self._inner)
         return _r
 
-    def scale(self, duration: timedelta) -> typing.Any:
+    def overafter(self, t) -> typing.Any:
+        """MEOS functions: overafter_spanset_timestamptz, overafter_timestamptz_spanset"""
+        if isinstance(self, TsTzSpanSet):
+            _r = overafter_spanset_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _r
+        _r = overafter_timestamptz_spanset(datetime_to_timestamptz(self), t._inner)
+        return _r
+
+    def overbefore(self, t) -> typing.Any:
+        """MEOS functions: overbefore_spanset_timestamptz, overbefore_timestamptz_spanset"""
+        if isinstance(self, TsTzSpanSet):
+            _r = overbefore_spanset_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _r
+        _r = overbefore_timestamptz_spanset(datetime_to_timestamptz(self), t._inner)
+        return _r
+
+    def scale(self, duration: timedelta) -> SpanSet | None:
         """MEOS function: tstzspanset_scale"""
         _r = tstzspanset_scale(self._inner, timedelta_to_interval(duration))
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def shift(self, shift: timedelta) -> typing.Any:
+    def shift(self, shift: timedelta) -> SpanSet | None:
         """MEOS function: tstzspanset_shift"""
         _r = tstzspanset_shift(self._inner, timedelta_to_interval(shift))
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def shift_scale(self, shift: timedelta, duration: timedelta) -> typing.Any:
+    def shift_scale(self, shift: timedelta, duration: timedelta) -> SpanSet | None:
         """MEOS function: tstzspanset_shift_scale"""
         _r = tstzspanset_shift_scale(self._inner, timedelta_to_interval(shift), timedelta_to_interval(duration))
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
     def start_timestamptz(self) -> datetime | None:
         """MEOS function: tstzspanset_start_timestamptz"""
         _r = tstzspanset_start_timestamptz(self._inner)
         return timestamptz_to_datetime(_r) if _r is not None else None
 
-    def timestamps(self) -> typing.Any:
+    def timestamps(self) -> Set | None:
         """MEOS function: tstzspanset_timestamps"""
         _r = tstzspanset_timestamps(self._inner)
-        return _collection(_r)
+        return _wrap(Set, _r)
 
     def timestamptz_n(self, n: int) -> typing.Any:
         """MEOS function: tstzspanset_timestamptz_n"""
         _r = tstzspanset_timestamptz_n(self._inner, n)
         return _r
 
-    def to_datespanset(self) -> typing.Any:
+    def to_datespanset(self) -> SpanSet | None:
         """MEOS function: tstzspanset_to_datespanset"""
         _r = tstzspanset_to_datespanset(self._inner)
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
     def to_stbox(self) -> typing.Any:
         """MEOS function: tstzspanset_to_stbox"""
         _r = tstzspanset_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tprecision(self, duration: timedelta, torigin: datetime) -> typing.Any:
+    def tprecision(self, duration: timedelta, torigin: datetime) -> SpanSet | None:
         """MEOS function: tstzspanset_tprecision"""
         _r = tstzspanset_tprecision(self._inner, timedelta_to_interval(duration), datetime_to_timestamptz(torigin))
-        return _collection(_r)
+        return _wrap(SpanSet, _r)
 
-    def union(self, t: datetime) -> typing.Any:
-        """MEOS function: union_spanset_timestamptz"""
-        _r = union_spanset_timestamptz(self._inner, datetime_to_timestamptz(t))
-        return _collection(_r)
+    def union(self, t) -> typing.Any:
+        """MEOS functions: union_spanset_timestamptz, union_spanset_span, union_spanset_spanset"""
+        if isinstance(t, pymeos.datetime):
+            _r = union_spanset_timestamptz(self._inner, datetime_to_timestamptz(t))
+            return _wrap(SpanSet, _r)
+        if isinstance(t, Span):
+            _r = union_spanset_span(self._inner, t._inner)
+            return _wrap(SpanSet, _r)
+        if isinstance(t, SpanSet):
+            _r = union_spanset_spanset(self._inner, t._inner)
+            return _wrap(SpanSet, _r)
+        raise TypeError(f"union of TsTzSpanSet takes no {type(t).__name__}")
 
     def upper(self) -> datetime | None:
         """MEOS function: tstzspanset_upper"""
         _r = tstzspanset_upper(self._inner)
         return timestamptz_to_datetime(_r) if _r is not None else None
+
+
+class GeoSet(SpatialSet):
+    """A MEOS GeoSet."""
+
+    __slots__ = ()
+
+    def __init__(self, *, _inner):
+        self._inner = _inner
+
+    def contains(self, gs) -> typing.Any:
+        """MEOS functions: contains_set_geo, contains_set_set"""
+        if isinstance(gs, shpb.BaseGeometry):
+            _r = contains_set_geo(self._inner, geo_to_gserialized(gs, False))
+            return _r
+        if isinstance(gs, Set):
+            _r = contains_set_set(self._inner, gs._inner)
+            return _r
+        raise TypeError(f"contains of GeoSet takes no {type(gs).__name__}")
+
+    def distance(self, s2, spheroid) -> typing.Any:
+        """MEOS functions: distance_geoset_geoset, distance_set_geo"""
+        if isinstance(s2, Set):
+            _r = distance_geoset_geoset(self._inner, s2._inner, spheroid)
+            return _r
+        if isinstance(s2, shpb.BaseGeometry):
+            _r = distance_set_geo(self._inner, geo_to_gserialized(s2, True), spheroid)
+            return _r
+        raise TypeError(f"distance of GeoSet takes no {type(s2).__name__}")
+
+    def end_value(self) -> shpb.BaseGeometry | None:
+        """MEOS function: geoset_end_value"""
+        _r = geoset_end_value(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def intersection(self, gs) -> typing.Any:
+        """MEOS functions: intersection_set_geo, intersection_set_set"""
+        if isinstance(gs, shpb.BaseGeometry):
+            _r = intersection_set_geo(self._inner, geo_to_gserialized(gs, False))
+            return _wrap(Set, _r)
+        if isinstance(gs, Set):
+            _r = intersection_set_set(self._inner, gs._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"intersection of GeoSet takes no {type(gs).__name__}")
+
+    def minus(self, gs) -> typing.Any:
+        """MEOS functions: minus_set_geo, minus_set_set"""
+        if isinstance(gs, shpb.BaseGeometry):
+            _r = minus_set_geo(self._inner, geo_to_gserialized(gs, False))
+            return _wrap(Set, _r)
+        if isinstance(gs, Set):
+            _r = minus_set_set(self._inner, gs._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"minus of GeoSet takes no {type(gs).__name__}")
+
+    def start_value(self) -> shpb.BaseGeometry | None:
+        """MEOS function: geoset_start_value"""
+        _r = geoset_start_value(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def to_geo(self) -> shpb.BaseGeometry | None:
+        """MEOS function: geoset_to_geo"""
+        _r = geoset_to_geo(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def to_geography(self) -> shpb.BaseGeometry | None:
+        """MEOS function: geoset_to_geo"""
+        _r = geoset_to_geo(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def to_geometry(self) -> shpb.BaseGeometry | None:
+        """MEOS function: geoset_to_geo"""
+        _r = geoset_to_geo(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def union(self, gs) -> typing.Any:
+        """MEOS functions: union_set_geo, union_set_set"""
+        if isinstance(gs, shpb.BaseGeometry):
+            _r = union_set_geo(self._inner, geo_to_gserialized(gs, False))
+            return _wrap(Set, _r)
+        if isinstance(gs, Set):
+            _r = union_set_set(self._inner, gs._inner)
+            return _wrap(Set, _r)
+        raise TypeError(f"union of GeoSet takes no {type(gs).__name__}")
+
+    def value_n(self, n: int) -> shpb.BaseGeometry | None:
+        """MEOS function: geoset_value_n"""
+        _r = geoset_value_n(self._inner, n)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def values(self) -> list | None:
+        """MEOS function: geoset_values"""
+        _r = geoset_values(self._inner)
+        return [gserialized_to_shapely_geometry(_r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
+
+
+class GeogSet(GeoSet):
+    """A MEOS GeogSet."""
+
+    __slots__ = ()
+
+    def __init__(self, string: str | None = None, *, _inner=None):
+        """The value a text writes, or the value around a MEOS one."""
+        if (string is None) == (_inner is None):
+            raise ValueError("Either string or _inner must be given")
+        self._inner = _inner if _inner is not None else geogset_in(string)
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return GeogSet(string=value) if value else None
+
+    @staticmethod
+    def from_ewkt(string: str) -> Set | None:
+        """MEOS function: geogset_in"""
+        _r = geogset_in(string)
+        return _wrap(Set, _r)
+
+    @staticmethod
+    def from_text(string: str) -> Set | None:
+        """MEOS function: geogset_in"""
+        _r = geogset_in(string)
+        return _wrap(Set, _r)
+
+    def to_geomset(self) -> Set | None:
+        """MEOS function: geogset_to_geomset"""
+        _r = geogset_to_geomset(self._inner)
+        return _wrap(Set, _r)
+
+
+class GeomSet(GeoSet):
+    """A MEOS GeomSet."""
+
+    __slots__ = ()
+
+    def __init__(self, string: str | None = None, *, _inner=None):
+        """The value a text writes, or the value around a MEOS one."""
+        if (string is None) == (_inner is None):
+            raise ValueError("Either string or _inner must be given")
+        self._inner = _inner if _inner is not None else geomset_in(string)
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return GeomSet(string=value) if value else None
+
+    @staticmethod
+    def from_ewkt(string: str) -> Set | None:
+        """MEOS function: geomset_in"""
+        _r = geomset_in(string)
+        return _wrap(Set, _r)
+
+    @staticmethod
+    def from_text(string: str) -> Set | None:
+        """MEOS function: geomset_in"""
+        _r = geomset_in(string)
+        return _wrap(Set, _r)
+
+    def to_geogset(self) -> Set | None:
+        """MEOS function: geomset_to_geogset"""
+        _r = geomset_to_geogset(self._inner)
+        return _wrap(Set, _r)
