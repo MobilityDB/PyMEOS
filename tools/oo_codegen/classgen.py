@@ -285,6 +285,9 @@ class Slot:
             self.is_list = True
             hint = args[0]
             args = typing.get_args(hint)
+            if hint in (int, float, bool, str, bytes):
+                # A list of scalars pymeos_cffi takes as it is (floatset_make(values: list[float]))
+                self.python = f"list[{hint.__name__}]"
         if typing.get_origin(hint) is typing.Annotated and len(args) > 1 and isinstance(args[1], str):
             self.ctype = clean(args[1])
             if args[0] in (int, float, bool, str, bytes):
@@ -327,11 +330,20 @@ class Model:
 
     def slots(self, fname: str, count: int) -> list[dict] | None:
         """The catalog's parameters of a function, those pymeos_cffi takes: all but its
-        out parameters, when as many as the names it exports."""
+        out parameters and the length of an array it takes as a list (the count of
+        dateset_make, which PyMEOS-CFFI's #apply_input_arrays derives for a public
+        function from shape.inputArrays), when as many as the names it exports."""
         f = self.functions.get(fname)
         if f is None:
             return None
-        out = set((f.get("shape") or {}).get("outParams") or [])
+        shape = f.get("shape") or {}
+        out = set(shape.get("outParams") or [])
+        if f.get("api") == "public":
+            out |= {
+                a["lengthFrom"]["name"]
+                for a in shape.get("inputArrays") or []
+                if (a.get("lengthFrom") or {}).get("kind") == "param"
+            }
         params = [p for p in f["params"] if p["name"] not in out]
         return params if len(params) == count else None
 
@@ -468,6 +480,19 @@ class Generator:
         if base in TIME_ARGUMENTS:
             python, convert = TIME_ARGUMENTS[base]
             return self.read_text(sql_type, name, python, f"{convert}({name})")
+        if slot.is_list and base.endswith("*") and base[:-1] in TIME_ARGUMENTS:
+            # An array of time values (dateset_make's const DateADT *) takes each element
+            # as a time argument is taken, as #element reads each element of a time array
+            python, convert = TIME_ARGUMENTS[base[:-1]]
+            return f"list[{python}]", f"[{convert}(x) for x in {name}]"
+        element = self.m.class_of_ctype.get(f"{slot.ctype}*") if slot.is_list and slot.raw else None
+        if element and not slot.ctype.endswith("*") and (element in self.classes or hasattr(self.m.pymeos, element)):
+            # An array of values one after another (spanset_make's Span *) takes the value
+            # each element holds, as #element reads such an array by the address of one
+            return f"list[{element}]", f"[x._inner[0] for x in {name}]"
+        if slot.is_list and slot.raw and slot.ctype == GEOMETRY:
+            # An array of geometries (geoset_make) takes each as a geometry argument is taken
+            return "list[shpb.BaseGeometry]", f"[geo_to_gserialized(x, {geodetic}) for x in {name}]"
         if (param or {}).get("name") == "variant" and sql_type == "text":
             # The SQL function takes the byte order, named as the hand classes name it
             # in as_hexwkb(endian), read through wkb_variant_from_endian(endian)

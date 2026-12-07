@@ -864,9 +864,9 @@ class SpanSet:
         return _r
 
     @staticmethod
-    def make(spans: typing.Any) -> SpanSet | None:
+    def make(spans: list[Span]) -> SpanSet | None:
         """MEOS function: spanset_make"""
-        _r = spanset_make(spans)
+        _r = spanset_make([x._inner[0] for x in spans])
         return _collection(_r)
 
     def mem_size(self) -> int:
@@ -1042,7 +1042,7 @@ class BigIntSet(Set):
         string: str | None = None,
         *,
         i: int | None = None,
-        values: typing.Any | None = None,
+        values: list[int] | None = None,
         elements: typing.Any | None = None,
         _inner=None,
     ):
@@ -1166,7 +1166,7 @@ class BigIntSet(Set):
         raise TypeError(f"left of BigIntSet takes no {type(i).__name__}")
 
     @staticmethod
-    def make(values: typing.Any) -> Set | None:
+    def make(values: list[int]) -> Set | None:
         """MEOS function: bigintset_make"""
         _r = bigintset_make(values)
         return _collection(_r)
@@ -1825,7 +1825,7 @@ class DateSet(Set):
         string: str | None = None,
         *,
         d: date | None = None,
-        values: typing.Any | None = None,
+        values: list[date] | None = None,
         elements: typing.Any | None = None,
         _inner=None,
     ):
@@ -1957,9 +1957,9 @@ class DateSet(Set):
         raise TypeError(f"intersection of DateSet takes no {type(d).__name__}")
 
     @staticmethod
-    def make(values: typing.Any) -> Set | None:
+    def make(values: list[date]) -> Set | None:
         """MEOS function: dateset_make"""
-        _r = dateset_make(values)
+        _r = dateset_make([date_to_date_adt(x) for x in values])
         return _collection(_r)
 
     def minus(self, d: date | Set) -> Set | None:
@@ -2642,7 +2642,7 @@ class FloatSet(Set):
         string: str | None = None,
         *,
         d: float | None = None,
-        values: typing.Any | None = None,
+        values: list[float] | None = None,
         elements: typing.Any | None = None,
         _inner=None,
     ):
@@ -2771,7 +2771,7 @@ class FloatSet(Set):
         raise TypeError(f"left of FloatSet takes no {type(d).__name__}")
 
     @staticmethod
-    def make(values: typing.Any) -> Set | None:
+    def make(values: list[float]) -> Set | None:
         """MEOS function: floatset_make"""
         _r = floatset_make(values)
         return _collection(_r)
@@ -3485,7 +3485,7 @@ class IntSet(Set):
         string: str | None = None,
         *,
         i: int | None = None,
-        values: typing.Any | None = None,
+        values: list[int] | None = None,
         elements: typing.Any | None = None,
         _inner=None,
     ):
@@ -3599,7 +3599,7 @@ class IntSet(Set):
         raise TypeError(f"left of IntSet takes no {type(i).__name__}")
 
     @staticmethod
-    def make(values: typing.Any) -> Set | None:
+    def make(values: list[int]) -> Set | None:
         """MEOS function: intset_make"""
         _r = intset_make(values)
         return _collection(_r)
@@ -4322,7 +4322,7 @@ class TextSet(Set):
         self,
         string: str | None = None,
         *,
-        values: typing.Any | None = None,
+        values: list[str] | None = None,
         elements: typing.Any | None = None,
         _inner=None,
     ):
@@ -4437,7 +4437,7 @@ class TextSet(Set):
         return _collection(_r)
 
     @staticmethod
-    def make(values: typing.Any) -> Set | None:
+    def make(values: list[str]) -> Set | None:
         """MEOS function: textset_make"""
         _r = textset_make(values)
         return _collection(_r)
@@ -4528,7 +4528,7 @@ class TsTzSet(Set):
         string: str | None = None,
         *,
         t: datetime | None = None,
-        values: typing.Any | None = None,
+        values: list[datetime] | None = None,
         elements: typing.Any | None = None,
         _inner=None,
     ):
@@ -4670,9 +4670,9 @@ class TsTzSet(Set):
         raise TypeError(f"intersection of TsTzSet takes no {type(t).__name__}")
 
     @staticmethod
-    def make(values: typing.Any) -> Set | None:
+    def make(values: list[datetime]) -> Set | None:
         """MEOS function: tstzset_make"""
-        _r = tstzset_make(values)
+        _r = tstzset_make([datetime_to_timestamptz(x) for x in values])
         return _collection(_r)
 
     def minus(self, t: datetime | Set) -> Set | None:
@@ -5617,6 +5617,12 @@ class GeoSet(SpatialSet):
             _r = intersection_set_set(self._inner, gs._inner)
             return _collection(_r)
         raise TypeError(f"intersection of GeoSet takes no {type(gs).__name__}")
+
+    @staticmethod
+    def make(values: list[shpb.BaseGeometry]) -> Set | None:
+        """MEOS function: geoset_make"""
+        _r = geoset_make([geo_to_gserialized(x, False) for x in values])
+        return _collection(_r)
 
     def minus(self, gs: shpb.BaseGeometry | Set) -> Set | None:
         """MEOS functions: minus_set_geo, minus_set_set"""

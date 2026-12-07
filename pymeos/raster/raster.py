@@ -186,14 +186,9 @@ class RaQuet:
         return _wrap(RaQuet, _r)
 
     @staticmethod
-    def from_row(block: int, data: bytes, metadata: str, band: int = 1) -> RaQuet | None:
+    def from_row(block: Quadbin, data: bytes, metadata: str, band: int = 1) -> RaQuet | None:
         """MEOS function: raquet_from_row"""
-        _r = raquet_from_row(
-            (int64_in(block) if isinstance(block, str) else block),
-            data,
-            metadata,
-            (int32_in(band) if isinstance(band, str) else band),
-        )
+        _r = raquet_from_row(block._inner, data, metadata, (int32_in(band) if isinstance(band, str) else band))
         return _wrap(RaQuet, _r)
 
     def ge(self, other: RaQuet) -> bool:
@@ -239,10 +234,10 @@ class RaQuet:
 
     @staticmethod
     def make(
-        quadbin: int, width: int, height: int, pixtype: typing.Any, nodata: float, has_nodata: bool, pixels: bytes
+        quadbin: Quadbin, width: int, height: int, pixtype: typing.Any, nodata: float, has_nodata: bool, pixels: bytes
     ) -> RaQuet | None:
         """MEOS function: raquet_make"""
-        _r = raquet_make(quadbin, width, height, pixtype, nodata, has_nodata, pixels)
+        _r = raquet_make(quadbin._inner, width, height, pixtype, nodata, has_nodata, pixels)
         return _wrap(RaQuet, _r)
 
     def mem_size(self) -> int:
@@ -283,9 +278,9 @@ class RaQuet:
         return _wrap(RaQuet, _r)
 
     @staticmethod
-    def read_bytes(data: bytes, quadbin: int) -> RaQuet | None:
+    def read_bytes(data: bytes, quadbin: Quadbin) -> RaQuet | None:
         """MEOS function: raquet_read_bytes"""
-        _r = raquet_read_bytes(data, quadbin)
+        _r = raquet_read_bytes(data, quadbin._inner)
         return _wrap(RaQuet, _r)
 
     def sortkey(self) -> bytes:
@@ -344,9 +339,11 @@ class Raster:
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def a_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> bool | None:
+    def a_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: list[Span], vspan: Span) -> bool | None:
         """MEOS function: araster_tile_value_series"""
-        _r = araster_tile_value_series(traj._inner, [x._inner for x in rqarr], spans, vspan._inner)
+        _r = araster_tile_value_series(
+            traj._inner, [x._inner for x in rqarr], [x._inner[0] for x in spans], vspan._inner
+        )
         return None if _r < 0 else _r > 0
 
     @staticmethod
@@ -363,10 +360,12 @@ class Raster:
 
     @staticmethod
     def a_value_series(
-        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
+        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span = 1
     ) -> bool | None:
         """MEOS function: araster_value_series"""
-        _r = araster_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
+        _r = araster_value_series(
+            traj._inner, [x._inner for x in rasts], [x._inner[0] for x in spans], band, vspan._inner
+        )
         return None if _r < 0 else _r > 0
 
     def add(self, d: float | Raster) -> Raster | None:
@@ -409,9 +408,11 @@ class Raster:
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def always_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> bool | None:
+    def always_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: list[Span], vspan: Span) -> bool | None:
         """MEOS function: araster_tile_value_series"""
-        _r = araster_tile_value_series(traj._inner, [x._inner for x in rqarr], spans, vspan._inner)
+        _r = araster_tile_value_series(
+            traj._inner, [x._inner for x in rqarr], [x._inner[0] for x in spans], vspan._inner
+        )
         return None if _r < 0 else _r > 0
 
     @staticmethod
@@ -428,10 +429,12 @@ class Raster:
 
     @staticmethod
     def always_value_series(
-        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
+        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span = 1
     ) -> bool | None:
         """MEOS function: araster_value_series"""
-        _r = araster_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
+        _r = araster_value_series(
+            traj._inner, [x._inner for x in rasts], [x._inner[0] for x in spans], band, vspan._inner
+        )
         return None if _r < 0 else _r > 0
 
     def as_binary(self, endian: str = "") -> bytes:
@@ -444,7 +447,7 @@ class Raster:
         _r = raster_as_coveragejson(self._inner)
         return _r
 
-    def as_gdal(self, format: str, options: typing.Any, srid: int) -> bytes:
+    def as_gdal(self, format: str, options: list[str], srid: int) -> bytes:
         """MEOS function: raster_as_gdal"""
         _r = raster_as_gdal(self._inner, format, options, (int32_in(srid) if isinstance(srid, str) else srid))
         return _r
@@ -454,17 +457,17 @@ class Raster:
         _r = raster_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_jpeg(self, options: typing.Any) -> bytes:
+    def as_jpeg(self, options: list[str]) -> bytes:
         """MEOS function: raster_as_jpeg"""
         _r = raster_as_jpeg(self._inner, options)
         return _r
 
-    def as_png(self, options: typing.Any) -> bytes:
+    def as_png(self, options: list[str]) -> bytes:
         """MEOS function: raster_as_png"""
         _r = raster_as_png(self._inner, options)
         return _r
 
-    def as_tiff(self, options: typing.Any, srid: int) -> bytes:
+    def as_tiff(self, options: list[str], srid: int) -> bytes:
         """MEOS function: raster_as_tiff"""
         _r = raster_as_tiff(self._inner, options, (int32_in(srid) if isinstance(srid, str) else srid))
         return _r
@@ -483,10 +486,12 @@ class Raster:
 
     @staticmethod
     def at_value_series(
-        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
+        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span = 1
     ) -> pymeos.Temporal | None:
         """MEOS function: raster_at_value_series"""
-        _r = raster_at_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
+        _r = raster_at_value_series(
+            traj._inner, [x._inner for x in rasts], [x._inner[0] for x in spans], band, vspan._inner
+        )
         return _temporal(_r)
 
     def band_has_no_data_value(self, band: int = 1) -> bool:
@@ -510,7 +515,7 @@ class Raster:
         return _r
 
     def clip(
-        self, bands: typing.Any, gs: shpb.BaseGeometry, nodata: typing.Any, crop: bool = True, touched: bool = False
+        self, bands: list[int], gs: shpb.BaseGeometry, nodata: list[float], crop: bool = True, touched: bool = False
     ) -> Raster | None:
         """MEOS function: raster_clip"""
         _r = raster_clip(
@@ -554,9 +559,11 @@ class Raster:
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def e_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> bool | None:
+    def e_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: list[Span], vspan: Span) -> bool | None:
         """MEOS function: eraster_tile_value_series"""
-        _r = eraster_tile_value_series(traj._inner, [x._inner for x in rqarr], spans, vspan._inner)
+        _r = eraster_tile_value_series(
+            traj._inner, [x._inner for x in rqarr], [x._inner[0] for x in spans], vspan._inner
+        )
         return None if _r < 0 else _r > 0
 
     @staticmethod
@@ -573,10 +580,12 @@ class Raster:
 
     @staticmethod
     def e_value_series(
-        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
+        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span = 1
     ) -> bool | None:
         """MEOS function: eraster_value_series"""
-        _r = eraster_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
+        _r = eraster_value_series(
+            traj._inner, [x._inner for x in rasts], [x._inner[0] for x in spans], band, vspan._inner
+        )
         return None if _r < 0 else _r > 0
 
     @staticmethod
@@ -592,9 +601,11 @@ class Raster:
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def ever_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span) -> bool | None:
+    def ever_tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: list[Span], vspan: Span) -> bool | None:
         """MEOS function: eraster_tile_value_series"""
-        _r = eraster_tile_value_series(traj._inner, [x._inner for x in rqarr], spans, vspan._inner)
+        _r = eraster_tile_value_series(
+            traj._inner, [x._inner for x in rqarr], [x._inner[0] for x in spans], vspan._inner
+        )
         return None if _r < 0 else _r > 0
 
     @staticmethod
@@ -611,10 +622,12 @@ class Raster:
 
     @staticmethod
     def ever_value_series(
-        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
+        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span = 1
     ) -> bool | None:
         """MEOS function: eraster_value_series"""
-        _r = eraster_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
+        _r = eraster_value_series(
+            traj._inner, [x._inner for x in rasts], [x._inner[0] for x in spans], band, vspan._inner
+        )
         return None if _r < 0 else _r > 0
 
     @staticmethod
@@ -752,10 +765,12 @@ class Raster:
 
     @staticmethod
     def minus_value_series(
-        traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int, vspan: Span = 1
+        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span = 1
     ) -> pymeos.Temporal | None:
         """MEOS function: raster_minus_value_series"""
-        _r = raster_minus_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
+        _r = raster_minus_value_series(
+            traj._inner, [x._inner for x in rasts], [x._inner[0] for x in spans], band, vspan._inner
+        )
         return _temporal(_r)
 
     def mul(self, d: float | Raster) -> Raster | None:
@@ -908,10 +923,12 @@ class Raster:
 
     @staticmethod
     def tile_at_value_series(
-        traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span
+        traj: Temporal, rqarr: list[RaQuet], spans: list[Span], vspan: Span
     ) -> pymeos.Temporal | None:
         """MEOS function: raster_tile_at_value_series"""
-        _r = raster_tile_at_value_series(traj._inner, [x._inner for x in rqarr], spans, vspan._inner)
+        _r = raster_tile_at_value_series(
+            traj._inner, [x._inner for x in rqarr], [x._inner[0] for x in spans], vspan._inner
+        )
         return _temporal(_r)
 
     @staticmethod
@@ -928,10 +945,12 @@ class Raster:
 
     @staticmethod
     def tile_minus_value_series(
-        traj: Temporal, rqarr: list[RaQuet], spans: typing.Any, vspan: Span
+        traj: Temporal, rqarr: list[RaQuet], spans: list[Span], vspan: Span
     ) -> pymeos.Temporal | None:
         """MEOS function: raster_tile_minus_value_series"""
-        _r = raster_tile_minus_value_series(traj._inner, [x._inner for x in rqarr], spans, vspan._inner)
+        _r = raster_tile_minus_value_series(
+            traj._inner, [x._inner for x in rqarr], [x._inner[0] for x in spans], vspan._inner
+        )
         return _temporal(_r)
 
     @staticmethod
@@ -952,7 +971,7 @@ class Raster:
         pixels: bytes,
         width: int,
         height: int,
-        quadbin: int,
+        quadbin: Quadbin,
         pixtype: typing.Any,
         nodata: float,
         has_nodata: bool,
@@ -963,7 +982,7 @@ class Raster:
             pixels,
             (int32_in(width) if isinstance(width, str) else width),
             (int32_in(height) if isinstance(height, str) else height),
-            quadbin,
+            quadbin._inner,
             pixtype,
             (float8_in(nodata) if isinstance(nodata, str) else nodata),
             (bool_in(has_nodata) if isinstance(has_nodata, str) else has_nodata),
@@ -971,9 +990,9 @@ class Raster:
         return _temporal(_r)
 
     @staticmethod
-    def tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: typing.Any) -> pymeos.Temporal | None:
+    def tile_value_series(traj: Temporal, rqarr: list[RaQuet], spans: list[Span]) -> pymeos.Temporal | None:
         """MEOS function: raster_tile_value_series"""
-        _r = raster_tile_value_series(traj._inner, [x._inner for x in rqarr], spans)
+        _r = raster_tile_value_series(traj._inner, [x._inner for x in rqarr], [x._inner[0] for x in spans])
         return _temporal(_r)
 
     def to_stbox(self) -> pymeos.STBox | None:
@@ -1076,10 +1095,13 @@ class Raster:
         return _temporal(_r)
 
     @staticmethod
-    def value_series(traj: Temporal, rasts: list[Raster], spans: typing.Any, band: int = 1) -> pymeos.Temporal | None:
+    def value_series(traj: Temporal, rasts: list[Raster], spans: list[Span], band: int = 1) -> pymeos.Temporal | None:
         """MEOS function: raster_value_series"""
         _r = raster_value_series(
-            traj._inner, [x._inner for x in rasts], spans, (int32_in(band) if isinstance(band, str) else band)
+            traj._inner,
+            [x._inner for x in rasts],
+            [x._inner[0] for x in spans],
+            (int32_in(band) if isinstance(band, str) else band),
         )
         return _temporal(_r)
 

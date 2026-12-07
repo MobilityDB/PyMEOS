@@ -221,7 +221,7 @@ class PCPatch:
         return _wrap(PCPatch, _r)
 
     @staticmethod
-    def make_coords(pcid: int, values: typing.Any) -> PCPatch | None:
+    def make_coords(pcid: int, values: list[float]) -> PCPatch | None:
         """MEOS function: pcpatch_make_coords"""
         _r = pcpatch_make_coords((int32_in(pcid) if isinstance(pcid, str) else pcid), values)
         return _wrap(PCPatch, _r)
@@ -520,7 +520,7 @@ class PCPoint:
         return _r
 
     @staticmethod
-    def make(pcid: int, values: typing.Any) -> PCPoint | None:
+    def make(pcid: int, values: list[float]) -> PCPoint | None:
         """MEOS function: pcpoint_make"""
         _r = pcpoint_make((int32_in(pcid) if isinstance(pcid, str) else pcid), values)
         return _wrap(PCPoint, _r)
