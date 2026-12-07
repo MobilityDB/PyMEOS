@@ -898,7 +898,10 @@ class Generator:
                 ann = o["params"][i][1]
                 if ann in ("int", "float"):
                     parts.append(f"isinstance({names[i]}, (int, float))")
-                elif ann in ("bool", "str", "bytes", "timedelta", "shpb.BaseGeometry") or ann in self.classes:
+                elif (
+                    ann in ("bool", "str", "bytes", "date", "datetime", "timedelta", "shpb.BaseGeometry")
+                    or ann in self.classes
+                ):
                     parts.append(f"isinstance({names[i]}, {ann})")
                 elif ann != "typing.Any" and hasattr(self.m.pymeos, ann):
                     parts.append(f"isinstance({names[i]}, pymeos.{ann})")
