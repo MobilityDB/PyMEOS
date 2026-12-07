@@ -49,6 +49,20 @@ class TestRaster(TestPyMEOS):
         with pytest.raises(TypeError):
             tile.add("1.5")
 
+    def test_an_operator_without_a_commutator_takes_the_number_on_its_left(self):
+        """``-`` and ``/`` have no commutator, so the forward member on the tile
+        and the static member on the class are one method of one name, as
+        #test_an_operator_dispatches_on_its_operand dispatches on the operand:
+        ``tile.sub(0.5)`` is SQL's ``tile - 0.5`` and ``Raster.sub(5.0, tile)``
+        is ``5.0 - tile``."""
+        tile = self.tiles()[0]
+        assert tile.sub(0.5).summary_stats(1, True).mean() == 0.5
+        assert Raster.sub(5.0, tile).summary_stats(1, True).mean() == 4
+        assert tile.div(4.0).summary_stats(1, True).mean() == 0.25
+        assert Raster.div(3.0, tile).summary_stats(1, True).mean() == 3
+        with pytest.raises(TypeError):
+            tile.sub("0.5")
+
     def test_a_writer_takes_its_options(self):
         """A writer of the raster takes its creation options as a list, built as
         #test_statistics_of_a_band_span_the_tiles builds its tiles; GTiff is the
