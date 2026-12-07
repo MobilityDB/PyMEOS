@@ -95,16 +95,16 @@ class TestH3IndexSet(TestPyMEOS):
         assert H3IndexSet.from_ewkb(self.cs.as_ewkb()) == self.cs
 
     def test_elements(self):
-        assert H3IndexSet(elements=["8a2a1072b59ffff", H3Index("831c02fffffffff")]) == self.cs
-        assert self.cs.start_element() == H3Index("831c02fffffffff")
-        assert self.cs.end_element() == H3Index("8a2a1072b59ffff")
-        assert self.cs.element_n(1) == H3Index("8a2a1072b59ffff")
-        assert self.cs.elements() == [H3Index("831c02fffffffff"), H3Index("8a2a1072b59ffff")]
+        assert H3IndexSet(values=[H3Index("8a2a1072b59ffff"), H3Index("831c02fffffffff")]) == self.cs
+        assert self.cs.start_value() == H3Index("831c02fffffffff")
+        assert self.cs.end_value() == H3Index("8a2a1072b59ffff")
+        assert self.cs.value_n(2) == H3Index("8a2a1072b59ffff")
+        assert self.cs.values() == [H3Index("831c02fffffffff"), H3Index("8a2a1072b59ffff")]
 
     def test_set_operations(self):
         assert self.cs.contains(H3Index("831c02fffffffff"))
         assert self.cs.minus(H3Index("831c02fffffffff")) == H3IndexSet("{8a2a1072b59ffff}")
-        assert self.cs.subtract_from(H3Index("831c02fffffffff")) is None
+        assert H3IndexSet.minus(H3Index("831c02fffffffff"), self.cs) is None
         assert self.cs.intersection(H3Index("831c02fffffffff")) == H3IndexSet("{831c02fffffffff}")
         assert self.cs.union(H3Index("880326b885fffff")) == H3IndexSet(
             "{831c02fffffffff, 8a2a1072b59ffff, 880326b885fffff}"

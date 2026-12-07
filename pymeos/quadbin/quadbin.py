@@ -119,10 +119,10 @@ class Quadbin:
         _r = quadbin_cell_sibling(self._inner, direction)
         return _wrap(Quadbin, _r)
 
-    def cell_to_children(self, resolution: int) -> Quadbin | None:
+    def cell_to_children(self, resolution: int) -> list[Quadbin] | None:
         """MEOS function: quadbin_cell_to_children"""
         _r = quadbin_cell_to_children(self._inner, resolution)
-        return _wrap(Quadbin, _r)
+        return [_wrap(Quadbin, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
 
     def cell_to_children_set(self, resolution: int) -> pymeos.Set | None:
         """MEOS function: quadbin_cell_to_children_set"""
@@ -163,11 +163,15 @@ class Quadbin:
 
     def cmp(self, other: Quadbin) -> int:
         """MEOS function: quadbin_cmp"""
+        if not isinstance(other, Quadbin):
+            raise TypeError(f"cmp of Quadbin takes no {type(other).__name__}")
         _r = quadbin_cmp(self._inner, other._inner)
         return _r
 
     def eq(self, other: Quadbin) -> bool:
         """MEOS function: quadbin_eq"""
+        if not isinstance(other, Quadbin):
+            raise TypeError(f"eq of Quadbin takes no {type(other).__name__}")
         _r = quadbin_eq(self._inner, other._inner)
         return _r
 
@@ -191,6 +195,8 @@ class Quadbin:
 
     def ge(self, other: Quadbin) -> bool:
         """MEOS function: quadbin_ge"""
+        if not isinstance(other, Quadbin):
+            raise TypeError(f"ge of Quadbin takes no {type(other).__name__}")
         _r = quadbin_ge(self._inner, other._inner)
         return _r
 
@@ -206,6 +212,8 @@ class Quadbin:
 
     def gt(self, other: Quadbin) -> bool:
         """MEOS function: quadbin_gt"""
+        if not isinstance(other, Quadbin):
+            raise TypeError(f"gt of Quadbin takes no {type(other).__name__}")
         _r = quadbin_gt(self._inner, other._inner)
         return _r
 
@@ -234,23 +242,29 @@ class Quadbin:
         _r = quadbin_is_valid_index(self._inner)
         return _r
 
-    def k_ring(self, k: int) -> Quadbin | None:
+    def k_ring(self, k: int) -> list[Quadbin] | None:
         """MEOS function: quadbin_k_ring"""
         _r = quadbin_k_ring(self._inner, k)
-        return _wrap(Quadbin, _r)
+        return [_wrap(Quadbin, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
 
     def le(self, other: Quadbin) -> bool:
         """MEOS function: quadbin_le"""
+        if not isinstance(other, Quadbin):
+            raise TypeError(f"le of Quadbin takes no {type(other).__name__}")
         _r = quadbin_le(self._inner, other._inner)
         return _r
 
     def lt(self, other: Quadbin) -> bool:
         """MEOS function: quadbin_lt"""
+        if not isinstance(other, Quadbin):
+            raise TypeError(f"lt of Quadbin takes no {type(other).__name__}")
         _r = quadbin_lt(self._inner, other._inner)
         return _r
 
     def ne(self, other: Quadbin) -> bool:
         """MEOS function: quadbin_ne"""
+        if not isinstance(other, Quadbin):
+            raise TypeError(f"ne of Quadbin takes no {type(other).__name__}")
         _r = quadbin_ne(self._inner, other._inner)
         return _r
 
@@ -295,6 +309,8 @@ class Quadbin:
 
     def tstzspan_to_stbox(self, s: Span) -> pymeos.STBox | None:
         """MEOS function: quadbin_tstzspan_to_stbox"""
+        if not isinstance(s, pymeos.Span):
+            raise TypeError(f"tstzspan_to_stbox of Quadbin takes no {type(s).__name__}")
         _r = quadbin_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
 
@@ -304,7 +320,7 @@ class QuadbinSet(SpatialSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, values: Quadbin | None = None, _inner=None):
+    def __init__(self, string: str | None = None, *, values: list[Quadbin] | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
         _kw = {k: v for k, v in {"values": values}.items() if v is not None}
@@ -338,11 +354,15 @@ class QuadbinSet(SpatialSet):
 
     def a_equal(self, tqb: Temporal) -> bool | None:
         """MEOS function: always_eq_quadbinset_tquadbin"""
+        if not isinstance(tqb, pymeos.Temporal):
+            raise TypeError(f"a_equal of QuadbinSet takes no {type(tqb).__name__}")
         _r = always_eq_quadbinset_tquadbin(self._inner, tqb._inner)
         return None if _r < 0 else _r > 0
 
     def always_equal(self, tqb: Temporal) -> bool | None:
         """MEOS function: always_eq_quadbinset_tquadbin"""
+        if not isinstance(tqb, pymeos.Temporal):
+            raise TypeError(f"always_equal of QuadbinSet takes no {type(tqb).__name__}")
         _r = always_eq_quadbinset_tquadbin(self._inner, tqb._inner)
         return None if _r < 0 else _r > 0
 
@@ -353,6 +373,8 @@ class QuadbinSet(SpatialSet):
 
     def contains(self, cell: Quadbin) -> bool:
         """MEOS function: contains_set_quadbin"""
+        if not isinstance(cell, Quadbin):
+            raise TypeError(f"contains of QuadbinSet takes no {type(cell).__name__}")
         _r = contains_set_quadbin(self._inner, cell._inner)
         return _r
 
@@ -363,6 +385,8 @@ class QuadbinSet(SpatialSet):
 
     def e_equal(self, tqb: Temporal) -> bool | None:
         """MEOS function: ever_eq_quadbinset_tquadbin"""
+        if not isinstance(tqb, pymeos.Temporal):
+            raise TypeError(f"e_equal of QuadbinSet takes no {type(tqb).__name__}")
         _r = ever_eq_quadbinset_tquadbin(self._inner, tqb._inner)
         return None if _r < 0 else _r > 0
 
@@ -373,6 +397,8 @@ class QuadbinSet(SpatialSet):
 
     def ever_equal(self, tqb: Temporal) -> bool | None:
         """MEOS function: ever_eq_quadbinset_tquadbin"""
+        if not isinstance(tqb, pymeos.Temporal):
+            raise TypeError(f"ever_equal of QuadbinSet takes no {type(tqb).__name__}")
         _r = ever_eq_quadbinset_tquadbin(self._inner, tqb._inner)
         return None if _r < 0 else _r > 0
 
@@ -395,20 +421,28 @@ class QuadbinSet(SpatialSet):
 
     def intersection(self, cell: Quadbin) -> pymeos.Set | None:
         """MEOS function: intersection_set_quadbin"""
+        if not isinstance(cell, Quadbin):
+            raise TypeError(f"intersection of QuadbinSet takes no {type(cell).__name__}")
         _r = intersection_set_quadbin(self._inner, cell._inner)
         return _collection(_r)
 
     @staticmethod
-    def make(values: Quadbin) -> pymeos.Set | None:
+    def make(values: list[Quadbin]) -> pymeos.Set | None:
         """MEOS function: quadbinset_make"""
-        _r = quadbinset_make(values._inner)
+        _r = quadbinset_make([x._inner for x in values])
         return _collection(_r)
 
     def minus(self, cell: Quadbin | Set) -> pymeos.Set | None:
         """MEOS functions: minus_quadbin_set, minus_set_quadbin"""
         if isinstance(self, QuadbinSet):
+            if not isinstance(cell, Quadbin):
+                raise TypeError(f"minus of QuadbinSet takes no {type(cell).__name__}")
             _r = minus_set_quadbin(self._inner, cell._inner)
             return _collection(_r)
+        if not isinstance(self, Quadbin):
+            raise TypeError(f"minus of QuadbinSet takes no {type(self).__name__}")
+        if not isinstance(cell, pymeos.Set):
+            raise TypeError(f"minus of QuadbinSet takes no {type(cell).__name__}")
         _r = minus_quadbin_set(self._inner, cell._inner)
         return _collection(_r)
 
@@ -426,15 +460,17 @@ class QuadbinSet(SpatialSet):
 
     def union(self, cell: Quadbin) -> pymeos.Set | None:
         """MEOS function: union_set_quadbin"""
+        if not isinstance(cell, Quadbin):
+            raise TypeError(f"union of QuadbinSet takes no {type(cell).__name__}")
         _r = union_set_quadbin(self._inner, cell._inner)
         return _collection(_r)
 
-    def value_n(self, n: int) -> int | None:
+    def value_n(self, n: int) -> Quadbin | None:
         """MEOS function: quadbinset_value_n"""
         _r = quadbinset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
-        return _r
+        return _wrap(Quadbin, _r)
 
-    def values(self) -> Quadbin | None:
+    def values(self) -> list[Quadbin] | None:
         """MEOS function: quadbinset_values"""
         _r = quadbinset_values(self._inner)
-        return _wrap(Quadbin, _r)
+        return [_wrap(Quadbin, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None

@@ -249,7 +249,6 @@ class TestPoseSet(TestPyMEOS):
 
     def test_as_text(self):
         assert self.ps.as_text() == '{"Pose(POINT(1 1),0.5)", "Pose(POINT(2 2),0.3)"}'
-        assert self.ps.as_wkt() == self.ps.as_text()
 
     def test_as_ewkt(self):
         assert self.ps_srid.as_ewkt() == 'SRID=3812;{"Pose(POINT(1 1),0.5)"}'

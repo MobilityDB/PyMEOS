@@ -146,16 +146,22 @@ class Set:
 
     def cmp(self, other: Set) -> int:
         """MEOS function: set_cmp"""
+        if not isinstance(other, Set):
+            raise TypeError(f"cmp of Set takes no {type(other).__name__}")
         _r = set_cmp(self._inner, other._inner)
         return _r
 
     def contained(self, s2: Set) -> bool:
         """MEOS function: contained_set_set"""
+        if not isinstance(s2, Set):
+            raise TypeError(f"contained of Set takes no {type(s2).__name__}")
         _r = contained_set_set(self._inner, s2._inner)
         return _r
 
     def contains(self, s2: Set) -> bool:
         """MEOS function: contains_set_set"""
+        if not isinstance(s2, Set):
+            raise TypeError(f"contains of Set takes no {type(s2).__name__}")
         _r = contains_set_set(self._inner, s2._inner)
         return _r
 
@@ -166,6 +172,8 @@ class Set:
 
     def eq(self, other: Set) -> bool:
         """MEOS function: set_eq"""
+        if not isinstance(other, Set):
+            raise TypeError(f"eq of Set takes no {type(other).__name__}")
         _r = set_eq(self._inner, other._inner)
         return _r
 
@@ -195,11 +203,15 @@ class Set:
 
     def ge(self, other: Set) -> bool:
         """MEOS function: set_ge"""
+        if not isinstance(other, Set):
+            raise TypeError(f"ge of Set takes no {type(other).__name__}")
         _r = set_ge(self._inner, other._inner)
         return _r
 
     def gt(self, other: Set) -> bool:
         """MEOS function: set_gt"""
+        if not isinstance(other, Set):
+            raise TypeError(f"gt of Set takes no {type(other).__name__}")
         _r = set_gt(self._inner, other._inner)
         return _r
 
@@ -215,21 +227,29 @@ class Set:
 
     def intersection(self, s2: Set) -> Set | None:
         """MEOS function: intersection_set_set"""
+        if not isinstance(s2, Set):
+            raise TypeError(f"intersection of Set takes no {type(s2).__name__}")
         _r = intersection_set_set(self._inner, s2._inner)
         return _collection(_r)
 
     def le(self, other: Set) -> bool:
         """MEOS function: set_le"""
+        if not isinstance(other, Set):
+            raise TypeError(f"le of Set takes no {type(other).__name__}")
         _r = set_le(self._inner, other._inner)
         return _r
 
     def left(self, s2: Set) -> bool:
         """MEOS function: left_set_set"""
+        if not isinstance(s2, Set):
+            raise TypeError(f"left of Set takes no {type(s2).__name__}")
         _r = left_set_set(self._inner, s2._inner)
         return _r
 
     def lt(self, other: Set) -> bool:
         """MEOS function: set_lt"""
+        if not isinstance(other, Set):
+            raise TypeError(f"lt of Set takes no {type(other).__name__}")
         _r = set_lt(self._inner, other._inner)
         return _r
 
@@ -252,16 +272,22 @@ class Set:
 
     def merge_query_spans(self, query: Span) -> list | None:
         """MEOS function: set_merge_query_spans"""
+        if not isinstance(query, Span):
+            raise TypeError(f"merge_query_spans of Set takes no {type(query).__name__}")
         _r = set_merge_query_spans(self._inner, query._inner)
         return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
 
     def minus(self, s2: Set) -> Set | None:
         """MEOS function: minus_set_set"""
+        if not isinstance(s2, Set):
+            raise TypeError(f"minus of Set takes no {type(s2).__name__}")
         _r = minus_set_set(self._inner, s2._inner)
         return _collection(_r)
 
     def ne(self, other: Set) -> bool:
         """MEOS function: set_ne"""
+        if not isinstance(other, Set):
+            raise TypeError(f"ne of Set takes no {type(other).__name__}")
         _r = set_ne(self._inner, other._inner)
         return _r
 
@@ -272,21 +298,29 @@ class Set:
 
     def overlaps(self, s2: Set) -> bool:
         """MEOS function: overlaps_set_set"""
+        if not isinstance(s2, Set):
+            raise TypeError(f"overlaps of Set takes no {type(s2).__name__}")
         _r = overlaps_set_set(self._inner, s2._inner)
         return _r
 
     def overleft(self, s2: Set) -> bool:
         """MEOS function: overleft_set_set"""
+        if not isinstance(s2, Set):
+            raise TypeError(f"overleft of Set takes no {type(s2).__name__}")
         _r = overleft_set_set(self._inner, s2._inner)
         return _r
 
     def overright(self, s2: Set) -> bool:
         """MEOS function: overright_set_set"""
+        if not isinstance(s2, Set):
+            raise TypeError(f"overright of Set takes no {type(s2).__name__}")
         _r = overright_set_set(self._inner, s2._inner)
         return _r
 
     def right(self, s2: Set) -> bool:
         """MEOS function: right_set_set"""
+        if not isinstance(s2, Set):
+            raise TypeError(f"right of Set takes no {type(s2).__name__}")
         _r = right_set_set(self._inner, s2._inner)
         return _r
 
@@ -352,6 +386,8 @@ class Set:
 
     def union(self, s2: Set) -> Set | None:
         """MEOS function: union_set_set"""
+        if not isinstance(s2, Set):
+            raise TypeError(f"union of Set takes no {type(s2).__name__}")
         _r = union_set_set(self._inner, s2._inner)
         return _collection(_r)
 
@@ -451,6 +487,8 @@ class Span:
 
     def cmp(self, other: Span) -> int:
         """MEOS function: span_cmp"""
+        if not isinstance(other, Span):
+            raise TypeError(f"cmp of Span takes no {type(other).__name__}")
         _r = span_cmp(self._inner, other._inner)
         return _r
 
@@ -481,6 +519,8 @@ class Span:
 
     def eq(self, other: Span) -> bool:
         """MEOS function: span_eq"""
+        if not isinstance(other, Span):
+            raise TypeError(f"eq of Span takes no {type(other).__name__}")
         _r = span_eq(self._inner, other._inner)
         return _r
 
@@ -498,11 +538,15 @@ class Span:
 
     def ge(self, other: Span) -> bool:
         """MEOS function: span_ge"""
+        if not isinstance(other, Span):
+            raise TypeError(f"ge of Span takes no {type(other).__name__}")
         _r = span_ge(self._inner, other._inner)
         return _r
 
     def gt(self, other: Span) -> bool:
         """MEOS function: span_gt"""
+        if not isinstance(other, Span):
+            raise TypeError(f"gt of Span takes no {type(other).__name__}")
         _r = span_gt(self._inner, other._inner)
         return _r
 
@@ -528,6 +572,8 @@ class Span:
 
     def le(self, other: Span) -> bool:
         """MEOS function: span_le"""
+        if not isinstance(other, Span):
+            raise TypeError(f"le of Span takes no {type(other).__name__}")
         _r = span_le(self._inner, other._inner)
         return _r
 
@@ -548,6 +594,8 @@ class Span:
 
     def lt(self, other: Span) -> bool:
         """MEOS function: span_lt"""
+        if not isinstance(other, Span):
+            raise TypeError(f"lt of Span takes no {type(other).__name__}")
         _r = span_lt(self._inner, other._inner)
         return _r
 
@@ -563,6 +611,8 @@ class Span:
 
     def ne(self, other: Span) -> bool:
         """MEOS function: span_ne"""
+        if not isinstance(other, Span):
+            raise TypeError(f"ne of Span takes no {type(other).__name__}")
         _r = span_ne(self._inner, other._inner)
         return _r
 
@@ -608,6 +658,8 @@ class Span:
 
     def same(self, s2: Span) -> bool:
         """MEOS function: same_span_span"""
+        if not isinstance(s2, Span):
+            raise TypeError(f"same of Span takes no {type(s2).__name__}")
         _r = same_span_span(self._inner, s2._inner)
         return _r
 
@@ -758,6 +810,8 @@ class SpanSet:
 
     def cmp(self, other: SpanSet) -> int:
         """MEOS function: spanset_cmp"""
+        if not isinstance(other, SpanSet):
+            raise TypeError(f"cmp of SpanSet takes no {type(other).__name__}")
         _r = spanset_cmp(self._inner, other._inner)
         return _r
 
@@ -793,6 +847,8 @@ class SpanSet:
 
     def eq(self, other: SpanSet) -> bool:
         """MEOS function: spanset_eq"""
+        if not isinstance(other, SpanSet):
+            raise TypeError(f"eq of SpanSet takes no {type(other).__name__}")
         _r = spanset_eq(self._inner, other._inner)
         return _r
 
@@ -810,11 +866,15 @@ class SpanSet:
 
     def ge(self, other: SpanSet) -> bool:
         """MEOS function: spanset_ge"""
+        if not isinstance(other, SpanSet):
+            raise TypeError(f"ge of SpanSet takes no {type(other).__name__}")
         _r = spanset_ge(self._inner, other._inner)
         return _r
 
     def gt(self, other: SpanSet) -> bool:
         """MEOS function: spanset_gt"""
+        if not isinstance(other, SpanSet):
+            raise TypeError(f"gt of SpanSet takes no {type(other).__name__}")
         _r = spanset_gt(self._inner, other._inner)
         return _r
 
@@ -840,6 +900,8 @@ class SpanSet:
 
     def le(self, other: SpanSet) -> bool:
         """MEOS function: spanset_le"""
+        if not isinstance(other, SpanSet):
+            raise TypeError(f"le of SpanSet takes no {type(other).__name__}")
         _r = spanset_le(self._inner, other._inner)
         return _r
 
@@ -860,6 +922,8 @@ class SpanSet:
 
     def lt(self, other: SpanSet) -> bool:
         """MEOS function: spanset_lt"""
+        if not isinstance(other, SpanSet):
+            raise TypeError(f"lt of SpanSet takes no {type(other).__name__}")
         _r = spanset_lt(self._inner, other._inner)
         return _r
 
@@ -888,6 +952,8 @@ class SpanSet:
 
     def merge_query_spans(self, query: Span) -> list | None:
         """MEOS function: spanset_merge_query_spans"""
+        if not isinstance(query, Span):
+            raise TypeError(f"merge_query_spans of SpanSet takes no {type(query).__name__}")
         _r = spanset_merge_query_spans(self._inner, query._inner)
         return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
 
@@ -903,6 +969,8 @@ class SpanSet:
 
     def ne(self, other: SpanSet) -> bool:
         """MEOS function: spanset_ne"""
+        if not isinstance(other, SpanSet):
+            raise TypeError(f"ne of SpanSet takes no {type(other).__name__}")
         _r = spanset_ne(self._inner, other._inner)
         return _r
 
@@ -1106,6 +1174,8 @@ class BigIntSet(Set):
 
     def contained_rid(self, temp: Temporal) -> bool:
         """MEOS function: contained_rid_bigintset_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"contained_rid of BigIntSet takes no {type(temp).__name__}")
         _r = contained_rid_bigintset_tnpoint(self._inner, temp._inner)
         return _r
 
@@ -1121,6 +1191,8 @@ class BigIntSet(Set):
 
     def contains_rid(self, temp: Temporal) -> bool:
         """MEOS function: contains_rid_bigintset_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"contains_rid of BigIntSet takes no {type(temp).__name__}")
         _r = contains_rid_bigintset_tnpoint(self._inner, temp._inner)
         return _r
 
@@ -1187,11 +1259,15 @@ class BigIntSet(Set):
                 _r = minus_set_set(self._inner, i._inner)
                 return _collection(_r)
             raise TypeError(f"minus of BigIntSet takes no {type(i).__name__}")
+        if not isinstance(i, Set):
+            raise TypeError(f"minus of BigIntSet takes no {type(i).__name__}")
         _r = minus_bigint_set((int64_in(self) if isinstance(self, str) else self), i._inner)
         return _collection(_r)
 
     def overlaps_rid(self, temp: Temporal) -> bool:
         """MEOS function: overlaps_rid_bigintset_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"overlaps_rid of BigIntSet takes no {type(temp).__name__}")
         _r = overlaps_rid_bigintset_tnpoint(self._inner, temp._inner)
         return _r
 
@@ -1205,6 +1281,8 @@ class BigIntSet(Set):
                 _r = overleft_set_set(self._inner, i._inner)
                 return _r
             raise TypeError(f"overleft of BigIntSet takes no {type(i).__name__}")
+        if not isinstance(i, Set):
+            raise TypeError(f"overleft of BigIntSet takes no {type(i).__name__}")
         _r = overleft_bigint_set((int64_in(self) if isinstance(self, str) else self), i._inner)
         return _r
 
@@ -1217,6 +1295,8 @@ class BigIntSet(Set):
             if isinstance(i, Set):
                 _r = overright_set_set(self._inner, i._inner)
                 return _r
+            raise TypeError(f"overright of BigIntSet takes no {type(i).__name__}")
+        if not isinstance(i, Set):
             raise TypeError(f"overright of BigIntSet takes no {type(i).__name__}")
         _r = overright_bigint_set((int64_in(self) if isinstance(self, str) else self), i._inner)
         return _r
@@ -1233,6 +1313,8 @@ class BigIntSet(Set):
 
     def same_rid(self, temp: Temporal) -> bool:
         """MEOS function: same_rid_bigintset_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"same_rid of BigIntSet takes no {type(temp).__name__}")
         _r = same_rid_bigintset_tnpoint(self._inner, temp._inner)
         return _r
 
@@ -1486,11 +1568,15 @@ class BigIntSpan(Span):
                 _r = minus_span_spanset(self._inner, i._inner)
                 return _collection(_r)
             raise TypeError(f"minus of BigIntSpan takes no {type(i).__name__}")
+        if not isinstance(i, Span):
+            raise TypeError(f"minus of BigIntSpan takes no {type(i).__name__}")
         _r = minus_bigint_span((int64_in(self) if isinstance(self, str) else self), i._inner)
         return _collection(_r)
 
     def nad(self, bbox: TBox) -> int:
         """MEOS function: nad_bigintspan_tbox"""
+        if not isinstance(bbox, pymeos.TBox):
+            raise TypeError(f"nad of BigIntSpan takes no {type(bbox).__name__}")
         _r = nad_bigintspan_tbox(self._inner, bbox._inner)
         return _r
 
@@ -1507,6 +1593,8 @@ class BigIntSpan(Span):
                 _r = overleft_span_spanset(self._inner, i._inner)
                 return _r
             raise TypeError(f"overleft of BigIntSpan takes no {type(i).__name__}")
+        if not isinstance(i, Span):
+            raise TypeError(f"overleft of BigIntSpan takes no {type(i).__name__}")
         _r = overleft_bigint_span((int64_in(self) if isinstance(self, str) else self), i._inner)
         return _r
 
@@ -1522,6 +1610,8 @@ class BigIntSpan(Span):
             if isinstance(i, SpanSet):
                 _r = overright_span_spanset(self._inner, i._inner)
                 return _r
+            raise TypeError(f"overright of BigIntSpan takes no {type(i).__name__}")
+        if not isinstance(i, Span):
             raise TypeError(f"overright of BigIntSpan takes no {type(i).__name__}")
         _r = overright_bigint_span((int64_in(self) if isinstance(self, str) else self), i._inner)
         return _r
@@ -1763,6 +1853,8 @@ class BigIntSpanSet(SpanSet):
                 _r = minus_spanset_spanset(self._inner, i._inner)
                 return _collection(_r)
             raise TypeError(f"minus of BigIntSpanSet takes no {type(i).__name__}")
+        if not isinstance(i, SpanSet):
+            raise TypeError(f"minus of BigIntSpanSet takes no {type(i).__name__}")
         _r = minus_bigint_spanset((int64_in(self) if isinstance(self, str) else self), i._inner)
         return _collection(_r)
 
@@ -1779,6 +1871,8 @@ class BigIntSpanSet(SpanSet):
                 _r = overleft_spanset_spanset(self._inner, i._inner)
                 return _r
             raise TypeError(f"overleft of BigIntSpanSet takes no {type(i).__name__}")
+        if not isinstance(i, SpanSet):
+            raise TypeError(f"overleft of BigIntSpanSet takes no {type(i).__name__}")
         _r = overleft_bigint_spanset((int64_in(self) if isinstance(self, str) else self), i._inner)
         return _r
 
@@ -1794,6 +1888,8 @@ class BigIntSpanSet(SpanSet):
             if isinstance(i, SpanSet):
                 _r = overright_spanset_spanset(self._inner, i._inner)
                 return _r
+            raise TypeError(f"overright of BigIntSpanSet takes no {type(i).__name__}")
+        if not isinstance(i, SpanSet):
             raise TypeError(f"overright of BigIntSpanSet takes no {type(i).__name__}")
         _r = overright_bigint_spanset((int64_in(self) if isinstance(self, str) else self), i._inner)
         return _r
@@ -2017,6 +2113,8 @@ class DateSet(Set):
                 _r = minus_set_set(self._inner, d._inner)
                 return _collection(_r)
             raise TypeError(f"minus of DateSet takes no {type(d).__name__}")
+        if not isinstance(d, Set):
+            raise TypeError(f"minus of DateSet takes no {type(d).__name__}")
         _r = minus_date_set((date_in(self) if isinstance(self, str) else date_to_date_adt(self)), d._inner)
         return _collection(_r)
 
@@ -2035,6 +2133,8 @@ class DateSet(Set):
                 _r = overright_set_set(self._inner, d._inner)
                 return _r
             raise TypeError(f"overafter of DateSet takes no {type(d).__name__}")
+        if not isinstance(d, Set):
+            raise TypeError(f"overafter of DateSet takes no {type(d).__name__}")
         _r = overafter_date_set((date_in(self) if isinstance(self, str) else date_to_date_adt(self)), d._inner)
         return _r
 
@@ -2047,6 +2147,8 @@ class DateSet(Set):
             if isinstance(d, DateSet):
                 _r = overleft_set_set(self._inner, d._inner)
                 return _r
+            raise TypeError(f"overbefore of DateSet takes no {type(d).__name__}")
+        if not isinstance(d, Set):
             raise TypeError(f"overbefore of DateSet takes no {type(d).__name__}")
         _r = overbefore_date_set((date_in(self) if isinstance(self, str) else date_to_date_adt(self)), d._inner)
         return _r
@@ -2327,6 +2429,8 @@ class DateSpan(Span):
                 _r = minus_span_spanset(self._inner, d._inner)
                 return _collection(_r)
             raise TypeError(f"minus of DateSpan takes no {type(d).__name__}")
+        if not isinstance(d, Span):
+            raise TypeError(f"minus of DateSpan takes no {type(d).__name__}")
         _r = minus_date_span((date_in(self) if isinstance(self, str) else date_to_date_adt(self)), d._inner)
         return _collection(_r)
 
@@ -2343,6 +2447,8 @@ class DateSpan(Span):
                 _r = overright_span_spanset(self._inner, d._inner)
                 return _r
             raise TypeError(f"overafter of DateSpan takes no {type(d).__name__}")
+        if not isinstance(d, Span):
+            raise TypeError(f"overafter of DateSpan takes no {type(d).__name__}")
         _r = overafter_date_span((date_in(self) if isinstance(self, str) else date_to_date_adt(self)), d._inner)
         return _r
 
@@ -2358,6 +2464,8 @@ class DateSpan(Span):
             if isinstance(d, DateSpanSet):
                 _r = overleft_span_spanset(self._inner, d._inner)
                 return _r
+            raise TypeError(f"overbefore of DateSpan takes no {type(d).__name__}")
+        if not isinstance(d, Span):
             raise TypeError(f"overbefore of DateSpan takes no {type(d).__name__}")
         _r = overbefore_date_span((date_in(self) if isinstance(self, str) else date_to_date_adt(self)), d._inner)
         return _r
@@ -2622,6 +2730,8 @@ class DateSpanSet(SpanSet):
                 _r = minus_spanset_spanset(self._inner, d._inner)
                 return _collection(_r)
             raise TypeError(f"minus of DateSpanSet takes no {type(d).__name__}")
+        if not isinstance(d, SpanSet):
+            raise TypeError(f"minus of DateSpanSet takes no {type(d).__name__}")
         _r = minus_date_spanset((date_in(self) if isinstance(self, str) else date_to_date_adt(self)), d._inner)
         return _collection(_r)
 
@@ -2643,6 +2753,8 @@ class DateSpanSet(SpanSet):
                 _r = overright_spanset_spanset(self._inner, d._inner)
                 return _r
             raise TypeError(f"overafter of DateSpanSet takes no {type(d).__name__}")
+        if not isinstance(d, SpanSet):
+            raise TypeError(f"overafter of DateSpanSet takes no {type(d).__name__}")
         _r = overafter_date_spanset((date_in(self) if isinstance(self, str) else date_to_date_adt(self)), d._inner)
         return _r
 
@@ -2658,6 +2770,8 @@ class DateSpanSet(SpanSet):
             if isinstance(d, DateSpanSet):
                 _r = overleft_spanset_spanset(self._inner, d._inner)
                 return _r
+            raise TypeError(f"overbefore of DateSpanSet takes no {type(d).__name__}")
+        if not isinstance(d, SpanSet):
             raise TypeError(f"overbefore of DateSpanSet takes no {type(d).__name__}")
         _r = overbefore_date_spanset((date_in(self) if isinstance(self, str) else date_to_date_adt(self)), d._inner)
         return _r
@@ -2870,6 +2984,8 @@ class FloatSet(Set):
                 _r = minus_set_set(self._inner, d._inner)
                 return _collection(_r)
             raise TypeError(f"minus of FloatSet takes no {type(d).__name__}")
+        if not isinstance(d, Set):
+            raise TypeError(f"minus of FloatSet takes no {type(d).__name__}")
         _r = minus_float_set((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _collection(_r)
 
@@ -2883,6 +2999,8 @@ class FloatSet(Set):
                 _r = overleft_set_set(self._inner, d._inner)
                 return _r
             raise TypeError(f"overleft of FloatSet takes no {type(d).__name__}")
+        if not isinstance(d, Set):
+            raise TypeError(f"overleft of FloatSet takes no {type(d).__name__}")
         _r = overleft_float_set((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _r
 
@@ -2895,6 +3013,8 @@ class FloatSet(Set):
             if isinstance(d, Set):
                 _r = overright_set_set(self._inner, d._inner)
                 return _r
+            raise TypeError(f"overright of FloatSet takes no {type(d).__name__}")
+        if not isinstance(d, Set):
             raise TypeError(f"overright of FloatSet takes no {type(d).__name__}")
         _r = overright_float_set((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _r
@@ -3184,11 +3304,15 @@ class FloatSpan(Span):
                 _r = minus_span_spanset(self._inner, d._inner)
                 return _collection(_r)
             raise TypeError(f"minus of FloatSpan takes no {type(d).__name__}")
+        if not isinstance(d, Span):
+            raise TypeError(f"minus of FloatSpan takes no {type(d).__name__}")
         _r = minus_float_span((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _collection(_r)
 
     def nad(self, bbox: TBox) -> float:
         """MEOS function: nad_floatspan_tbox"""
+        if not isinstance(bbox, pymeos.TBox):
+            raise TypeError(f"nad of FloatSpan takes no {type(bbox).__name__}")
         _r = nad_floatspan_tbox(self._inner, bbox._inner)
         return _r
 
@@ -3205,6 +3329,8 @@ class FloatSpan(Span):
                 _r = overleft_span_spanset(self._inner, d._inner)
                 return _r
             raise TypeError(f"overleft of FloatSpan takes no {type(d).__name__}")
+        if not isinstance(d, Span):
+            raise TypeError(f"overleft of FloatSpan takes no {type(d).__name__}")
         _r = overleft_float_span((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _r
 
@@ -3220,6 +3346,8 @@ class FloatSpan(Span):
             if isinstance(d, SpanSet):
                 _r = overright_span_spanset(self._inner, d._inner)
                 return _r
+            raise TypeError(f"overright of FloatSpan takes no {type(d).__name__}")
+        if not isinstance(d, Span):
             raise TypeError(f"overright of FloatSpan takes no {type(d).__name__}")
         _r = overright_float_span((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _r
@@ -3486,6 +3614,8 @@ class FloatSpanSet(SpanSet):
                 _r = minus_spanset_spanset(self._inner, d._inner)
                 return _collection(_r)
             raise TypeError(f"minus of FloatSpanSet takes no {type(d).__name__}")
+        if not isinstance(d, SpanSet):
+            raise TypeError(f"minus of FloatSpanSet takes no {type(d).__name__}")
         _r = minus_float_spanset((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _collection(_r)
 
@@ -3502,6 +3632,8 @@ class FloatSpanSet(SpanSet):
                 _r = overleft_spanset_spanset(self._inner, d._inner)
                 return _r
             raise TypeError(f"overleft of FloatSpanSet takes no {type(d).__name__}")
+        if not isinstance(d, SpanSet):
+            raise TypeError(f"overleft of FloatSpanSet takes no {type(d).__name__}")
         _r = overleft_float_spanset((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _r
 
@@ -3517,6 +3649,8 @@ class FloatSpanSet(SpanSet):
             if isinstance(d, SpanSet):
                 _r = overright_spanset_spanset(self._inner, d._inner)
                 return _r
+            raise TypeError(f"overright of FloatSpanSet takes no {type(d).__name__}")
+        if not isinstance(d, SpanSet):
             raise TypeError(f"overright of FloatSpanSet takes no {type(d).__name__}")
         _r = overright_float_spanset((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _r
@@ -3737,6 +3871,8 @@ class IntSet(Set):
                 _r = minus_set_set(self._inner, i._inner)
                 return _collection(_r)
             raise TypeError(f"minus of IntSet takes no {type(i).__name__}")
+        if not isinstance(i, Set):
+            raise TypeError(f"minus of IntSet takes no {type(i).__name__}")
         _r = minus_int_set((int32_in(self) if isinstance(self, str) else self), i._inner)
         return _collection(_r)
 
@@ -3750,6 +3886,8 @@ class IntSet(Set):
                 _r = overleft_set_set(self._inner, i._inner)
                 return _r
             raise TypeError(f"overleft of IntSet takes no {type(i).__name__}")
+        if not isinstance(i, Set):
+            raise TypeError(f"overleft of IntSet takes no {type(i).__name__}")
         _r = overleft_int_set((int32_in(self) if isinstance(self, str) else self), i._inner)
         return _r
 
@@ -3762,6 +3900,8 @@ class IntSet(Set):
             if isinstance(i, Set):
                 _r = overright_set_set(self._inner, i._inner)
                 return _r
+            raise TypeError(f"overright of IntSet takes no {type(i).__name__}")
+        if not isinstance(i, Set):
             raise TypeError(f"overright of IntSet takes no {type(i).__name__}")
         _r = overright_int_set((int32_in(self) if isinstance(self, str) else self), i._inner)
         return _r
@@ -4031,11 +4171,15 @@ class IntSpan(Span):
                 _r = minus_span_spanset(self._inner, i._inner)
                 return _collection(_r)
             raise TypeError(f"minus of IntSpan takes no {type(i).__name__}")
+        if not isinstance(i, Span):
+            raise TypeError(f"minus of IntSpan takes no {type(i).__name__}")
         _r = minus_int_span((int32_in(self) if isinstance(self, str) else self), i._inner)
         return _collection(_r)
 
     def nad(self, bbox: TBox) -> int:
         """MEOS function: nad_intspan_tbox"""
+        if not isinstance(bbox, pymeos.TBox):
+            raise TypeError(f"nad of IntSpan takes no {type(bbox).__name__}")
         _r = nad_intspan_tbox(self._inner, bbox._inner)
         return _r
 
@@ -4052,6 +4196,8 @@ class IntSpan(Span):
                 _r = overleft_span_spanset(self._inner, i._inner)
                 return _r
             raise TypeError(f"overleft of IntSpan takes no {type(i).__name__}")
+        if not isinstance(i, Span):
+            raise TypeError(f"overleft of IntSpan takes no {type(i).__name__}")
         _r = overleft_int_span((int32_in(self) if isinstance(self, str) else self), i._inner)
         return _r
 
@@ -4067,6 +4213,8 @@ class IntSpan(Span):
             if isinstance(i, SpanSet):
                 _r = overright_span_spanset(self._inner, i._inner)
                 return _r
+            raise TypeError(f"overright of IntSpan takes no {type(i).__name__}")
+        if not isinstance(i, Span):
             raise TypeError(f"overright of IntSpan takes no {type(i).__name__}")
         _r = overright_int_span((int32_in(self) if isinstance(self, str) else self), i._inner)
         return _r
@@ -4308,6 +4456,8 @@ class IntSpanSet(SpanSet):
                 _r = minus_spanset_spanset(self._inner, i._inner)
                 return _collection(_r)
             raise TypeError(f"minus of IntSpanSet takes no {type(i).__name__}")
+        if not isinstance(i, SpanSet):
+            raise TypeError(f"minus of IntSpanSet takes no {type(i).__name__}")
         _r = minus_int_spanset((int32_in(self) if isinstance(self, str) else self), i._inner)
         return _collection(_r)
 
@@ -4324,6 +4474,8 @@ class IntSpanSet(SpanSet):
                 _r = overleft_spanset_spanset(self._inner, i._inner)
                 return _r
             raise TypeError(f"overleft of IntSpanSet takes no {type(i).__name__}")
+        if not isinstance(i, SpanSet):
+            raise TypeError(f"overleft of IntSpanSet takes no {type(i).__name__}")
         _r = overleft_int_spanset((int32_in(self) if isinstance(self, str) else self), i._inner)
         return _r
 
@@ -4339,6 +4491,8 @@ class IntSpanSet(SpanSet):
             if isinstance(i, SpanSet):
                 _r = overright_spanset_spanset(self._inner, i._inner)
                 return _r
+            raise TypeError(f"overright of IntSpanSet takes no {type(i).__name__}")
+        if not isinstance(i, SpanSet):
             raise TypeError(f"overright of IntSpanSet takes no {type(i).__name__}")
         _r = overright_int_spanset((int32_in(self) if isinstance(self, str) else self), i._inner)
         return _r
@@ -4855,6 +5009,8 @@ class TsTzSet(Set):
                 _r = minus_set_set(self._inner, t._inner)
                 return _collection(_r)
             raise TypeError(f"minus of TsTzSet takes no {type(t).__name__}")
+        if not isinstance(t, Set):
+            raise TypeError(f"minus of TsTzSet takes no {type(t).__name__}")
         _r = minus_timestamptz_set(
             (timestamptz_in(self, -1) if isinstance(self, str) else datetime_to_timestamptz(self)), t._inner
         )
@@ -4872,6 +5028,8 @@ class TsTzSet(Set):
                 _r = overright_set_set(self._inner, t._inner)
                 return _r
             raise TypeError(f"overafter of TsTzSet takes no {type(t).__name__}")
+        if not isinstance(t, Set):
+            raise TypeError(f"overafter of TsTzSet takes no {type(t).__name__}")
         _r = overafter_timestamptz_set(
             (timestamptz_in(self, -1) if isinstance(self, str) else datetime_to_timestamptz(self)), t._inner
         )
@@ -4888,6 +5046,8 @@ class TsTzSet(Set):
             if isinstance(t, TsTzSet):
                 _r = overleft_set_set(self._inner, t._inner)
                 return _r
+            raise TypeError(f"overbefore of TsTzSet takes no {type(t).__name__}")
+        if not isinstance(t, Set):
             raise TypeError(f"overbefore of TsTzSet takes no {type(t).__name__}")
         _r = overbefore_timestamptz_set(
             (timestamptz_in(self, -1) if isinstance(self, str) else datetime_to_timestamptz(self)), t._inner
@@ -5047,6 +5207,8 @@ class TsTzSpan(Span):
 
     def a_overlaps(self, temp: Temporal) -> bool | None:
         """MEOS function: always_overlaps_tstzspan_temporal"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"a_overlaps of TsTzSpan takes no {type(temp).__name__}")
         _r = always_overlaps_tstzspan_temporal(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
@@ -5094,6 +5256,8 @@ class TsTzSpan(Span):
 
     def always_overlaps(self, temp: Temporal) -> bool | None:
         """MEOS function: always_overlaps_tstzspan_temporal"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"always_overlaps of TsTzSpan takes no {type(temp).__name__}")
         _r = always_overlaps_tstzspan_temporal(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
@@ -5184,11 +5348,15 @@ class TsTzSpan(Span):
 
     def e_overlaps(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_overlaps_tstzspan_temporal"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"e_overlaps of TsTzSpan takes no {type(temp).__name__}")
         _r = ever_overlaps_tstzspan_temporal(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def ever_overlaps(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_overlaps_tstzspan_temporal"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"ever_overlaps of TsTzSpan takes no {type(temp).__name__}")
         _r = ever_overlaps_tstzspan_temporal(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
@@ -5265,6 +5433,8 @@ class TsTzSpan(Span):
                 _r = minus_span_spanset(self._inner, t._inner)
                 return _collection(_r)
             raise TypeError(f"minus of TsTzSpan takes no {type(t).__name__}")
+        if not isinstance(t, Span):
+            raise TypeError(f"minus of TsTzSpan takes no {type(t).__name__}")
         _r = minus_timestamptz_span(
             (timestamptz_in(self, -1) if isinstance(self, str) else datetime_to_timestamptz(self)), t._inner
         )
@@ -5291,6 +5461,8 @@ class TsTzSpan(Span):
                 _r = overright_span_spanset(self._inner, t._inner)
                 return _r
             raise TypeError(f"overafter of TsTzSpan takes no {type(t).__name__}")
+        if not isinstance(t, Span):
+            raise TypeError(f"overafter of TsTzSpan takes no {type(t).__name__}")
         _r = overafter_timestamptz_span(
             (timestamptz_in(self, -1) if isinstance(self, str) else datetime_to_timestamptz(self)), t._inner
         )
@@ -5316,6 +5488,8 @@ class TsTzSpan(Span):
             if isinstance(t, TsTzSpanSet):
                 _r = overleft_span_spanset(self._inner, t._inner)
                 return _r
+            raise TypeError(f"overbefore of TsTzSpan takes no {type(t).__name__}")
+        if not isinstance(t, Span):
             raise TypeError(f"overbefore of TsTzSpan takes no {type(t).__name__}")
         _r = overbefore_timestamptz_span(
             (timestamptz_in(self, -1) if isinstance(self, str) else datetime_to_timestamptz(self)), t._inner
@@ -5630,6 +5804,8 @@ class TsTzSpanSet(SpanSet):
                 _r = minus_spanset_spanset(self._inner, t._inner)
                 return _collection(_r)
             raise TypeError(f"minus of TsTzSpanSet takes no {type(t).__name__}")
+        if not isinstance(t, SpanSet):
+            raise TypeError(f"minus of TsTzSpanSet takes no {type(t).__name__}")
         _r = minus_timestamptz_spanset(
             (timestamptz_in(self, -1) if isinstance(self, str) else datetime_to_timestamptz(self)), t._inner
         )
@@ -5655,6 +5831,8 @@ class TsTzSpanSet(SpanSet):
                 _r = overright_spanset_spanset(self._inner, t._inner)
                 return _r
             raise TypeError(f"overafter of TsTzSpanSet takes no {type(t).__name__}")
+        if not isinstance(t, SpanSet):
+            raise TypeError(f"overafter of TsTzSpanSet takes no {type(t).__name__}")
         _r = overafter_timestamptz_spanset(
             (timestamptz_in(self, -1) if isinstance(self, str) else datetime_to_timestamptz(self)), t._inner
         )
@@ -5674,6 +5852,8 @@ class TsTzSpanSet(SpanSet):
             if isinstance(t, TsTzSpanSet):
                 _r = overleft_spanset_spanset(self._inner, t._inner)
                 return _r
+            raise TypeError(f"overbefore of TsTzSpanSet takes no {type(t).__name__}")
+        if not isinstance(t, SpanSet):
             raise TypeError(f"overbefore of TsTzSpanSet takes no {type(t).__name__}")
         _r = overbefore_timestamptz_spanset(
             (timestamptz_in(self, -1) if isinstance(self, str) else datetime_to_timestamptz(self)), t._inner

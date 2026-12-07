@@ -478,6 +478,11 @@ class Generator:
         byte order it is read from, a geometry as a shapely geometry read as a
         geography when ``geodetic``, a Python expression, holds."""
         cls = self.by_value(param)
+        if cls and slot.is_list:
+            # An array of by-value elements (h3indexset_make's values, typedef H3Index) takes
+            # the value each holds, as a list of a held class below takes each _inner
+            expr = f"[x._inner for x in {name}]"
+            return f"list[{cls}]", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if cls:
             return cls, f"{name}._inner"
         base = clean((param or {}).get("cType") or "")
@@ -641,9 +646,22 @@ class Generator:
         rets = {s.get("ret") for s in (self.m.functions.get(fname) or {}).get("sqlSignatures") or []}
         if clean((catalog or {}).get("c") or "") == "int" and rets == {"boolean"}:
             return "None if _r < 0 else _r > 0", "bool | None"
+        entry = self.m.functions.get(fname) or {}
+        shape = entry.get("shape") or {}
         held = self.by_value(catalog)
+        if held and shape.get("arrayReturn"):
+            # An array of by-value elements (h3indexset_values, typedef H3Index) is the
+            # list of each held in its class, as #array reads an array and its count
+            one = self.answer(None, "_r[0][i]", catalog)
+            return f"[{one} for i in range(_r[1])] if _r[0] is not None else None", f"list[{held}] | None"
         if held:
             return self.answer(None, "_r", catalog), self.annotation(held)
+        # The value an out-parameter of a by-value type writes (h3indexset_value_n's
+        # result, typedef H3Index) is held in its class, as a by-value answer above
+        written = [p for p in entry.get("params") or [] if p.get("name") in (shape.get("outParams") or [])]
+        held = self.by_value(written[0]) if len(written) == 1 and shape.get("nullableResult") else None
+        if held:
+            return self.answer(None, "_r", written[0]), self.annotation(held)
         if clean((catalog or {}).get("c") or "") in TIME_ANSWERS:
             return self.answer(None, "_r", catalog), f"{TIME_ANSWERS[clean(catalog['c'])][0]} | None"
         ret = hints.get("return")
@@ -1008,7 +1026,13 @@ class Generator:
         for test, o in zip(tests, overloads, strict=True):
             mapping = {old: new for (old, *_), new in zip(o["params"], names, strict=True)}
             args = [re.sub(r"\b\w+\b", lambda w, mp=mapping: mp.get(w.group(0), w.group(0)), a) for a in o["args"]]
-            call = [f"_r = {o['fname']}({', '.join(args)})", f"return {o['answer']}"]
+            # An argument no isinstance test of the ladder reads is tested by #guards
+            kept = [(names[i], *p[1:]) for i, p in enumerate(o["params"]) if test is None or i not in differ]
+            call = [
+                *(g[len(indent) :] for g in self.guards(cls, name, kept, args, indent)),
+                f"_r = {o['fname']}({', '.join(args)})",
+                f"return {o['answer']}",
+            ]
             if test is None:
                 lines += [indent + c for c in call]
             else:
@@ -1222,8 +1246,33 @@ class Generator:
                 lines += [f"    {old} = deprecated_alias({new!r})", ""]
         return lines
 
-    def emit_member(self, m: dict) -> list[str]:
-        """The lines of one member, as #emit_faithful_mixin lays out one."""
+    def guards(self, cls: str, name: str, params: list, args: list[str], indent: str) -> list[str]:
+        """The test of each argument a call reads through its ``_inner``: an object of
+        another class raises the TypeError #dispatcher raises, where the call would pass
+        its pointer on. PyMEOS-CFFI casts every pointer to the C type of the parameter,
+        so a span set reaching same_span_span is read as a span. An argument the call
+        takes as optional (``x._inner if x is not None else None``) may be None."""
+        out = []
+        for n, ann, *_ in params:
+            if not any(re.search(rf"(?<![\w.]){re.escape(n)}\._inner\b", a) for a in args):
+                continue
+            if ann in self.classes or (ann.startswith("pymeos.") and hasattr(self.m.pymeos, ann[len("pymeos.") :])):
+                typ = ann
+            elif hasattr(self.m.pymeos, ann):
+                typ = f"pymeos.{ann}"
+            else:
+                continue
+            optional = any(f"{n}._inner if {n} is not None" in a for a in args)
+            test = f"not isinstance({n}, {typ})" + (f" and {n} is not None" if optional else "")
+            out += [
+                f"{indent}if {test}:",
+                f"{indent}    raise TypeError(f'{name} of {cls} takes no {{type({n}).__name__}}')",
+            ]
+        return out
+
+    def emit_member(self, m: dict, cls: str) -> list[str]:
+        """The lines of one member, as #emit_faithful_mixin lays out one, each argument
+        read through its ``_inner`` tested first (#guards)."""
         params = ", ".join(f"{n}: {t}" + (f" = {d}" if d is not None else "") for n, t, d in m["params"])
         head = f"def {m['name']}({params})" if m["static"] else f"def {m['name']}(self{', ' if params else ''}{params})"
         lines = ["    @staticmethod"] if m["static"] else []
@@ -1237,6 +1286,7 @@ class Generator:
                 f"        _r = {final}(_state)",
             ]
         else:
+            lines += self.guards(cls, m["name"], m["params"], m["args"], "        ")
             lines.append(f"        _r = {m['call']}")
         lines.append(f"        return {m['answer']}")
         return lines
@@ -1374,7 +1424,7 @@ class Generator:
                     if lines:
                         out += lines + [""]
                     continue
-                out += self.emit_member(overloads[0]) + [""]
+                out += self.emit_member(overloads[0], cls) + [""]
         text = "\n".join(out)
         times = [t for t in ("date", "datetime", "timedelta") if re.search(rf"\b{t}\b", text)]
         if times:

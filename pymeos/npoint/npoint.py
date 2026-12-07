@@ -129,21 +129,29 @@ class NPoint:
 
     def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_npoint_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"a_equal of NPoint takes no {type(temp).__name__}")
         _r = always_eq_npoint_tnpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def a_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_npoint_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"a_not_equal of NPoint takes no {type(temp).__name__}")
         _r = always_ne_npoint_tnpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_npoint_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"always_equal of NPoint takes no {type(temp).__name__}")
         _r = always_eq_npoint_tnpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def always_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_npoint_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"always_not_equal of NPoint takes no {type(temp).__name__}")
         _r = always_ne_npoint_tnpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
@@ -179,16 +187,22 @@ class NPoint:
 
     def cmp(self, other: NPoint) -> int:
         """MEOS function: npoint_cmp"""
+        if not isinstance(other, NPoint):
+            raise TypeError(f"cmp of NPoint takes no {type(other).__name__}")
         _r = npoint_cmp(self._inner, other._inner)
         return _r
 
     def contained(self, s: Set) -> bool:
         """MEOS function: contained_npoint_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"contained of NPoint takes no {type(s).__name__}")
         _r = contained_npoint_set(self._inner, s._inner)
         return _r
 
     def contained_rid(self, temp: Temporal) -> bool:
         """MEOS function: contained_rid_npoint_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"contained_rid of NPoint takes no {type(temp).__name__}")
         _r = contained_rid_npoint_tnpoint(self._inner, temp._inner)
         return _r
 
@@ -199,26 +213,36 @@ class NPoint:
 
     def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_npoint_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"e_equal of NPoint takes no {type(temp).__name__}")
         _r = ever_eq_npoint_tnpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def e_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_npoint_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"e_not_equal of NPoint takes no {type(temp).__name__}")
         _r = ever_ne_npoint_tnpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def eq(self, other: NPoint) -> bool:
         """MEOS function: npoint_eq"""
+        if not isinstance(other, NPoint):
+            raise TypeError(f"eq of NPoint takes no {type(other).__name__}")
         _r = npoint_eq(self._inner, other._inner)
         return _r
 
     def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_npoint_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"ever_equal of NPoint takes no {type(temp).__name__}")
         _r = ever_eq_npoint_tnpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def ever_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_npoint_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"ever_not_equal of NPoint takes no {type(temp).__name__}")
         _r = ever_ne_npoint_tnpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
@@ -280,11 +304,15 @@ class NPoint:
 
     def ge(self, other: NPoint) -> bool:
         """MEOS function: npoint_ge"""
+        if not isinstance(other, NPoint):
+            raise TypeError(f"ge of NPoint takes no {type(other).__name__}")
         _r = npoint_ge(self._inner, other._inner)
         return _r
 
     def gt(self, other: NPoint) -> bool:
         """MEOS function: npoint_gt"""
+        if not isinstance(other, NPoint):
+            raise TypeError(f"gt of NPoint takes no {type(other).__name__}")
         _r = npoint_gt(self._inner, other._inner)
         return _r
 
@@ -300,16 +328,22 @@ class NPoint:
 
     def intersection(self, s: Set) -> pymeos.Set | None:
         """MEOS function: intersection_npoint_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"intersection of NPoint takes no {type(s).__name__}")
         _r = intersection_npoint_set(self._inner, s._inner)
         return _collection(_r)
 
     def le(self, other: NPoint) -> bool:
         """MEOS function: npoint_le"""
+        if not isinstance(other, NPoint):
+            raise TypeError(f"le of NPoint takes no {type(other).__name__}")
         _r = npoint_le(self._inner, other._inner)
         return _r
 
     def lt(self, other: NPoint) -> bool:
         """MEOS function: npoint_lt"""
+        if not isinstance(other, NPoint):
+            raise TypeError(f"lt of NPoint takes no {type(other).__name__}")
         _r = npoint_lt(self._inner, other._inner)
         return _r
 
@@ -323,11 +357,15 @@ class NPoint:
 
     def minus(self, s: Set) -> pymeos.Set | None:
         """MEOS function: minus_npoint_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"minus of NPoint takes no {type(s).__name__}")
         _r = minus_npoint_set(self._inner, s._inner)
         return _collection(_r)
 
     def ne(self, other: NPoint) -> bool:
         """MEOS function: npoint_ne"""
+        if not isinstance(other, NPoint):
+            raise TypeError(f"ne of NPoint takes no {type(other).__name__}")
         _r = npoint_ne(self._inner, other._inner)
         return _r
 
@@ -353,6 +391,8 @@ class NPoint:
 
     def same_rid(self, temp: Temporal) -> bool:
         """MEOS function: same_rid_npoint_tnpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"same_rid of NPoint takes no {type(temp).__name__}")
         _r = same_rid_npoint_tnpoint(self._inner, temp._inner)
         return _r
 
@@ -414,11 +454,15 @@ class NPoint:
 
     def tstzspan_to_stbox(self, s: Span) -> pymeos.STBox | None:
         """MEOS function: npoint_tstzspan_to_stbox"""
+        if not isinstance(s, pymeos.Span):
+            raise TypeError(f"tstzspan_to_stbox of NPoint takes no {type(s).__name__}")
         _r = npoint_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
 
     def union(self, s: Set) -> pymeos.Set | None:
         """MEOS function: union_npoint_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"union of NPoint takes no {type(s).__name__}")
         _r = union_npoint_set(self._inner, s._inner)
         return _collection(_r)
 
@@ -535,6 +579,8 @@ class NSegment:
 
     def cmp(self, other: NSegment) -> int:
         """MEOS function: nsegment_cmp"""
+        if not isinstance(other, NSegment):
+            raise TypeError(f"cmp of NSegment takes no {type(other).__name__}")
         _r = nsegment_cmp(self._inner, other._inner)
         return _r
 
@@ -550,6 +596,8 @@ class NSegment:
 
     def eq(self, other: NSegment) -> bool:
         """MEOS function: nsegment_eq"""
+        if not isinstance(other, NSegment):
+            raise TypeError(f"eq of NSegment takes no {type(other).__name__}")
         _r = nsegment_eq(self._inner, other._inner)
         return _r
 
@@ -597,11 +645,15 @@ class NSegment:
 
     def ge(self, other: NSegment) -> bool:
         """MEOS function: nsegment_ge"""
+        if not isinstance(other, NSegment):
+            raise TypeError(f"ge of NSegment takes no {type(other).__name__}")
         _r = nsegment_ge(self._inner, other._inner)
         return _r
 
     def gt(self, other: NSegment) -> bool:
         """MEOS function: nsegment_gt"""
+        if not isinstance(other, NSegment):
+            raise TypeError(f"gt of NSegment takes no {type(other).__name__}")
         _r = nsegment_gt(self._inner, other._inner)
         return _r
 
@@ -617,11 +669,15 @@ class NSegment:
 
     def le(self, other: NSegment) -> bool:
         """MEOS function: nsegment_le"""
+        if not isinstance(other, NSegment):
+            raise TypeError(f"le of NSegment takes no {type(other).__name__}")
         _r = nsegment_le(self._inner, other._inner)
         return _r
 
     def lt(self, other: NSegment) -> bool:
         """MEOS function: nsegment_lt"""
+        if not isinstance(other, NSegment):
+            raise TypeError(f"lt of NSegment takes no {type(other).__name__}")
         _r = nsegment_lt(self._inner, other._inner)
         return _r
 
@@ -637,6 +693,8 @@ class NSegment:
 
     def ne(self, other: NSegment) -> bool:
         """MEOS function: nsegment_ne"""
+        if not isinstance(other, NSegment):
+            raise TypeError(f"ne of NSegment takes no {type(other).__name__}")
         _r = nsegment_ne(self._inner, other._inner)
         return _r
 
@@ -735,11 +793,15 @@ class NPointSet(SpatialSet):
 
     def contains(self, np: NPoint) -> bool:
         """MEOS function: contains_set_npoint"""
+        if not isinstance(np, NPoint):
+            raise TypeError(f"contains of NPointSet takes no {type(np).__name__}")
         _r = contains_set_npoint(self._inner, np._inner)
         return _r
 
     def distance(self, s2: Set) -> float:
         """MEOS function: distance_npointset_npointset"""
+        if not isinstance(s2, pymeos.Set):
+            raise TypeError(f"distance of NPointSet takes no {type(s2).__name__}")
         _r = distance_npointset_npointset(self._inner, s2._inner)
         return _r
 
@@ -762,6 +824,8 @@ class NPointSet(SpatialSet):
 
     def intersection(self, np: NPoint) -> pymeos.Set | None:
         """MEOS function: intersection_set_npoint"""
+        if not isinstance(np, NPoint):
+            raise TypeError(f"intersection of NPointSet takes no {type(np).__name__}")
         _r = intersection_set_npoint(self._inner, np._inner)
         return _collection(_r)
 
@@ -773,6 +837,8 @@ class NPointSet(SpatialSet):
 
     def minus(self, np: NPoint) -> pymeos.Set | None:
         """MEOS function: minus_set_npoint"""
+        if not isinstance(np, NPoint):
+            raise TypeError(f"minus of NPointSet takes no {type(np).__name__}")
         _r = minus_set_npoint(self._inner, np._inner)
         return _collection(_r)
 
@@ -788,6 +854,8 @@ class NPointSet(SpatialSet):
 
     def union(self, np: NPoint) -> pymeos.Set | None:
         """MEOS function: union_set_npoint"""
+        if not isinstance(np, NPoint):
+            raise TypeError(f"union of NPointSet takes no {type(np).__name__}")
         _r = union_set_npoint(self._inner, np._inner)
         return _collection(_r)
 

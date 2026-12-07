@@ -116,6 +116,8 @@ class S2Cell:
 
     def cell_contains(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_cell_contains"""
+        if not isinstance(other, S2Cell):
+            raise TypeError(f"cell_contains of S2Cell takes no {type(other).__name__}")
         _r = s2cell_cell_contains(self._inner, other._inner)
         return _r
 
@@ -128,10 +130,10 @@ class S2Cell:
         )
         return _wrap(S2Cell, _r)
 
-    def cell_to_children(self, resolution: int) -> S2Cell | None:
+    def cell_to_children(self, resolution: int) -> list[S2Cell] | None:
         """MEOS function: s2cell_cell_to_children"""
         _r = s2cell_cell_to_children(self._inner, resolution)
-        return _wrap(S2Cell, _r)
+        return [_wrap(S2Cell, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
 
     def cell_to_children_set(self, resolution: int) -> pymeos.Set | None:
         """MEOS function: s2cell_cell_to_children_set"""
@@ -167,11 +169,15 @@ class S2Cell:
 
     def cmp(self, other: S2Cell) -> int:
         """MEOS function: s2cell_cmp"""
+        if not isinstance(other, S2Cell):
+            raise TypeError(f"cmp of S2Cell takes no {type(other).__name__}")
         _r = s2cell_cmp(self._inner, other._inner)
         return _r
 
     def common_ancestor_level(self, b: S2Cell) -> int:
         """MEOS function: s2cell_common_ancestor_level"""
+        if not isinstance(b, S2Cell):
+            raise TypeError(f"common_ancestor_level of S2Cell takes no {type(b).__name__}")
         _r = s2cell_common_ancestor_level(self._inner, b._inner)
         return _r
 
@@ -180,10 +186,10 @@ class S2Cell:
         _r = s2cell_edge_length(self._inner, (int32_in(edge) if isinstance(edge, str) else edge))
         return _r
 
-    def edge_neighbors(self) -> S2Cell | None:
+    def edge_neighbors(self) -> list[S2Cell] | None:
         """MEOS function: s2cell_edge_neighbors"""
         _r = s2cell_edge_neighbors(self._inner)
-        return _wrap(S2Cell, _r)
+        return [_wrap(S2Cell, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
 
     def edge_neighbors_set(self) -> pymeos.Set | None:
         """MEOS function: s2cell_edge_neighbors_set"""
@@ -192,6 +198,8 @@ class S2Cell:
 
     def eq(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_eq"""
+        if not isinstance(other, S2Cell):
+            raise TypeError(f"eq of S2Cell takes no {type(other).__name__}")
         _r = s2cell_eq(self._inner, other._inner)
         return _r
 
@@ -215,6 +223,8 @@ class S2Cell:
 
     def ge(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_ge"""
+        if not isinstance(other, S2Cell):
+            raise TypeError(f"ge of S2Cell takes no {type(other).__name__}")
         _r = s2cell_ge(self._inner, other._inner)
         return _r
 
@@ -230,6 +240,8 @@ class S2Cell:
 
     def gt(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_gt"""
+        if not isinstance(other, S2Cell):
+            raise TypeError(f"gt of S2Cell takes no {type(other).__name__}")
         _r = s2cell_gt(self._inner, other._inner)
         return _r
 
@@ -250,16 +262,22 @@ class S2Cell:
 
     def le(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_le"""
+        if not isinstance(other, S2Cell):
+            raise TypeError(f"le of S2Cell takes no {type(other).__name__}")
         _r = s2cell_le(self._inner, other._inner)
         return _r
 
     def lt(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_lt"""
+        if not isinstance(other, S2Cell):
+            raise TypeError(f"lt of S2Cell takes no {type(other).__name__}")
         _r = s2cell_lt(self._inner, other._inner)
         return _r
 
     def ne(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_ne"""
+        if not isinstance(other, S2Cell):
+            raise TypeError(f"ne of S2Cell takes no {type(other).__name__}")
         _r = s2cell_ne(self._inner, other._inner)
         return _r
 
@@ -304,6 +322,8 @@ class S2Cell:
 
     def tstzspan_to_stbox(self, s: Span) -> pymeos.STBox | None:
         """MEOS function: s2cell_tstzspan_to_stbox"""
+        if not isinstance(s, pymeos.Span):
+            raise TypeError(f"tstzspan_to_stbox of S2Cell takes no {type(s).__name__}")
         _r = s2cell_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
 
@@ -313,7 +333,7 @@ class S2CellSet(SpatialSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, values: S2Cell | None = None, _inner=None):
+    def __init__(self, string: str | None = None, *, values: list[S2Cell] | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
         _kw = {k: v for k, v in {"values": values}.items() if v is not None}
@@ -347,11 +367,15 @@ class S2CellSet(SpatialSet):
 
     def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_s2cellset_ts2cell"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"a_equal of S2CellSet takes no {type(temp).__name__}")
         _r = always_eq_s2cellset_ts2cell(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_s2cellset_ts2cell"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"always_equal of S2CellSet takes no {type(temp).__name__}")
         _r = always_eq_s2cellset_ts2cell(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
@@ -362,6 +386,8 @@ class S2CellSet(SpatialSet):
 
     def contains(self, cell: S2Cell) -> bool:
         """MEOS function: contains_set_s2cell"""
+        if not isinstance(cell, S2Cell):
+            raise TypeError(f"contains of S2CellSet takes no {type(cell).__name__}")
         _r = contains_set_s2cell(self._inner, cell._inner)
         return _r
 
@@ -372,6 +398,8 @@ class S2CellSet(SpatialSet):
 
     def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_s2cellset_ts2cell"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"e_equal of S2CellSet takes no {type(temp).__name__}")
         _r = ever_eq_s2cellset_ts2cell(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
@@ -382,6 +410,8 @@ class S2CellSet(SpatialSet):
 
     def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_s2cellset_ts2cell"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"ever_equal of S2CellSet takes no {type(temp).__name__}")
         _r = ever_eq_s2cellset_ts2cell(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
@@ -399,20 +429,28 @@ class S2CellSet(SpatialSet):
 
     def intersection(self, cell: S2Cell) -> pymeos.Set | None:
         """MEOS function: intersection_set_s2cell"""
+        if not isinstance(cell, S2Cell):
+            raise TypeError(f"intersection of S2CellSet takes no {type(cell).__name__}")
         _r = intersection_set_s2cell(self._inner, cell._inner)
         return _collection(_r)
 
     @staticmethod
-    def make(values: S2Cell) -> pymeos.Set | None:
+    def make(values: list[S2Cell]) -> pymeos.Set | None:
         """MEOS function: s2cellset_make"""
-        _r = s2cellset_make(values._inner)
+        _r = s2cellset_make([x._inner for x in values])
         return _collection(_r)
 
     def minus(self, cell: S2Cell | Set) -> pymeos.Set | None:
         """MEOS functions: minus_s2cell_set, minus_set_s2cell"""
         if isinstance(self, S2CellSet):
+            if not isinstance(cell, S2Cell):
+                raise TypeError(f"minus of S2CellSet takes no {type(cell).__name__}")
             _r = minus_set_s2cell(self._inner, cell._inner)
             return _collection(_r)
+        if not isinstance(self, S2Cell):
+            raise TypeError(f"minus of S2CellSet takes no {type(self).__name__}")
+        if not isinstance(cell, pymeos.Set):
+            raise TypeError(f"minus of S2CellSet takes no {type(cell).__name__}")
         _r = minus_s2cell_set(self._inner, cell._inner)
         return _collection(_r)
 
@@ -430,15 +468,17 @@ class S2CellSet(SpatialSet):
 
     def union(self, cell: S2Cell) -> pymeos.Set | None:
         """MEOS function: union_set_s2cell"""
+        if not isinstance(cell, S2Cell):
+            raise TypeError(f"union of S2CellSet takes no {type(cell).__name__}")
         _r = union_set_s2cell(self._inner, cell._inner)
         return _collection(_r)
 
-    def value_n(self, n: int) -> int | None:
+    def value_n(self, n: int) -> S2Cell | None:
         """MEOS function: s2cellset_value_n"""
         _r = s2cellset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
-        return _r
+        return _wrap(S2Cell, _r)
 
-    def values(self) -> S2Cell | None:
+    def values(self) -> list[S2Cell] | None:
         """MEOS function: s2cellset_values"""
         _r = s2cellset_values(self._inner)
-        return _wrap(S2Cell, _r)
+        return [_wrap(S2Cell, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None

@@ -100,16 +100,16 @@ class TestQuadbinSet(TestPyMEOS):
         assert QuadbinSet.from_ewkb(self.cs.as_ewkb()) == self.cs
 
     def test_elements(self):
-        assert QuadbinSet(elements=["48427fffffffffff", Quadbin("480fffffffffffff")]) == self.cs
-        assert self.cs.start_element() == Quadbin("480fffffffffffff")
-        assert self.cs.end_element() == Quadbin("48427fffffffffff")
-        assert self.cs.element_n(1) == Quadbin("48427fffffffffff")
-        assert self.cs.elements() == [Quadbin("480fffffffffffff"), Quadbin("48427fffffffffff")]
+        assert QuadbinSet(values=[Quadbin("48427fffffffffff"), Quadbin("480fffffffffffff")]) == self.cs
+        assert self.cs.start_value() == Quadbin("480fffffffffffff")
+        assert self.cs.end_value() == Quadbin("48427fffffffffff")
+        assert self.cs.value_n(2) == Quadbin("48427fffffffffff")
+        assert self.cs.values() == [Quadbin("480fffffffffffff"), Quadbin("48427fffffffffff")]
 
     def test_set_operations(self):
         assert self.cs.contains(Quadbin("480fffffffffffff"))
         assert self.cs.minus(Quadbin("480fffffffffffff")) == QuadbinSet("{48427fffffffffff}")
-        assert self.cs.subtract_from(Quadbin("480fffffffffffff")) is None
+        assert QuadbinSet.minus(Quadbin("480fffffffffffff"), self.cs) is None
         assert self.cs.intersection(Quadbin("480fffffffffffff")) == QuadbinSet("{480fffffffffffff}")
         assert self.cs.union(Quadbin("48a6227affffffff")) == QuadbinSet(
             "{480fffffffffffff, 48427fffffffffff, 48a6227affffffff}"

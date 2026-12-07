@@ -231,18 +231,18 @@ class TestNpointSet(TestTNpoint):
         assert isinstance(self.nps, NPointSet)
 
     def test_elements_constructor(self):
-        other = NPointSet(elements=[NPoint(rid=1, pos=0.5), NPoint(rid=2, pos=0.3)])
+        other = NPointSet(values=[NPoint(rid=1, pos=0.5), NPoint(rid=2, pos=0.3)])
         assert other == self.nps
 
     def test_start_end_element(self):
-        assert isinstance(self.nps.start_element(), NPoint)
-        assert isinstance(self.nps.end_element(), NPoint)
+        assert isinstance(self.nps.start_value(), NPoint)
+        assert isinstance(self.nps.end_value(), NPoint)
 
     def test_element_n(self):
-        assert isinstance(self.nps.element_n(0), NPoint)
+        assert isinstance(self.nps.value_n(1), NPoint)
 
     def test_elements(self):
-        elems = self.nps.elements()
+        elems = self.nps.values()
         assert all(isinstance(e, NPoint) for e in elems)
 
     def test_str_round_trip(self):
@@ -253,7 +253,6 @@ class TestNpointSet(TestTNpoint):
 
     def test_as_text(self):
         assert self.nps.as_text() == '{"NPoint(1,0.5)", "NPoint(2,0.3)"}'
-        assert self.nps.as_wkt() == self.nps.as_text()
 
     def test_as_ewkt(self):
         assert self.nps.as_ewkt() == 'SRID=5676;{"NPoint(1,0.5)", "NPoint(2,0.3)"}'

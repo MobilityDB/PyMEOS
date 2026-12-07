@@ -136,11 +136,15 @@ class H3Index:
 
     def cmp(self, other: H3Index) -> int:
         """MEOS function: h3index_cmp"""
+        if not isinstance(other, H3Index):
+            raise TypeError(f"cmp of H3Index takes no {type(other).__name__}")
         _r = h3index_cmp(self._inner, other._inner)
         return _r
 
     def eq(self, other: H3Index) -> bool:
         """MEOS function: h3index_eq"""
+        if not isinstance(other, H3Index):
+            raise TypeError(f"eq of H3Index takes no {type(other).__name__}")
         _r = h3index_eq(self._inner, other._inner)
         return _r
 
@@ -164,6 +168,8 @@ class H3Index:
 
     def ge(self, other: H3Index) -> bool:
         """MEOS function: h3index_ge"""
+        if not isinstance(other, H3Index):
+            raise TypeError(f"ge of H3Index takes no {type(other).__name__}")
         _r = h3index_ge(self._inner, other._inner)
         return _r
 
@@ -174,6 +180,8 @@ class H3Index:
 
     def gt(self, other: H3Index) -> bool:
         """MEOS function: h3index_gt"""
+        if not isinstance(other, H3Index):
+            raise TypeError(f"gt of H3Index takes no {type(other).__name__}")
         _r = h3index_gt(self._inner, other._inner)
         return _r
 
@@ -189,16 +197,22 @@ class H3Index:
 
     def le(self, other: H3Index) -> bool:
         """MEOS function: h3index_le"""
+        if not isinstance(other, H3Index):
+            raise TypeError(f"le of H3Index takes no {type(other).__name__}")
         _r = h3index_le(self._inner, other._inner)
         return _r
 
     def lt(self, other: H3Index) -> bool:
         """MEOS function: h3index_lt"""
+        if not isinstance(other, H3Index):
+            raise TypeError(f"lt of H3Index takes no {type(other).__name__}")
         _r = h3index_lt(self._inner, other._inner)
         return _r
 
     def ne(self, other: H3Index) -> bool:
         """MEOS function: h3index_ne"""
+        if not isinstance(other, H3Index):
+            raise TypeError(f"ne of H3Index takes no {type(other).__name__}")
         _r = h3index_ne(self._inner, other._inner)
         return _r
 
@@ -221,6 +235,8 @@ class H3Index:
 
     def tstzspan_to_stbox(self, s: Span) -> pymeos.STBox | None:
         """MEOS function: h3index_tstzspan_to_stbox"""
+        if not isinstance(s, pymeos.Span):
+            raise TypeError(f"tstzspan_to_stbox of H3Index takes no {type(s).__name__}")
         _r = h3index_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
 
@@ -230,7 +246,7 @@ class H3IndexSet(SpatialSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, values: H3Index | None = None, _inner=None):
+    def __init__(self, string: str | None = None, *, values: list[H3Index] | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
         _kw = {k: v for k, v in {"values": values}.items() if v is not None}
@@ -264,16 +280,22 @@ class H3IndexSet(SpatialSet):
 
     def a_equal(self, th3idx: Temporal) -> bool | None:
         """MEOS function: always_eq_h3indexset_th3index"""
+        if not isinstance(th3idx, pymeos.Temporal):
+            raise TypeError(f"a_equal of H3IndexSet takes no {type(th3idx).__name__}")
         _r = always_eq_h3indexset_th3index(self._inner, th3idx._inner)
         return None if _r < 0 else _r > 0
 
     def always_equal(self, th3idx: Temporal) -> bool | None:
         """MEOS function: always_eq_h3indexset_th3index"""
+        if not isinstance(th3idx, pymeos.Temporal):
+            raise TypeError(f"always_equal of H3IndexSet takes no {type(th3idx).__name__}")
         _r = always_eq_h3indexset_th3index(self._inner, th3idx._inner)
         return None if _r < 0 else _r > 0
 
     def contains(self, cell: H3Index) -> bool:
         """MEOS function: contains_set_h3index"""
+        if not isinstance(cell, H3Index):
+            raise TypeError(f"contains of H3IndexSet takes no {type(cell).__name__}")
         _r = contains_set_h3index(self._inner, cell._inner)
         return _r
 
@@ -284,6 +306,8 @@ class H3IndexSet(SpatialSet):
 
     def e_equal(self, th3idx: Temporal) -> bool | None:
         """MEOS function: ever_eq_h3indexset_th3index"""
+        if not isinstance(th3idx, pymeos.Temporal):
+            raise TypeError(f"e_equal of H3IndexSet takes no {type(th3idx).__name__}")
         _r = ever_eq_h3indexset_th3index(self._inner, th3idx._inner)
         return None if _r < 0 else _r > 0
 
@@ -294,6 +318,8 @@ class H3IndexSet(SpatialSet):
 
     def ever_equal(self, th3idx: Temporal) -> bool | None:
         """MEOS function: ever_eq_h3indexset_th3index"""
+        if not isinstance(th3idx, pymeos.Temporal):
+            raise TypeError(f"ever_equal of H3IndexSet takes no {type(th3idx).__name__}")
         _r = ever_eq_h3indexset_th3index(self._inner, th3idx._inner)
         return None if _r < 0 else _r > 0
 
@@ -316,20 +342,28 @@ class H3IndexSet(SpatialSet):
 
     def intersection(self, cell: H3Index) -> pymeos.Set | None:
         """MEOS function: intersection_set_h3index"""
+        if not isinstance(cell, H3Index):
+            raise TypeError(f"intersection of H3IndexSet takes no {type(cell).__name__}")
         _r = intersection_set_h3index(self._inner, cell._inner)
         return _collection(_r)
 
     @staticmethod
-    def make(values: H3Index) -> pymeos.Set | None:
+    def make(values: list[H3Index]) -> pymeos.Set | None:
         """MEOS function: h3indexset_make"""
-        _r = h3indexset_make(values._inner)
+        _r = h3indexset_make([x._inner for x in values])
         return _collection(_r)
 
     def minus(self, cell: H3Index | Set) -> pymeos.Set | None:
         """MEOS functions: minus_h3index_set, minus_set_h3index"""
         if isinstance(self, H3IndexSet):
+            if not isinstance(cell, H3Index):
+                raise TypeError(f"minus of H3IndexSet takes no {type(cell).__name__}")
             _r = minus_set_h3index(self._inner, cell._inner)
             return _collection(_r)
+        if not isinstance(self, H3Index):
+            raise TypeError(f"minus of H3IndexSet takes no {type(self).__name__}")
+        if not isinstance(cell, pymeos.Set):
+            raise TypeError(f"minus of H3IndexSet takes no {type(cell).__name__}")
         _r = minus_h3index_set(self._inner, cell._inner)
         return _collection(_r)
 
@@ -340,15 +374,17 @@ class H3IndexSet(SpatialSet):
 
     def union(self, cell: H3Index) -> pymeos.Set | None:
         """MEOS function: union_set_h3index"""
+        if not isinstance(cell, H3Index):
+            raise TypeError(f"union of H3IndexSet takes no {type(cell).__name__}")
         _r = union_set_h3index(self._inner, cell._inner)
         return _collection(_r)
 
-    def value_n(self, n: int) -> int | None:
+    def value_n(self, n: int) -> H3Index | None:
         """MEOS function: h3indexset_value_n"""
         _r = h3indexset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
-        return _r
+        return _wrap(H3Index, _r)
 
-    def values(self) -> H3Index | None:
+    def values(self) -> list[H3Index] | None:
         """MEOS function: h3indexset_values"""
         _r = h3indexset_values(self._inner)
-        return _wrap(H3Index, _r)
+        return [_wrap(H3Index, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None

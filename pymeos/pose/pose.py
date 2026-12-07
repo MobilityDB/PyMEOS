@@ -164,26 +164,36 @@ class Pose:
 
     def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_pose_tpose"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"a_equal of Pose takes no {type(temp).__name__}")
         _r = always_eq_pose_tpose(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def a_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_pose_tpose"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"a_not_equal of Pose takes no {type(temp).__name__}")
         _r = always_ne_pose_tpose(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_pose_tpose"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"always_equal of Pose takes no {type(temp).__name__}")
         _r = always_eq_pose_tpose(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def always_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_pose_tpose"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"always_not_equal of Pose takes no {type(temp).__name__}")
         _r = always_ne_pose_tpose(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def angular_distance(self, pose2: Pose) -> float:
         """MEOS function: pose_angular_distance"""
+        if not isinstance(pose2, Pose):
+            raise TypeError(f"angular_distance of Pose takes no {type(pose2).__name__}")
         _r = pose_angular_distance(self._inner, pose2._inner)
         return _r
 
@@ -233,21 +243,29 @@ class Pose:
 
     def cmp(self, other: Pose) -> int:
         """MEOS function: pose_cmp"""
+        if not isinstance(other, Pose):
+            raise TypeError(f"cmp of Pose takes no {type(other).__name__}")
         _r = pose_cmp(self._inner, other._inner)
         return _r
 
     def compose(self, frame: Pose) -> Pose | None:
         """MEOS function: pose_compose"""
+        if not isinstance(frame, Pose):
+            raise TypeError(f"compose of Pose takes no {type(frame).__name__}")
         _r = pose_compose(self._inner, frame._inner)
         return _wrap(Pose, _r)
 
     def compose_tpose(self, frame: Temporal) -> pymeos.Temporal | None:
         """MEOS function: pose_compose_tpose"""
+        if not isinstance(frame, pymeos.Temporal):
+            raise TypeError(f"compose_tpose of Pose takes no {type(frame).__name__}")
         _r = pose_compose_tpose(self._inner, frame._inner)
         return _temporal(_r)
 
     def contained(self, s: Set) -> bool:
         """MEOS function: contained_pose_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"contained of Pose takes no {type(s).__name__}")
         _r = contained_pose_set(self._inner, s._inner)
         return _r
 
@@ -271,26 +289,36 @@ class Pose:
 
     def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_pose_tpose"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"e_equal of Pose takes no {type(temp).__name__}")
         _r = ever_eq_pose_tpose(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def e_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_pose_tpose"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"e_not_equal of Pose takes no {type(temp).__name__}")
         _r = ever_ne_pose_tpose(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def eq(self, other: Pose) -> bool:
         """MEOS function: pose_eq"""
+        if not isinstance(other, Pose):
+            raise TypeError(f"eq of Pose takes no {type(other).__name__}")
         _r = pose_eq(self._inner, other._inner)
         return _r
 
     def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_pose_tpose"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"ever_equal of Pose takes no {type(temp).__name__}")
         _r = ever_eq_pose_tpose(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def ever_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_pose_tpose"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"ever_not_equal of Pose takes no {type(temp).__name__}")
         _r = ever_ne_pose_tpose(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
@@ -338,11 +366,15 @@ class Pose:
 
     def ge(self, other: Pose) -> bool:
         """MEOS function: pose_ge"""
+        if not isinstance(other, Pose):
+            raise TypeError(f"ge of Pose takes no {type(other).__name__}")
         _r = pose_ge(self._inner, other._inner)
         return _r
 
     def gt(self, other: Pose) -> bool:
         """MEOS function: pose_gt"""
+        if not isinstance(other, Pose):
+            raise TypeError(f"gt of Pose takes no {type(other).__name__}")
         _r = pose_gt(self._inner, other._inner)
         return _r
 
@@ -364,6 +396,8 @@ class Pose:
 
     def intersection(self, s: Set) -> pymeos.Set | None:
         """MEOS function: intersection_pose_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"intersection of Pose takes no {type(s).__name__}")
         _r = intersection_pose_set(self._inner, s._inner)
         return _collection(_r)
 
@@ -374,11 +408,15 @@ class Pose:
 
     def le(self, other: Pose) -> bool:
         """MEOS function: pose_le"""
+        if not isinstance(other, Pose):
+            raise TypeError(f"le of Pose takes no {type(other).__name__}")
         _r = pose_le(self._inner, other._inner)
         return _r
 
     def lt(self, other: Pose) -> bool:
         """MEOS function: pose_lt"""
+        if not isinstance(other, Pose):
+            raise TypeError(f"lt of Pose takes no {type(other).__name__}")
         _r = pose_lt(self._inner, other._inner)
         return _r
 
@@ -438,11 +476,15 @@ class Pose:
 
     def minus(self, s: Set) -> pymeos.Set | None:
         """MEOS function: minus_pose_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"minus of Pose takes no {type(s).__name__}")
         _r = minus_pose_set(self._inner, s._inner)
         return _collection(_r)
 
     def ne(self, other: Pose) -> bool:
         """MEOS function: pose_ne"""
+        if not isinstance(other, Pose):
+            raise TypeError(f"ne of Pose takes no {type(other).__name__}")
         _r = pose_ne(self._inner, other._inner)
         return _r
 
@@ -497,21 +539,29 @@ class Pose:
 
     def t_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_pose_tpose"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"t_equal of Pose takes no {type(temp).__name__}")
         _r = teq_pose_tpose(self._inner, temp._inner)
         return _temporal(_r)
 
     def t_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_pose_tpose"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"t_not_equal of Pose takes no {type(temp).__name__}")
         _r = tne_pose_tpose(self._inner, temp._inner)
         return _temporal(_r)
 
     def temporal_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_pose_tpose"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"temporal_equal of Pose takes no {type(temp).__name__}")
         _r = teq_pose_tpose(self._inner, temp._inner)
         return _temporal(_r)
 
     def temporal_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_pose_tpose"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"temporal_not_equal of Pose takes no {type(temp).__name__}")
         _r = tne_pose_tpose(self._inner, temp._inner)
         return _temporal(_r)
 
@@ -574,11 +624,15 @@ class Pose:
 
     def tstzspan_to_stbox(self, s: Span) -> pymeos.STBox | None:
         """MEOS function: pose_tstzspan_to_stbox"""
+        if not isinstance(s, pymeos.Span):
+            raise TypeError(f"tstzspan_to_stbox of Pose takes no {type(s).__name__}")
         _r = pose_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
 
     def union(self, s: Set) -> pymeos.Set | None:
         """MEOS function: union_pose_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"union of Pose takes no {type(s).__name__}")
         _r = union_pose_set(self._inner, s._inner)
         return _collection(_r)
 
@@ -675,26 +729,36 @@ class PoseChain:
 
     def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_posechain_tposechain"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"a_equal of PoseChain takes no {type(temp).__name__}")
         _r = always_eq_posechain_tposechain(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def a_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_posechain_tposechain"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"a_not_equal of PoseChain takes no {type(temp).__name__}")
         _r = always_ne_posechain_tposechain(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_posechain_tposechain"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"always_equal of PoseChain takes no {type(temp).__name__}")
         _r = always_eq_posechain_tposechain(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def always_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_posechain_tposechain"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"always_not_equal of PoseChain takes no {type(temp).__name__}")
         _r = always_ne_posechain_tposechain(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def append(self, pose: Pose) -> PoseChain | None:
         """MEOS function: posechain_append"""
+        if not isinstance(pose, Pose):
+            raise TypeError(f"append of PoseChain takes no {type(pose).__name__}")
         _r = posechain_append(self._inner, pose._inner)
         return _wrap(PoseChain, _r)
 
@@ -730,11 +794,15 @@ class PoseChain:
 
     def cmp(self, other: PoseChain) -> int:
         """MEOS function: posechain_cmp"""
+        if not isinstance(other, PoseChain):
+            raise TypeError(f"cmp of PoseChain takes no {type(other).__name__}")
         _r = posechain_cmp(self._inner, other._inner)
         return _r
 
     def contained(self, s: Set) -> bool:
         """MEOS function: contained_posechain_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"contained of PoseChain takes no {type(s).__name__}")
         _r = contained_posechain_set(self._inner, s._inner)
         return _r
 
@@ -758,11 +826,15 @@ class PoseChain:
 
     def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_posechain_tposechain"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"e_equal of PoseChain takes no {type(temp).__name__}")
         _r = ever_eq_posechain_tposechain(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def e_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_posechain_tposechain"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"e_not_equal of PoseChain takes no {type(temp).__name__}")
         _r = ever_ne_posechain_tposechain(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
@@ -773,16 +845,22 @@ class PoseChain:
 
     def eq(self, other: PoseChain) -> bool:
         """MEOS function: posechain_eq"""
+        if not isinstance(other, PoseChain):
+            raise TypeError(f"eq of PoseChain takes no {type(other).__name__}")
         _r = posechain_eq(self._inner, other._inner)
         return _r
 
     def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_posechain_tposechain"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"ever_equal of PoseChain takes no {type(temp).__name__}")
         _r = ever_eq_posechain_tposechain(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def ever_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_posechain_tposechain"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"ever_not_equal of PoseChain takes no {type(temp).__name__}")
         _r = ever_ne_posechain_tposechain(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
@@ -824,11 +902,15 @@ class PoseChain:
 
     def ge(self, other: PoseChain) -> bool:
         """MEOS function: posechain_ge"""
+        if not isinstance(other, PoseChain):
+            raise TypeError(f"ge of PoseChain takes no {type(other).__name__}")
         _r = posechain_ge(self._inner, other._inner)
         return _r
 
     def gt(self, other: PoseChain) -> bool:
         """MEOS function: posechain_gt"""
+        if not isinstance(other, PoseChain):
+            raise TypeError(f"gt of PoseChain takes no {type(other).__name__}")
         _r = posechain_gt(self._inner, other._inner)
         return _r
 
@@ -844,16 +926,22 @@ class PoseChain:
 
     def intersection(self, s: Set) -> pymeos.Set | None:
         """MEOS function: intersection_posechain_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"intersection of PoseChain takes no {type(s).__name__}")
         _r = intersection_posechain_set(self._inner, s._inner)
         return _collection(_r)
 
     def le(self, other: PoseChain) -> bool:
         """MEOS function: posechain_le"""
+        if not isinstance(other, PoseChain):
+            raise TypeError(f"le of PoseChain takes no {type(other).__name__}")
         _r = posechain_le(self._inner, other._inner)
         return _r
 
     def lt(self, other: PoseChain) -> bool:
         """MEOS function: posechain_lt"""
+        if not isinstance(other, PoseChain):
+            raise TypeError(f"lt of PoseChain takes no {type(other).__name__}")
         _r = posechain_lt(self._inner, other._inner)
         return _r
 
@@ -870,11 +958,15 @@ class PoseChain:
 
     def minus(self, s: Set) -> pymeos.Set | None:
         """MEOS function: minus_posechain_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"minus of PoseChain takes no {type(s).__name__}")
         _r = minus_posechain_set(self._inner, s._inner)
         return _collection(_r)
 
     def ne(self, other: PoseChain) -> bool:
         """MEOS function: posechain_ne"""
+        if not isinstance(other, PoseChain):
+            raise TypeError(f"ne of PoseChain takes no {type(other).__name__}")
         _r = posechain_ne(self._inner, other._inner)
         return _r
 
@@ -934,21 +1026,29 @@ class PoseChain:
 
     def t_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_posechain_tposechain"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"t_equal of PoseChain takes no {type(temp).__name__}")
         _r = teq_posechain_tposechain(self._inner, temp._inner)
         return _temporal(_r)
 
     def t_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_posechain_tposechain"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"t_not_equal of PoseChain takes no {type(temp).__name__}")
         _r = tne_posechain_tposechain(self._inner, temp._inner)
         return _temporal(_r)
 
     def temporal_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_posechain_tposechain"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"temporal_equal of PoseChain takes no {type(temp).__name__}")
         _r = teq_posechain_tposechain(self._inner, temp._inner)
         return _temporal(_r)
 
     def temporal_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_posechain_tposechain"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"temporal_not_equal of PoseChain takes no {type(temp).__name__}")
         _r = tne_posechain_tposechain(self._inner, temp._inner)
         return _temporal(_r)
 
@@ -1011,11 +1111,15 @@ class PoseChain:
 
     def tstzspan_to_stbox(self, s: Span) -> pymeos.STBox | None:
         """MEOS function: posechain_tstzspan_to_stbox"""
+        if not isinstance(s, pymeos.Span):
+            raise TypeError(f"tstzspan_to_stbox of PoseChain takes no {type(s).__name__}")
         _r = posechain_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
 
     def union(self, s: Set) -> pymeos.Set | None:
         """MEOS function: union_posechain_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"union of PoseChain takes no {type(s).__name__}")
         _r = union_posechain_set(self._inner, s._inner)
         return _collection(_r)
 
@@ -1059,11 +1163,15 @@ class PoseChainSet(SpatialSet):
 
     def contains(self, pc: PoseChain) -> bool:
         """MEOS function: contains_set_posechain"""
+        if not isinstance(pc, PoseChain):
+            raise TypeError(f"contains of PoseChainSet takes no {type(pc).__name__}")
         _r = contains_set_posechain(self._inner, pc._inner)
         return _r
 
     def distance(self, s2: Set) -> float:
         """MEOS function: distance_posechainset_posechainset"""
+        if not isinstance(s2, pymeos.Set):
+            raise TypeError(f"distance of PoseChainSet takes no {type(s2).__name__}")
         _r = distance_posechainset_posechainset(self._inner, s2._inner)
         return _r
 
@@ -1086,6 +1194,8 @@ class PoseChainSet(SpatialSet):
 
     def intersection(self, pc: PoseChain) -> pymeos.Set | None:
         """MEOS function: intersection_set_posechain"""
+        if not isinstance(pc, PoseChain):
+            raise TypeError(f"intersection of PoseChainSet takes no {type(pc).__name__}")
         _r = intersection_set_posechain(self._inner, pc._inner)
         return _collection(_r)
 
@@ -1097,6 +1207,8 @@ class PoseChainSet(SpatialSet):
 
     def minus(self, pc: PoseChain) -> pymeos.Set | None:
         """MEOS function: minus_set_posechain"""
+        if not isinstance(pc, PoseChain):
+            raise TypeError(f"minus of PoseChainSet takes no {type(pc).__name__}")
         _r = minus_set_posechain(self._inner, pc._inner)
         return _collection(_r)
 
@@ -1107,6 +1219,8 @@ class PoseChainSet(SpatialSet):
 
     def union(self, pc: PoseChain) -> pymeos.Set | None:
         """MEOS function: union_set_posechain"""
+        if not isinstance(pc, PoseChain):
+            raise TypeError(f"union of PoseChainSet takes no {type(pc).__name__}")
         _r = union_set_posechain(self._inner, pc._inner)
         return _collection(_r)
 
@@ -1160,11 +1274,15 @@ class PoseSet(SpatialSet):
 
     def contains(self, pose: Pose) -> bool:
         """MEOS function: contains_set_pose"""
+        if not isinstance(pose, Pose):
+            raise TypeError(f"contains of PoseSet takes no {type(pose).__name__}")
         _r = contains_set_pose(self._inner, pose._inner)
         return _r
 
     def distance(self, s2: Set) -> float:
         """MEOS function: distance_poseset_poseset"""
+        if not isinstance(s2, pymeos.Set):
+            raise TypeError(f"distance of PoseSet takes no {type(s2).__name__}")
         _r = distance_poseset_poseset(self._inner, s2._inner)
         return _r
 
@@ -1187,6 +1305,8 @@ class PoseSet(SpatialSet):
 
     def intersection(self, pose: Pose) -> pymeos.Set | None:
         """MEOS function: intersection_set_pose"""
+        if not isinstance(pose, Pose):
+            raise TypeError(f"intersection of PoseSet takes no {type(pose).__name__}")
         _r = intersection_set_pose(self._inner, pose._inner)
         return _collection(_r)
 
@@ -1198,6 +1318,8 @@ class PoseSet(SpatialSet):
 
     def minus(self, pose: Pose) -> pymeos.Set | None:
         """MEOS function: minus_set_pose"""
+        if not isinstance(pose, Pose):
+            raise TypeError(f"minus of PoseSet takes no {type(pose).__name__}")
         _r = minus_set_pose(self._inner, pose._inner)
         return _collection(_r)
 
@@ -1208,6 +1330,8 @@ class PoseSet(SpatialSet):
 
     def union(self, pose: Pose) -> pymeos.Set | None:
         """MEOS function: union_set_pose"""
+        if not isinstance(pose, Pose):
+            raise TypeError(f"union of PoseSet takes no {type(pose).__name__}")
         _r = union_set_pose(self._inner, pose._inner)
         return _collection(_r)
 
