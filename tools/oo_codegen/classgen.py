@@ -1047,7 +1047,8 @@ class Generator:
         of their database adapter, #deprecated_alias of a former name): the
         constructor from its text reader (``ooSugar`` io), ``str`` its text writer,
         the comparison operators its comparisons (``ooSugar`` operator), ``hash``
-        its hash, ``copy.copy`` its copy, and each name of #RENAMED a deprecated alias."""
+        its hash, ``len`` the count of its members (``ooSugar`` size), ``copy.copy`` its
+        copy, and each name of #RENAMED a deprecated alias."""
         one = {name: o[0] for name, o in members.items() if len(o) == 1}
         reader = one.get("from_text")
         forms = self.forms(cls, one)
@@ -1106,6 +1107,17 @@ class Generator:
         if any(not o["static"] for o in members.get("contains") or []):
             # ``x in value`` is value.contains(x), as the hand classes' __contains__ answers it
             lines += ["    def __contains__(self, item):", "        return self.contains(item)", ""]
+        # len(value) is the count of its members, the member the object model marks
+        # ``ooSugar`` size (a set's values, a span set's spans), keeping its MEOS name
+        sized = sorted(
+            n
+            for n, ms in members.items()
+            if any(not o["static"] and not o["params"] and "size" in o["sugar"] for o in ms)
+        )
+        if len(sized) > 1:
+            raise ValueError(f"{cls}: the object model marks {len(sized)} members size: {', '.join(sized)}")
+        if sized:
+            lines += ["    def __len__(self):", f"        return self.{sized[0]}()", ""]
         duplicate = one.get("copy")
         if duplicate and not duplicate["static"] and not duplicate["params"]:
             # copy.copy(value) is its copy, as the hand classes' __copy__ answers pose_copy
