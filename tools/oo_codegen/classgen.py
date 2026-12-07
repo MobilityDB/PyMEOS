@@ -251,8 +251,9 @@ def sql_literal(sql: str | None) -> str | None:
         return '""'
     if sql is not None and re.fullmatch(r"-?\d+(\.\d+)?", sql):
         return sql
-    if sql in ("true", "false"):
-        return sql.capitalize()
+    # A SQL keyword is read in any case, so `DEFAULT FALSE` is `DEFAULT false`
+    if sql is not None and sql.lower() in ("true", "false"):
+        return sql.lower().capitalize()
     return None
 
 
