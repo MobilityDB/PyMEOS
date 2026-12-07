@@ -72,6 +72,29 @@ def with_readable_names(om: dict) -> dict:
     return dict(om, classes=classes)
 
 
+def with_pair_names(om: dict) -> dict:
+    """The object model with each pair of an operator's `instantiations` that
+    names its own operation (`ooName`: `left_span_span` on two timestamptz spans
+    is `before`, as SQL spanBefore names it) also stated on the pair's receiver
+    class under that name, its other operand of the pair's class, calling the
+    entry's function. The member under the entry's name stays, as the readable
+    names do (#with_readable_names). As #_instantiate of MEOS.NET's
+    tools/objectgen.py reads a named pair."""
+    classes = {cls: dict(spec) for cls, spec in (om.get("classes") or {}).items()}
+    for spec in list(classes.values()):
+        for e in spec.get("operators") or []:
+            for pair in e.get("instantiations") or []:
+                name, receiver = pair.get("ooName"), pair.get("receiverClass")
+                if not name or name == e["ooName"] or receiver not in classes:
+                    continue
+                named = {k: v for k, v in e.items() if k not in ("instantiations", "readableName")}
+                target = classes[receiver]
+                target["operators"] = list(target.get("operators") or []) + [
+                    dict(named, ooName=name, pairClass=pair.get("otherClass"))
+                ]
+    return dict(om, classes=classes)
+
+
 def readable_aliases(idl: dict, pymeos) -> list[tuple[str, str, str]]:
     """The readable names the classes of the PyMEOS core take from the catalog:
     (class, readable name, name), one for each member of the object model with a
@@ -287,7 +310,7 @@ class Model:
         self.idl = idl
         self.cffi = cffi
         self.pymeos = pymeos
-        self.om = with_readable_names(idl["objectModel"])
+        self.om = with_pair_names(with_readable_names(idl["objectModel"]))
         self.functions = {f["name"]: f for f in idl["functions"]}
         # A C type several classes share (Temporal for TInt, TFloat, ...) names
         # the class of its own name, the one the others descend from.
@@ -650,6 +673,9 @@ class Generator:
             arg = self.argument(name, Slot(hints.get(name)), slot, sql_type, geodetic)
             if arg is not None and operand:
                 arg = (arg[0], re.sub(rf"\b{re.escape(name)}\b", "other", arg[1]), "other")
+            # The other operand of a named pair is of the pair's class (#with_pair_names)
+            if arg is not None and arg[0] in self.classes and entry.get("pairClass") in self.classes:
+                arg = (entry["pairClass"], *arg[1:])
             if arg is None:
                 self.defer(cls, entry["ooName"], f"argument {name} of {fname}")
                 return None
