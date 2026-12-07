@@ -994,11 +994,25 @@ class Generator:
         keywords = "".join(
             f"{n}: {next(iter(t)) if len(t) == 1 else 'typing.Any'} | None = None, " for n, t in kinds.items()
         )
+        # A keyword a released collection named otherwise (#RENAMED_COLLECTION, a set's
+        # elements its values) is kept one release, warning as #deprecated_alias does
+        former = (
+            {old: new for old, new in RENAMED_COLLECTION.items() if new in kinds} if self.family == "COLLECTION" else {}
+        )
+        keywords += "".join(f"{old}: typing.Any | None = None, " for old in former)
         given = ", ".join(f'"{n}": {n}' for n in kinds)
         lines = [
             f"    def __init__(self, string: str | None = None, *, {keywords}_inner=None):",
             '        """The value a text writes, the value a constructor makes of the keywords',
             '        given, or the value around a MEOS one."""',
+        ]
+        for old, new in former.items():
+            lines += [
+                f"        if {old} is not None:",
+                f'            warn_deprecated("{old}", "{new}")',
+                f"            {new} = {old}",
+            ]
+        lines += [
             f"        _kw = {{k: v for k, v in {{{given}}}.items() if v is not None}}",
             "        if (string is not None) + (_inner is not None) + bool(_kw) != 1:",
             '            raise ValueError("Either string, _inner or the keywords of a constructor must be given")',
@@ -1271,8 +1285,9 @@ class Generator:
             # A geometry is a shapely geometry, as codegen.py's mixins import it.
             out.insert(out.index("import typing") + 1, "")
             out.insert(out.index("import typing") + 2, "import shapely.geometry.base as shpb")
-        if "deprecated_alias(" in text:
-            out.insert(out.index("import pymeos") + 1, "from .._deprecated import deprecated_alias")
+        used = [name for name in ("deprecated_alias", "warn_deprecated") if f"{name}(" in text]
+        if used:
+            out.insert(out.index("import pymeos") + 1, f"from .._deprecated import {', '.join(used)}")
         if any("gserialized_to_shapely_geometry(" in line for line in out):
             # The shapely geometry of an answer is PyMEOS's, as #emit_faithful_mixin imports it.
             out.insert(
