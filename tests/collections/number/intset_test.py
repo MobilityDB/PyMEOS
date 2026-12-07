@@ -70,11 +70,10 @@ class TestIntSetAccessors(TestIntSet):
         assert self.intset.end_element() == 3
 
     def test_element_n(self):
-        assert self.intset.element_n(1) == 2
+        assert self.intset.value_n(2) == 2
 
     def test_element_n_out_of_range(self):
-        with pytest.raises(IndexError):
-            self.intset.element_n(3)
+        assert self.intset.value_n(4) is None
 
     def test_elements(self):
         assert self.intset.elements() == [1, 2, 3]

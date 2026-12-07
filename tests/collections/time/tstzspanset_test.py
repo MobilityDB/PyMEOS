@@ -101,10 +101,10 @@ class TestTsTzSpanSetAccessors(TestTsTzSpanSet):
         assert self.tstzspanset.end_timestamp() == datetime(2019, 9, 4, tzinfo=timezone.utc)
 
     def test_timestamp_n(self):
-        assert self.tstzspanset.timestamp_n(0) == datetime(2019, 9, 1, tzinfo=timezone.utc)
-        assert self.tstzspanset.timestamp_n(1) == datetime(2019, 9, 2, tzinfo=timezone.utc)
-        assert self.tstzspanset.timestamp_n(2) == datetime(2019, 9, 3, tzinfo=timezone.utc)
-        assert self.tstzspanset.timestamp_n(3) == datetime(2019, 9, 4, tzinfo=timezone.utc)
+        assert self.tstzspanset.timestamptz_n(1) == datetime(2019, 9, 1, tzinfo=timezone.utc)
+        assert self.tstzspanset.timestamptz_n(2) == datetime(2019, 9, 2, tzinfo=timezone.utc)
+        assert self.tstzspanset.timestamptz_n(3) == datetime(2019, 9, 3, tzinfo=timezone.utc)
+        assert self.tstzspanset.timestamptz_n(4) == datetime(2019, 9, 4, tzinfo=timezone.utc)
 
     def test_timestamps(self):
         assert self.tstzspanset.timestamps() == TsTzSet(
@@ -126,8 +126,8 @@ class TestTsTzSpanSetAccessors(TestTsTzSpanSet):
         assert self.tstzspanset.end_span() == TsTzSpan("[2019-09-03, 2019-09-04]")
 
     def test_tstzspan_n(self):
-        assert self.tstzspanset.span_n(0) == TsTzSpan("[2019-09-01, 2019-09-02]")
-        assert self.tstzspanset.span_n(1) == TsTzSpan("[2019-09-03, 2019-09-04]")
+        assert self.tstzspanset.span_n(1) == TsTzSpan("[2019-09-01, 2019-09-02]")
+        assert self.tstzspanset.span_n(2) == TsTzSpan("[2019-09-03, 2019-09-04]")
 
     def test_tstzspans(self):
         assert self.tstzspanset.spans() == [

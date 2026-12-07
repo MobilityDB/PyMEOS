@@ -83,11 +83,10 @@ class TestDateSetAccessors(TestDateSet):
         assert self.date_set.end_element() == date(2019, 9, 27)
 
     def test_element_n(self):
-        assert self.date_set.element_n(1) == date(2019, 9, 26)
+        assert self.date_set.value_n(2) == date(2019, 9, 26)
 
     def test_element_n_out_of_range(self):
-        with pytest.raises(IndexError):
-            self.date_set.element_n(3)
+        assert self.date_set.value_n(4) is None
 
     def test_elements(self):
         assert self.date_set.elements() == [

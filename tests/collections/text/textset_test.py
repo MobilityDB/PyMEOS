@@ -71,11 +71,10 @@ class TestTextSetAccessors(TestTextSet):
         assert self.tset.end_element() == "ccc"
 
     def test_element_n(self):
-        assert self.tset.element_n(1) == "BB"
+        assert self.tset.value_n(2) == "BB"
 
     def test_element_n_out_of_range(self):
-        with pytest.raises(IndexError):
-            self.tset.element_n(3)
+        assert self.tset.value_n(4) is None
 
     def test_elements(self):
         assert self.tset.elements() == [

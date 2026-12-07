@@ -119,11 +119,10 @@ class TestTsTzSetAccessors(TestTsTzSet):
         assert self.ts_set.end_element() == datetime(2019, 9, 3, 0, 0, 0, tzinfo=timezone.utc)
 
     def test_timestamp_n(self):
-        assert self.ts_set.element_n(1) == datetime(2019, 9, 2, 0, 0, 0, tzinfo=timezone.utc)
+        assert self.ts_set.value_n(2) == datetime(2019, 9, 2, 0, 0, 0, tzinfo=timezone.utc)
 
     def test_timestamp_n_out_of_range(self):
-        with pytest.raises(IndexError):
-            self.ts_set.element_n(3)
+        assert self.ts_set.value_n(4) is None
 
     def test_timestamps(self):
         assert self.ts_set.elements() == [

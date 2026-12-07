@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from pymeos import DateSpan, DateSpanSet
+from pymeos import DateSet, DateSpan, DateSpanSet
 from tests.conftest import TestPyMEOS
 
 
@@ -29,20 +29,22 @@ class TestDateSpanSetConversions(TestDateSpanSet):
 
 
 class TestDateSpanSetAccessors(TestDateSpanSet):
-    # The dates of a date span set are the bounds of its spans, answered as a
-    # list as #TestDateSetAccessors.test_elements answers the elements of a set
+    # The dates of a date span set are the bounds of its spans, answered as the
+    # date set MEOS's spanset_dates answers
     def test_num_dates(self):
         assert self.date_spanset.num_dates() == 4
 
     def test_dates(self):
-        assert self.date_spanset.dates() == [
-            date(2019, 9, 8),
-            date(2019, 9, 11),
-            date(2019, 9, 12),
-            date(2019, 9, 15),
-        ]
+        assert self.date_spanset.dates() == DateSet(
+            values=[
+                date(2019, 9, 8),
+                date(2019, 9, 11),
+                date(2019, 9, 12),
+                date(2019, 9, 15),
+            ]
+        )
 
-    # The n-th date answers what #test_dates lists, as
-    # #TestDateSetAccessors.test_element_n checks a date set
+    # The n-th date, counted from 1 as MEOS counts, answers what #test_dates
+    # holds, as #TestDateSetAccessors.test_element_n checks a date set
     def test_date_n(self):
-        assert [self.date_spanset.date_n(i) for i in range(4)] == self.date_spanset.dates()
+        assert [self.date_spanset.date_n(i) for i in range(1, 5)] == self.date_spanset.dates().values()
