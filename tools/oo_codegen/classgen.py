@@ -90,7 +90,7 @@ def with_pair_names(om: dict) -> dict:
                 named = {k: v for k, v in e.items() if k not in ("instantiations", "readableName")}
                 target = classes[receiver]
                 target["operators"] = list(target.get("operators") or []) + [
-                    dict(named, ooName=name, pairClass=pair.get("otherClass"))
+                    dict(named, ooName=name, pairClass=pair.get("otherClass"), pairOf=e["ooName"])
                 ]
     return dict(om, classes=classes)
 
@@ -706,6 +706,7 @@ class Generator:
             "answer": ret[0],
             "returns": ret[1],
             "doc": f"MEOS function: {fname}",
+            "pairOf": entry.get("pairOf"),  # the operation a pair of #with_pair_names is named after
         }
 
     def name(self, entry: dict) -> str:
@@ -1110,8 +1111,13 @@ class Generator:
             # copy.copy(value) is its copy, as the hand classes' __copy__ answers pose_copy
             lines += ["    def __copy__(self):", "        return self.copy()", ""]
         renamed = {**RENAMED, **RENAMED_COLLECTION} if self.family == "COLLECTION" else RENAMED
+        # A pair of the class named by its own operation (#with_pair_names: a time span's
+        # left is its before) answers the former name of the operation it pairs
+        paired = {m["pairOf"]: n for n, ms in members.items() for m in ms if m.get("pairOf")}
         for old, new in renamed.items():
-            if new in members and old not in members:
+            if new in paired and old not in members:
+                lines += [f"    {old} = deprecated_alias({paired[new]!r})", ""]
+            elif new in members and old not in members:
                 lines += [f"    {old} = deprecated_alias({new!r})", ""]
         for _c, old, new in (r for r in RENAMED_IN if r[0] == cls):
             # The class or an ancestor answers the name the alias calls, as
