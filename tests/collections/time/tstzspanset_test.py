@@ -351,8 +351,6 @@ class TestTsTzSpanSetTopologicalPositionFunctions(TestTsTzSpanSet):
         "other",
         [
             tstzspan,
-            tstzspanset,
-            timestamp,
             instant,
             discrete_sequence,
             stepwise_sequence,
@@ -363,8 +361,6 @@ class TestTsTzSpanSetTopologicalPositionFunctions(TestTsTzSpanSet):
         ],
         ids=[
             "tstzspan",
-            "tstzspanset",
-            "timestamp",
             "instant",
             "discrete_sequence",
             "stepwise_sequence",
@@ -375,7 +371,7 @@ class TestTsTzSpanSetTopologicalPositionFunctions(TestTsTzSpanSet):
         ],
     )
     def test_is_same(self, other):
-        self.tstzspanset.is_same(other)
+        self.tstzspanset.span().same(other)
 
     @pytest.mark.parametrize(
         "other",

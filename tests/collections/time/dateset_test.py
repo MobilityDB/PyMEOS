@@ -70,7 +70,7 @@ class TestCollectionConversions(TestDateSet):
 
 class TestDateSetAccessors(TestDateSet):
     def test_duration(self):
-        assert self.date_set.duration() == timedelta(days=3)
+        assert self.date_set.to_span().duration() == timedelta(days=3)
 
     def test_num_elements(self):
         assert self.date_set.num_elements() == 3

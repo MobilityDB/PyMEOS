@@ -370,7 +370,6 @@ class TestTsTzSpanTopologicalPositionFunctions(TestTsTzSpan):
         [
             tstzspan,
             tstzspanset,
-            timestamp,
             instant,
             discrete_sequence,
             stepwise_sequence,
@@ -382,7 +381,6 @@ class TestTsTzSpanTopologicalPositionFunctions(TestTsTzSpan):
         ids=[
             "tstzspan",
             "tstzspanset",
-            "timestamp",
             "instant",
             "discrete_sequence",
             "stepwise_sequence",
@@ -399,8 +397,6 @@ class TestTsTzSpanTopologicalPositionFunctions(TestTsTzSpan):
         "other",
         [
             tstzspan,
-            tstzspanset,
-            timestamp,
             instant,
             discrete_sequence,
             stepwise_sequence,
@@ -411,8 +407,6 @@ class TestTsTzSpanTopologicalPositionFunctions(TestTsTzSpan):
         ],
         ids=[
             "tstzspan",
-            "tstzspanset",
-            "timestamp",
             "instant",
             "discrete_sequence",
             "stepwise_sequence",

@@ -103,7 +103,7 @@ class TestTimestampConversions(TestTsTzSet):
 
 class TestTsTzSetAccessors(TestTsTzSet):
     def test_duration(self):
-        assert self.ts_set.duration() == timedelta(days=2)
+        assert self.ts_set.to_span().duration() == timedelta(days=2)
 
     def test_tstzspan(self):
         assert self.ts_set.to_span() == TsTzSpan("[2019-09-01 00:00:00+00, 2019-09-03 00:00:00+00]")

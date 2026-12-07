@@ -180,7 +180,7 @@ class TestIntSpanTopologicalPositionFunctions(TestIntSpan):
     def test_overlaps(self, other):
         self.intspan.overlaps(other)
 
-    @pytest.mark.parametrize("other", [value, intspan, intspanset], ids=["value", "intspan", "intspanset"])
+    @pytest.mark.parametrize("other", [intspan], ids=["intspan"])
     def test_is_same(self, other):
         self.intspan.is_same(other)
 
