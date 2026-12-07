@@ -58,7 +58,7 @@ class JsonPath:
     def __copy__(self):
         return self.copy()
 
-    def as_text(self) -> typing.Any:
+    def as_text(self) -> str:
         """MEOS function: jsonpath_out"""
         _r = jsonpath_out(self._inner)
         return _r
@@ -74,7 +74,7 @@ class JsonPath:
         _r = jsonpath_in(string)
         return _wrap(JsonPath, _r)
 
-    def mem_size(self) -> typing.Any:
+    def mem_size(self) -> int:
         """MEOS function: jsonpath_mem_size"""
         _r = jsonpath_mem_size(self._inner)
         return _r
@@ -149,7 +149,7 @@ class Jsonb:
         _r = jsonb_array_element(self._inner, (int32_in(element) if isinstance(element, str) else element))
         return _wrap(Jsonb, _r)
 
-    def array_element_text(self, element: int) -> typing.Any:
+    def array_element_text(self, element: int) -> str:
         """MEOS function: jsonb_array_element_text"""
         _r = jsonb_array_element_text(self._inner, (int32_in(element) if isinstance(element, str) else element))
         return _r
@@ -164,12 +164,12 @@ class Jsonb:
         _r = jsonb_array_elements_text(self._inner)
         return [text_to_cstring(_r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
 
-    def array_length(self) -> typing.Any:
+    def array_length(self) -> int:
         """MEOS function: jsonb_array_length"""
         _r = jsonb_array_length(self._inner)
         return _r
 
-    def cmp(self, other: Jsonb) -> typing.Any:
+    def cmp(self, other: Jsonb) -> int:
         """MEOS function: jsonb_cmp"""
         _r = jsonb_cmp(self._inner, other._inner)
         return _r
@@ -189,7 +189,7 @@ class Jsonb:
             return _r
         raise TypeError(f"contained of Jsonb takes no {type(jb2).__name__}")
 
-    def contains(self, other: Jsonb) -> typing.Any:
+    def contains(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_contains"""
         _r = jsonb_contains(self._inner, other._inner)
         return _r
@@ -229,7 +229,7 @@ class Jsonb:
         _r = ever_ne_jsonb_tjsonb(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def eq(self, other: Jsonb) -> typing.Any:
+    def eq(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_eq"""
         _r = jsonb_eq(self._inner, other._inner)
         return _r
@@ -244,12 +244,12 @@ class Jsonb:
         _r = ever_ne_jsonb_tjsonb(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def exists(self, key: str) -> typing.Any:
+    def exists(self, key: str) -> bool:
         """MEOS function: jsonb_exists"""
         _r = jsonb_exists(self._inner, key)
         return _r
 
-    def exists_array(self, keys_elems: typing.Any, any: bool) -> typing.Any:
+    def exists_array(self, keys_elems: typing.Any, any: bool) -> bool:
         """MEOS function: jsonb_exists_array"""
         _r = jsonb_exists_array(self._inner, keys_elems, any)
         return _r
@@ -259,7 +259,7 @@ class Jsonb:
         _r = jsonb_extract_path(self._inner, path_elems)
         return _wrap(Jsonb, _r)
 
-    def extract_path_text(self, path_elems: typing.Any) -> typing.Any:
+    def extract_path_text(self, path_elems: typing.Any) -> str:
         """MEOS function: jsonb_extract_path_text"""
         _r = jsonb_extract_path_text(self._inner, path_elems)
         return _r
@@ -270,22 +270,22 @@ class Jsonb:
         _r = jsonb_from_text(txt, unique_keys)
         return _wrap(Jsonb, _r)
 
-    def ge(self, other: Jsonb) -> typing.Any:
+    def ge(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_ge"""
         _r = jsonb_ge(self._inner, other._inner)
         return _r
 
-    def gt(self, other: Jsonb) -> typing.Any:
+    def gt(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_gt"""
         _r = jsonb_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: jsonb_hash"""
         _r = jsonb_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: jsonb_hash_extended"""
         _r = jsonb_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
@@ -301,17 +301,17 @@ class Jsonb:
         _r = jsonb_insert(self._inner, path_elems, newjb._inner, (bool_in(after) if isinstance(after, str) else after))
         return _wrap(Jsonb, _r)
 
-    def intersection(self, s: Set) -> typing.Any:
+    def intersection(self, s: Set) -> pymeos.Set | None:
         """MEOS function: intersection_jsonb_set"""
         _r = intersection_jsonb_set(self._inner, s._inner)
         return _collection(_r)
 
-    def le(self, other: Jsonb) -> typing.Any:
+    def le(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_le"""
         _r = jsonb_le(self._inner, other._inner)
         return _r
 
-    def lt(self, other: Jsonb) -> typing.Any:
+    def lt(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_lt"""
         _r = jsonb_lt(self._inner, other._inner)
         return _r
@@ -328,17 +328,17 @@ class Jsonb:
         _r = jsonb_make_two_arg(keys, values)
         return _wrap(Jsonb, _r)
 
-    def mem_size(self) -> typing.Any:
+    def mem_size(self) -> int:
         """MEOS function: jsonb_mem_size"""
         _r = jsonb_mem_size(self._inner)
         return _r
 
-    def minus(self, s: Set) -> typing.Any:
+    def minus(self, s: Set) -> pymeos.Set | None:
         """MEOS function: minus_jsonb_set"""
         _r = minus_jsonb_set(self._inner, s._inner)
         return _collection(_r)
 
-    def ne(self, other: Jsonb) -> typing.Any:
+    def ne(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_ne"""
         _r = jsonb_ne(self._inner, other._inner)
         return _r
@@ -348,7 +348,7 @@ class Jsonb:
         _r = jsonb_object_field(self._inner, key)
         return _wrap(Jsonb, _r)
 
-    def object_field_text(self, key: str) -> typing.Any:
+    def object_field_text(self, key: str) -> str:
         """MEOS function: jsonb_object_field_text"""
         _r = jsonb_object_field_text(self._inner, key)
         return _r
@@ -358,7 +358,7 @@ class Jsonb:
         _r = jsonb_object_keys(self._inner)
         return [text_to_cstring(_r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
 
-    def out(self) -> typing.Any:
+    def out(self) -> str:
         """MEOS function: jsonb_out"""
         _r = jsonb_out(self._inner)
         return _r
@@ -388,7 +388,7 @@ class Jsonb:
         _r = jsonb_path_query_first(self._inner, jp._inner, vars._inner, silent, tz)
         return _wrap(Jsonb, _r)
 
-    def pretty(self) -> typing.Any:
+    def pretty(self) -> str:
         """MEOS function: jsonb_pretty"""
         _r = jsonb_pretty(self._inner)
         return _r
@@ -398,7 +398,7 @@ class Jsonb:
         _r = jsonb_set(self._inner, path_elems, newjb._inner, (bool_in(create) if isinstance(create, str) else create))
         return _wrap(Jsonb, _r)
 
-    def set_concat(self, s: Set) -> typing.Any:
+    def set_concat(self, s: Set) -> pymeos.Set | None:
         """MEOS function: concat_jsonb_jsonbset"""
         _r = concat_jsonb_jsonbset(self._inner, s._inner)
         return _collection(_r)
@@ -415,7 +415,7 @@ class Jsonb:
         return _wrap(Jsonb, _r)
 
     @staticmethod
-    def set_union_agg(values: list[Jsonb]) -> typing.Any:
+    def set_union_agg(values: list[Jsonb]) -> pymeos.Set | None:
         """Aggregate setUnion: MEOS jsonb_union_transfn over the values, then set_union_finalfn"""
         _state = None
         for _v in values:
@@ -430,87 +430,87 @@ class Jsonb:
         )
         return _wrap(Jsonb, _r)
 
-    def t_concat(self, temp: Temporal) -> typing.Any:
+    def t_concat(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: concat_jsonb_tjsonb"""
         _r = concat_jsonb_tjsonb(self._inner, temp._inner)
         return _temporal(_r)
 
-    def t_equal(self, temp: Temporal) -> typing.Any:
+    def t_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_jsonb_tjsonb"""
         _r = teq_jsonb_tjsonb(self._inner, temp._inner)
         return _temporal(_r)
 
-    def t_not_equal(self, temp: Temporal) -> typing.Any:
+    def t_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_jsonb_tjsonb"""
         _r = tne_jsonb_tjsonb(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_equal(self, temp: Temporal) -> typing.Any:
+    def temporal_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_jsonb_tjsonb"""
         _r = teq_jsonb_tjsonb(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_not_equal(self, temp: Temporal) -> typing.Any:
+    def temporal_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_jsonb_tjsonb"""
         _r = tne_jsonb_tjsonb(self._inner, temp._inner)
         return _temporal(_r)
 
-    def tjsonb_contained(self, temp: Temporal) -> typing.Any:
+    def tjsonb_contained(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: contained_jsonb_tjsonb"""
         _r = contained_jsonb_tjsonb(self._inner, temp._inner)
         return _temporal(_r)
 
-    def tjsonb_contains(self, temp: Temporal) -> typing.Any:
+    def tjsonb_contains(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: contains_jsonb_tjsonb"""
         _r = contains_jsonb_tjsonb(self._inner, temp._inner)
         return _temporal(_r)
 
-    def to_bool(self) -> typing.Any:
+    def to_bool(self) -> bool:
         """MEOS function: jsonb_to_bool"""
         _r = jsonb_to_bool(self._inner)
         return _r
 
-    def to_cstring(self) -> typing.Any:
+    def to_cstring(self) -> str:
         """MEOS function: jsonb_to_cstring"""
         _r = jsonb_to_cstring(self._inner)
         return _r
 
-    def to_float4(self) -> typing.Any:
+    def to_float4(self) -> float:
         """MEOS function: jsonb_to_float4"""
         _r = jsonb_to_float4(self._inner)
         return _r
 
-    def to_float8(self) -> typing.Any:
+    def to_float8(self) -> float:
         """MEOS function: jsonb_to_float8"""
         _r = jsonb_to_float8(self._inner)
         return _r
 
-    def to_int16(self) -> typing.Any:
+    def to_int16(self) -> int:
         """MEOS function: jsonb_to_int16"""
         _r = jsonb_to_int16(self._inner)
         return _r
 
-    def to_int32(self) -> typing.Any:
+    def to_int32(self) -> int:
         """MEOS function: jsonb_to_int32"""
         _r = jsonb_to_int32(self._inner)
         return _r
 
-    def to_int64(self) -> typing.Any:
+    def to_int64(self) -> int:
         """MEOS function: jsonb_to_int64"""
         _r = jsonb_to_int64(self._inner)
         return _r
 
-    def to_set(self) -> typing.Any:
+    def to_set(self) -> pymeos.Set | None:
         """MEOS function: jsonb_to_set"""
         _r = jsonb_to_set(self._inner)
         return _collection(_r)
 
-    def to_text(self) -> typing.Any:
+    def to_text(self) -> str:
         """MEOS function: jsonb_to_text"""
         _r = jsonb_to_text(self._inner)
         return _r
 
-    def union(self, s: Set) -> typing.Any:
+    def union(self, s: Set) -> pymeos.Set | None:
         """MEOS function: union_jsonb_set"""
         _r = union_jsonb_set(self._inner, s._inner)
         return _collection(_r)
@@ -550,47 +550,47 @@ class JsonbSet(Set):
     def __contains__(self, item):
         return self.contains(item)
 
-    def array_element(self, idx: int, null_handle: typing.Any) -> typing.Any:
+    def array_element(self, idx: int, null_handle: typing.Any) -> pymeos.Set | None:
         """MEOS function: jsonbset_array_element"""
         _r = jsonbset_array_element(self._inner, (int32_in(idx) if isinstance(idx, str) else idx), null_handle)
         return _collection(_r)
 
-    def array_element_text(self, idx: int, null_handle: typing.Any) -> typing.Any:
+    def array_element_text(self, idx: int, null_handle: typing.Any) -> pymeos.Set | None:
         """MEOS function: jsonbset_array_element_text"""
         _r = jsonbset_array_element_text(self._inner, (int32_in(idx) if isinstance(idx, str) else idx), null_handle)
         return _collection(_r)
 
-    def array_length(self) -> typing.Any:
+    def array_length(self) -> pymeos.Set | None:
         """MEOS function: jsonbset_array_length"""
         _r = jsonbset_array_length(self._inner)
         return _collection(_r)
 
-    def concat(self, jb: Jsonb) -> typing.Any:
+    def concat(self, jb: Jsonb) -> pymeos.Set | None:
         """MEOS function: concat_jsonbset_jsonb"""
         _r = concat_jsonbset_jsonb(self._inner, jb._inner)
         return _collection(_r)
 
-    def contains(self, jb: Jsonb) -> typing.Any:
+    def contains(self, jb: Jsonb) -> bool:
         """MEOS function: contains_set_jsonb"""
         _r = contains_set_jsonb(self._inner, jb._inner)
         return _r
 
-    def delete(self, key: str) -> typing.Any:
+    def delete(self, key: str) -> pymeos.Set | None:
         """MEOS function: jsonbset_delete"""
         _r = jsonbset_delete(self._inner, key)
         return _collection(_r)
 
-    def delete_array(self, keys: typing.Any) -> typing.Any:
+    def delete_array(self, keys: typing.Any) -> pymeos.Set | None:
         """MEOS function: jsonbset_delete_array"""
         _r = jsonbset_delete_array(self._inner, keys)
         return _collection(_r)
 
-    def delete_index(self, idx: int) -> typing.Any:
+    def delete_index(self, idx: int) -> pymeos.Set | None:
         """MEOS function: jsonbset_delete_index"""
         _r = jsonbset_delete_index(self._inner, (int32_in(idx) if isinstance(idx, str) else idx))
         return _collection(_r)
 
-    def delete_path(self, path_elems: typing.Any) -> typing.Any:
+    def delete_path(self, path_elems: typing.Any) -> pymeos.Set | None:
         """MEOS function: jsonbset_delete_path"""
         _r = jsonbset_delete_path(self._inner, path_elems)
         return _collection(_r)
@@ -610,51 +610,51 @@ class JsonbSet(Set):
         _r = jsonbset_exists_array(self._inner, keys, any)
         return [_r[0][i] for i in range(_r[1])] if _r[0] is not None else None
 
-    def extract_path(self, path_elems: typing.Any, null_handle: typing.Any) -> typing.Any:
+    def extract_path(self, path_elems: typing.Any, null_handle: typing.Any) -> pymeos.Set | None:
         """MEOS function: jsonbset_extract_path"""
         _r = jsonbset_extract_path(self._inner, path_elems, null_handle)
         return _collection(_r)
 
-    def extract_path_text(self, path_elems: typing.Any, null_handle: typing.Any) -> typing.Any:
+    def extract_path_text(self, path_elems: typing.Any, null_handle: typing.Any) -> pymeos.Set | None:
         """MEOS function: jsonbset_extract_path_text"""
         _r = jsonbset_extract_path_text(self._inner, path_elems, null_handle)
         return _collection(_r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> pymeos.Set | None:
         """MEOS function: jsonbset_in"""
         _r = jsonbset_in(string)
         return _collection(_r)
 
-    def insert(self, path_elems: typing.Any, newjb: Jsonb, after: bool = False) -> typing.Any:
+    def insert(self, path_elems: typing.Any, newjb: Jsonb, after: bool = False) -> pymeos.Set | None:
         """MEOS function: jsonbset_insert"""
         _r = jsonbset_insert(
             self._inner, path_elems, newjb._inner, (bool_in(after) if isinstance(after, str) else after)
         )
         return _collection(_r)
 
-    def intersection(self, jb: Jsonb) -> typing.Any:
+    def intersection(self, jb: Jsonb) -> pymeos.Set | None:
         """MEOS function: intersection_set_jsonb"""
         _r = intersection_set_jsonb(self._inner, jb._inner)
         return _collection(_r)
 
     @staticmethod
-    def make(values: list[Jsonb]) -> typing.Any:
+    def make(values: list[Jsonb]) -> pymeos.Set | None:
         """MEOS function: jsonbset_make"""
         _r = jsonbset_make([x._inner for x in values])
         return _collection(_r)
 
-    def minus(self, jb: Jsonb) -> typing.Any:
+    def minus(self, jb: Jsonb) -> pymeos.Set | None:
         """MEOS function: minus_set_jsonb"""
         _r = minus_set_jsonb(self._inner, jb._inner)
         return _collection(_r)
 
-    def object_field(self, key: str, null_handle: typing.Any) -> typing.Any:
+    def object_field(self, key: str, null_handle: typing.Any) -> pymeos.Set | None:
         """MEOS function: jsonbset_object_field"""
         _r = jsonbset_object_field(self._inner, key, null_handle)
         return _collection(_r)
 
-    def object_field_text(self, key: str, null_handle: typing.Any) -> typing.Any:
+    def object_field_text(self, key: str, null_handle: typing.Any) -> pymeos.Set | None:
         """MEOS function: jsonbset_object_field_text"""
         _r = jsonbset_object_field_text(self._inner, key, null_handle)
         return _collection(_r)
@@ -669,27 +669,27 @@ class JsonbSet(Set):
         _r = jsonbset_path_match(self._inner, jp._inner, vars._inner, silent, tz)
         return [_r[0][i] for i in range(_r[1])] if _r[0] is not None else None
 
-    def path_query_array(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> typing.Any:
+    def path_query_array(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> pymeos.Set | None:
         """MEOS function: jsonbset_path_query_array"""
         _r = jsonbset_path_query_array(self._inner, jp._inner, vars._inner, silent, tz)
         return _collection(_r)
 
-    def path_query_first(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> typing.Any:
+    def path_query_first(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> pymeos.Set | None:
         """MEOS function: jsonbset_path_query_first"""
         _r = jsonbset_path_query_first(self._inner, jp._inner, vars._inner, silent, tz)
         return _collection(_r)
 
-    def pretty(self) -> typing.Any:
+    def pretty(self) -> pymeos.Set | None:
         """MEOS function: jsonbset_pretty"""
         _r = jsonbset_pretty(self._inner)
         return _collection(_r)
 
-    def set(self, keys: typing.Any, newjb: Jsonb, create: bool = True) -> typing.Any:
+    def set(self, keys: typing.Any, newjb: Jsonb, create: bool = True) -> pymeos.Set | None:
         """MEOS function: jsonbset_set"""
         _r = jsonbset_set(self._inner, keys, newjb._inner, (bool_in(create) if isinstance(create, str) else create))
         return _collection(_r)
 
-    def set_lax(self, keys: typing.Any, newjb: Jsonb, create: bool, null_handle: str) -> typing.Any:
+    def set_lax(self, keys: typing.Any, newjb: Jsonb, create: bool, null_handle: str) -> pymeos.Set | None:
         """MEOS function: jsonbset_set_lax"""
         _r = jsonbset_set_lax(
             self._inner,
@@ -705,44 +705,44 @@ class JsonbSet(Set):
         _r = jsonbset_start_value(self._inner)
         return _wrap(Jsonb, _r)
 
-    def strip_nulls(self, strip_in_arrays: bool = False) -> typing.Any:
+    def strip_nulls(self, strip_in_arrays: bool = False) -> pymeos.Set | None:
         """MEOS function: jsonbset_strip_nulls"""
         _r = jsonbset_strip_nulls(
             self._inner, (bool_in(strip_in_arrays) if isinstance(strip_in_arrays, str) else strip_in_arrays)
         )
         return _collection(_r)
 
-    def to_alphanumset(self, key: str, settype: typing.Any, null_handle: typing.Any) -> typing.Any:
+    def to_alphanumset(self, key: str, settype: typing.Any, null_handle: typing.Any) -> pymeos.Set | None:
         """MEOS function: jsonbset_to_alphanumset"""
         _r = jsonbset_to_alphanumset(self._inner, key, settype, null_handle)
         return _collection(_r)
 
-    def to_bigintset(self, key: str, null_handle: typing.Any) -> typing.Any:
+    def to_bigintset(self, key: str, null_handle: typing.Any) -> pymeos.Set | None:
         """MEOS function: jsonbset_to_bigintset"""
         _r = jsonbset_to_bigintset(self._inner, key, null_handle)
         return _collection(_r)
 
-    def to_floatset(self, key: str, null_handle: typing.Any) -> typing.Any:
+    def to_floatset(self, key: str, null_handle: typing.Any) -> pymeos.Set | None:
         """MEOS function: jsonbset_to_floatset"""
         _r = jsonbset_to_floatset(self._inner, key, null_handle)
         return _collection(_r)
 
-    def to_intset(self, key: str, null_handle: typing.Any) -> typing.Any:
+    def to_intset(self, key: str, null_handle: typing.Any) -> pymeos.Set | None:
         """MEOS function: jsonbset_to_intset"""
         _r = jsonbset_to_intset(self._inner, key, null_handle)
         return _collection(_r)
 
-    def to_textset(self) -> typing.Any:
+    def to_textset(self) -> pymeos.Set | None:
         """MEOS function: jsonbset_to_textset"""
         _r = jsonbset_to_textset(self._inner)
         return _collection(_r)
 
-    def to_textset_key(self, key: str, null_handle: typing.Any) -> typing.Any:
+    def to_textset_key(self, key: str, null_handle: typing.Any) -> pymeos.Set | None:
         """MEOS function: jsonbset_to_textset_key"""
         _r = jsonbset_to_textset_key(self._inner, key, null_handle)
         return _collection(_r)
 
-    def union(self, jb: Jsonb) -> typing.Any:
+    def union(self, jb: Jsonb) -> pymeos.Set | None:
         """MEOS function: union_set_jsonb"""
         _r = union_set_jsonb(self._inner, jb._inner)
         return _collection(_r)

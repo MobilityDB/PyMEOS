@@ -148,47 +148,47 @@ class NPoint:
         _r = always_ne_npoint_tnpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def as_binary(self, endian: str = "") -> typing.Any:
+    def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: npoint_as_wkb"""
         _r = npoint_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_ewkb(self, endian: str = "") -> typing.Any:
+    def as_ewkb(self, endian: str = "") -> bytes:
         """MEOS function: npoint_as_ewkb"""
         _r = npoint_as_ewkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_ewkt(self, maxdd: int = 15) -> typing.Any:
+    def as_ewkt(self, maxdd: int = 15) -> str:
         """MEOS function: npoint_as_ewkt"""
         _r = npoint_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def as_hexewkb(self, endian: str = "") -> typing.Any:
+    def as_hexewkb(self, endian: str = "") -> str:
         """MEOS function: npoint_as_hexewkb"""
         _r = npoint_as_hexewkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hexwkb(self, endian: str = "") -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> str:
         """MEOS function: npoint_as_hexwkb"""
         _r = npoint_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_text(self, maxdd: int = 15) -> typing.Any:
+    def as_text(self, maxdd: int = 15) -> str:
         """MEOS function: npoint_as_text"""
         _r = npoint_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def cmp(self, other: NPoint) -> typing.Any:
+    def cmp(self, other: NPoint) -> int:
         """MEOS function: npoint_cmp"""
         _r = npoint_cmp(self._inner, other._inner)
         return _r
 
-    def contained(self, s: Set) -> typing.Any:
+    def contained(self, s: Set) -> bool:
         """MEOS function: contained_npoint_set"""
         _r = contained_npoint_set(self._inner, s._inner)
         return _r
 
-    def contained_rid(self, temp: Temporal) -> typing.Any:
+    def contained_rid(self, temp: Temporal) -> bool:
         """MEOS function: contained_rid_npoint_tnpoint"""
         _r = contained_rid_npoint_tnpoint(self._inner, temp._inner)
         return _r
@@ -208,7 +208,7 @@ class NPoint:
         _r = ever_ne_npoint_tnpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def eq(self, other: NPoint) -> typing.Any:
+    def eq(self, other: NPoint) -> bool:
         """MEOS function: npoint_eq"""
         _r = npoint_eq(self._inner, other._inner)
         return _r
@@ -279,37 +279,37 @@ class NPoint:
         _r = npoint_in(string)
         return _wrap(NPoint, _r)
 
-    def ge(self, other: NPoint) -> typing.Any:
+    def ge(self, other: NPoint) -> bool:
         """MEOS function: npoint_ge"""
         _r = npoint_ge(self._inner, other._inner)
         return _r
 
-    def gt(self, other: NPoint) -> typing.Any:
+    def gt(self, other: NPoint) -> bool:
         """MEOS function: npoint_gt"""
         _r = npoint_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: npoint_hash"""
         _r = npoint_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: npoint_hash_extended"""
         _r = npoint_hash_extended(self._inner, seed)
         return _r
 
-    def intersection(self, s: Set) -> typing.Any:
+    def intersection(self, s: Set) -> pymeos.Set | None:
         """MEOS function: intersection_npoint_set"""
         _r = intersection_npoint_set(self._inner, s._inner)
         return _collection(_r)
 
-    def le(self, other: NPoint) -> typing.Any:
+    def le(self, other: NPoint) -> bool:
         """MEOS function: npoint_le"""
         _r = npoint_le(self._inner, other._inner)
         return _r
 
-    def lt(self, other: NPoint) -> typing.Any:
+    def lt(self, other: NPoint) -> bool:
         """MEOS function: npoint_lt"""
         _r = npoint_lt(self._inner, other._inner)
         return _r
@@ -322,22 +322,22 @@ class NPoint:
         )
         return _wrap(NPoint, _r)
 
-    def minus(self, s: Set) -> typing.Any:
+    def minus(self, s: Set) -> pymeos.Set | None:
         """MEOS function: minus_npoint_set"""
         _r = minus_npoint_set(self._inner, s._inner)
         return _collection(_r)
 
-    def ne(self, other: NPoint) -> typing.Any:
+    def ne(self, other: NPoint) -> bool:
         """MEOS function: npoint_ne"""
         _r = npoint_ne(self._inner, other._inner)
         return _r
 
-    def out(self, maxdd: int) -> typing.Any:
+    def out(self, maxdd: int) -> str:
         """MEOS function: npoint_out"""
         _r = npoint_out(self._inner, maxdd)
         return _r
 
-    def position(self) -> typing.Any:
+    def position(self) -> float:
         """MEOS function: npoint_position"""
         _r = npoint_position(self._inner)
         return _r
@@ -347,18 +347,18 @@ class NPoint:
         _r = npoint_round(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _wrap(NPoint, _r)
 
-    def route(self) -> typing.Any:
+    def route(self) -> int:
         """MEOS function: npoint_route"""
         _r = npoint_route(self._inner)
         return _r
 
-    def same_rid(self, temp: Temporal) -> typing.Any:
+    def same_rid(self, temp: Temporal) -> bool:
         """MEOS function: same_rid_npoint_tnpoint"""
         _r = same_rid_npoint_tnpoint(self._inner, temp._inner)
         return _r
 
     @staticmethod
-    def set_union_agg(values: list[NPoint]) -> typing.Any:
+    def set_union_agg(values: list[NPoint]) -> pymeos.Set | None:
         """Aggregate setUnion: MEOS npoint_union_transfn over the values, then set_union_finalfn"""
         _state = None
         for _v in values:
@@ -366,12 +366,12 @@ class NPoint:
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
-    def srid(self) -> typing.Any:
+    def srid(self) -> int:
         """MEOS function: npoint_srid"""
         _r = npoint_srid(self._inner)
         return _r
 
-    def timestamptz_to_stbox(self, t: datetime) -> typing.Any:
+    def timestamptz_to_stbox(self, t: datetime) -> pymeos.STBox | None:
         """MEOS function: npoint_timestamptz_to_stbox"""
         _r = npoint_timestamptz_to_stbox(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
@@ -403,22 +403,22 @@ class NPoint:
         _r = npoint_to_nsegment(self._inner)
         return _wrap(NSegment, _r)
 
-    def to_set(self) -> typing.Any:
+    def to_set(self) -> pymeos.Set | None:
         """MEOS function: npoint_to_set"""
         _r = npoint_to_set(self._inner)
         return _collection(_r)
 
-    def to_stbox(self) -> typing.Any:
+    def to_stbox(self) -> pymeos.STBox | None:
         """MEOS function: npoint_to_stbox"""
         _r = npoint_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tstzspan_to_stbox(self, s: Span) -> typing.Any:
+    def tstzspan_to_stbox(self, s: Span) -> pymeos.STBox | None:
         """MEOS function: npoint_tstzspan_to_stbox"""
         _r = npoint_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def union(self, s: Set) -> typing.Any:
+    def union(self, s: Set) -> pymeos.Set | None:
         """MEOS function: union_npoint_set"""
         _r = union_npoint_set(self._inner, s._inner)
         return _collection(_r)
@@ -504,37 +504,37 @@ class NSegment:
 
     from_wkb = deprecated_alias("from_binary")
 
-    def as_binary(self, endian: str = "") -> typing.Any:
+    def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: nsegment_as_wkb"""
         _r = nsegment_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_ewkb(self, endian: str = "") -> typing.Any:
+    def as_ewkb(self, endian: str = "") -> bytes:
         """MEOS function: nsegment_as_ewkb"""
         _r = nsegment_as_ewkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_ewkt(self, maxdd: int = 15) -> typing.Any:
+    def as_ewkt(self, maxdd: int = 15) -> str:
         """MEOS function: nsegment_as_ewkt"""
         _r = nsegment_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def as_hexewkb(self, endian: str = "") -> typing.Any:
+    def as_hexewkb(self, endian: str = "") -> str:
         """MEOS function: nsegment_as_hexewkb"""
         _r = nsegment_as_hexewkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hexwkb(self, endian: str = "") -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> str:
         """MEOS function: nsegment_as_hexwkb"""
         _r = nsegment_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_text(self, maxdd: int = 15) -> typing.Any:
+    def as_text(self, maxdd: int = 15) -> str:
         """MEOS function: nsegment_as_text"""
         _r = nsegment_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def cmp(self, other: NSegment) -> typing.Any:
+    def cmp(self, other: NSegment) -> int:
         """MEOS function: nsegment_cmp"""
         _r = nsegment_cmp(self._inner, other._inner)
         return _r
@@ -544,12 +544,12 @@ class NSegment:
         _r = nsegment_copy(self._inner)
         return _wrap(NSegment, _r)
 
-    def end_position(self) -> typing.Any:
+    def end_position(self) -> float:
         """MEOS function: nsegment_end_position"""
         _r = nsegment_end_position(self._inner)
         return _r
 
-    def eq(self, other: NSegment) -> typing.Any:
+    def eq(self, other: NSegment) -> bool:
         """MEOS function: nsegment_eq"""
         _r = nsegment_eq(self._inner, other._inner)
         return _r
@@ -596,32 +596,32 @@ class NSegment:
         _r = nsegment_in(string)
         return _wrap(NSegment, _r)
 
-    def ge(self, other: NSegment) -> typing.Any:
+    def ge(self, other: NSegment) -> bool:
         """MEOS function: nsegment_ge"""
         _r = nsegment_ge(self._inner, other._inner)
         return _r
 
-    def gt(self, other: NSegment) -> typing.Any:
+    def gt(self, other: NSegment) -> bool:
         """MEOS function: nsegment_gt"""
         _r = nsegment_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: nsegment_hash"""
         _r = nsegment_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: nsegment_hash_extended"""
         _r = nsegment_hash_extended(self._inner, seed)
         return _r
 
-    def le(self, other: NSegment) -> typing.Any:
+    def le(self, other: NSegment) -> bool:
         """MEOS function: nsegment_le"""
         _r = nsegment_le(self._inner, other._inner)
         return _r
 
-    def lt(self, other: NSegment) -> typing.Any:
+    def lt(self, other: NSegment) -> bool:
         """MEOS function: nsegment_lt"""
         _r = nsegment_lt(self._inner, other._inner)
         return _r
@@ -636,12 +636,12 @@ class NSegment:
         )
         return _wrap(NSegment, _r)
 
-    def ne(self, other: NSegment) -> typing.Any:
+    def ne(self, other: NSegment) -> bool:
         """MEOS function: nsegment_ne"""
         _r = nsegment_ne(self._inner, other._inner)
         return _r
 
-    def out(self, maxdd: int) -> typing.Any:
+    def out(self, maxdd: int) -> str:
         """MEOS function: nsegment_out"""
         _r = nsegment_out(self._inner, maxdd)
         return _r
@@ -651,22 +651,22 @@ class NSegment:
         _r = nsegment_round(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _wrap(NSegment, _r)
 
-    def route(self) -> typing.Any:
+    def route(self) -> int:
         """MEOS function: nsegment_route"""
         _r = nsegment_route(self._inner)
         return _r
 
-    def sortkey(self) -> typing.Any:
+    def sortkey(self) -> bytes:
         """MEOS function: nsegment_sortkey"""
         _r = nsegment_sortkey(self._inner)
         return _r
 
-    def srid(self) -> typing.Any:
+    def srid(self) -> int:
         """MEOS function: nsegment_srid"""
         _r = nsegment_srid(self._inner)
         return _r
 
-    def start_position(self) -> typing.Any:
+    def start_position(self) -> float:
         """MEOS function: nsegment_start_position"""
         _r = nsegment_start_position(self._inner)
         return _r
@@ -691,7 +691,7 @@ class NSegment:
         _r = nsegment_to_geom(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def to_stbox(self) -> typing.Any:
+    def to_stbox(self) -> pymeos.STBox | None:
         """MEOS function: nsegment_to_stbox"""
         _r = nsegment_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
@@ -734,12 +734,12 @@ class NPointSet(SpatialSet):
     def __contains__(self, item):
         return self.contains(item)
 
-    def contains(self, np: NPoint) -> typing.Any:
+    def contains(self, np: NPoint) -> bool:
         """MEOS function: contains_set_npoint"""
         _r = contains_set_npoint(self._inner, np._inner)
         return _r
 
-    def distance(self, s2: Set) -> typing.Any:
+    def distance(self, s2: Set) -> float:
         """MEOS function: distance_npointset_npointset"""
         _r = distance_npointset_npointset(self._inner, s2._inner)
         return _r
@@ -750,34 +750,34 @@ class NPointSet(SpatialSet):
         return _wrap(NPoint, _r)
 
     @staticmethod
-    def from_ewkt(string: str) -> typing.Any:
+    def from_ewkt(string: str) -> pymeos.Set | None:
         """MEOS function: npointset_in"""
         _r = npointset_in(string)
         return _collection(_r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> pymeos.Set | None:
         """MEOS function: npointset_in"""
         _r = npointset_in(string)
         return _collection(_r)
 
-    def intersection(self, np: NPoint) -> typing.Any:
+    def intersection(self, np: NPoint) -> pymeos.Set | None:
         """MEOS function: intersection_set_npoint"""
         _r = intersection_set_npoint(self._inner, np._inner)
         return _collection(_r)
 
     @staticmethod
-    def make(values: typing.Any) -> typing.Any:
+    def make(values: typing.Any) -> pymeos.Set | None:
         """MEOS function: npointset_make"""
         _r = npointset_make(values)
         return _collection(_r)
 
-    def minus(self, np: NPoint) -> typing.Any:
+    def minus(self, np: NPoint) -> pymeos.Set | None:
         """MEOS function: minus_set_npoint"""
         _r = minus_set_npoint(self._inner, np._inner)
         return _collection(_r)
 
-    def routes(self) -> typing.Any:
+    def routes(self) -> pymeos.Set | None:
         """MEOS function: npointset_routes"""
         _r = npointset_routes(self._inner)
         return _collection(_r)
@@ -787,7 +787,7 @@ class NPointSet(SpatialSet):
         _r = npointset_start_value(self._inner)
         return _wrap(NPoint, _r)
 
-    def union(self, np: NPoint) -> typing.Any:
+    def union(self, np: NPoint) -> pymeos.Set | None:
         """MEOS function: union_set_npoint"""
         _r = union_set_npoint(self._inner, np._inner)
         return _collection(_r)

@@ -524,7 +524,9 @@ class Generator:
         held = self.by_value(ret)
         if held:
             return f"_wrap({held}, {expr})" if held in self.classes else f"_wrap(pymeos.{held}, {expr})"
-        base = clean((ret or {}).get("c") or "")
+        # The type answered: the C type pymeos_cffi states, which is the value an
+        # out-parameter writes (a DateADT of dateset_value_n), else the C return
+        base = slot.ctype if slot.ctype in TIME_ANSWERS else clean((ret or {}).get("c") or "")
         if base in TIME_ANSWERS:
             return f"{TIME_ANSWERS[base][1]}({expr}) if {expr} is not None else None"
         cls = self.held(slot)
@@ -612,11 +614,12 @@ class Generator:
             return "None if _r < 0 else _r > 0", "bool | None"
         held = self.by_value(catalog)
         if held:
-            return self.answer(None, "_r", catalog), (f"{held} | None" if held in self.classes else "typing.Any")
+            return self.answer(None, "_r", catalog), self.annotation(held)
         if clean((catalog or {}).get("c") or "") in TIME_ANSWERS:
             return self.answer(None, "_r", catalog), f"{TIME_ANSWERS[clean(catalog['c'])][0]} | None"
         ret = hints.get("return")
-        if ret is None or ret is type(None):
+        # pymeos_cffi states a void answer Annotated[None, 'void']
+        if ret is None or ret is type(None) or typing.get_args(ret)[:1] == (type(None),):
             return "None", "None"
         if typing.get_origin(ret) is tuple and self.array(typing.get_args(ret)):
             return self.array(typing.get_args(ret))
@@ -628,12 +631,24 @@ class Generator:
         one = self.answer(ret, "_r")
         if one is None:
             return None
-        cls = self.m.class_of_ctype.get(Slot(ret).ctype or "")
-        if Slot(ret).ctype == "Interval*":
+        slot = Slot(ret)
+        if slot.ctype == "Interval*":
             return one, "timedelta | None"
-        if Slot(ret).ctype == GEOMETRY:
+        if slot.ctype == GEOMETRY:
             return one, "shpb.BaseGeometry | None"
-        return one, (f"{cls} | None" if cls in self.classes else "typing.Any")
+        if slot.ctype in TIME_ANSWERS:
+            return one, f"{TIME_ANSWERS[slot.ctype][0]} | None"
+        cls = self.held(slot)
+        if cls:
+            return one, self.annotation(cls)
+        # A scalar answers the Python type pymeos_cffi states (Annotated[bool, 'bool']),
+        # None when it may be missing (a value an out-parameter writes)
+        return one, slot.python + (" | None" if slot.optional else "")
+
+    def annotation(self, cls: str) -> str:
+        """The annotation of an answer of a class, as #answer wraps it: a class this
+        module emits by its name, a class of the PyMEOS core by ``pymeos.<name>``."""
+        return f"{cls} | None" if cls in self.classes else f"pymeos.{cls} | None"
 
     def member(self, cls: str, entry: dict) -> dict | None:
         """One method or operator of the object model, as #emit_faithful_mixin

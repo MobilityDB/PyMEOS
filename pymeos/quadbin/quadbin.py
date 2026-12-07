@@ -95,22 +95,22 @@ class Quadbin:
 
     from_wkb = deprecated_alias("from_binary")
 
-    def as_binary(self, endian: str = "") -> typing.Any:
+    def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: quadbin_as_wkb"""
         _r = quadbin_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hexwkb(self, endian: str = "") -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> str:
         """MEOS function: quadbin_as_hexwkb"""
         _r = quadbin_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_text(self) -> typing.Any:
+    def as_text(self) -> str:
         """MEOS function: quadbin_out"""
         _r = quadbin_out(self._inner)
         return _r
 
-    def cell_area(self) -> typing.Any:
+    def cell_area(self) -> float:
         """MEOS function: quadbin_cell_area"""
         _r = quadbin_cell_area(self._inner)
         return _r
@@ -125,14 +125,14 @@ class Quadbin:
         _r = quadbin_cell_to_children(self._inner, resolution)
         return _wrap(Quadbin, _r)
 
-    def cell_to_children_set(self, resolution: int) -> typing.Any:
+    def cell_to_children_set(self, resolution: int) -> pymeos.Set | None:
         """MEOS function: quadbin_cell_to_children_set"""
         _r = quadbin_cell_to_children_set(
             self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution)
         )
         return _collection(_r)
 
-    def cell_to_cover(self, resolution: int) -> typing.Any:
+    def cell_to_cover(self, resolution: int) -> pymeos.Set | None:
         """MEOS function: quadbin_cell_to_cover"""
         _r = quadbin_cell_to_cover(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _collection(_r)
@@ -152,7 +152,7 @@ class Quadbin:
         _r = quadbin_cell_to_parent(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _wrap(Quadbin, _r)
 
-    def cell_to_quadkey(self) -> typing.Any:
+    def cell_to_quadkey(self) -> str:
         """MEOS function: quadbin_cell_to_quadkey"""
         _r = quadbin_cell_to_quadkey(self._inner)
         return _r
@@ -162,12 +162,12 @@ class Quadbin:
         _r = quadbin_cell_to_tile(self._inner)
         return [_r[0][i] for i in range(_r[1])] if _r[0] is not None else None
 
-    def cmp(self, other: Quadbin) -> typing.Any:
+    def cmp(self, other: Quadbin) -> int:
         """MEOS function: quadbin_cmp"""
         _r = quadbin_cmp(self._inner, other._inner)
         return _r
 
-    def eq(self, other: Quadbin) -> typing.Any:
+    def eq(self, other: Quadbin) -> bool:
         """MEOS function: quadbin_eq"""
         _r = quadbin_eq(self._inner, other._inner)
         return _r
@@ -190,47 +190,47 @@ class Quadbin:
         _r = quadbin_in(string)
         return _wrap(Quadbin, _r)
 
-    def ge(self, other: Quadbin) -> typing.Any:
+    def ge(self, other: Quadbin) -> bool:
         """MEOS function: quadbin_ge"""
         _r = quadbin_ge(self._inner, other._inner)
         return _r
 
-    def get_resolution(self) -> typing.Any:
+    def get_resolution(self) -> int:
         """MEOS function: quadbin_get_resolution"""
         _r = quadbin_get_resolution(self._inner)
         return _r
 
-    def grid_disk(self, k: int) -> typing.Any:
+    def grid_disk(self, k: int) -> pymeos.Set | None:
         """MEOS function: quadbin_grid_disk"""
         _r = quadbin_grid_disk(self._inner, (int32_in(k) if isinstance(k, str) else k))
         return _collection(_r)
 
-    def gt(self, other: Quadbin) -> typing.Any:
+    def gt(self, other: Quadbin) -> bool:
         """MEOS function: quadbin_gt"""
         _r = quadbin_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: quadbin_hash"""
         _r = quadbin_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: quadbin_hash_extended"""
         _r = quadbin_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
-    def index_to_string(self) -> typing.Any:
+    def index_to_string(self) -> str:
         """MEOS function: quadbin_index_to_string"""
         _r = quadbin_index_to_string(self._inner)
         return _r
 
-    def is_valid_cell(self) -> typing.Any:
+    def is_valid_cell(self) -> bool:
         """MEOS function: quadbin_is_valid_cell"""
         _r = quadbin_is_valid_cell(self._inner)
         return _r
 
-    def is_valid_index(self) -> typing.Any:
+    def is_valid_index(self) -> bool:
         """MEOS function: quadbin_is_valid_index"""
         _r = quadbin_is_valid_index(self._inner)
         return _r
@@ -240,17 +240,17 @@ class Quadbin:
         _r = quadbin_k_ring(self._inner, k)
         return _wrap(Quadbin, _r)
 
-    def le(self, other: Quadbin) -> typing.Any:
+    def le(self, other: Quadbin) -> bool:
         """MEOS function: quadbin_le"""
         _r = quadbin_le(self._inner, other._inner)
         return _r
 
-    def lt(self, other: Quadbin) -> typing.Any:
+    def lt(self, other: Quadbin) -> bool:
         """MEOS function: quadbin_lt"""
         _r = quadbin_lt(self._inner, other._inner)
         return _r
 
-    def ne(self, other: Quadbin) -> typing.Any:
+    def ne(self, other: Quadbin) -> bool:
         """MEOS function: quadbin_ne"""
         _r = quadbin_ne(self._inner, other._inner)
         return _r
@@ -277,24 +277,24 @@ class Quadbin:
         )
         return _wrap(Quadbin, _r)
 
-    def timestamptz_to_stbox(self, t: datetime) -> typing.Any:
+    def timestamptz_to_stbox(self, t: datetime) -> pymeos.STBox | None:
         """MEOS function: quadbin_timestamptz_to_stbox"""
         _r = quadbin_timestamptz_to_stbox(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
         )
         return _wrap(pymeos.STBox, _r)
 
-    def to_set(self) -> typing.Any:
+    def to_set(self) -> pymeos.Set | None:
         """MEOS function: quadbin_to_set"""
         _r = quadbin_to_set(self._inner)
         return _collection(_r)
 
-    def to_stbox(self) -> typing.Any:
+    def to_stbox(self) -> pymeos.STBox | None:
         """MEOS function: quadbin_to_stbox"""
         _r = quadbin_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tstzspan_to_stbox(self, s: Span) -> typing.Any:
+    def tstzspan_to_stbox(self, s: Span) -> pymeos.STBox | None:
         """MEOS function: quadbin_tstzspan_to_stbox"""
         _r = quadbin_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
@@ -347,17 +347,17 @@ class QuadbinSet(SpatialSet):
         _r = always_eq_quadbinset_tquadbin(self._inner, tqb._inner)
         return None if _r < 0 else _r > 0
 
-    def compact_cells(self) -> typing.Any:
+    def compact_cells(self) -> pymeos.Set | None:
         """MEOS function: quadbinset_compact_cells"""
         _r = quadbinset_compact_cells(self._inner)
         return _collection(_r)
 
-    def contains(self, cell: Quadbin) -> typing.Any:
+    def contains(self, cell: Quadbin) -> bool:
         """MEOS function: contains_set_quadbin"""
         _r = contains_set_quadbin(self._inner, cell._inner)
         return _r
 
-    def cover_cells(self, resolution: int) -> typing.Any:
+    def cover_cells(self, resolution: int) -> pymeos.Set | None:
         """MEOS function: quadbinset_cover_cells"""
         _r = quadbinset_cover_cells(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _collection(_r)
@@ -378,29 +378,29 @@ class QuadbinSet(SpatialSet):
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def from_ewkt(string: str) -> typing.Any:
+    def from_ewkt(string: str) -> pymeos.Set | None:
         """MEOS function: quadbinset_in"""
         _r = quadbinset_in(string)
         return _collection(_r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> pymeos.Set | None:
         """MEOS function: quadbinset_in"""
         _r = quadbinset_in(string)
         return _collection(_r)
 
-    def grid_disk(self, k: int) -> typing.Any:
+    def grid_disk(self, k: int) -> pymeos.Set | None:
         """MEOS function: quadbinset_grid_disk"""
         _r = quadbinset_grid_disk(self._inner, (int32_in(k) if isinstance(k, str) else k))
         return _collection(_r)
 
-    def intersection(self, cell: Quadbin) -> typing.Any:
+    def intersection(self, cell: Quadbin) -> pymeos.Set | None:
         """MEOS function: intersection_set_quadbin"""
         _r = intersection_set_quadbin(self._inner, cell._inner)
         return _collection(_r)
 
     @staticmethod
-    def make(values: typing.Any) -> typing.Any:
+    def make(values: typing.Any) -> pymeos.Set | None:
         """MEOS function: quadbinset_make"""
         _r = quadbinset_make(values)
         return _collection(_r)
@@ -418,19 +418,19 @@ class QuadbinSet(SpatialSet):
         _r = quadbinset_start_value(self._inner)
         return _wrap(Quadbin, _r)
 
-    def uncompact_cells(self, resolution: int) -> typing.Any:
+    def uncompact_cells(self, resolution: int) -> pymeos.Set | None:
         """MEOS function: quadbinset_uncompact_cells"""
         _r = quadbinset_uncompact_cells(
             self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution)
         )
         return _collection(_r)
 
-    def union(self, cell: Quadbin) -> typing.Any:
+    def union(self, cell: Quadbin) -> pymeos.Set | None:
         """MEOS function: union_set_quadbin"""
         _r = union_set_quadbin(self._inner, cell._inner)
         return _collection(_r)
 
-    def value_n(self, n: int) -> typing.Any:
+    def value_n(self, n: int) -> int | None:
         """MEOS function: quadbinset_value_n"""
         _r = quadbinset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _r

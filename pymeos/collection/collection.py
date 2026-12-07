@@ -129,32 +129,32 @@ class Set:
 
     num_elements = deprecated_alias("num_values")
 
-    def as_binary(self, endian: str = "") -> typing.Any:
+    def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: set_as_wkb"""
         _r = set_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hexwkb(self, endian: str = "") -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> str:
         """MEOS function: set_as_hexwkb"""
         _r = set_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_text(self, maxdd: int = 15) -> typing.Any:
+    def as_text(self, maxdd: int = 15) -> str:
         """MEOS function: set_out"""
         _r = set_out(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def cmp(self, other: Set) -> typing.Any:
+    def cmp(self, other: Set) -> int:
         """MEOS function: set_cmp"""
         _r = set_cmp(self._inner, other._inner)
         return _r
 
-    def contained(self, s2: Set) -> typing.Any:
+    def contained(self, s2: Set) -> bool:
         """MEOS function: contained_set_set"""
         _r = contained_set_set(self._inner, s2._inner)
         return _r
 
-    def contains(self, s2: Set) -> typing.Any:
+    def contains(self, s2: Set) -> bool:
         """MEOS function: contains_set_set"""
         _r = contains_set_set(self._inner, s2._inner)
         return _r
@@ -164,7 +164,7 @@ class Set:
         _r = set_copy(self._inner)
         return _collection(_r)
 
-    def eq(self, other: Set) -> typing.Any:
+    def eq(self, other: Set) -> bool:
         """MEOS function: set_eq"""
         _r = set_eq(self._inner, other._inner)
         return _r
@@ -193,22 +193,22 @@ class Set:
         _r = set_from_hexwkb(hexwkb)
         return _collection(_r)
 
-    def ge(self, other: Set) -> typing.Any:
+    def ge(self, other: Set) -> bool:
         """MEOS function: set_ge"""
         _r = set_ge(self._inner, other._inner)
         return _r
 
-    def gt(self, other: Set) -> typing.Any:
+    def gt(self, other: Set) -> bool:
         """MEOS function: set_gt"""
         _r = set_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: set_hash"""
         _r = set_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: set_hash_extended"""
         _r = set_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
@@ -218,22 +218,22 @@ class Set:
         _r = intersection_set_set(self._inner, s2._inner)
         return _collection(_r)
 
-    def le(self, other: Set) -> typing.Any:
+    def le(self, other: Set) -> bool:
         """MEOS function: set_le"""
         _r = set_le(self._inner, other._inner)
         return _r
 
-    def left(self, s2: Set) -> typing.Any:
+    def left(self, s2: Set) -> bool:
         """MEOS function: left_set_set"""
         _r = left_set_set(self._inner, s2._inner)
         return _r
 
-    def lt(self, other: Set) -> typing.Any:
+    def lt(self, other: Set) -> bool:
         """MEOS function: set_lt"""
         _r = set_lt(self._inner, other._inner)
         return _r
 
-    def mem_size(self) -> typing.Any:
+    def mem_size(self) -> int:
         """MEOS function: set_mem_size"""
         _r = set_mem_size(self._inner)
         return _r
@@ -260,32 +260,32 @@ class Set:
         _r = minus_set_set(self._inner, s2._inner)
         return _collection(_r)
 
-    def ne(self, other: Set) -> typing.Any:
+    def ne(self, other: Set) -> bool:
         """MEOS function: set_ne"""
         _r = set_ne(self._inner, other._inner)
         return _r
 
-    def num_values(self) -> typing.Any:
+    def num_values(self) -> int:
         """MEOS function: set_num_values"""
         _r = set_num_values(self._inner)
         return _r
 
-    def overlaps(self, s2: Set) -> typing.Any:
+    def overlaps(self, s2: Set) -> bool:
         """MEOS function: overlaps_set_set"""
         _r = overlaps_set_set(self._inner, s2._inner)
         return _r
 
-    def overleft(self, s2: Set) -> typing.Any:
+    def overleft(self, s2: Set) -> bool:
         """MEOS function: overleft_set_set"""
         _r = overleft_set_set(self._inner, s2._inner)
         return _r
 
-    def overright(self, s2: Set) -> typing.Any:
+    def overright(self, s2: Set) -> bool:
         """MEOS function: overright_set_set"""
         _r = overright_set_set(self._inner, s2._inner)
         return _r
 
-    def right(self, s2: Set) -> typing.Any:
+    def right(self, s2: Set) -> bool:
         """MEOS function: right_set_set"""
         _r = right_set_set(self._inner, s2._inner)
         return _r
@@ -304,7 +304,7 @@ class Set:
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
-    def sortkey(self) -> typing.Any:
+    def sortkey(self) -> bytes:
         """MEOS function: set_sortkey"""
         _r = set_sortkey(self._inner)
         return _r
@@ -327,7 +327,7 @@ class Set:
         return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
 
     @staticmethod
-    def t_count(values: list[Set]) -> typing.Any:
+    def t_count(values: list[Set]) -> pymeos.Temporal | None:
         """Aggregate tCount: MEOS tstzset_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
@@ -345,7 +345,7 @@ class Set:
         _r = set_to_spanset(self._inner)
         return _collection(_r)
 
-    def to_tbox(self) -> typing.Any:
+    def to_tbox(self) -> pymeos.TBox | None:
         """MEOS function: set_to_tbox"""
         _r = set_to_tbox(self._inner)
         return _wrap(pymeos.TBox, _r)
@@ -434,22 +434,22 @@ class Span:
             return _r
         raise TypeError(f"adjacent of Span takes no {type(s2).__name__}")
 
-    def as_binary(self, endian: str = "") -> typing.Any:
+    def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: span_as_wkb"""
         _r = span_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hexwkb(self, endian: str = "") -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> str:
         """MEOS function: span_as_hexwkb"""
         _r = span_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_text(self, maxdd: int = 15) -> typing.Any:
+    def as_text(self, maxdd: int = 15) -> str:
         """MEOS function: span_out"""
         _r = span_out(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def cmp(self, other: Span) -> typing.Any:
+    def cmp(self, other: Span) -> int:
         """MEOS function: span_cmp"""
         _r = span_cmp(self._inner, other._inner)
         return _r
@@ -479,7 +479,7 @@ class Span:
         _r = span_copy(self._inner)
         return _collection(_r)
 
-    def eq(self, other: Span) -> typing.Any:
+    def eq(self, other: Span) -> bool:
         """MEOS function: span_eq"""
         _r = span_eq(self._inner, other._inner)
         return _r
@@ -496,22 +496,22 @@ class Span:
         _r = span_from_hexwkb(hexwkb)
         return _collection(_r)
 
-    def ge(self, other: Span) -> typing.Any:
+    def ge(self, other: Span) -> bool:
         """MEOS function: span_ge"""
         _r = span_ge(self._inner, other._inner)
         return _r
 
-    def gt(self, other: Span) -> typing.Any:
+    def gt(self, other: Span) -> bool:
         """MEOS function: span_gt"""
         _r = span_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: span_hash"""
         _r = span_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: span_hash_extended"""
         _r = span_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
@@ -526,7 +526,7 @@ class Span:
             return _collection(_r)
         raise TypeError(f"intersection of Span takes no {type(s2).__name__}")
 
-    def le(self, other: Span) -> typing.Any:
+    def le(self, other: Span) -> bool:
         """MEOS function: span_le"""
         _r = span_le(self._inner, other._inner)
         return _r
@@ -541,12 +541,12 @@ class Span:
             return _r
         raise TypeError(f"left of Span takes no {type(s2).__name__}")
 
-    def lower_inc(self) -> typing.Any:
+    def lower_inc(self) -> bool:
         """MEOS function: span_lower_inc"""
         _r = span_lower_inc(self._inner)
         return _r
 
-    def lt(self, other: Span) -> typing.Any:
+    def lt(self, other: Span) -> bool:
         """MEOS function: span_lt"""
         _r = span_lt(self._inner, other._inner)
         return _r
@@ -561,7 +561,7 @@ class Span:
             return _collection(_r)
         raise TypeError(f"minus of Span takes no {type(s2).__name__}")
 
-    def ne(self, other: Span) -> typing.Any:
+    def ne(self, other: Span) -> bool:
         """MEOS function: span_ne"""
         _r = span_ne(self._inner, other._inner)
         return _r
@@ -606,12 +606,12 @@ class Span:
             return _r
         raise TypeError(f"right of Span takes no {type(s2).__name__}")
 
-    def same(self, s2: Span) -> typing.Any:
+    def same(self, s2: Span) -> bool:
         """MEOS function: same_span_span"""
         _r = same_span_span(self._inner, s2._inner)
         return _r
 
-    def sortkey(self) -> typing.Any:
+    def sortkey(self) -> bytes:
         """MEOS function: span_sortkey"""
         _r = span_sortkey(self._inner)
         return _r
@@ -626,7 +626,7 @@ class Span:
         return _collection(_r)
 
     @staticmethod
-    def t_count(values: list[Span]) -> typing.Any:
+    def t_count(values: list[Span]) -> pymeos.Temporal | None:
         """Aggregate tCount: MEOS tstzspan_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
@@ -639,7 +639,7 @@ class Span:
         _r = span_to_spanset(self._inner)
         return _collection(_r)
 
-    def to_tbox(self) -> typing.Any:
+    def to_tbox(self) -> pymeos.TBox | None:
         """MEOS function: span_to_tbox"""
         _r = span_to_tbox(self._inner)
         return _wrap(pymeos.TBox, _r)
@@ -654,7 +654,7 @@ class Span:
             return _collection(_r)
         raise TypeError(f"union of Span takes no {type(s2).__name__}")
 
-    def upper_inc(self) -> typing.Any:
+    def upper_inc(self) -> bool:
         """MEOS function: span_upper_inc"""
         _r = span_upper_inc(self._inner)
         return _r
@@ -741,22 +741,22 @@ class SpanSet:
             return _r
         raise TypeError(f"adjacent of SpanSet takes no {type(s).__name__}")
 
-    def as_binary(self, endian: str = "") -> typing.Any:
+    def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: spanset_as_wkb"""
         _r = spanset_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hexwkb(self, endian: str = "") -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> str:
         """MEOS function: spanset_as_hexwkb"""
         _r = spanset_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_text(self, maxdd: int = 15) -> typing.Any:
+    def as_text(self, maxdd: int = 15) -> str:
         """MEOS function: spanset_out"""
         _r = spanset_out(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def cmp(self, other: SpanSet) -> typing.Any:
+    def cmp(self, other: SpanSet) -> int:
         """MEOS function: spanset_cmp"""
         _r = spanset_cmp(self._inner, other._inner)
         return _r
@@ -791,7 +791,7 @@ class SpanSet:
         _r = spanset_end_span(self._inner)
         return _collection(_r)
 
-    def eq(self, other: SpanSet) -> typing.Any:
+    def eq(self, other: SpanSet) -> bool:
         """MEOS function: spanset_eq"""
         _r = spanset_eq(self._inner, other._inner)
         return _r
@@ -808,22 +808,22 @@ class SpanSet:
         _r = spanset_from_hexwkb(hexwkb)
         return _collection(_r)
 
-    def ge(self, other: SpanSet) -> typing.Any:
+    def ge(self, other: SpanSet) -> bool:
         """MEOS function: spanset_ge"""
         _r = spanset_ge(self._inner, other._inner)
         return _r
 
-    def gt(self, other: SpanSet) -> typing.Any:
+    def gt(self, other: SpanSet) -> bool:
         """MEOS function: spanset_gt"""
         _r = spanset_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: spanset_hash"""
         _r = spanset_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: spanset_hash_extended"""
         _r = spanset_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
@@ -838,7 +838,7 @@ class SpanSet:
             return _collection(_r)
         raise TypeError(f"intersection of SpanSet takes no {type(s).__name__}")
 
-    def le(self, other: SpanSet) -> typing.Any:
+    def le(self, other: SpanSet) -> bool:
         """MEOS function: spanset_le"""
         _r = spanset_le(self._inner, other._inner)
         return _r
@@ -853,12 +853,12 @@ class SpanSet:
             return _r
         raise TypeError(f"left of SpanSet takes no {type(s).__name__}")
 
-    def lower_inc(self) -> typing.Any:
+    def lower_inc(self) -> bool:
         """MEOS function: spanset_lower_inc"""
         _r = spanset_lower_inc(self._inner)
         return _r
 
-    def lt(self, other: SpanSet) -> typing.Any:
+    def lt(self, other: SpanSet) -> bool:
         """MEOS function: spanset_lt"""
         _r = spanset_lt(self._inner, other._inner)
         return _r
@@ -869,7 +869,7 @@ class SpanSet:
         _r = spanset_make(spans)
         return _collection(_r)
 
-    def mem_size(self) -> typing.Any:
+    def mem_size(self) -> int:
         """MEOS function: spanset_mem_size"""
         _r = spanset_mem_size(self._inner)
         return _r
@@ -901,12 +901,12 @@ class SpanSet:
             return _collection(_r)
         raise TypeError(f"minus of SpanSet takes no {type(s).__name__}")
 
-    def ne(self, other: SpanSet) -> typing.Any:
+    def ne(self, other: SpanSet) -> bool:
         """MEOS function: spanset_ne"""
         _r = spanset_ne(self._inner, other._inner)
         return _r
 
-    def num_spans(self) -> typing.Any:
+    def num_spans(self) -> int:
         """MEOS function: spanset_num_spans"""
         _r = spanset_num_spans(self._inner)
         return _r
@@ -951,7 +951,7 @@ class SpanSet:
             return _r
         raise TypeError(f"right of SpanSet takes no {type(s).__name__}")
 
-    def sortkey(self) -> typing.Any:
+    def sortkey(self) -> bytes:
         """MEOS function: spanset_sortkey"""
         _r = spanset_sortkey(self._inner)
         return _r
@@ -1003,7 +1003,7 @@ class SpanSet:
         return _collection(_r)
 
     @staticmethod
-    def t_count(values: list[SpanSet]) -> typing.Any:
+    def t_count(values: list[SpanSet]) -> pymeos.Temporal | None:
         """Aggregate tCount: MEOS tstzspanset_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
@@ -1011,7 +1011,7 @@ class SpanSet:
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
-    def to_tbox(self) -> typing.Any:
+    def to_tbox(self) -> pymeos.TBox | None:
         """MEOS function: spanset_to_tbox"""
         _r = spanset_to_tbox(self._inner)
         return _wrap(pymeos.TBox, _r)
@@ -1026,7 +1026,7 @@ class SpanSet:
             return _collection(_r)
         raise TypeError(f"union of SpanSet takes no {type(s).__name__}")
 
-    def upper_inc(self) -> typing.Any:
+    def upper_inc(self) -> bool:
         """MEOS function: spanset_upper_inc"""
         _r = spanset_upper_inc(self._inner)
         return _r
@@ -1098,7 +1098,7 @@ class BigIntSet(Set):
 
     start_element = deprecated_alias("start_value")
 
-    def contained_rid(self, temp: Temporal) -> typing.Any:
+    def contained_rid(self, temp: Temporal) -> bool:
         """MEOS function: contained_rid_bigintset_tnpoint"""
         _r = contained_rid_bigintset_tnpoint(self._inner, temp._inner)
         return _r
@@ -1113,7 +1113,7 @@ class BigIntSet(Set):
             return _r
         raise TypeError(f"contains of BigIntSet takes no {type(i).__name__}")
 
-    def contains_rid(self, temp: Temporal) -> typing.Any:
+    def contains_rid(self, temp: Temporal) -> bool:
         """MEOS function: contains_rid_bigintset_tnpoint"""
         _r = contains_rid_bigintset_tnpoint(self._inner, temp._inner)
         return _r
@@ -1128,7 +1128,7 @@ class BigIntSet(Set):
             return _r
         raise TypeError(f"distance of BigIntSet takes no {type(s2).__name__}")
 
-    def end_value(self) -> typing.Any:
+    def end_value(self) -> int:
         """MEOS function: bigintset_end_value"""
         _r = bigintset_end_value(self._inner)
         return _r
@@ -1184,7 +1184,7 @@ class BigIntSet(Set):
         _r = minus_bigint_set((int64_in(self) if isinstance(self, str) else self), i._inner)
         return _collection(_r)
 
-    def overlaps_rid(self, temp: Temporal) -> typing.Any:
+    def overlaps_rid(self, temp: Temporal) -> bool:
         """MEOS function: overlaps_rid_bigintset_tnpoint"""
         _r = overlaps_rid_bigintset_tnpoint(self._inner, temp._inner)
         return _r
@@ -1225,7 +1225,7 @@ class BigIntSet(Set):
             return _r
         raise TypeError(f"right of BigIntSet takes no {type(i).__name__}")
 
-    def same_rid(self, temp: Temporal) -> typing.Any:
+    def same_rid(self, temp: Temporal) -> bool:
         """MEOS function: same_rid_bigintset_tnpoint"""
         _r = same_rid_bigintset_tnpoint(self._inner, temp._inner)
         return _r
@@ -1249,7 +1249,7 @@ class BigIntSet(Set):
         )
         return _collection(_r)
 
-    def start_value(self) -> typing.Any:
+    def start_value(self) -> int:
         """MEOS function: bigintset_start_value"""
         _r = bigintset_start_value(self._inner)
         return _r
@@ -1264,7 +1264,7 @@ class BigIntSet(Set):
             return _collection(_r)
         raise TypeError(f"union of BigIntSet takes no {type(i).__name__}")
 
-    def value_n(self, n: int) -> typing.Any:
+    def value_n(self, n: int) -> int | None:
         """MEOS function: bigintset_value_n"""
         _r = bigintset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _r
@@ -1437,7 +1437,7 @@ class BigIntSpan(Span):
             return _r
         raise TypeError(f"left of BigIntSpan takes no {type(i).__name__}")
 
-    def lower(self) -> typing.Any:
+    def lower(self) -> int:
         """MEOS function: bigintspan_lower"""
         _r = bigintspan_lower(self._inner)
         return _r
@@ -1469,7 +1469,7 @@ class BigIntSpan(Span):
         _r = minus_bigint_span((int64_in(self) if isinstance(self, str) else self), i._inner)
         return _collection(_r)
 
-    def nad(self, bbox: TBox) -> typing.Any:
+    def nad(self, bbox: TBox) -> int:
         """MEOS function: nad_bigintspan_tbox"""
         _r = nad_bigintspan_tbox(self._inner, bbox._inner)
         return _r
@@ -1561,12 +1561,12 @@ class BigIntSpan(Span):
             return _collection(_r)
         raise TypeError(f"union of BigIntSpan takes no {type(i).__name__}")
 
-    def upper(self) -> typing.Any:
+    def upper(self) -> int:
         """MEOS function: bigintspan_upper"""
         _r = bigintspan_upper(self._inner)
         return _r
 
-    def width(self) -> typing.Any:
+    def width(self) -> int:
         """MEOS function: bigintspan_width"""
         _r = bigintspan_width(self._inner)
         return _r
@@ -1706,7 +1706,7 @@ class BigIntSpanSet(SpanSet):
             return _r
         raise TypeError(f"left of BigIntSpanSet takes no {type(i).__name__}")
 
-    def lower(self) -> typing.Any:
+    def lower(self) -> int:
         """MEOS function: bigintspanset_lower"""
         _r = bigintspanset_lower(self._inner)
         return _r
@@ -1804,12 +1804,12 @@ class BigIntSpanSet(SpanSet):
             return _collection(_r)
         raise TypeError(f"union of BigIntSpanSet takes no {type(i).__name__}")
 
-    def upper(self) -> typing.Any:
+    def upper(self) -> int:
         """MEOS function: bigintspanset_upper"""
         _r = bigintspanset_upper(self._inner)
         return _r
 
-    def width(self, boundspan: bool = False) -> typing.Any:
+    def width(self, boundspan: bool = False) -> int:
         """MEOS function: bigintspanset_width"""
         _r = bigintspanset_width(self._inner, (bool_in(boundspan) if isinstance(boundspan, str) else boundspan))
         return _r
@@ -2045,10 +2045,10 @@ class DateSet(Set):
             return _collection(_r)
         raise TypeError(f"union of DateSet takes no {type(d).__name__}")
 
-    def value_n(self, n: int) -> typing.Any:
+    def value_n(self, n: int) -> date | None:
         """MEOS function: dateset_value_n"""
         _r = dateset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
-        return _r
+        return date_adt_to_date(_r) if _r is not None else None
 
     def values(self) -> list[date] | None:
         """MEOS function: dateset_values"""
@@ -2468,10 +2468,10 @@ class DateSpanSet(SpanSet):
             return _r
         raise TypeError(f"contains of DateSpanSet takes no {type(d).__name__}")
 
-    def date_n(self, n: int) -> typing.Any:
+    def date_n(self, n: int) -> date | None:
         """MEOS function: datespanset_date_n"""
         _r = datespanset_date_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
-        return _r
+        return date_adt_to_date(_r) if _r is not None else None
 
     def dates(self) -> Set | None:
         """MEOS function: datespanset_dates"""
@@ -2547,7 +2547,7 @@ class DateSpanSet(SpanSet):
         _r = minus_date_spanset((date_in(self) if isinstance(self, str) else date_to_date_adt(self)), d._inner)
         return _collection(_r)
 
-    def num_dates(self) -> typing.Any:
+    def num_dates(self) -> int:
         """MEOS function: datespanset_num_dates"""
         _r = datespanset_num_dates(self._inner)
         return _r
@@ -2728,7 +2728,7 @@ class FloatSet(Set):
             return _r
         raise TypeError(f"distance of FloatSet takes no {type(s2).__name__}")
 
-    def end_value(self) -> typing.Any:
+    def end_value(self) -> float:
         """MEOS function: floatset_end_value"""
         _r = floatset_end_value(self._inner)
         return _r
@@ -2849,7 +2849,7 @@ class FloatSet(Set):
         )
         return _collection(_r)
 
-    def start_value(self) -> typing.Any:
+    def start_value(self) -> float:
         """MEOS function: floatset_start_value"""
         _r = floatset_start_value(self._inner)
         return _r
@@ -2869,7 +2869,7 @@ class FloatSet(Set):
             return _collection(_r)
         raise TypeError(f"union of FloatSet takes no {type(d).__name__}")
 
-    def value_n(self, n: int) -> typing.Any:
+    def value_n(self, n: int) -> float | None:
         """MEOS function: floatset_value_n"""
         _r = floatset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _r
@@ -3057,7 +3057,7 @@ class FloatSpan(Span):
             return _r
         raise TypeError(f"left of FloatSpan takes no {type(d).__name__}")
 
-    def lower(self) -> typing.Any:
+    def lower(self) -> float:
         """MEOS function: floatspan_lower"""
         _r = floatspan_lower(self._inner)
         return _r
@@ -3089,7 +3089,7 @@ class FloatSpan(Span):
         _r = minus_float_span((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _collection(_r)
 
-    def nad(self, bbox: TBox) -> typing.Any:
+    def nad(self, bbox: TBox) -> float:
         """MEOS function: nad_floatspan_tbox"""
         _r = nad_floatspan_tbox(self._inner, bbox._inner)
         return _r
@@ -3191,12 +3191,12 @@ class FloatSpan(Span):
             return _collection(_r)
         raise TypeError(f"union of FloatSpan takes no {type(d).__name__}")
 
-    def upper(self) -> typing.Any:
+    def upper(self) -> float:
         """MEOS function: floatspan_upper"""
         _r = floatspan_upper(self._inner)
         return _r
 
-    def width(self) -> typing.Any:
+    def width(self) -> float:
         """MEOS function: floatspan_width"""
         _r = floatspan_width(self._inner)
         return _r
@@ -3351,7 +3351,7 @@ class FloatSpanSet(SpanSet):
             return _r
         raise TypeError(f"left of FloatSpanSet takes no {type(d).__name__}")
 
-    def lower(self) -> typing.Any:
+    def lower(self) -> float:
         """MEOS function: floatspanset_lower"""
         _r = floatspanset_lower(self._inner)
         return _r
@@ -3464,12 +3464,12 @@ class FloatSpanSet(SpanSet):
             return _collection(_r)
         raise TypeError(f"union of FloatSpanSet takes no {type(d).__name__}")
 
-    def upper(self) -> typing.Any:
+    def upper(self) -> float:
         """MEOS function: floatspanset_upper"""
         _r = floatspanset_upper(self._inner)
         return _r
 
-    def width(self, boundspan: bool = False) -> typing.Any:
+    def width(self, boundspan: bool = False) -> float:
         """MEOS function: floatspanset_width"""
         _r = floatspanset_width(self._inner, (bool_in(boundspan) if isinstance(boundspan, str) else boundspan))
         return _r
@@ -3561,7 +3561,7 @@ class IntSet(Set):
             return _r
         raise TypeError(f"distance of IntSet takes no {type(s2).__name__}")
 
-    def end_value(self) -> typing.Any:
+    def end_value(self) -> int:
         """MEOS function: intset_end_value"""
         _r = intset_end_value(self._inner)
         return _r
@@ -3672,7 +3672,7 @@ class IntSet(Set):
         )
         return _collection(_r)
 
-    def start_value(self) -> typing.Any:
+    def start_value(self) -> int:
         """MEOS function: intset_start_value"""
         _r = intset_start_value(self._inner)
         return _r
@@ -3692,7 +3692,7 @@ class IntSet(Set):
             return _collection(_r)
         raise TypeError(f"union of IntSet takes no {type(i).__name__}")
 
-    def value_n(self, n: int) -> typing.Any:
+    def value_n(self, n: int) -> int | None:
         """MEOS function: intset_value_n"""
         _r = intset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _r
@@ -3865,7 +3865,7 @@ class IntSpan(Span):
             return _r
         raise TypeError(f"left of IntSpan takes no {type(i).__name__}")
 
-    def lower(self) -> typing.Any:
+    def lower(self) -> int:
         """MEOS function: intspan_lower"""
         _r = intspan_lower(self._inner)
         return _r
@@ -3897,7 +3897,7 @@ class IntSpan(Span):
         _r = minus_int_span((int32_in(self) if isinstance(self, str) else self), i._inner)
         return _collection(_r)
 
-    def nad(self, bbox: TBox) -> typing.Any:
+    def nad(self, bbox: TBox) -> int:
         """MEOS function: nad_intspan_tbox"""
         _r = nad_intspan_tbox(self._inner, bbox._inner)
         return _r
@@ -3989,12 +3989,12 @@ class IntSpan(Span):
             return _collection(_r)
         raise TypeError(f"union of IntSpan takes no {type(i).__name__}")
 
-    def upper(self) -> typing.Any:
+    def upper(self) -> int:
         """MEOS function: intspan_upper"""
         _r = intspan_upper(self._inner)
         return _r
 
-    def width(self) -> typing.Any:
+    def width(self) -> int:
         """MEOS function: intspan_width"""
         _r = intspan_width(self._inner)
         return _r
@@ -4134,7 +4134,7 @@ class IntSpanSet(SpanSet):
             return _r
         raise TypeError(f"left of IntSpanSet takes no {type(i).__name__}")
 
-    def lower(self) -> typing.Any:
+    def lower(self) -> int:
         """MEOS function: intspanset_lower"""
         _r = intspanset_lower(self._inner)
         return _r
@@ -4237,12 +4237,12 @@ class IntSpanSet(SpanSet):
             return _collection(_r)
         raise TypeError(f"union of IntSpanSet takes no {type(i).__name__}")
 
-    def upper(self) -> typing.Any:
+    def upper(self) -> int:
         """MEOS function: intspanset_upper"""
         _r = intspanset_upper(self._inner)
         return _r
 
-    def width(self, boundspan: bool = False) -> typing.Any:
+    def width(self, boundspan: bool = False) -> int:
         """MEOS function: intspanset_width"""
         _r = intspanset_width(self._inner, (bool_in(boundspan) if isinstance(boundspan, str) else boundspan))
         return _r
@@ -4262,22 +4262,22 @@ class SpatialSet(Set):
     def __repr__(self):
         return f"{self.__class__.__name__}({self})"
 
-    def as_ewkb(self, endian: str = "") -> typing.Any:
+    def as_ewkb(self, endian: str = "") -> bytes:
         """MEOS function: spatialset_as_ewkb"""
         _r = spatialset_as_ewkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_ewkt(self, maxdd: int = 15) -> typing.Any:
+    def as_ewkt(self, maxdd: int = 15) -> str:
         """MEOS function: spatialset_as_ewkt"""
         _r = spatialset_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def as_hexewkb(self, endian: str = "") -> typing.Any:
+    def as_hexewkb(self, endian: str = "") -> str:
         """MEOS function: spatialset_as_hexewkb"""
         _r = spatialset_as_hexewkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_text(self, maxdd: int = 15) -> typing.Any:
+    def as_text(self, maxdd: int = 15) -> str:
         """MEOS function: spatialset_as_text"""
         _r = spatialset_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
@@ -4287,12 +4287,12 @@ class SpatialSet(Set):
         _r = spatialset_set_srid(self._inner, (int32_in(srid) if isinstance(srid, str) else srid))
         return _collection(_r)
 
-    def srid(self) -> typing.Any:
+    def srid(self) -> int:
         """MEOS function: spatialset_srid"""
         _r = spatialset_srid(self._inner)
         return _r
 
-    def to_stbox(self) -> typing.Any:
+    def to_stbox(self) -> pymeos.STBox | None:
         """MEOS function: spatialset_to_stbox"""
         _r = spatialset_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
@@ -4395,7 +4395,7 @@ class TextSet(Set):
             return _r
         raise TypeError(f"contains of TextSet takes no {type(t).__name__}")
 
-    def end_value(self) -> typing.Any:
+    def end_value(self) -> str:
         """MEOS function: textset_end_value"""
         _r = textset_end_value(self._inner)
         return _r
@@ -4482,7 +4482,7 @@ class TextSet(Set):
             return _r
         raise TypeError(f"right of TextSet takes no {type(txt).__name__}")
 
-    def start_value(self) -> typing.Any:
+    def start_value(self) -> str:
         """MEOS function: textset_start_value"""
         _r = textset_start_value(self._inner)
         return _r
@@ -4751,7 +4751,7 @@ class TsTzSet(Set):
         _r = tstzset_to_dateset(self._inner)
         return _collection(_r)
 
-    def to_stbox(self) -> typing.Any:
+    def to_stbox(self) -> pymeos.STBox | None:
         """MEOS function: tstzset_to_stbox"""
         _r = tstzset_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
@@ -4777,10 +4777,10 @@ class TsTzSet(Set):
             return _collection(_r)
         raise TypeError(f"union of TsTzSet takes no {type(t).__name__}")
 
-    def value_n(self, n: int) -> typing.Any:
+    def value_n(self, n: int) -> datetime | None:
         """MEOS function: tstzset_value_n"""
         _r = tstzset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
-        return _r
+        return timestamptz_to_datetime(_r) if _r is not None else None
 
     def values(self) -> list[datetime] | None:
         """MEOS function: tstzset_values"""
@@ -5189,7 +5189,7 @@ class TsTzSpan(Span):
         _r = tstzspan_to_datespan(self._inner)
         return _collection(_r)
 
-    def to_stbox(self) -> typing.Any:
+    def to_stbox(self) -> pymeos.STBox | None:
         """MEOS function: tstzspan_to_stbox"""
         _r = tstzspan_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
@@ -5434,7 +5434,7 @@ class TsTzSpanSet(SpanSet):
         )
         return _collection(_r)
 
-    def num_timestamps(self) -> typing.Any:
+    def num_timestamps(self) -> int:
         """MEOS function: tstzspanset_num_timestamps"""
         _r = tstzspanset_num_timestamps(self._inner)
         return _r
@@ -5504,17 +5504,17 @@ class TsTzSpanSet(SpanSet):
         _r = tstzspanset_timestamps(self._inner)
         return _collection(_r)
 
-    def timestamptz_n(self, n: int) -> typing.Any:
+    def timestamptz_n(self, n: int) -> datetime | None:
         """MEOS function: tstzspanset_timestamptz_n"""
         _r = tstzspanset_timestamptz_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
-        return _r
+        return timestamptz_to_datetime(_r) if _r is not None else None
 
     def to_datespanset(self) -> SpanSet | None:
         """MEOS function: tstzspanset_to_datespanset"""
         _r = tstzspanset_to_datespanset(self._inner)
         return _collection(_r)
 
-    def to_stbox(self) -> typing.Any:
+    def to_stbox(self) -> pymeos.STBox | None:
         """MEOS function: tstzspanset_to_stbox"""
         _r = tstzspanset_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)

@@ -95,22 +95,22 @@ class H3Index:
 
     from_wkb = deprecated_alias("from_binary")
 
-    def as_binary(self, endian: str = "") -> typing.Any:
+    def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: h3index_as_wkb"""
         _r = h3index_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hexwkb(self, endian: str = "") -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> str:
         """MEOS function: h3index_as_hexwkb"""
         _r = h3index_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_text(self) -> typing.Any:
+    def as_text(self) -> str:
         """MEOS function: h3index_out"""
         _r = h3index_out(self._inner)
         return _r
 
-    def cell_area(self) -> typing.Any:
+    def cell_area(self) -> float:
         """MEOS function: h3index_cell_area"""
         _r = h3index_cell_area(self._inner)
         return _r
@@ -120,7 +120,7 @@ class H3Index:
         _r = h3index_cell_to_boundary(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def cell_to_cover(self, resolution: int) -> typing.Any:
+    def cell_to_cover(self, resolution: int) -> pymeos.Set | None:
         """MEOS function: h3index_cell_to_cover"""
         _r = h3index_cell_to_cover(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _collection(_r)
@@ -135,12 +135,12 @@ class H3Index:
         _r = h3index_cell_to_point(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def cmp(self, other: H3Index) -> typing.Any:
+    def cmp(self, other: H3Index) -> int:
         """MEOS function: h3index_cmp"""
         _r = h3index_cmp(self._inner, other._inner)
         return _r
 
-    def eq(self, other: H3Index) -> typing.Any:
+    def eq(self, other: H3Index) -> bool:
         """MEOS function: h3index_eq"""
         _r = h3index_eq(self._inner, other._inner)
         return _r
@@ -163,64 +163,64 @@ class H3Index:
         _r = h3index_in(string)
         return _wrap(H3Index, _r)
 
-    def ge(self, other: H3Index) -> typing.Any:
+    def ge(self, other: H3Index) -> bool:
         """MEOS function: h3index_ge"""
         _r = h3index_ge(self._inner, other._inner)
         return _r
 
-    def get_resolution(self) -> typing.Any:
+    def get_resolution(self) -> int:
         """MEOS function: h3index_get_resolution"""
         _r = h3index_get_resolution(self._inner)
         return _r
 
-    def gt(self, other: H3Index) -> typing.Any:
+    def gt(self, other: H3Index) -> bool:
         """MEOS function: h3index_gt"""
         _r = h3index_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: h3index_hash"""
         _r = h3index_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: h3index_hash_extended"""
         _r = h3index_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
-    def le(self, other: H3Index) -> typing.Any:
+    def le(self, other: H3Index) -> bool:
         """MEOS function: h3index_le"""
         _r = h3index_le(self._inner, other._inner)
         return _r
 
-    def lt(self, other: H3Index) -> typing.Any:
+    def lt(self, other: H3Index) -> bool:
         """MEOS function: h3index_lt"""
         _r = h3index_lt(self._inner, other._inner)
         return _r
 
-    def ne(self, other: H3Index) -> typing.Any:
+    def ne(self, other: H3Index) -> bool:
         """MEOS function: h3index_ne"""
         _r = h3index_ne(self._inner, other._inner)
         return _r
 
-    def timestamptz_to_stbox(self, t: datetime) -> typing.Any:
+    def timestamptz_to_stbox(self, t: datetime) -> pymeos.STBox | None:
         """MEOS function: h3index_timestamptz_to_stbox"""
         _r = h3index_timestamptz_to_stbox(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
         )
         return _wrap(pymeos.STBox, _r)
 
-    def to_set(self) -> typing.Any:
+    def to_set(self) -> pymeos.Set | None:
         """MEOS function: h3index_to_set"""
         _r = h3index_to_set(self._inner)
         return _collection(_r)
 
-    def to_stbox(self) -> typing.Any:
+    def to_stbox(self) -> pymeos.STBox | None:
         """MEOS function: h3index_to_stbox"""
         _r = h3index_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tstzspan_to_stbox(self, s: Span) -> typing.Any:
+    def tstzspan_to_stbox(self, s: Span) -> pymeos.STBox | None:
         """MEOS function: h3index_tstzspan_to_stbox"""
         _r = h3index_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
@@ -273,12 +273,12 @@ class H3IndexSet(SpatialSet):
         _r = always_eq_h3indexset_th3index(self._inner, th3idx._inner)
         return None if _r < 0 else _r > 0
 
-    def contains(self, cell: H3Index) -> typing.Any:
+    def contains(self, cell: H3Index) -> bool:
         """MEOS function: contains_set_h3index"""
         _r = contains_set_h3index(self._inner, cell._inner)
         return _r
 
-    def cover_cells(self, resolution: int) -> typing.Any:
+    def cover_cells(self, resolution: int) -> pymeos.Set | None:
         """MEOS function: h3indexset_cover_cells"""
         _r = h3indexset_cover_cells(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _collection(_r)
@@ -299,29 +299,29 @@ class H3IndexSet(SpatialSet):
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def from_ewkt(string: str) -> typing.Any:
+    def from_ewkt(string: str) -> pymeos.Set | None:
         """MEOS function: h3indexset_in"""
         _r = h3indexset_in(string)
         return _collection(_r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> pymeos.Set | None:
         """MEOS function: h3indexset_in"""
         _r = h3indexset_in(string)
         return _collection(_r)
 
-    def grid_disk(self, k: int) -> typing.Any:
+    def grid_disk(self, k: int) -> pymeos.Set | None:
         """MEOS function: h3indexset_grid_disk"""
         _r = h3indexset_grid_disk(self._inner, (int32_in(k) if isinstance(k, str) else k))
         return _collection(_r)
 
-    def intersection(self, cell: H3Index) -> typing.Any:
+    def intersection(self, cell: H3Index) -> pymeos.Set | None:
         """MEOS function: intersection_set_h3index"""
         _r = intersection_set_h3index(self._inner, cell._inner)
         return _collection(_r)
 
     @staticmethod
-    def make(values: typing.Any) -> typing.Any:
+    def make(values: typing.Any) -> pymeos.Set | None:
         """MEOS function: h3indexset_make"""
         _r = h3indexset_make(values)
         return _collection(_r)
@@ -339,12 +339,12 @@ class H3IndexSet(SpatialSet):
         _r = h3indexset_start_value(self._inner)
         return _wrap(H3Index, _r)
 
-    def union(self, cell: H3Index) -> typing.Any:
+    def union(self, cell: H3Index) -> pymeos.Set | None:
         """MEOS function: union_set_h3index"""
         _r = union_set_h3index(self._inner, cell._inner)
         return _collection(_r)
 
-    def value_n(self, n: int) -> typing.Any:
+    def value_n(self, n: int) -> int | None:
         """MEOS function: h3indexset_value_n"""
         _r = h3indexset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _r

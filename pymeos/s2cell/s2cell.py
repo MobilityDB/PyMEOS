@@ -95,27 +95,27 @@ class S2Cell:
 
     from_wkb = deprecated_alias("from_binary")
 
-    def as_binary(self, endian: str = "") -> typing.Any:
+    def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: s2cell_as_wkb"""
         _r = s2cell_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hexwkb(self, endian: str = "") -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> str:
         """MEOS function: s2cell_as_hexwkb"""
         _r = s2cell_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_text(self) -> typing.Any:
+    def as_text(self) -> str:
         """MEOS function: s2cell_out"""
         _r = s2cell_out(self._inner)
         return _r
 
-    def cell_area(self) -> typing.Any:
+    def cell_area(self) -> float:
         """MEOS function: s2cell_cell_area"""
         _r = s2cell_cell_area(self._inner)
         return _r
 
-    def cell_contains(self, other: S2Cell) -> typing.Any:
+    def cell_contains(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_cell_contains"""
         _r = s2cell_cell_contains(self._inner, other._inner)
         return _r
@@ -134,14 +134,14 @@ class S2Cell:
         _r = s2cell_cell_to_children(self._inner, resolution)
         return _wrap(S2Cell, _r)
 
-    def cell_to_children_set(self, resolution: int) -> typing.Any:
+    def cell_to_children_set(self, resolution: int) -> pymeos.Set | None:
         """MEOS function: s2cell_cell_to_children_set"""
         _r = s2cell_cell_to_children_set(
             self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution)
         )
         return _collection(_r)
 
-    def cell_to_cover(self, resolution: int) -> typing.Any:
+    def cell_to_cover(self, resolution: int) -> pymeos.Set | None:
         """MEOS function: s2cell_cell_to_cover"""
         _r = s2cell_cell_to_cover(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _collection(_r)
@@ -161,22 +161,22 @@ class S2Cell:
         _r = s2cell_cell_to_parent(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _wrap(S2Cell, _r)
 
-    def cell_to_token(self) -> typing.Any:
+    def cell_to_token(self) -> str:
         """MEOS function: s2cell_cell_to_token"""
         _r = s2cell_cell_to_token(self._inner)
         return _r
 
-    def cmp(self, other: S2Cell) -> typing.Any:
+    def cmp(self, other: S2Cell) -> int:
         """MEOS function: s2cell_cmp"""
         _r = s2cell_cmp(self._inner, other._inner)
         return _r
 
-    def common_ancestor_level(self, b: S2Cell) -> typing.Any:
+    def common_ancestor_level(self, b: S2Cell) -> int:
         """MEOS function: s2cell_common_ancestor_level"""
         _r = s2cell_common_ancestor_level(self._inner, b._inner)
         return _r
 
-    def edge_length(self, edge: int) -> typing.Any:
+    def edge_length(self, edge: int) -> float:
         """MEOS function: s2cell_edge_length"""
         _r = s2cell_edge_length(self._inner, (int32_in(edge) if isinstance(edge, str) else edge))
         return _r
@@ -186,12 +186,12 @@ class S2Cell:
         _r = s2cell_edge_neighbors(self._inner)
         return _wrap(S2Cell, _r)
 
-    def edge_neighbors_set(self) -> typing.Any:
+    def edge_neighbors_set(self) -> pymeos.Set | None:
         """MEOS function: s2cell_edge_neighbors_set"""
         _r = s2cell_edge_neighbors_set(self._inner)
         return _collection(_r)
 
-    def eq(self, other: S2Cell) -> typing.Any:
+    def eq(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_eq"""
         _r = s2cell_eq(self._inner, other._inner)
         return _r
@@ -214,52 +214,52 @@ class S2Cell:
         _r = s2cell_in(string)
         return _wrap(S2Cell, _r)
 
-    def ge(self, other: S2Cell) -> typing.Any:
+    def ge(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_ge"""
         _r = s2cell_ge(self._inner, other._inner)
         return _r
 
-    def get_face(self) -> typing.Any:
+    def get_face(self) -> int:
         """MEOS function: s2cell_get_face"""
         _r = s2cell_get_face(self._inner)
         return _r
 
-    def get_resolution(self) -> typing.Any:
+    def get_resolution(self) -> int:
         """MEOS function: s2cell_get_resolution"""
         _r = s2cell_get_resolution(self._inner)
         return _r
 
-    def gt(self, other: S2Cell) -> typing.Any:
+    def gt(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_gt"""
         _r = s2cell_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: s2cell_hash"""
         _r = s2cell_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: s2cell_hash_extended"""
         _r = s2cell_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
-    def is_valid_cell(self) -> typing.Any:
+    def is_valid_cell(self) -> bool:
         """MEOS function: s2cell_is_valid_cell"""
         _r = s2cell_is_valid_cell(self._inner)
         return _r
 
-    def le(self, other: S2Cell) -> typing.Any:
+    def le(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_le"""
         _r = s2cell_le(self._inner, other._inner)
         return _r
 
-    def lt(self, other: S2Cell) -> typing.Any:
+    def lt(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_lt"""
         _r = s2cell_lt(self._inner, other._inner)
         return _r
 
-    def ne(self, other: S2Cell) -> typing.Any:
+    def ne(self, other: S2Cell) -> bool:
         """MEOS function: s2cell_ne"""
         _r = s2cell_ne(self._inner, other._inner)
         return _r
@@ -280,19 +280,19 @@ class S2Cell:
         _r = s2cell_range_min(self._inner)
         return _wrap(S2Cell, _r)
 
-    def timestamptz_to_stbox(self, t: datetime) -> typing.Any:
+    def timestamptz_to_stbox(self, t: datetime) -> pymeos.STBox | None:
         """MEOS function: s2cell_timestamptz_to_stbox"""
         _r = s2cell_timestamptz_to_stbox(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
         )
         return _wrap(pymeos.STBox, _r)
 
-    def to_set(self) -> typing.Any:
+    def to_set(self) -> pymeos.Set | None:
         """MEOS function: s2cell_to_set"""
         _r = s2cell_to_set(self._inner)
         return _collection(_r)
 
-    def to_stbox(self) -> typing.Any:
+    def to_stbox(self) -> pymeos.STBox | None:
         """MEOS function: s2cell_to_stbox"""
         _r = s2cell_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
@@ -303,7 +303,7 @@ class S2Cell:
         _r = s2cell_token_to_cell(token)
         return _wrap(S2Cell, _r)
 
-    def tstzspan_to_stbox(self, s: Span) -> typing.Any:
+    def tstzspan_to_stbox(self, s: Span) -> pymeos.STBox | None:
         """MEOS function: s2cell_tstzspan_to_stbox"""
         _r = s2cell_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
@@ -356,17 +356,17 @@ class S2CellSet(SpatialSet):
         _r = always_eq_s2cellset_ts2cell(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def compact_cells(self) -> typing.Any:
+    def compact_cells(self) -> pymeos.Set | None:
         """MEOS function: s2cellset_compact_cells"""
         _r = s2cellset_compact_cells(self._inner)
         return _collection(_r)
 
-    def contains(self, cell: S2Cell) -> typing.Any:
+    def contains(self, cell: S2Cell) -> bool:
         """MEOS function: contains_set_s2cell"""
         _r = contains_set_s2cell(self._inner, cell._inner)
         return _r
 
-    def cover_cells(self, resolution: int) -> typing.Any:
+    def cover_cells(self, resolution: int) -> pymeos.Set | None:
         """MEOS function: s2cellset_cover_cells"""
         _r = s2cellset_cover_cells(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
         return _collection(_r)
@@ -387,24 +387,24 @@ class S2CellSet(SpatialSet):
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def from_ewkt(string: str) -> typing.Any:
+    def from_ewkt(string: str) -> pymeos.Set | None:
         """MEOS function: s2cellset_in"""
         _r = s2cellset_in(string)
         return _collection(_r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> pymeos.Set | None:
         """MEOS function: s2cellset_in"""
         _r = s2cellset_in(string)
         return _collection(_r)
 
-    def intersection(self, cell: S2Cell) -> typing.Any:
+    def intersection(self, cell: S2Cell) -> pymeos.Set | None:
         """MEOS function: intersection_set_s2cell"""
         _r = intersection_set_s2cell(self._inner, cell._inner)
         return _collection(_r)
 
     @staticmethod
-    def make(values: typing.Any) -> typing.Any:
+    def make(values: typing.Any) -> pymeos.Set | None:
         """MEOS function: s2cellset_make"""
         _r = s2cellset_make(values)
         return _collection(_r)
@@ -422,19 +422,19 @@ class S2CellSet(SpatialSet):
         _r = s2cellset_start_value(self._inner)
         return _wrap(S2Cell, _r)
 
-    def uncompact_cells(self, resolution: int) -> typing.Any:
+    def uncompact_cells(self, resolution: int) -> pymeos.Set | None:
         """MEOS function: s2cellset_uncompact_cells"""
         _r = s2cellset_uncompact_cells(
             self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution)
         )
         return _collection(_r)
 
-    def union(self, cell: S2Cell) -> typing.Any:
+    def union(self, cell: S2Cell) -> pymeos.Set | None:
         """MEOS function: union_set_s2cell"""
         _r = union_set_s2cell(self._inner, cell._inner)
         return _collection(_r)
 
-    def value_n(self, n: int) -> typing.Any:
+    def value_n(self, n: int) -> int | None:
         """MEOS function: s2cellset_value_n"""
         _r = s2cellset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _r

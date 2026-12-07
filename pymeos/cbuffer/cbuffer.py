@@ -208,42 +208,42 @@ class CBuffer:
         _r = atouches_cbuffer_tcbuffer(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def as_binary(self, endian: str = "") -> typing.Any:
+    def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: cbuffer_as_wkb"""
         _r = cbuffer_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_ewkb(self, endian: str = "") -> typing.Any:
+    def as_ewkb(self, endian: str = "") -> bytes:
         """MEOS function: cbuffer_as_ewkb"""
         _r = cbuffer_as_ewkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_ewkt(self, maxdd: int = 15) -> typing.Any:
+    def as_ewkt(self, maxdd: int = 15) -> str:
         """MEOS function: cbuffer_as_ewkt"""
         _r = cbuffer_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def as_hexewkb(self, endian: str = "") -> typing.Any:
+    def as_hexewkb(self, endian: str = "") -> str:
         """MEOS function: cbuffer_as_hexewkb"""
         _r = cbuffer_as_hexewkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hexwkb(self, endian: str = "") -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> str:
         """MEOS function: cbuffer_as_hexwkb"""
         _r = cbuffer_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_text(self, maxdd: int = 15) -> typing.Any:
+    def as_text(self, maxdd: int = 15) -> str:
         """MEOS function: cbuffer_as_text"""
         _r = cbuffer_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def cmp(self, other: CBuffer) -> typing.Any:
+    def cmp(self, other: CBuffer) -> int:
         """MEOS function: cbuffer_cmp"""
         _r = cbuffer_cmp(self._inner, other._inner)
         return _r
 
-    def contained(self, s: Set) -> typing.Any:
+    def contained(self, s: Set) -> bool:
         """MEOS function: contained_cbuffer_set"""
         _r = contained_cbuffer_set(self._inner, s._inner)
         return _r
@@ -326,7 +326,7 @@ class CBuffer:
         _r = etouches_cbuffer_tcbuffer(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def eq(self, other: CBuffer) -> typing.Any:
+    def eq(self, other: CBuffer) -> bool:
         """MEOS function: cbuffer_eq"""
         _r = cbuffer_eq(self._inner, other._inner)
         return _r
@@ -413,27 +413,27 @@ class CBuffer:
         _r = cbuffer_in(string)
         return _wrap(CBuffer, _r)
 
-    def ge(self, other: CBuffer) -> typing.Any:
+    def ge(self, other: CBuffer) -> bool:
         """MEOS function: cbuffer_ge"""
         _r = cbuffer_ge(self._inner, other._inner)
         return _r
 
-    def gt(self, other: CBuffer) -> typing.Any:
+    def gt(self, other: CBuffer) -> bool:
         """MEOS function: cbuffer_gt"""
         _r = cbuffer_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: cbuffer_hash"""
         _r = cbuffer_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: cbuffer_hash_extended"""
         _r = cbuffer_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
-    def intersection(self, s: Set) -> typing.Any:
+    def intersection(self, s: Set) -> pymeos.Set | None:
         """MEOS function: intersection_cbuffer_set"""
         _r = intersection_cbuffer_set(self._inner, s._inner)
         return _collection(_r)
@@ -443,12 +443,12 @@ class CBuffer:
         _r = intersects_cbuffer_cbuffer(self._inner, cb2._inner)
         return None if _r < 0 else _r > 0
 
-    def le(self, other: CBuffer) -> typing.Any:
+    def le(self, other: CBuffer) -> bool:
         """MEOS function: cbuffer_le"""
         _r = cbuffer_le(self._inner, other._inner)
         return _r
 
-    def lt(self, other: CBuffer) -> typing.Any:
+    def lt(self, other: CBuffer) -> bool:
         """MEOS function: cbuffer_lt"""
         _r = cbuffer_lt(self._inner, other._inner)
         return _r
@@ -459,27 +459,27 @@ class CBuffer:
         _r = cbuffer_make(geo_to_gserialized(point, False), (float8_in(radius) if isinstance(radius, str) else radius))
         return _wrap(CBuffer, _r)
 
-    def mem_size(self) -> typing.Any:
+    def mem_size(self) -> int:
         """MEOS function: cbuffer_mem_size"""
         _r = cbuffer_mem_size(self._inner)
         return _r
 
-    def minus(self, s: Set) -> typing.Any:
+    def minus(self, s: Set) -> pymeos.Set | None:
         """MEOS function: minus_cbuffer_set"""
         _r = minus_cbuffer_set(self._inner, s._inner)
         return _collection(_r)
 
-    def nad(self, bbox: STBox) -> typing.Any:
+    def nad(self, bbox: STBox) -> float:
         """MEOS function: nad_cbuffer_stbox"""
         _r = nad_cbuffer_stbox(self._inner, bbox._inner)
         return _r
 
-    def ne(self, other: CBuffer) -> typing.Any:
+    def ne(self, other: CBuffer) -> bool:
         """MEOS function: cbuffer_ne"""
         _r = cbuffer_ne(self._inner, other._inner)
         return _r
 
-    def out(self, maxdd: int) -> typing.Any:
+    def out(self, maxdd: int) -> str:
         """MEOS function: cbuffer_out"""
         _r = cbuffer_out(self._inner, maxdd)
         return _r
@@ -489,7 +489,7 @@ class CBuffer:
         _r = cbuffer_point(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def radius(self) -> typing.Any:
+    def radius(self) -> float:
         """MEOS function: cbuffer_radius"""
         _r = cbuffer_radius(self._inner)
         return _r
@@ -505,7 +505,7 @@ class CBuffer:
         return _wrap(CBuffer, _r)
 
     @staticmethod
-    def set_union_agg(values: list[CBuffer]) -> typing.Any:
+    def set_union_agg(values: list[CBuffer]) -> pymeos.Set | None:
         """Aggregate setUnion: MEOS cbuffer_union_transfn over the values, then set_union_finalfn"""
         _state = None
         for _v in values:
@@ -513,92 +513,92 @@ class CBuffer:
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
-    def srid(self) -> typing.Any:
+    def srid(self) -> int:
         """MEOS function: cbuffer_srid"""
         _r = cbuffer_srid(self._inner)
         return _r
 
-    def t_contains(self, temp: Temporal) -> typing.Any:
+    def t_contains(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tcontains_cbuffer_tcbuffer"""
         _r = tcontains_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def t_covers(self, temp: Temporal) -> typing.Any:
+    def t_covers(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tcovers_cbuffer_tcbuffer"""
         _r = tcovers_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def t_disjoint(self, temp: Temporal) -> typing.Any:
+    def t_disjoint(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tdisjoint_cbuffer_tcbuffer"""
         _r = tdisjoint_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def t_dwithin(self, temp: Temporal, dist: float) -> typing.Any:
+    def t_dwithin(self, temp: Temporal, dist: float) -> pymeos.Temporal | None:
         """MEOS function: tdwithin_cbuffer_tcbuffer"""
         _r = tdwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
         return _temporal(_r)
 
-    def t_equal(self, temp: Temporal) -> typing.Any:
+    def t_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_cbuffer_tcbuffer"""
         _r = teq_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def t_intersects(self, temp: Temporal) -> typing.Any:
+    def t_intersects(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tintersects_cbuffer_tcbuffer"""
         _r = tintersects_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def t_not_equal(self, temp: Temporal) -> typing.Any:
+    def t_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_cbuffer_tcbuffer"""
         _r = tne_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def t_touches(self, temp: Temporal) -> typing.Any:
+    def t_touches(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: ttouches_cbuffer_tcbuffer"""
         _r = ttouches_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_contains(self, temp: Temporal) -> typing.Any:
+    def temporal_contains(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tcontains_cbuffer_tcbuffer"""
         _r = tcontains_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_covers(self, temp: Temporal) -> typing.Any:
+    def temporal_covers(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tcovers_cbuffer_tcbuffer"""
         _r = tcovers_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_disjoint(self, temp: Temporal) -> typing.Any:
+    def temporal_disjoint(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tdisjoint_cbuffer_tcbuffer"""
         _r = tdisjoint_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_dwithin(self, temp: Temporal, dist: float) -> typing.Any:
+    def temporal_dwithin(self, temp: Temporal, dist: float) -> pymeos.Temporal | None:
         """MEOS function: tdwithin_cbuffer_tcbuffer"""
         _r = tdwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
         return _temporal(_r)
 
-    def temporal_equal(self, temp: Temporal) -> typing.Any:
+    def temporal_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_cbuffer_tcbuffer"""
         _r = teq_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_intersects(self, temp: Temporal) -> typing.Any:
+    def temporal_intersects(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tintersects_cbuffer_tcbuffer"""
         _r = tintersects_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_not_equal(self, temp: Temporal) -> typing.Any:
+    def temporal_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_cbuffer_tcbuffer"""
         _r = tne_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_touches(self, temp: Temporal) -> typing.Any:
+    def temporal_touches(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: ttouches_cbuffer_tcbuffer"""
         _r = ttouches_cbuffer_tcbuffer(self._inner, temp._inner)
         return _temporal(_r)
 
-    def timestamptz_to_stbox(self, t: datetime) -> typing.Any:
+    def timestamptz_to_stbox(self, t: datetime) -> pymeos.STBox | None:
         """MEOS function: cbuffer_timestamptz_to_stbox"""
         _r = cbuffer_timestamptz_to_stbox(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
@@ -625,12 +625,12 @@ class CBuffer:
         _r = cbuffer_to_geom(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def to_set(self) -> typing.Any:
+    def to_set(self) -> pymeos.Set | None:
         """MEOS function: cbuffer_to_set"""
         _r = cbuffer_to_set(self._inner)
         return _collection(_r)
 
-    def to_stbox(self) -> typing.Any:
+    def to_stbox(self) -> pymeos.STBox | None:
         """MEOS function: cbuffer_to_stbox"""
         _r = cbuffer_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
@@ -655,12 +655,12 @@ class CBuffer:
         )
         return _wrap(CBuffer, _r)
 
-    def tstzspan_to_stbox(self, s: Span) -> typing.Any:
+    def tstzspan_to_stbox(self, s: Span) -> pymeos.STBox | None:
         """MEOS function: cbuffer_tstzspan_to_stbox"""
         _r = cbuffer_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def union(self, s: Set) -> typing.Any:
+    def union(self, s: Set) -> pymeos.Set | None:
         """MEOS function: union_cbuffer_set"""
         _r = union_cbuffer_set(self._inner, s._inner)
         return _collection(_r)
@@ -703,12 +703,12 @@ class CBufferSet(SpatialSet):
     def __contains__(self, item):
         return self.contains(item)
 
-    def contains(self, cb: CBuffer) -> typing.Any:
+    def contains(self, cb: CBuffer) -> bool:
         """MEOS function: contains_set_cbuffer"""
         _r = contains_set_cbuffer(self._inner, cb._inner)
         return _r
 
-    def distance(self, s2: Set) -> typing.Any:
+    def distance(self, s2: Set) -> float:
         """MEOS function: distance_cbufferset_cbufferset"""
         _r = distance_cbufferset_cbufferset(self._inner, s2._inner)
         return _r
@@ -719,29 +719,29 @@ class CBufferSet(SpatialSet):
         return _wrap(CBuffer, _r)
 
     @staticmethod
-    def from_ewkt(string: str) -> typing.Any:
+    def from_ewkt(string: str) -> pymeos.Set | None:
         """MEOS function: cbufferset_in"""
         _r = cbufferset_in(string)
         return _collection(_r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> pymeos.Set | None:
         """MEOS function: cbufferset_in"""
         _r = cbufferset_in(string)
         return _collection(_r)
 
-    def intersection(self, cb: CBuffer) -> typing.Any:
+    def intersection(self, cb: CBuffer) -> pymeos.Set | None:
         """MEOS function: intersection_set_cbuffer"""
         _r = intersection_set_cbuffer(self._inner, cb._inner)
         return _collection(_r)
 
     @staticmethod
-    def make(values: typing.Any) -> typing.Any:
+    def make(values: typing.Any) -> pymeos.Set | None:
         """MEOS function: cbufferset_make"""
         _r = cbufferset_make(values)
         return _collection(_r)
 
-    def minus(self, cb: CBuffer) -> typing.Any:
+    def minus(self, cb: CBuffer) -> pymeos.Set | None:
         """MEOS function: minus_set_cbuffer"""
         _r = minus_set_cbuffer(self._inner, cb._inner)
         return _collection(_r)
@@ -751,7 +751,7 @@ class CBufferSet(SpatialSet):
         _r = cbufferset_start_value(self._inner)
         return _wrap(CBuffer, _r)
 
-    def union(self, cb: CBuffer) -> typing.Any:
+    def union(self, cb: CBuffer) -> pymeos.Set | None:
         """MEOS function: union_set_cbuffer"""
         _r = union_set_cbuffer(self._inner, cb._inner)
         return _collection(_r)

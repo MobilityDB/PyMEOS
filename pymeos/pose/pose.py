@@ -183,7 +183,7 @@ class Pose:
         _r = always_ne_pose_tpose(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def angular_distance(self, pose2: Pose) -> typing.Any:
+    def angular_distance(self, pose2: Pose) -> float:
         """MEOS function: pose_angular_distance"""
         _r = pose_angular_distance(self._inner, pose2._inner)
         return _r
@@ -193,22 +193,22 @@ class Pose:
         _r = pose_apply_geo(self._inner, geo_to_gserialized(body, False))
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def as_binary(self, endian: str = "") -> typing.Any:
+    def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: pose_as_wkb"""
         _r = pose_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_ewkb(self, endian: str = "") -> typing.Any:
+    def as_ewkb(self, endian: str = "") -> bytes:
         """MEOS function: pose_as_ewkb"""
         _r = pose_as_ewkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_ewkt(self, maxdd: int = 15) -> typing.Any:
+    def as_ewkt(self, maxdd: int = 15) -> str:
         """MEOS function: pose_as_ewkt"""
         _r = pose_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def as_geo_pose(self, conformance: int = 0, maxdd: int = 15) -> typing.Any:
+    def as_geo_pose(self, conformance: int = 0, maxdd: int = 15) -> str:
         """MEOS function: pose_as_geopose"""
         _r = pose_as_geopose(
             self._inner,
@@ -217,22 +217,22 @@ class Pose:
         )
         return _r
 
-    def as_hexewkb(self, endian: str = "") -> typing.Any:
+    def as_hexewkb(self, endian: str = "") -> str:
         """MEOS function: pose_as_hexewkb"""
         _r = pose_as_hexewkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hexwkb(self, endian: str = "") -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> str:
         """MEOS function: pose_as_hexwkb"""
         _r = pose_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_text(self, maxdd: int = 15) -> typing.Any:
+    def as_text(self, maxdd: int = 15) -> str:
         """MEOS function: pose_as_text"""
         _r = pose_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def cmp(self, other: Pose) -> typing.Any:
+    def cmp(self, other: Pose) -> int:
         """MEOS function: pose_cmp"""
         _r = pose_cmp(self._inner, other._inner)
         return _r
@@ -242,12 +242,12 @@ class Pose:
         _r = pose_compose(self._inner, frame._inner)
         return _wrap(Pose, _r)
 
-    def compose_tpose(self, frame: Temporal) -> typing.Any:
+    def compose_tpose(self, frame: Temporal) -> pymeos.Temporal | None:
         """MEOS function: pose_compose_tpose"""
         _r = pose_compose_tpose(self._inner, frame._inner)
         return _temporal(_r)
 
-    def contained(self, s: Set) -> typing.Any:
+    def contained(self, s: Set) -> bool:
         """MEOS function: contained_pose_set"""
         _r = contained_pose_set(self._inner, s._inner)
         return _r
@@ -280,7 +280,7 @@ class Pose:
         _r = ever_ne_pose_tpose(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def eq(self, other: Pose) -> typing.Any:
+    def eq(self, other: Pose) -> bool:
         """MEOS function: pose_eq"""
         _r = pose_eq(self._inner, other._inner)
         return _r
@@ -337,22 +337,22 @@ class Pose:
         _r = pose_from_text(string)
         return _wrap(Pose, _r)
 
-    def ge(self, other: Pose) -> typing.Any:
+    def ge(self, other: Pose) -> bool:
         """MEOS function: pose_ge"""
         _r = pose_ge(self._inner, other._inner)
         return _r
 
-    def gt(self, other: Pose) -> typing.Any:
+    def gt(self, other: Pose) -> bool:
         """MEOS function: pose_gt"""
         _r = pose_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: pose_hash"""
         _r = pose_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: pose_hash_extended"""
         _r = pose_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
@@ -363,7 +363,7 @@ class Pose:
         _r = pose_in(string)
         return _wrap(Pose, _r)
 
-    def intersection(self, s: Set) -> typing.Any:
+    def intersection(self, s: Set) -> pymeos.Set | None:
         """MEOS function: intersection_pose_set"""
         _r = intersection_pose_set(self._inner, s._inner)
         return _collection(_r)
@@ -373,12 +373,12 @@ class Pose:
         _r = pose_inverse(self._inner)
         return _wrap(Pose, _r)
 
-    def le(self, other: Pose) -> typing.Any:
+    def le(self, other: Pose) -> bool:
         """MEOS function: pose_le"""
         _r = pose_le(self._inner, other._inner)
         return _r
 
-    def lt(self, other: Pose) -> typing.Any:
+    def lt(self, other: Pose) -> bool:
         """MEOS function: pose_lt"""
         _r = pose_lt(self._inner, other._inner)
         return _r
@@ -432,17 +432,17 @@ class Pose:
         )
         return _wrap(Pose, _r)
 
-    def mem_size(self) -> typing.Any:
+    def mem_size(self) -> int:
         """MEOS function: pose_mem_size"""
         _r = pose_mem_size(self._inner)
         return _r
 
-    def minus(self, s: Set) -> typing.Any:
+    def minus(self, s: Set) -> pymeos.Set | None:
         """MEOS function: minus_pose_set"""
         _r = minus_pose_set(self._inner, s._inner)
         return _collection(_r)
 
-    def ne(self, other: Pose) -> typing.Any:
+    def ne(self, other: Pose) -> bool:
         """MEOS function: pose_ne"""
         _r = pose_ne(self._inner, other._inner)
         return _r
@@ -452,12 +452,12 @@ class Pose:
         _r = pose_normalize(self._inner)
         return _wrap(Pose, _r)
 
-    def out(self, maxdd: int) -> typing.Any:
+    def out(self, maxdd: int) -> str:
         """MEOS function: pose_out"""
         _r = pose_out(self._inner, maxdd)
         return _r
 
-    def pitch(self) -> typing.Any:
+    def pitch(self) -> float:
         """MEOS function: pose_pitch"""
         _r = pose_pitch(self._inner)
         return _r
@@ -467,7 +467,7 @@ class Pose:
         _r = pose_quaternion(self._inner)
         return [_r[0][i] for i in range(_r[1])] if _r[0] is not None else None
 
-    def roll(self) -> typing.Any:
+    def roll(self) -> float:
         """MEOS function: pose_roll"""
         _r = pose_roll(self._inner)
         return _r
@@ -483,7 +483,7 @@ class Pose:
         return _wrap(Pose, _r)
 
     @staticmethod
-    def set_union_agg(values: list[Pose]) -> typing.Any:
+    def set_union_agg(values: list[Pose]) -> pymeos.Set | None:
         """Aggregate setUnion: MEOS pose_union_transfn over the values, then set_union_finalfn"""
         _state = None
         for _v in values:
@@ -491,32 +491,32 @@ class Pose:
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
-    def srid(self) -> typing.Any:
+    def srid(self) -> int:
         """MEOS function: pose_srid"""
         _r = pose_srid(self._inner)
         return _r
 
-    def t_equal(self, temp: Temporal) -> typing.Any:
+    def t_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_pose_tpose"""
         _r = teq_pose_tpose(self._inner, temp._inner)
         return _temporal(_r)
 
-    def t_not_equal(self, temp: Temporal) -> typing.Any:
+    def t_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_pose_tpose"""
         _r = tne_pose_tpose(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_equal(self, temp: Temporal) -> typing.Any:
+    def temporal_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_pose_tpose"""
         _r = teq_pose_tpose(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_not_equal(self, temp: Temporal) -> typing.Any:
+    def temporal_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_pose_tpose"""
         _r = tne_pose_tpose(self._inner, temp._inner)
         return _temporal(_r)
 
-    def timestamptz_to_stbox(self, t: datetime) -> typing.Any:
+    def timestamptz_to_stbox(self, t: datetime) -> pymeos.STBox | None:
         """MEOS function: pose_timestamptz_to_stbox"""
         _r = pose_timestamptz_to_stbox(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
@@ -548,12 +548,12 @@ class Pose:
         _r = pose_to_posechain(self._inner)
         return _wrap(PoseChain, _r)
 
-    def to_set(self) -> typing.Any:
+    def to_set(self) -> pymeos.Set | None:
         """MEOS function: pose_to_set"""
         _r = pose_to_set(self._inner)
         return _collection(_r)
 
-    def to_stbox(self) -> typing.Any:
+    def to_stbox(self) -> pymeos.STBox | None:
         """MEOS function: pose_to_stbox"""
         _r = pose_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
@@ -573,17 +573,17 @@ class Pose:
         )
         return _wrap(Pose, _r)
 
-    def tstzspan_to_stbox(self, s: Span) -> typing.Any:
+    def tstzspan_to_stbox(self, s: Span) -> pymeos.STBox | None:
         """MEOS function: pose_tstzspan_to_stbox"""
         _r = pose_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def union(self, s: Set) -> typing.Any:
+    def union(self, s: Set) -> pymeos.Set | None:
         """MEOS function: union_pose_set"""
         _r = union_pose_set(self._inner, s._inner)
         return _collection(_r)
 
-    def yaw(self) -> typing.Any:
+    def yaw(self) -> float:
         """MEOS function: pose_yaw"""
         _r = pose_yaw(self._inner)
         return _r
@@ -699,42 +699,42 @@ class PoseChain:
         _r = posechain_append(self._inner, pose._inner)
         return _wrap(PoseChain, _r)
 
-    def as_binary(self, endian: str = "") -> typing.Any:
+    def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: posechain_as_wkb"""
         _r = posechain_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_ewkb(self, endian: str = "") -> typing.Any:
+    def as_ewkb(self, endian: str = "") -> bytes:
         """MEOS function: posechain_as_ewkb"""
         _r = posechain_as_ewkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_ewkt(self, maxdd: int = 15) -> typing.Any:
+    def as_ewkt(self, maxdd: int = 15) -> str:
         """MEOS function: posechain_as_ewkt"""
         _r = posechain_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def as_hexewkb(self, endian: str = "") -> typing.Any:
+    def as_hexewkb(self, endian: str = "") -> str:
         """MEOS function: posechain_as_hexewkb"""
         _r = posechain_as_hexewkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hexwkb(self, endian: str = "") -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> str:
         """MEOS function: posechain_as_hexwkb"""
         _r = posechain_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_text(self, maxdd: int = 15) -> typing.Any:
+    def as_text(self, maxdd: int = 15) -> str:
         """MEOS function: posechain_as_text"""
         _r = posechain_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
-    def cmp(self, other: PoseChain) -> typing.Any:
+    def cmp(self, other: PoseChain) -> int:
         """MEOS function: posechain_cmp"""
         _r = posechain_cmp(self._inner, other._inner)
         return _r
 
-    def contained(self, s: Set) -> typing.Any:
+    def contained(self, s: Set) -> bool:
         """MEOS function: contained_posechain_set"""
         _r = contained_posechain_set(self._inner, s._inner)
         return _r
@@ -772,7 +772,7 @@ class PoseChain:
         _r = posechain_end_pose(self._inner)
         return _wrap(Pose, _r)
 
-    def eq(self, other: PoseChain) -> typing.Any:
+    def eq(self, other: PoseChain) -> bool:
         """MEOS function: posechain_eq"""
         _r = posechain_eq(self._inner, other._inner)
         return _r
@@ -823,37 +823,37 @@ class PoseChain:
         _r = posechain_in(string)
         return _wrap(PoseChain, _r)
 
-    def ge(self, other: PoseChain) -> typing.Any:
+    def ge(self, other: PoseChain) -> bool:
         """MEOS function: posechain_ge"""
         _r = posechain_ge(self._inner, other._inner)
         return _r
 
-    def gt(self, other: PoseChain) -> typing.Any:
+    def gt(self, other: PoseChain) -> bool:
         """MEOS function: posechain_gt"""
         _r = posechain_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: posechain_hash"""
         _r = posechain_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: posechain_hash_extended"""
         _r = posechain_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
-    def intersection(self, s: Set) -> typing.Any:
+    def intersection(self, s: Set) -> pymeos.Set | None:
         """MEOS function: intersection_posechain_set"""
         _r = intersection_posechain_set(self._inner, s._inner)
         return _collection(_r)
 
-    def le(self, other: PoseChain) -> typing.Any:
+    def le(self, other: PoseChain) -> bool:
         """MEOS function: posechain_le"""
         _r = posechain_le(self._inner, other._inner)
         return _r
 
-    def lt(self, other: PoseChain) -> typing.Any:
+    def lt(self, other: PoseChain) -> bool:
         """MEOS function: posechain_lt"""
         _r = posechain_lt(self._inner, other._inner)
         return _r
@@ -864,27 +864,27 @@ class PoseChain:
         _r = posechain_make([x._inner for x in poses])
         return _wrap(PoseChain, _r)
 
-    def mem_size(self) -> typing.Any:
+    def mem_size(self) -> int:
         """MEOS function: posechain_mem_size"""
         _r = posechain_mem_size(self._inner)
         return _r
 
-    def minus(self, s: Set) -> typing.Any:
+    def minus(self, s: Set) -> pymeos.Set | None:
         """MEOS function: minus_posechain_set"""
         _r = minus_posechain_set(self._inner, s._inner)
         return _collection(_r)
 
-    def ne(self, other: PoseChain) -> typing.Any:
+    def ne(self, other: PoseChain) -> bool:
         """MEOS function: posechain_ne"""
         _r = posechain_ne(self._inner, other._inner)
         return _r
 
-    def num_poses(self) -> typing.Any:
+    def num_poses(self) -> int:
         """MEOS function: posechain_num_poses"""
         _r = posechain_num_poses(self._inner)
         return _r
 
-    def out(self, maxdd: int) -> typing.Any:
+    def out(self, maxdd: int) -> str:
         """MEOS function: posechain_out"""
         _r = posechain_out(self._inner, maxdd)
         return _r
@@ -915,7 +915,7 @@ class PoseChain:
         return _wrap(PoseChain, _r)
 
     @staticmethod
-    def set_union_agg(values: list[PoseChain]) -> typing.Any:
+    def set_union_agg(values: list[PoseChain]) -> pymeos.Set | None:
         """Aggregate setUnion: MEOS posechain_union_transfn over the values, then set_union_finalfn"""
         _state = None
         for _v in values:
@@ -923,7 +923,7 @@ class PoseChain:
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
-    def srid(self) -> typing.Any:
+    def srid(self) -> int:
         """MEOS function: posechain_srid"""
         _r = posechain_srid(self._inner)
         return _r
@@ -933,27 +933,27 @@ class PoseChain:
         _r = posechain_start_pose(self._inner)
         return _wrap(Pose, _r)
 
-    def t_equal(self, temp: Temporal) -> typing.Any:
+    def t_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_posechain_tposechain"""
         _r = teq_posechain_tposechain(self._inner, temp._inner)
         return _temporal(_r)
 
-    def t_not_equal(self, temp: Temporal) -> typing.Any:
+    def t_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_posechain_tposechain"""
         _r = tne_posechain_tposechain(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_equal(self, temp: Temporal) -> typing.Any:
+    def temporal_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_posechain_tposechain"""
         _r = teq_posechain_tposechain(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_not_equal(self, temp: Temporal) -> typing.Any:
+    def temporal_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_posechain_tposechain"""
         _r = tne_posechain_tposechain(self._inner, temp._inner)
         return _temporal(_r)
 
-    def timestamptz_to_stbox(self, t: datetime) -> typing.Any:
+    def timestamptz_to_stbox(self, t: datetime) -> pymeos.STBox | None:
         """MEOS function: posechain_timestamptz_to_stbox"""
         _r = posechain_timestamptz_to_stbox(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
@@ -985,12 +985,12 @@ class PoseChain:
         _r = posechain_to_pose(self._inner)
         return _wrap(Pose, _r)
 
-    def to_set(self) -> typing.Any:
+    def to_set(self) -> pymeos.Set | None:
         """MEOS function: posechain_to_set"""
         _r = posechain_to_set(self._inner)
         return _collection(_r)
 
-    def to_stbox(self) -> typing.Any:
+    def to_stbox(self) -> pymeos.STBox | None:
         """MEOS function: posechain_to_stbox"""
         _r = posechain_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
@@ -1010,12 +1010,12 @@ class PoseChain:
         )
         return _wrap(PoseChain, _r)
 
-    def tstzspan_to_stbox(self, s: Span) -> typing.Any:
+    def tstzspan_to_stbox(self, s: Span) -> pymeos.STBox | None:
         """MEOS function: posechain_tstzspan_to_stbox"""
         _r = posechain_tstzspan_to_stbox(self._inner, s._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def union(self, s: Set) -> typing.Any:
+    def union(self, s: Set) -> pymeos.Set | None:
         """MEOS function: union_posechain_set"""
         _r = union_posechain_set(self._inner, s._inner)
         return _collection(_r)
@@ -1058,12 +1058,12 @@ class PoseChainSet(SpatialSet):
     def __contains__(self, item):
         return self.contains(item)
 
-    def contains(self, pc: PoseChain) -> typing.Any:
+    def contains(self, pc: PoseChain) -> bool:
         """MEOS function: contains_set_posechain"""
         _r = contains_set_posechain(self._inner, pc._inner)
         return _r
 
-    def distance(self, s2: Set) -> typing.Any:
+    def distance(self, s2: Set) -> float:
         """MEOS function: distance_posechainset_posechainset"""
         _r = distance_posechainset_posechainset(self._inner, s2._inner)
         return _r
@@ -1074,29 +1074,29 @@ class PoseChainSet(SpatialSet):
         return _wrap(PoseChain, _r)
 
     @staticmethod
-    def from_ewkt(string: str) -> typing.Any:
+    def from_ewkt(string: str) -> pymeos.Set | None:
         """MEOS function: posechainset_in"""
         _r = posechainset_in(string)
         return _collection(_r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> pymeos.Set | None:
         """MEOS function: posechainset_in"""
         _r = posechainset_in(string)
         return _collection(_r)
 
-    def intersection(self, pc: PoseChain) -> typing.Any:
+    def intersection(self, pc: PoseChain) -> pymeos.Set | None:
         """MEOS function: intersection_set_posechain"""
         _r = intersection_set_posechain(self._inner, pc._inner)
         return _collection(_r)
 
     @staticmethod
-    def make(values: list[PoseChain]) -> typing.Any:
+    def make(values: list[PoseChain]) -> pymeos.Set | None:
         """MEOS function: posechainset_make"""
         _r = posechainset_make([x._inner for x in values])
         return _collection(_r)
 
-    def minus(self, pc: PoseChain) -> typing.Any:
+    def minus(self, pc: PoseChain) -> pymeos.Set | None:
         """MEOS function: minus_set_posechain"""
         _r = minus_set_posechain(self._inner, pc._inner)
         return _collection(_r)
@@ -1106,7 +1106,7 @@ class PoseChainSet(SpatialSet):
         _r = posechainset_start_value(self._inner)
         return _wrap(PoseChain, _r)
 
-    def union(self, pc: PoseChain) -> typing.Any:
+    def union(self, pc: PoseChain) -> pymeos.Set | None:
         """MEOS function: union_set_posechain"""
         _r = union_set_posechain(self._inner, pc._inner)
         return _collection(_r)
@@ -1159,12 +1159,12 @@ class PoseSet(SpatialSet):
     def __contains__(self, item):
         return self.contains(item)
 
-    def contains(self, pose: Pose) -> typing.Any:
+    def contains(self, pose: Pose) -> bool:
         """MEOS function: contains_set_pose"""
         _r = contains_set_pose(self._inner, pose._inner)
         return _r
 
-    def distance(self, s2: Set) -> typing.Any:
+    def distance(self, s2: Set) -> float:
         """MEOS function: distance_poseset_poseset"""
         _r = distance_poseset_poseset(self._inner, s2._inner)
         return _r
@@ -1175,29 +1175,29 @@ class PoseSet(SpatialSet):
         return _wrap(Pose, _r)
 
     @staticmethod
-    def from_ewkt(string: str) -> typing.Any:
+    def from_ewkt(string: str) -> pymeos.Set | None:
         """MEOS function: poseset_in"""
         _r = poseset_in(string)
         return _collection(_r)
 
     @staticmethod
-    def from_text(string: str) -> typing.Any:
+    def from_text(string: str) -> pymeos.Set | None:
         """MEOS function: poseset_in"""
         _r = poseset_in(string)
         return _collection(_r)
 
-    def intersection(self, pose: Pose) -> typing.Any:
+    def intersection(self, pose: Pose) -> pymeos.Set | None:
         """MEOS function: intersection_set_pose"""
         _r = intersection_set_pose(self._inner, pose._inner)
         return _collection(_r)
 
     @staticmethod
-    def make(values: list[Pose]) -> typing.Any:
+    def make(values: list[Pose]) -> pymeos.Set | None:
         """MEOS function: poseset_make"""
         _r = poseset_make([x._inner for x in values])
         return _collection(_r)
 
-    def minus(self, pose: Pose) -> typing.Any:
+    def minus(self, pose: Pose) -> pymeos.Set | None:
         """MEOS function: minus_set_pose"""
         _r = minus_set_pose(self._inner, pose._inner)
         return _collection(_r)
@@ -1207,7 +1207,7 @@ class PoseSet(SpatialSet):
         _r = poseset_start_value(self._inner)
         return _wrap(Pose, _r)
 
-    def union(self, pose: Pose) -> typing.Any:
+    def union(self, pose: Pose) -> pymeos.Set | None:
         """MEOS function: union_set_pose"""
         _r = union_set_pose(self._inner, pose._inner)
         return _collection(_r)
