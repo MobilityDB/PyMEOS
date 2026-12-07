@@ -268,7 +268,7 @@ class CBuffer:
         _r = disjoint_cbuffer_cbuffer(self._inner, cb2._inner)
         return None if _r < 0 else _r > 0
 
-    def distance(self, cb2) -> typing.Any:
+    def distance(self, cb2: CBuffer | shpb.BaseGeometry | STBox) -> float:
         """MEOS functions: distance_cbuffer_cbuffer, distance_cbuffer_geo, distance_cbuffer_stbox"""
         if isinstance(cb2, CBuffer):
             _r = distance_cbuffer_cbuffer(self._inner, cb2._inner)

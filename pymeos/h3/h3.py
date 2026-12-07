@@ -326,7 +326,7 @@ class H3IndexSet(SpatialSet):
         _r = h3indexset_make(values)
         return _collection(_r)
 
-    def minus(self, cell) -> typing.Any:
+    def minus(self, cell: H3Index | Set) -> pymeos.Set | None:
         """MEOS functions: minus_h3index_set, minus_set_h3index"""
         if isinstance(self, H3IndexSet):
             _r = minus_set_h3index(self._inner, cell._inner)

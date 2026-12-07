@@ -405,7 +405,7 @@ class QuadbinSet(SpatialSet):
         _r = quadbinset_make(values)
         return _collection(_r)
 
-    def minus(self, cell) -> typing.Any:
+    def minus(self, cell: Quadbin | Set) -> pymeos.Set | None:
         """MEOS functions: minus_quadbin_set, minus_set_quadbin"""
         if isinstance(self, QuadbinSet):
             _r = minus_set_quadbin(self._inner, cell._inner)

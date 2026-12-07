@@ -179,7 +179,7 @@ class Jsonb:
         _r = jsonb_concat(self._inner, jb2._inner)
         return _wrap(Jsonb, _r)
 
-    def contained(self, jb2) -> typing.Any:
+    def contained(self, jb2: Jsonb | Set) -> bool:
         """MEOS functions: jsonb_contained, contained_jsonb_set"""
         if isinstance(jb2, Jsonb):
             _r = jsonb_contained(self._inner, jb2._inner)

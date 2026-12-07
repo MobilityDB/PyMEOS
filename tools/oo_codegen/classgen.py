@@ -893,7 +893,12 @@ class Generator:
                 mine.append(
                     f"            raise TypeError(f'{name} of {cls} takes no {{type({names[first_differ]}).__name__}}')"
                 )
-            params = ", ".join(names)
+            # Each argument takes what a forward overload takes there or a static one takes
+            # one place on, after the operand self is (#union)
+            params = ", ".join(
+                f"{n}: {self.union([o['params'][i][1] for o in forward] + [o['params'][i + 1][1] for o in static])}"
+                for i, n in enumerate(names)
+            )
             doc = "MEOS functions: " + ", ".join(o["fname"] for o in overloads)
             # A lone static overload is called as it is, so nothing follows it
             close = (
@@ -901,8 +906,9 @@ class Generator:
                 if len(static) > 1
                 else []
             )
+            returns = self.union([o["returns"] for o in overloads])
             return [
-                f"    def {name}(self{', ' if params else ''}{params}) -> typing.Any:",
+                f"    def {name}(self{', ' if params else ''}{params}) -> {returns}:",
                 f'        """{doc}"""',
                 f"        if isinstance(self, {cls}):",
                 *mine,
@@ -917,13 +923,25 @@ class Generator:
         if body is None:
             return None
         differ = [i for i in range(len(names)) if len({o["params"][i][1] for o in overloads}) > 1]
-        params = ", ".join(names)
+        # Each argument takes what any overload takes there (#union)
+        params = ", ".join(f"{n}: {self.union([o['params'][i][1] for o in overloads])}" for i, n in enumerate(names))
         head = f"def {name}({params})" if first["static"] else f"def {name}(self{', ' if params else ''}{params})"
         lines = ["    @staticmethod"] if first["static"] else []
         doc = "MEOS functions: " + ", ".join(o["fname"] for o in overloads)
-        lines += [f"    {head} -> typing.Any:", f'        """{doc}"""', *body]
+        lines += [f"    {head} -> {self.union([o['returns'] for o in overloads])}:", f'        """{doc}"""', *body]
         lines.append(f"        raise TypeError(f'{name} of {cls} takes no {{type({names[differ[0]]}).__name__}}')")
         return lines
+
+    @staticmethod
+    def union(annotations: list[str]) -> str:
+        """The annotation of a member answering or taking any of several, as the hand
+        classes annotated a dispatched member (``is_adjacent(self, other: Union[Span,
+        SpanSet, ...]) -> bool`` of the removed pymeos/collections/base/span.py): each
+        one once, in order, None last, and typing.Any when one of them is"""
+        parts = list(dict.fromkeys(p for a in annotations for p in a.split(" | ")))
+        if "typing.Any" in parts:
+            return "typing.Any"
+        return " | ".join([p for p in parts if p != "None"] + (["None"] if "None" in parts else []))
 
     def ladder(self, cls: str, name: str, overloads: list[dict], names: list[str], indent: str) -> list[str] | None:
         """The tests and calls of #dispatcher for overloads of one shape, their

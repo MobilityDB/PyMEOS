@@ -369,7 +369,7 @@ class Raster:
         _r = araster_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
         return None if _r < 0 else _r > 0
 
-    def add(self, d) -> typing.Any:
+    def add(self, d: float | Raster) -> Raster | None:
         """MEOS functions: add_raster_float, add_raster_raster"""
         if isinstance(d, (int, float)):
             _r = add_raster_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
@@ -528,7 +528,7 @@ class Raster:
         _r = raster_copy(self._inner)
         return _wrap(Raster, _r)
 
-    def div(self, d) -> typing.Any:
+    def div(self, d: float | Raster) -> Raster | None:
         """MEOS functions: div_float_raster, div_raster_float, div_raster_raster"""
         if isinstance(self, Raster):
             if isinstance(d, (int, float)):
@@ -758,7 +758,7 @@ class Raster:
         _r = raster_minus_value_series(traj._inner, [x._inner for x in rasts], spans, band, vspan._inner)
         return _temporal(_r)
 
-    def mul(self, d) -> typing.Any:
+    def mul(self, d: float | Raster) -> Raster | None:
         """MEOS functions: mul_raster_float, mul_raster_raster"""
         if isinstance(d, (int, float)):
             _r = mul_raster_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
@@ -863,7 +863,7 @@ class Raster:
         _r = raster_srid(self._inner)
         return _r
 
-    def sub(self, d) -> typing.Any:
+    def sub(self, d: float | Raster) -> Raster | None:
         """MEOS functions: sub_float_raster, sub_raster_float, sub_raster_raster"""
         if isinstance(self, Raster):
             if isinstance(d, (int, float)):

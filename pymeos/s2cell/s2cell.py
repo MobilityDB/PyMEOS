@@ -409,7 +409,7 @@ class S2CellSet(SpatialSet):
         _r = s2cellset_make(values)
         return _collection(_r)
 
-    def minus(self, cell) -> typing.Any:
+    def minus(self, cell: S2Cell | Set) -> pymeos.Set | None:
         """MEOS functions: minus_s2cell_set, minus_set_s2cell"""
         if isinstance(self, S2CellSet):
             _r = minus_set_s2cell(self._inner, cell._inner)
