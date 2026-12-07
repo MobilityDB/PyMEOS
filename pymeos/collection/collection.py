@@ -1042,8 +1042,10 @@ class BigIntSet(Set):
         string: str | None = None,
         *,
         i: int | None = None,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
         values: list[int] | None = None,
-        elements: typing.Any | None = None,
+        elements: list[int] | None = None,
         _inner=None,
     ):
         """The value a text writes, the value a constructor makes of the keywords
@@ -1051,7 +1053,7 @@ class BigIntSet(Set):
         if elements is not None:
             warn_deprecated("elements", "values")
             values = elements
-        _kw = {k: v for k, v in {"i": i, "values": values}.items() if v is not None}
+        _kw = {k: v for k, v in {"i": i, "wkb": wkb, "hexwkb": hexwkb, "values": values}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
@@ -1060,6 +1062,10 @@ class BigIntSet(Set):
             self._inner = bigintset_in(string)
         elif {"i"} <= _kw.keys() <= {"i"}:
             self._inner = BigIntSet.from_bigint(**_kw)._inner
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = BigIntSet.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = BigIntSet.from_hexewkb(**_kw)._inner
         elif {"values"} <= _kw.keys() <= {"values"}:
             self._inner = BigIntSet.make(**_kw)._inner
         else:
@@ -1285,6 +1291,8 @@ class BigIntSpan(Span):
         string: str | None = None,
         *,
         i: int | None = None,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
         lower: int | None = None,
         upper: int | None = None,
         lower_inc: bool | None = None,
@@ -1295,7 +1303,15 @@ class BigIntSpan(Span):
         given, or the value around a MEOS one."""
         _kw = {
             k: v
-            for k, v in {"i": i, "lower": lower, "upper": upper, "lower_inc": lower_inc, "upper_inc": upper_inc}.items()
+            for k, v in {
+                "i": i,
+                "wkb": wkb,
+                "hexwkb": hexwkb,
+                "lower": lower,
+                "upper": upper,
+                "lower_inc": lower_inc,
+                "upper_inc": upper_inc,
+            }.items()
             if v is not None
         }
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
@@ -1306,6 +1322,10 @@ class BigIntSpan(Span):
             self._inner = bigintspan_in(string)
         elif {"i"} <= _kw.keys() <= {"i"}:
             self._inner = BigIntSpan.from_bigint(**_kw)._inner
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = BigIntSpan.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = BigIntSpan.from_hexwkb(**_kw)._inner
         elif {"lower", "upper"} <= _kw.keys() <= {"lower", "upper", "lower_inc", "upper_inc"}:
             self._inner = BigIntSpan.make(**_kw)._inner
         else:
@@ -1577,10 +1597,23 @@ class BigIntSpanSet(SpanSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, i: int | None = None, _inner=None):
+    def __init__(
+        self,
+        string: str | None = None,
+        *,
+        i: int | None = None,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
+        spans: list[Span] | None = None,
+        span_list: list[Span] | None = None,
+        _inner=None,
+    ):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
-        _kw = {k: v for k, v in {"i": i}.items() if v is not None}
+        if span_list is not None:
+            warn_deprecated("span_list", "spans")
+            spans = span_list
+        _kw = {k: v for k, v in {"i": i, "wkb": wkb, "hexwkb": hexwkb, "spans": spans}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
@@ -1589,6 +1622,12 @@ class BigIntSpanSet(SpanSet):
             self._inner = bigintspanset_in(string)
         elif {"i"} <= _kw.keys() <= {"i"}:
             self._inner = BigIntSpanSet.from_bigint(**_kw)._inner
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = BigIntSpanSet.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = BigIntSpanSet.from_hexwkb(**_kw)._inner
+        elif {"spans"} <= _kw.keys() <= {"spans"}:
+            self._inner = BigIntSpanSet.make(**_kw)._inner
         else:
             raise ValueError(f"No constructor of BigIntSpanSet takes the keywords {', '.join(_kw)}")
 
@@ -1824,9 +1863,11 @@ class DateSet(Set):
         self,
         string: str | None = None,
         *,
+        wkb: bytes | None = None,
         d: date | None = None,
+        hexwkb: str | None = None,
         values: list[date] | None = None,
-        elements: typing.Any | None = None,
+        elements: list[date] | None = None,
         _inner=None,
     ):
         """The value a text writes, the value a constructor makes of the keywords
@@ -1834,15 +1875,19 @@ class DateSet(Set):
         if elements is not None:
             warn_deprecated("elements", "values")
             values = elements
-        _kw = {k: v for k, v in {"d": d, "values": values}.items() if v is not None}
+        _kw = {k: v for k, v in {"wkb": wkb, "d": d, "hexwkb": hexwkb, "values": values}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = dateset_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = DateSet.from_binary(**_kw)._inner
         elif {"d"} <= _kw.keys() <= {"d"}:
             self._inner = DateSet.from_date(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = DateSet.from_hexewkb(**_kw)._inner
         elif {"values"} <= _kw.keys() <= {"values"}:
             self._inner = DateSet.make(**_kw)._inner
         else:
@@ -2065,7 +2110,9 @@ class DateSpan(Span):
         self,
         string: str | None = None,
         *,
+        wkb: bytes | None = None,
         d: date | None = None,
+        hexwkb: str | None = None,
         lower: date | None = None,
         upper: date | None = None,
         lower_inc: bool | None = None,
@@ -2076,7 +2123,15 @@ class DateSpan(Span):
         given, or the value around a MEOS one."""
         _kw = {
             k: v
-            for k, v in {"d": d, "lower": lower, "upper": upper, "lower_inc": lower_inc, "upper_inc": upper_inc}.items()
+            for k, v in {
+                "wkb": wkb,
+                "d": d,
+                "hexwkb": hexwkb,
+                "lower": lower,
+                "upper": upper,
+                "lower_inc": lower_inc,
+                "upper_inc": upper_inc,
+            }.items()
             if v is not None
         }
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
@@ -2085,8 +2140,12 @@ class DateSpan(Span):
             self._inner = _inner
         elif string is not None:
             self._inner = datespan_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = DateSpan.from_binary(**_kw)._inner
         elif {"d"} <= _kw.keys() <= {"d"}:
             self._inner = DateSpan.from_date(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = DateSpan.from_hexwkb(**_kw)._inner
         elif {"lower", "upper"} <= _kw.keys() <= {"lower", "upper", "lower_inc", "upper_inc"}:
             self._inner = DateSpan.make(**_kw)._inner
         else:
@@ -2356,18 +2415,37 @@ class DateSpanSet(SpanSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, d: date | None = None, _inner=None):
+    def __init__(
+        self,
+        string: str | None = None,
+        *,
+        wkb: bytes | None = None,
+        d: date | None = None,
+        hexwkb: str | None = None,
+        spans: list[Span] | None = None,
+        span_list: list[Span] | None = None,
+        _inner=None,
+    ):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
-        _kw = {k: v for k, v in {"d": d}.items() if v is not None}
+        if span_list is not None:
+            warn_deprecated("span_list", "spans")
+            spans = span_list
+        _kw = {k: v for k, v in {"wkb": wkb, "d": d, "hexwkb": hexwkb, "spans": spans}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = datespanset_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = DateSpanSet.from_binary(**_kw)._inner
         elif {"d"} <= _kw.keys() <= {"d"}:
             self._inner = DateSpanSet.from_date(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = DateSpanSet.from_hexwkb(**_kw)._inner
+        elif {"spans"} <= _kw.keys() <= {"spans"}:
+            self._inner = DateSpanSet.make(**_kw)._inner
         else:
             raise ValueError(f"No constructor of DateSpanSet takes the keywords {', '.join(_kw)}")
 
@@ -2641,9 +2719,11 @@ class FloatSet(Set):
         self,
         string: str | None = None,
         *,
+        wkb: bytes | None = None,
         d: float | None = None,
+        hexwkb: str | None = None,
         values: list[float] | None = None,
-        elements: typing.Any | None = None,
+        elements: list[float] | None = None,
         _inner=None,
     ):
         """The value a text writes, the value a constructor makes of the keywords
@@ -2651,15 +2731,19 @@ class FloatSet(Set):
         if elements is not None:
             warn_deprecated("elements", "values")
             values = elements
-        _kw = {k: v for k, v in {"d": d, "values": values}.items() if v is not None}
+        _kw = {k: v for k, v in {"wkb": wkb, "d": d, "hexwkb": hexwkb, "values": values}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = floatset_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = FloatSet.from_binary(**_kw)._inner
         elif {"d"} <= _kw.keys() <= {"d"}:
             self._inner = FloatSet.from_float(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = FloatSet.from_hexewkb(**_kw)._inner
         elif {"values"} <= _kw.keys() <= {"values"}:
             self._inner = FloatSet.make(**_kw)._inner
         else:
@@ -2889,7 +2973,9 @@ class FloatSpan(Span):
         self,
         string: str | None = None,
         *,
+        wkb: bytes | None = None,
         d: float | None = None,
+        hexwkb: str | None = None,
         lower: float | None = None,
         upper: float | None = None,
         lower_inc: bool | None = None,
@@ -2900,7 +2986,15 @@ class FloatSpan(Span):
         given, or the value around a MEOS one."""
         _kw = {
             k: v
-            for k, v in {"d": d, "lower": lower, "upper": upper, "lower_inc": lower_inc, "upper_inc": upper_inc}.items()
+            for k, v in {
+                "wkb": wkb,
+                "d": d,
+                "hexwkb": hexwkb,
+                "lower": lower,
+                "upper": upper,
+                "lower_inc": lower_inc,
+                "upper_inc": upper_inc,
+            }.items()
             if v is not None
         }
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
@@ -2909,8 +3003,12 @@ class FloatSpan(Span):
             self._inner = _inner
         elif string is not None:
             self._inner = floatspan_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = FloatSpan.from_binary(**_kw)._inner
         elif {"d"} <= _kw.keys() <= {"d"}:
             self._inner = FloatSpan.from_float(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = FloatSpan.from_hexwkb(**_kw)._inner
         elif {"lower", "upper"} <= _kw.keys() <= {"lower", "upper", "lower_inc", "upper_inc"}:
             self._inner = FloatSpan.make(**_kw)._inner
         else:
@@ -3207,18 +3305,37 @@ class FloatSpanSet(SpanSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, d: float | None = None, _inner=None):
+    def __init__(
+        self,
+        string: str | None = None,
+        *,
+        wkb: bytes | None = None,
+        d: float | None = None,
+        hexwkb: str | None = None,
+        spans: list[Span] | None = None,
+        span_list: list[Span] | None = None,
+        _inner=None,
+    ):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
-        _kw = {k: v for k, v in {"d": d}.items() if v is not None}
+        if span_list is not None:
+            warn_deprecated("span_list", "spans")
+            spans = span_list
+        _kw = {k: v for k, v in {"wkb": wkb, "d": d, "hexwkb": hexwkb, "spans": spans}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = floatspanset_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = FloatSpanSet.from_binary(**_kw)._inner
         elif {"d"} <= _kw.keys() <= {"d"}:
             self._inner = FloatSpanSet.from_float(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = FloatSpanSet.from_hexwkb(**_kw)._inner
+        elif {"spans"} <= _kw.keys() <= {"spans"}:
+            self._inner = FloatSpanSet.make(**_kw)._inner
         else:
             raise ValueError(f"No constructor of FloatSpanSet takes the keywords {', '.join(_kw)}")
 
@@ -3484,9 +3601,11 @@ class IntSet(Set):
         self,
         string: str | None = None,
         *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
         i: int | None = None,
         values: list[int] | None = None,
-        elements: typing.Any | None = None,
+        elements: list[int] | None = None,
         _inner=None,
     ):
         """The value a text writes, the value a constructor makes of the keywords
@@ -3494,13 +3613,17 @@ class IntSet(Set):
         if elements is not None:
             warn_deprecated("elements", "values")
             values = elements
-        _kw = {k: v for k, v in {"i": i, "values": values}.items() if v is not None}
+        _kw = {k: v for k, v in {"wkb": wkb, "hexwkb": hexwkb, "i": i, "values": values}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = intset_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = IntSet.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = IntSet.from_hexewkb(**_kw)._inner
         elif {"i"} <= _kw.keys() <= {"i"}:
             self._inner = IntSet.from_int(**_kw)._inner
         elif {"values"} <= _kw.keys() <= {"values"}:
@@ -3712,6 +3835,8 @@ class IntSpan(Span):
         self,
         string: str | None = None,
         *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
         i: int | None = None,
         lower: int | None = None,
         upper: int | None = None,
@@ -3723,7 +3848,15 @@ class IntSpan(Span):
         given, or the value around a MEOS one."""
         _kw = {
             k: v
-            for k, v in {"i": i, "lower": lower, "upper": upper, "lower_inc": lower_inc, "upper_inc": upper_inc}.items()
+            for k, v in {
+                "wkb": wkb,
+                "hexwkb": hexwkb,
+                "i": i,
+                "lower": lower,
+                "upper": upper,
+                "lower_inc": lower_inc,
+                "upper_inc": upper_inc,
+            }.items()
             if v is not None
         }
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
@@ -3732,6 +3865,10 @@ class IntSpan(Span):
             self._inner = _inner
         elif string is not None:
             self._inner = intspan_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = IntSpan.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = IntSpan.from_hexwkb(**_kw)._inner
         elif {"i"} <= _kw.keys() <= {"i"}:
             self._inner = IntSpan.from_int(**_kw)._inner
         elif {"lower", "upper"} <= _kw.keys() <= {"lower", "upper", "lower_inc", "upper_inc"}:
@@ -4005,18 +4142,37 @@ class IntSpanSet(SpanSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, i: int | None = None, _inner=None):
+    def __init__(
+        self,
+        string: str | None = None,
+        *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
+        i: int | None = None,
+        spans: list[Span] | None = None,
+        span_list: list[Span] | None = None,
+        _inner=None,
+    ):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
-        _kw = {k: v for k, v in {"i": i}.items() if v is not None}
+        if span_list is not None:
+            warn_deprecated("span_list", "spans")
+            spans = span_list
+        _kw = {k: v for k, v in {"wkb": wkb, "hexwkb": hexwkb, "i": i, "spans": spans}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = intspanset_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = IntSpanSet.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = IntSpanSet.from_hexwkb(**_kw)._inner
         elif {"i"} <= _kw.keys() <= {"i"}:
             self._inner = IntSpanSet.from_int(**_kw)._inner
+        elif {"spans"} <= _kw.keys() <= {"spans"}:
+            self._inner = IntSpanSet.make(**_kw)._inner
         else:
             raise ValueError(f"No constructor of IntSpanSet takes the keywords {', '.join(_kw)}")
 
@@ -4322,8 +4478,10 @@ class TextSet(Set):
         self,
         string: str | None = None,
         *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
         values: list[str] | None = None,
-        elements: typing.Any | None = None,
+        elements: list[str] | None = None,
         _inner=None,
     ):
         """The value a text writes, the value a constructor makes of the keywords
@@ -4331,13 +4489,17 @@ class TextSet(Set):
         if elements is not None:
             warn_deprecated("elements", "values")
             values = elements
-        _kw = {k: v for k, v in {"values": values}.items() if v is not None}
+        _kw = {k: v for k, v in {"wkb": wkb, "hexwkb": hexwkb, "values": values}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = textset_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = TextSet.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = TextSet.from_hexewkb(**_kw)._inner
         elif {"values"} <= _kw.keys() <= {"values"}:
             self._inner = TextSet.make(**_kw)._inner
         else:
@@ -4527,9 +4689,11 @@ class TsTzSet(Set):
         self,
         string: str | None = None,
         *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
         t: datetime | None = None,
         values: list[datetime] | None = None,
-        elements: typing.Any | None = None,
+        elements: list[datetime] | None = None,
         _inner=None,
     ):
         """The value a text writes, the value a constructor makes of the keywords
@@ -4537,13 +4701,17 @@ class TsTzSet(Set):
         if elements is not None:
             warn_deprecated("elements", "values")
             values = elements
-        _kw = {k: v for k, v in {"t": t, "values": values}.items() if v is not None}
+        _kw = {k: v for k, v in {"wkb": wkb, "hexwkb": hexwkb, "t": t, "values": values}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = tstzset_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = TsTzSet.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = TsTzSet.from_hexewkb(**_kw)._inner
         elif {"t"} <= _kw.keys() <= {"t"}:
             self._inner = TsTzSet.from_timestamptz(**_kw)._inner
         elif {"values"} <= _kw.keys() <= {"values"}:
@@ -4797,6 +4965,8 @@ class TsTzSpan(Span):
         self,
         string: str | None = None,
         *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
         t: datetime | None = None,
         lower: datetime | None = None,
         upper: datetime | None = None,
@@ -4808,7 +4978,15 @@ class TsTzSpan(Span):
         given, or the value around a MEOS one."""
         _kw = {
             k: v
-            for k, v in {"t": t, "lower": lower, "upper": upper, "lower_inc": lower_inc, "upper_inc": upper_inc}.items()
+            for k, v in {
+                "wkb": wkb,
+                "hexwkb": hexwkb,
+                "t": t,
+                "lower": lower,
+                "upper": upper,
+                "lower_inc": lower_inc,
+                "upper_inc": upper_inc,
+            }.items()
             if v is not None
         }
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
@@ -4817,6 +4995,10 @@ class TsTzSpan(Span):
             self._inner = _inner
         elif string is not None:
             self._inner = tstzspan_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = TsTzSpan.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = TsTzSpan.from_hexwkb(**_kw)._inner
         elif {"t"} <= _kw.keys() <= {"t"}:
             self._inner = TsTzSpan.from_timestamptz(**_kw)._inner
         elif {"lower", "upper"} <= _kw.keys() <= {"lower", "upper", "lower_inc", "upper_inc"}:
@@ -5229,18 +5411,37 @@ class TsTzSpanSet(SpanSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, t: datetime | None = None, _inner=None):
+    def __init__(
+        self,
+        string: str | None = None,
+        *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
+        t: datetime | None = None,
+        spans: list[Span] | None = None,
+        span_list: list[Span] | None = None,
+        _inner=None,
+    ):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
-        _kw = {k: v for k, v in {"t": t}.items() if v is not None}
+        if span_list is not None:
+            warn_deprecated("span_list", "spans")
+            spans = span_list
+        _kw = {k: v for k, v in {"wkb": wkb, "hexwkb": hexwkb, "t": t, "spans": spans}.items() if v is not None}
         if (string is not None) + (_inner is not None) + bool(_kw) != 1:
             raise ValueError("Either string, _inner or the keywords of a constructor must be given")
         if _inner is not None:
             self._inner = _inner
         elif string is not None:
             self._inner = tstzspanset_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = TsTzSpanSet.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = TsTzSpanSet.from_hexwkb(**_kw)._inner
         elif {"t"} <= _kw.keys() <= {"t"}:
             self._inner = TsTzSpanSet.from_timestamptz(**_kw)._inner
+        elif {"spans"} <= _kw.keys() <= {"spans"}:
+            self._inner = TsTzSpanSet.make(**_kw)._inner
         else:
             raise ValueError(f"No constructor of TsTzSpanSet takes the keywords {', '.join(_kw)}")
 
@@ -5684,11 +5885,36 @@ class GeogSet(GeoSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else geogset_in(string)
+    def __init__(
+        self,
+        string: str | None = None,
+        *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
+        values: list[shpb.BaseGeometry] | None = None,
+        elements: list[shpb.BaseGeometry] | None = None,
+        _inner=None,
+    ):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        if elements is not None:
+            warn_deprecated("elements", "values")
+            values = elements
+        _kw = {k: v for k, v in {"wkb": wkb, "hexwkb": hexwkb, "values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = geogset_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = GeogSet.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = GeogSet.from_hexewkb(**_kw)._inner
+        elif {"values"} <= _kw.keys() <= {"values"}:
+            self._inner = GeogSet.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of GeogSet takes the keywords {', '.join(_kw)}")
 
     @staticmethod
     def read_from_cursor(value, _=None):
@@ -5718,11 +5944,36 @@ class GeomSet(GeoSet):
 
     __slots__ = ()
 
-    def __init__(self, string: str | None = None, *, _inner=None):
-        """The value a text writes, or the value around a MEOS one."""
-        if (string is None) == (_inner is None):
-            raise ValueError("Either string or _inner must be given")
-        self._inner = _inner if _inner is not None else geomset_in(string)
+    def __init__(
+        self,
+        string: str | None = None,
+        *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
+        values: list[shpb.BaseGeometry] | None = None,
+        elements: list[shpb.BaseGeometry] | None = None,
+        _inner=None,
+    ):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        if elements is not None:
+            warn_deprecated("elements", "values")
+            values = elements
+        _kw = {k: v for k, v in {"wkb": wkb, "hexwkb": hexwkb, "values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = geomset_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = GeomSet.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = GeomSet.from_hexewkb(**_kw)._inner
+        elif {"values"} <= _kw.keys() <= {"values"}:
+            self._inner = GeomSet.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of GeomSet takes the keywords {', '.join(_kw)}")
 
     @staticmethod
     def read_from_cursor(value, _=None):

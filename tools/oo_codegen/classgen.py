@@ -221,6 +221,10 @@ RENAMED_COLLECTION = {
     "start_element": "start_value",
 }
 
+# A keyword a released constructor took and the keyword it has now, where the
+# released class named no member so: a span set's span_list its spans
+RENAMED_KEYWORD = {"span_list": "spans"}
+
 # A name a released class gave a member and the name it has now, where another
 # class answers that name with another meaning: kept one release as a deprecated
 # alias of that class alone, stated (class, name, name now) as #readable_aliases
@@ -1019,6 +1023,22 @@ class Generator:
         every form out, as #dispatcher leaves out overloads no argument tells apart."""
         node = self.m.om["companions"]["Value"]["nodes"].get(cls) or {}
         types = set(node.get("prefixes") or [])
+        # A constructor only an ancestor declares, answering the class its header
+        # carries (spanset_make for every span set, read by _collection), makes the
+        # class too: #inherited joins a name the class declares, never one it lacks
+        one = dict(one)
+        ancestor = self.m.parent(cls)
+        while ancestor in self.every:
+            for n, ms in self.every[ancestor].items():
+                if (
+                    n not in one
+                    and len(ms) == 1
+                    and ms[0].get("role") == "constructor"
+                    and ms[0]["static"]
+                    and ms[0]["answer"] == "_collection(_r)"
+                ):
+                    one[n] = ms[0]
+            ancestor = self.m.parent(ancestor)
         out = []
         for name in sorted(one):
             m = one[name]
@@ -1054,11 +1074,14 @@ class Generator:
             f"{n}: {next(iter(t)) if len(t) == 1 else 'typing.Any'} | None = None, " for n, t in kinds.items()
         )
         # A keyword a released collection named otherwise (#RENAMED_COLLECTION, a set's
-        # elements its values) is kept one release, warning as #deprecated_alias does
-        former = (
-            {old: new for old, new in RENAMED_COLLECTION.items() if new in kinds} if self.family == "COLLECTION" else {}
+        # elements its values, or #RENAMED_KEYWORD, a span set's span_list its spans) is
+        # kept one release, typed as the keyword it is now, warning as #deprecated_alias does
+        renamed = {**RENAMED_COLLECTION, **RENAMED_KEYWORD} if self.family == "COLLECTION" else {}
+        former = {old: new for old, new in renamed.items() if new in kinds}
+        keywords += "".join(
+            f"{old}: {next(iter(kinds[new])) if len(kinds[new]) == 1 else 'typing.Any'} | None = None, "
+            for old, new in former.items()
         )
-        keywords += "".join(f"{old}: typing.Any | None = None, " for old in former)
         given = ", ".join(f'"{n}": {n}' for n in kinds)
         lines = [
             f"    def __init__(self, string: str | None = None, *, {keywords}_inner=None):",
