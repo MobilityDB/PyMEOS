@@ -1471,6 +1471,33 @@ class TestTGeogPointConversions(TestTGeogPoint):
     def test_to_geometric(self, temporal, expected):
         assert temporal.to_geometric() == expected
 
+    @pytest.mark.parametrize(
+        "temporal, expected_points",
+        [
+            (tpi, [(1, 1)]),
+            (tpds, [(1, 1), (2, 2)]),
+            (tps, [(1, 1), (2, 2)]),
+        ],
+        ids=["Instant", "Discrete Sequence", "Sequence"],
+    )
+    def test_to_dataframe(self, temporal, expected_points):
+        gpd = pytest.importorskip("geopandas")
+        df = temporal.to_dataframe()
+        assert isinstance(df, gpd.GeoDataFrame)
+        assert df.index.name == "time"
+        assert list(df.index) == temporal.timestamps()
+        assert [(p.x, p.y) for p in df.geometry] == expected_points
+        assert df.crs.to_epsg() == 4326
+
+    def test_to_dataframe_sequence_set(self):
+        gpd = pytest.importorskip("geopandas")
+        df = self.tpss.to_dataframe()
+        assert isinstance(df, gpd.GeoDataFrame)
+        assert list(df.index.names) == ["sequence", "time"]
+        assert [s for s, _ in df.index] == [1, 1, 2, 2]
+        assert [(p.x, p.y) for p in df.geometry] == [(1, 1), (2, 2), (1, 1), (1, 1)]
+        assert df.crs.to_epsg() == 4326
+
 
 class TestTGeogPointTransformations(TestTGeogPoint):
     tpi = TGeogPointInst("Point(1 1)@2019-09-01")
