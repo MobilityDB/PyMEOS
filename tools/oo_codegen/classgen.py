@@ -364,9 +364,30 @@ class Model:
     def sql_arguments(self, fname: str, count: int) -> tuple[list, list]:
         """The SQL types and defaults of a function's arguments, from its SQL signature
         of as many arguments as it takes."""
-        for sig in (self.functions.get(fname) or {}).get("sqlSignatures") or []:
+        f = self.functions.get(fname) or {}
+        for sig in f.get("sqlSignatures") or []:
             if len(sig.get("args") or []) == count:
                 return sig["args"], sig.get("argDefaults") or [None] * count
+        # A parameter every SQL wrapper binds (shape.boundArgs: union_stbox_stbox's strict
+        # is true in stboxUnion) takes the literal bound as its default, the others the
+        # SQL signature without it, as #sql_literal reads a SQL default
+        bound = (f.get("shape") or {}).get("boundArgs") or {}
+        params = self.slots(fname, count) if bound else None
+        if params:
+            for sig in f.get("sqlSignatures") or []:
+                args = list(sig.get("args") or [])
+                if len(args) != count - len(bound):
+                    continue
+                defaults = list(sig.get("argDefaults") or [None] * len(args))
+                types, values = [], []
+                for p in params:
+                    if p["name"] in bound:
+                        types.append(None)
+                        values.append(bound[p["name"]])
+                    else:
+                        types.append(args.pop(0))
+                        values.append(defaults.pop(0))
+                return types, values
         return [None] * count, [None] * count
 
     def sql_types_at(self, fname: str, count: int, i: int) -> set[str]:
@@ -1289,7 +1310,10 @@ class Generator:
                 for n, ms in members.items()
                 if any(
                     not o["static"]
-                    and len(o["params"]) == 1
+                    # one operand, the parameters a SQL wrapper binds taking their default
+                    # (stbox + stbox is union_stbox_stbox with strict true, #sql_arguments)
+                    and len(o["params"]) >= 1
+                    and all(d is not None for *_, d in o["params"][1:])
                     and (self.m.functions.get(o.get("fname") or "") or {}).get("sqlop") == symbol
                     for o in ms
                 )

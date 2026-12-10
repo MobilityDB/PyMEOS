@@ -95,12 +95,10 @@ class Pose:
             self._inner = Pose.from_binary(**_kw)._inner
         elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
             self._inner = Pose.from_hexewkb(**_kw)._inner
-        elif {"x", "y", "theta", "geodetic", "srid"} <= _kw.keys() <= {"x", "y", "theta", "geodetic", "srid"}:
+        elif {"x", "y", "theta"} <= _kw.keys() <= {"x", "y", "theta", "geodetic", "srid"}:
             self._inner = Pose.make2d(**_kw)._inner
         elif (
-            {"x", "y", "z", "W", "X", "Y", "Z", "geodetic", "srid"}
-            <= _kw.keys()
-            <= {"x", "y", "z", "W", "X", "Y", "Z", "geodetic", "srid"}
+            {"x", "y", "z", "W", "X", "Y", "Z"} <= _kw.keys() <= {"x", "y", "z", "W", "X", "Y", "Z", "geodetic", "srid"}
         ):
             self._inner = Pose.make3d(**_kw)._inner
         elif {"gs", "theta"} <= _kw.keys() <= {"gs", "theta", "geodetic"}:
@@ -419,17 +417,33 @@ class Pose:
         return _r
 
     @staticmethod
-    def make2d(x: float, y: float, theta: float, geodetic: bool, srid: int) -> Pose | None:
+    def make2d(x: float, y: float, theta: float, geodetic: bool = False, srid: int = 0) -> Pose | None:
         """MEOS function: pose_make_2d"""
-        _r = pose_make_2d(x, y, theta, geodetic, srid)
+        _r = pose_make_2d(
+            (float8_in(x) if isinstance(x, str) else x),
+            (float8_in(y) if isinstance(y, str) else y),
+            (float8_in(theta) if isinstance(theta, str) else theta),
+            geodetic,
+            (int32_in(srid) if isinstance(srid, str) else srid),
+        )
         return _wrap(Pose, _r)
 
     @staticmethod
     def make3d(
-        x: float, y: float, z: float, W: float, X: float, Y: float, Z: float, geodetic: bool, srid: int
+        x: float, y: float, z: float, W: float, X: float, Y: float, Z: float, geodetic: bool = False, srid: int = 0
     ) -> Pose | None:
         """MEOS function: pose_make_3d"""
-        _r = pose_make_3d(x, y, z, W, X, Y, Z, geodetic, srid)
+        _r = pose_make_3d(
+            (float8_in(x) if isinstance(x, str) else x),
+            (float8_in(y) if isinstance(y, str) else y),
+            (float8_in(z) if isinstance(z, str) else z),
+            (float8_in(W) if isinstance(W, str) else W),
+            (float8_in(X) if isinstance(X, str) else X),
+            (float8_in(Y) if isinstance(Y, str) else Y),
+            (float8_in(Z) if isinstance(Z, str) else Z),
+            geodetic,
+            (int32_in(srid) if isinstance(srid, str) else srid),
+        )
         return _wrap(Pose, _r)
 
     @staticmethod

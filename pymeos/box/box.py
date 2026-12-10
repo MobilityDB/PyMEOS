@@ -75,6 +75,9 @@ class STBox:
     def __ge__(self, other):
         return self.ge(other) if isinstance(other, STBox) else NotImplemented
 
+    def __add__(self, other):
+        return self.union(other)
+
     def __mul__(self, other):
         return self.intersection(other)
 
@@ -1041,7 +1044,7 @@ class STBox:
         )
         return _wrap(STBox, _r)
 
-    def union(self, box2: STBox, strict: bool) -> STBox | None:
+    def union(self, box2: STBox, strict: bool = True) -> STBox | None:
         """MEOS function: union_stbox_stbox"""
         if not isinstance(box2, STBox):
             raise TypeError(f"union of STBox takes no {type(box2).__name__}")
@@ -1123,6 +1126,9 @@ class TBox:
 
     def __ge__(self, other):
         return self.ge(other) if isinstance(other, TBox) else NotImplemented
+
+    def __add__(self, other):
+        return self.union(other)
 
     def __mul__(self, other):
         return self.intersection(other)
@@ -1865,7 +1871,7 @@ class TBox:
         _r = tbox_to_tstzspan(self._inner)
         return _collection(_r)
 
-    def union(self, box2: TBox, strict: bool) -> TBox | None:
+    def union(self, box2: TBox, strict: bool = True) -> TBox | None:
         """MEOS function: union_tbox_tbox"""
         if not isinstance(box2, TBox):
             raise TypeError(f"union of TBox takes no {type(box2).__name__}")

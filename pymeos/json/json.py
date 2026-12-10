@@ -289,7 +289,7 @@ class Jsonb:
         return _r
 
     @staticmethod
-    def from_text(txt: str, unique_keys: bool) -> Jsonb | None:
+    def from_text(txt: str, unique_keys: bool = False) -> Jsonb | None:
         """MEOS function: jsonb_from_text"""
         _r = jsonb_from_text(txt, unique_keys)
         return _wrap(Jsonb, _r)

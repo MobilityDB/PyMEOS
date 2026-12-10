@@ -1066,6 +1066,9 @@ class TPCBox:
     def __ge__(self, other):
         return self.ge(other) if isinstance(other, TPCBox) else NotImplemented
 
+    def __add__(self, other):
+        return self.union(other)
+
     def __mul__(self, other):
         return self.intersection(other)
 
@@ -1549,7 +1552,7 @@ class TPCBox:
         _r = tpcbox_transform(self._inner, (int32_in(pcid) if isinstance(pcid, str) else pcid))
         return _wrap(TPCBox, _r)
 
-    def union(self, box2: TPCBox, strict: bool) -> TPCBox | None:
+    def union(self, box2: TPCBox, strict: bool = True) -> TPCBox | None:
         """MEOS function: union_tpcbox_tpcbox"""
         if not isinstance(box2, TPCBox):
             raise TypeError(f"union of TPCBox takes no {type(box2).__name__}")
