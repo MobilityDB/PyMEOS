@@ -42,7 +42,7 @@ class TimePlotter:
             List with the plotted elements.
         """
         base = axes or plt.gca()
-        stamps = tstzset.elements()
+        stamps = tstzset.values()
         plot = base.axvline(stamps[0], *args, **kwargs)
         kwargs.pop("label", None)
         plots = [plot]

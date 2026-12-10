@@ -32,10 +32,10 @@ class BoxPlotter:
         if not tbox.has_x:
             return TimePlotter.plot_tstzspan(tbox.to_tstzspan(), *args, axes=axes, **kwargs)
         return BoxPlotter._plot_box(
-            tbox.tmin(),
-            tbox.tmax(),
-            tbox.xmin(),
-            tbox.xmax(),
+            tbox.t_min(),
+            tbox.t_max(),
+            tbox.x_min(),
+            tbox.x_max(),
             *args,
             axes=axes,
             **kwargs,
@@ -56,10 +56,10 @@ class BoxPlotter:
             List with the plotted elements.
         """
         return BoxPlotter._plot_box(
-            stbox.xmin(),
-            stbox.xmax(),
-            stbox.ymin(),
-            stbox.ymax(),
+            stbox.x_min(),
+            stbox.x_max(),
+            stbox.y_min(),
+            stbox.y_max(),
             *args,
             axes=axes,
             **kwargs,
@@ -80,10 +80,10 @@ class BoxPlotter:
             List with the plotted elements.
         """
         return BoxPlotter._plot_box(
-            stbox.tmin(),
-            stbox.tmax(),
-            stbox.xmin(),
-            stbox.xmax(),
+            stbox.t_min(),
+            stbox.t_max(),
+            stbox.x_min(),
+            stbox.x_max(),
             *args,
             axes=axes,
             **kwargs,
@@ -104,10 +104,10 @@ class BoxPlotter:
             List with the plotted elements.
         """
         return BoxPlotter._plot_box(
-            stbox.tmin(),
-            stbox.tmax(),
-            stbox.ymin(),
-            stbox.ymax(),
+            stbox.t_min(),
+            stbox.t_max(),
+            stbox.y_min(),
+            stbox.y_max(),
             *args,
             axes=axes,
             **kwargs,

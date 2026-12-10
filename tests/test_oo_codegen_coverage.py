@@ -172,7 +172,7 @@ class GeneratedIntervals(unittest.TestCase):
         box = pymeos.TBox("TBOXFLOAT XT([1, 2],[2020-01-01, 2020-01-02])")
         made = module["TBox"](_inner=box._inner)
         expanded = pymeos.TBox(_inner=made.expand_time(timedelta(hours=1))._inner)
-        self.assertEqual(expanded, box.expand(timedelta(hours=1)))
+        self.assertEqual(expanded, box.expand_time(timedelta(hours=1)))
         shifted = pymeos.TBox(_inner=made.shift_time(timedelta(days=1))._inner)
         self.assertEqual(shifted, box.shift_time(timedelta(days=1)))
 

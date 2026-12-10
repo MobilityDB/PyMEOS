@@ -1,5 +1,4 @@
-from .stbox import STBox
-from .tbox import TBox
+from ..box.box import STBox, TBox
 
 Box = TBox | STBox
 """

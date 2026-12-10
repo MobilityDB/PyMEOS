@@ -127,24 +127,24 @@ def _sidecar_values(obj: Any) -> dict[str, Any]:
     if isinstance(obj, TPoint):
         box = obj.bounding_box()
         out = {
-            "ts_min": box.tmin(),
-            "ts_max": box.tmax(),
-            "x_min": box.xmin(),
-            "x_max": box.xmax(),
-            "y_min": box.ymin(),
-            "y_max": box.ymax(),
+            "ts_min": box.t_min(),
+            "ts_max": box.t_max(),
+            "x_min": box.x_min(),
+            "x_max": box.x_max(),
+            "y_min": box.y_min(),
+            "y_max": box.y_max(),
         }
-        if box.zmin() is not None:
-            out["z_min"] = box.zmin()
-            out["z_max"] = box.zmax()
+        if box.z_min() is not None:
+            out["z_min"] = box.z_min()
+            out["z_max"] = box.z_max()
         return out
     if isinstance(obj, TNumber):
         box = obj.bounding_box()
         return {
-            "ts_min": box.tmin(),
-            "ts_max": box.tmax(),
-            "v_min": box.xmin(),
-            "v_max": box.xmax(),
+            "ts_min": box.t_min(),
+            "ts_max": box.t_max(),
+            "v_min": box.x_min(),
+            "v_max": box.x_max(),
         }
     span = obj.bounding_box()  # TsTzSpan for tbool / ttext
     return {"ts_min": span.lower(), "ts_max": span.upper()}

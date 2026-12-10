@@ -73,52 +73,26 @@ class TestSTBoxConstructors(TestSTBox):
     def test_from_geometry_constructor(self, geometry, expected):
         stb = STBox.from_geometry(geometry)
         assert isinstance(stb, STBox)
-        assert str(stb) == expected
+        assert stb.as_ewkt() == expected
 
     @pytest.mark.parametrize(
         "params, expected",
         [
-            ({"xmin": 0, "xmax": 2, "ymin": "1", "ymax": "3"}, "STBOX X((0,1),(2,3))"),
+            ((True, False, False, 0, 0, 2, 1, 3, 0, 0, None), "STBOX X((0,1),(2,3))"),
+            ((True, True, False, 0, 0, 2, 1, 3, 10, 12, None), "STBOX Z((0,1,10),(2,3,12))"),
             (
-                {
-                    "xmin": 0,
-                    "xmax": 2,
-                    "ymin": "1",
-                    "ymax": "3",
-                    "zmin": 10,
-                    "zmax": 12,
-                },
-                "STBOX Z((0,1,10),(2,3,12))",
-            ),
-            (
-                {
-                    "xmin": 0,
-                    "xmax": 2,
-                    "ymin": "1",
-                    "ymax": "3",
-                    "tmin": "2000-01-01",
-                    "tmax": "2000-01-03",
-                },
+                (True, False, False, 0, 0, 2, 1, 3, 0, 0, TsTzSpan("[2000-01-01, 2000-01-03]")),
                 "STBOX XT(((0,1),(2,3)),[2000-01-01 00:00:00+00, 2000-01-03 00:00:00+00])",
             ),
             (
-                {
-                    "xmin": 0,
-                    "xmax": 2,
-                    "ymin": "1",
-                    "ymax": "3",
-                    "zmin": 10,
-                    "zmax": 12,
-                    "tmin": datetime(2000, 1, 1),
-                    "tmax": datetime(2000, 1, 3),
-                },
+                (True, True, False, 0, 0, 2, 1, 3, 10, 12, TsTzSpan("[2000-01-01, 2000-01-03]")),
                 "STBOX ZT(((0,1,10),(2,3,12)),[2000-01-01 00:00:00+00, 2000-01-03 00:00:00+00])",
             ),
         ],
         ids=["XY", "XYZ", "XYT", "XYZT"],
     )
     def test_parameters_constructor(self, params, expected):
-        stb = STBox(**params)
+        stb = STBox.make(*params)
         assert isinstance(stb, STBox)
         assert str(stb) == expected
 
@@ -126,26 +100,26 @@ class TestSTBoxConstructors(TestSTBox):
         "time, expected",
         [
             (
-                datetime(2019, 9, 1),
+                STBox.from_timestamptz(datetime(2019, 9, 1)),
                 "STBOX T([2019-09-01 00:00:00+00, 2019-09-01 00:00:00+00])",
             ),
             (
-                TsTzSet("{2019-09-01, 2019-09-02}"),
+                TsTzSet("{2019-09-01, 2019-09-02}").to_stbox(),
                 "STBOX T([2019-09-01 00:00:00+00, 2019-09-02 00:00:00+00])",
             ),
             (
-                TsTzSpan("[2019-09-01, 2019-09-02]"),
+                TsTzSpan("[2019-09-01, 2019-09-02]").to_stbox(),
                 "STBOX T([2019-09-01 00:00:00+00, 2019-09-02 00:00:00+00])",
             ),
             (
-                TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}"),
+                TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}").to_stbox(),
                 "STBOX T([2019-09-01 00:00:00+00, 2019-09-05 00:00:00+00])",
             ),
         ],
         ids=["Timestamp", "TsTzSet", "TsTzSpan", "TsTzSpanSet"],
     )
     def test_from_time_constructor(self, time, expected):
-        stb = STBox.from_time(time)
+        stb = time
         assert isinstance(stb, STBox)
         assert str(stb) == expected
 
@@ -166,7 +140,10 @@ class TestSTBoxConstructors(TestSTBox):
         ids=["geometry-Timestamp", "geometry-TsTzSpan"],
     )
     def test_from_geometry_time_constructor(self, geometry, time, expected):
-        stb = STBox.from_geometry_time(geometry, time)
+        if isinstance(time, datetime):
+            stb = STBox.from_geo_timestamptz(geometry, time)
+        else:
+            stb = STBox.from_geo_tstzspan(geometry, time)
         assert isinstance(stb, STBox)
         assert str(stb) == expected
 
@@ -222,9 +199,9 @@ class TestSTBoxConstructors(TestSTBox):
         ],
     )
     def test_from_tpoint_constructor(self, tpoint, expected):
-        stb = STBox.from_tpoint(tpoint)
+        stb = tpoint.bounding_box()
         assert isinstance(stb, STBox)
-        assert str(stb) == expected
+        assert stb.as_ewkt() == expected
 
     @pytest.mark.parametrize(
         "geo, expected",
@@ -243,9 +220,9 @@ class TestSTBoxConstructors(TestSTBox):
         ids=["Point", "Line string", "Geodetic Point", "Geodetic line string"],
     )
     def test_from_geo_expand_space_constructor(self, geo, expected):
-        stb = STBox.from_expanding_bounding_box(geo, 1)
+        stb = STBox.from_geometry(geo).expand_space(1)
         assert isinstance(stb, STBox)
-        assert str(stb) == expected
+        assert stb.as_ewkt() == expected
 
     @pytest.mark.parametrize(
         "tpoint, expected",
@@ -299,9 +276,9 @@ class TestSTBoxConstructors(TestSTBox):
         ],
     )
     def test_from_tpoint_expand_space_constructor(self, tpoint, expected):
-        stb = STBox.from_expanding_bounding_box(tpoint, 1)
+        stb = tpoint.bounding_box().expand_space(1)
         assert isinstance(stb, STBox)
-        assert str(stb) == expected
+        assert stb.as_ewkt() == expected
 
     @pytest.mark.parametrize(
         "stbox, expected",
@@ -320,7 +297,7 @@ class TestSTBoxConstructors(TestSTBox):
         ids=["STBox X", "STBox Z", "STBox XT", "STBox ZT"],
     )
     def test_from_stbox_expand_space_constructor(self, stbox, expected):
-        stb = STBox.from_expanding_bounding_box(stbox, 1)
+        stb = stbox.expand_space(1)
         assert isinstance(stb, STBox)
         assert str(stb) == expected
 
@@ -375,7 +352,7 @@ class TestSTBoxConstructors(TestSTBox):
         ids=["STBox X", "STBox Z", "STBox XT", "STBox ZT"],
     )
     def test_from_quad_split_flat(self, stbox, expected):
-        stblist = STBox.quad_split_flat(stbox)
+        stblist = stbox.quad_split()
         assert stblist == expected
 
     @pytest.mark.parametrize(
@@ -518,7 +495,7 @@ class TestSTBoxAccessors(TestSTBox):
         ids=["STBox X", "STBox Z", "STBox T", "STBox XT", "STBox ZT"],
     )
     def test_has_xy(self, stbox, expected):
-        assert stbox.has_xy() == expected
+        assert stbox.has_x() == expected
 
     @pytest.mark.parametrize(
         "stbox, expected",
@@ -564,7 +541,7 @@ class TestSTBoxAccessors(TestSTBox):
         ],
     )
     def test_geodetic(self, stbox, expected):
-        assert stbox.geodetic() == expected
+        assert stbox.is_geodetic() == expected
 
     @pytest.mark.parametrize(
         "stbox, expected",
@@ -572,8 +549,8 @@ class TestSTBoxAccessors(TestSTBox):
         ids=["STBox X", "STBox Z", "STBox T", "STBox XT", "STBox ZT"],
     )
     def test_xmin_ymin(self, stbox, expected):
-        assert stbox.xmin() == expected
-        assert stbox.ymin() == expected
+        assert stbox.x_min() == expected
+        assert stbox.y_min() == expected
 
     @pytest.mark.parametrize(
         "stbox, expected",
@@ -581,7 +558,7 @@ class TestSTBoxAccessors(TestSTBox):
         ids=["STBox X", "STBox Z", "STBox T", "STBox XT", "STBox ZT"],
     )
     def test_zmin(self, stbox, expected):
-        assert stbox.zmin() == expected
+        assert stbox.z_min() == expected
 
     @pytest.mark.parametrize(
         "stbox, expected",
@@ -589,8 +566,8 @@ class TestSTBoxAccessors(TestSTBox):
         ids=["STBox X", "STBox Z", "STBox T", "STBox XT", "STBox ZT"],
     )
     def test_xmax_ymax(self, stbox, expected):
-        assert stbox.xmax() == expected
-        assert stbox.ymax() == expected
+        assert stbox.x_max() == expected
+        assert stbox.y_max() == expected
 
     @pytest.mark.parametrize(
         "stbox, expected",
@@ -598,7 +575,7 @@ class TestSTBoxAccessors(TestSTBox):
         ids=["STBox X", "STBox Z", "STBox T", "STBox XT", "STBox ZT"],
     )
     def test_zmax(self, stbox, expected):
-        assert stbox.zmax() == expected
+        assert stbox.z_max() == expected
 
     @pytest.mark.parametrize(
         "stbox, expected",
@@ -612,7 +589,7 @@ class TestSTBoxAccessors(TestSTBox):
         ids=["STBox X", "STBox Z", "STBox T", "STBox XT", "STBox ZT"],
     )
     def test_tmin(self, stbox, expected):
-        assert stbox.tmin() == expected
+        assert stbox.t_min() == expected
 
     @pytest.mark.parametrize(
         "stbox, expected",
@@ -626,7 +603,7 @@ class TestSTBoxAccessors(TestSTBox):
         ids=["STBox X", "STBox Z", "STBox T", "STBox XT", "STBox ZT"],
     )
     def test_tmax(self, stbox, expected):
-        assert stbox.tmax() == expected
+        assert stbox.t_max() == expected
 
     @pytest.mark.parametrize(
         "stbox, expected",
@@ -634,8 +611,8 @@ class TestSTBoxAccessors(TestSTBox):
         ids=["STBox X", "STBox Z", "STBox T", "STBox XT", "STBox ZT"],
     )
     def test_tmin_tmax_inc(self, stbox, expected):
-        assert stbox.tmin_inc() == expected
-        assert stbox.tmax_inc() == expected
+        assert stbox.t_min_inc() == expected
+        assert stbox.t_max_inc() == expected
 
     @pytest.mark.parametrize(
         "stbox, expected",
@@ -705,7 +682,7 @@ class TestSTBoxTransformations(TestSTBox):
         ids=["STBox X", "STBox Z", "STBox XT", "STBox ZT"],
     )
     def test_expand_float(self, stbox, expected):
-        stb = stbox.expand(1)
+        stb = stbox.expand_space(1)
         assert isinstance(stb, STBox)
         assert stb == expected
 
@@ -719,7 +696,7 @@ class TestSTBoxTransformations(TestSTBox):
         ids=["STBox T", "STBox XT", "STBox ZT"],
     )
     def test_expand_time(self, stbox, expected):
-        stb = stbox.expand(timedelta(days=1))
+        stb = stbox.expand_time(timedelta(days=1))
         assert isinstance(stb, STBox)
         assert stb == expected
 
@@ -790,7 +767,7 @@ class TestSTBoxTransformations(TestSTBox):
         ids=["STBox X", "STBox Z", "STBox XT", "STBox ZT"],
     )
     def test_round(self, stbox, expected):
-        assert stbox.round(max_decimals=2)
+        assert stbox.round(maxdd=2)
 
 
 class TestSTBoxTopologicalFunctions(TestSTBox):
@@ -832,7 +809,7 @@ class TestSTBoxTopologicalFunctions(TestSTBox):
         ],
     )
     def test_is_adjacent(self, stbox, argument, expected):
-        assert stbox.is_adjacent(argument) == expected
+        assert stbox.adjacent(argument) == expected
 
     @pytest.mark.parametrize(
         "stbox, argument, expected",
@@ -866,7 +843,7 @@ class TestSTBoxTopologicalFunctions(TestSTBox):
         ],
     )
     def test_is_contained_in_contains(self, stbox, argument, expected):
-        assert stbox.is_contained_in(argument) == expected
+        assert stbox.contained(argument) == expected
         assert argument.contains(stbox) == expected
 
     @pytest.mark.parametrize(
@@ -931,7 +908,7 @@ class TestSTBoxTopologicalFunctions(TestSTBox):
         ],
     )
     def test_is_same(self, stbox, argument, expected):
-        assert stbox.is_same(argument) == expected
+        assert stbox.same(argument) == expected
 
 
 class TestSTBoxPositionFunctions(TestSTBox):
@@ -969,10 +946,10 @@ class TestSTBoxPositionFunctions(TestSTBox):
         ],
     )
     def test_is_left_right(self, stbox, argument, expected):
-        assert stbox.is_left(argument) == expected
-        assert argument.is_right(stbox) == expected
-        assert stbox.is_below(argument) == expected
-        assert argument.is_above(stbox) == expected
+        assert stbox.left(argument) == expected
+        assert argument.right(stbox) == expected
+        assert stbox.below(argument) == expected
+        assert argument.above(stbox) == expected
 
     @pytest.mark.parametrize(
         "stbox, argument, expected",
@@ -1002,8 +979,8 @@ class TestSTBoxPositionFunctions(TestSTBox):
         ],
     )
     def test_is_over_or_left(self, stbox, argument, expected):
-        assert stbox.is_over_or_left(argument) == expected
-        assert stbox.is_over_or_below(argument) == expected
+        assert stbox.overleft(argument) == expected
+        assert stbox.overbelow(argument) == expected
 
     @pytest.mark.parametrize(
         "stbox, argument, expected",
@@ -1033,8 +1010,8 @@ class TestSTBoxPositionFunctions(TestSTBox):
         ],
     )
     def test_is_over_or_right(self, stbox, argument, expected):
-        assert argument.is_over_or_right(stbox) == expected
-        assert argument.is_over_or_above(stbox) == expected
+        assert argument.overright(stbox) == expected
+        assert argument.overabove(stbox) == expected
 
     @pytest.mark.parametrize(
         "stbox, argument, expected",
@@ -1051,7 +1028,7 @@ class TestSTBoxPositionFunctions(TestSTBox):
         ids=["STBox Z False", "STBox Z True", "STBox ZT False", "STBox ZT True"],
     )
     def test_is_over_or_front(self, stbox, argument, expected):
-        assert stbox.is_over_or_front(argument) == expected
+        assert stbox.overfront(argument) == expected
 
     @pytest.mark.parametrize(
         "stbox, argument, expected",
@@ -1068,7 +1045,7 @@ class TestSTBoxPositionFunctions(TestSTBox):
         ids=["STBox Z False", "STBox Z True", "STBox ZT False", "STBox ZT True"],
     )
     def test_is_over_or_behind(self, stbox, argument, expected):
-        assert stbox.is_over_or_behind(argument) == expected
+        assert stbox.overback(argument) == expected
 
     @pytest.mark.parametrize(
         "stbox, argument, expected",
@@ -1094,8 +1071,8 @@ class TestSTBoxPositionFunctions(TestSTBox):
         ],
     )
     def test_is_before_after(self, stbox, argument, expected):
-        assert stbox.is_before(argument) == expected
-        assert argument.is_after(stbox) == expected
+        assert stbox.before(argument) == expected
+        assert argument.after(stbox) == expected
 
     @pytest.mark.parametrize(
         "stbox, argument, expected",
@@ -1121,7 +1098,7 @@ class TestSTBoxPositionFunctions(TestSTBox):
         ],
     )
     def test_is_over_or_before(self, stbox, argument, expected):
-        assert stbox.is_over_or_before(argument) == expected
+        assert stbox.overbefore(argument) == expected
 
     @pytest.mark.parametrize(
         "stbox, argument, expected",
@@ -1147,7 +1124,7 @@ class TestSTBoxPositionFunctions(TestSTBox):
         ],
     )
     def test_is_over_or_after(self, stbox, argument, expected):
-        assert stbox.is_over_or_after(argument) == expected
+        assert stbox.overafter(argument) == expected
 
 
 class TestSTBoxSetFunctions(TestSTBox):
@@ -1237,7 +1214,7 @@ class TestSTBoxDistanceFunctions(TestSTBox):
         ids=["STBox X", "STBox Z", "STBox XT", "STBox ZT"],
     )
     def test_nearest_approach_distance(self, stbox, argument, expected):
-        assert stbox.nearest_approach_distance(argument) == expected
+        assert stbox.nad(argument) == expected
 
 
 class TestSTBoxComparisons(TestSTBox):
@@ -1271,8 +1248,8 @@ class TestSTBoxTiling(TestSTBox):
 
     # The space tiles of the box, as #test_time_split reads the time bins
     def test_space_tiles(self):
-        tiles = STBox.from_tpoint(self.trip).space_tiles(5e3, 0, 0, Point(0, 0), True)
-        assert [str(tile) for tile in tiles] == [
+        tiles = self.trip.bounding_box().space_tiles(5e3, 0, 0, Point(0, 0), True)
+        assert [tile.as_ewkt() for tile in tiles] == [
             "SRID=3857;STBOX X((480000,6585000),(485000,6590000))",
             "SRID=3857;STBOX X((485000,6585000),(490000,6590000))",
         ]
@@ -1280,7 +1257,7 @@ class TestSTBoxTiling(TestSTBox):
     # The defaults of the space tiles are those of #TPoint.space_split: the y and z sizes of the
     # x size, the origin (0, 0, 0) and the upper border included
     def test_space_tiles_defaults(self):
-        box = STBox.from_tpoint(self.trip)
+        box = self.trip.bounding_box()
         assert [str(tile) for tile in box.space_tiles(5e3)] == [
             str(tile) for tile in box.space_tiles(5e3, 5e3, 5e3, Point(0, 0), True)
         ]
@@ -1288,7 +1265,7 @@ class TestSTBoxTiling(TestSTBox):
     # The defaults of the time tiles are those of #TPoint.space_time_split: the start of Monday,
     # January 3, 2000 and the upper border included
     def test_time_tiles_defaults(self):
-        box = STBox.from_tpoint(self.trip)
+        box = self.trip.bounding_box()
         assert [str(tile) for tile in box.time_tiles("1 hour")] == [
             str(tile) for tile in box.time_tiles("1 hour", "2000-01-03", True)
         ]
