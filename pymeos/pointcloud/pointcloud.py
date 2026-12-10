@@ -13,7 +13,7 @@ from .._deprecated import deprecated_alias
 from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
-__all__ = ["PCPatch", "PCPoint", "Pcschema", "PCPatchSet", "PCPointSet"]
+__all__ = ["PCPatch", "PCPoint", "PCSchema", "PCPatchSet", "PCPointSet"]
 
 
 def _wrap(cls, inner):
@@ -677,7 +677,7 @@ class PCPoint:
         return _collection(_r)
 
 
-class Pcschema:
+class PCSchema:
     """The dimension schema a point cloud value is read through. Every pcpoint and pcpatch accessor takes one, and the process-global cache answers it for a pcid. MEOS registers it in no enum, so it names no temptype."""
 
     __slots__ = ["_inner"]
@@ -698,16 +698,16 @@ class Pcschema:
         return _r
 
     @staticmethod
-    def from_dims(pcid: int, srid: int, compression: typing.Any, dims: typing.Any) -> Pcschema | None:
+    def from_dims(pcid: int, srid: int, compression: typing.Any, dims: typing.Any) -> PCSchema | None:
         """MEOS function: meos_pc_schema_from_dims"""
         _r = meos_pc_schema_from_dims(pcid, srid, compression, dims)
-        return _wrap(Pcschema, _r)
+        return _wrap(PCSchema, _r)
 
     @staticmethod
-    def get(pcid: int) -> Pcschema | None:
+    def get(pcid: int) -> PCSchema | None:
         """MEOS function: meos_pc_schema"""
         _r = meos_pc_schema(pcid)
-        return _wrap(Pcschema, _r)
+        return _wrap(PCSchema, _r)
 
     @staticmethod
     def n_dims(pcid: int) -> int:
@@ -716,10 +716,10 @@ class Pcschema:
         return _r
 
     @staticmethod
-    def register(pcid: int, schema: Pcschema) -> None:
+    def register(pcid: int, schema: PCSchema) -> None:
         """MEOS function: meos_pc_schema_register"""
-        if not isinstance(schema, Pcschema):
-            raise TypeError(f"register of Pcschema takes no {type(schema).__name__}")
+        if not isinstance(schema, PCSchema):
+            raise TypeError(f"register of PCSchema takes no {type(schema).__name__}")
         _r = meos_pc_schema_register(pcid, schema._inner)
         return None
 
@@ -730,10 +730,10 @@ class Pcschema:
         return _r
 
     @staticmethod
-    def register_xml(pcid: int, schema: Pcschema, xml_text: str) -> None:
+    def register_xml(pcid: int, schema: PCSchema, xml_text: str) -> None:
         """MEOS function: meos_pc_schema_register_xml"""
-        if not isinstance(schema, Pcschema):
-            raise TypeError(f"register_xml of Pcschema takes no {type(schema).__name__}")
+        if not isinstance(schema, PCSchema):
+            raise TypeError(f"register_xml of PCSchema takes no {type(schema).__name__}")
         _r = meos_pc_schema_register_xml(pcid, schema._inner, xml_text)
         return None
 

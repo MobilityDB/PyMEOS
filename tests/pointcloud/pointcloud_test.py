@@ -1,6 +1,6 @@
 from pymeos_cffi.functions import _ffi
 
-from pymeos import PCPatch, PCPoint, Pcschema
+from pymeos import PCPatch, PCPoint, PCSchema
 from tests.conftest import TestPyMEOS
 
 # The pcpoint of pcid 1 holding X=1 Y=2 Z=3 and the pcpatch of pcid 1 holding the points
@@ -31,12 +31,12 @@ class TestPointCloud(TestPyMEOS):
             dim.scale = 0.01
             dim.offset = 0
             dim.active = True
-        assert Pcschema.register_dims(1, 0, "none", dims)
+        assert PCSchema.register_dims(1, 0, "none", dims)
 
     def test_schema(self):
-        assert Pcschema.n_dims(1) == 3
-        assert Pcschema.srid(1) == 0
-        assert Pcschema.compression(1) == "none"
+        assert PCSchema.n_dims(1) == 3
+        assert PCSchema.srid(1) == 0
+        assert PCSchema.compression(1) == "none"
 
     def test_point(self):
         point = PCPoint.from_hexwkb(PCPOINT_HEX)
