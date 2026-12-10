@@ -856,6 +856,11 @@ class Generator:
         if "io" in (entry.get("ooSugar") or []):
             if entry.get("role") == "output" and "asText" in sqlfns:
                 return "as_text"
+            # A writer of another format is named by the SQL function it backs, as
+            # #reader_names names a reader: stbox_out backs asEWKT, so it is as_ewkt
+            written = [n for n in sqlfns if re.fullmatch(r"as[A-Z][A-Za-z0-9]*", n)]
+            if entry.get("role") == "output" and len(written) == 1:
+                return "as_" + written[0][2:].lower()
             if entry.get("role") == "constructor" and any(n.endswith("FromText") for n in sqlfns):
                 return "from_text"
         return snake(entry["ooName"])

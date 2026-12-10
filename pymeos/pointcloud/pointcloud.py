@@ -1122,6 +1122,11 @@ class TPCBox:
         _r = tpcbox_as_ewkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
+    def as_ewkt(self, maxdd: int = 15) -> str:
+        """MEOS function: tpcbox_out"""
+        _r = tpcbox_out(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
+        return _r
+
     def as_hexewkb(self, endian: str = "") -> str:
         """MEOS function: tpcbox_as_hexewkb"""
         _r = tpcbox_as_hexewkb(self._inner, wkb_variant_from_endian(endian))
@@ -1385,11 +1390,6 @@ class TPCBox:
         if not isinstance(other, TPCBox):
             raise TypeError(f"ne of TPCBox takes no {type(other).__name__}")
         _r = tpcbox_ne(self._inner, other._inner)
-        return _r
-
-    def out(self, maxdd: int = 15) -> str:
-        """MEOS function: tpcbox_out"""
-        _r = tpcbox_out(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
     def overabove(self, box2: TPCBox | Temporal) -> bool:
