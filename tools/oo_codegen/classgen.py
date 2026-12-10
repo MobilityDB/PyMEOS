@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import functools
 import itertools
 import json
 import keyword
@@ -196,6 +197,15 @@ TIME_ANSWERS = {"TimestampTz": ("datetime", "timestamptz_to_datetime"), "DateADT
 RENAMED = {
     "as_wkb": "as_binary",
     "from_wkb": "from_binary",
+}
+
+# The families of the core classes no family conditions, each the object-model
+# companion whose nodes it emits: the sets, spans and span sets, and the boxes.
+# A node of one of them that a family conditions (NPointSet, TPCBox) belongs to
+# that family, as #family_classes reads it
+CORE_FAMILIES = {
+    "COLLECTION": "Collection",
+    "BOX": "Box",
 }
 
 # The names the collections of a released PyMEOS gave a member and the names
@@ -370,6 +380,43 @@ class Model:
             if len(sig.get("args") or []) == count and not sig.get("sqlArgParams")
         }
 
+    def sql_classes(self, fname: str, pname: str) -> list[str] | None:
+        """The classes of the SQL types a function's parameter takes over all its SQL
+        signatures, each the class whose node names that type's MeosType
+        (``T_INTSPAN`` is ``intspan``, the class IntSpan): ``overlaps_tbox_numspan``'s
+        ``s`` takes an IntSpan, a BigIntSpan or a FloatSpan, where its C type, a Span,
+        is that of ``overlaps_tbox_tstzspan``'s too. None where a type names no class,
+        as #sql_types_at reads the signatures of as many arguments."""
+        f = self.functions.get(fname) or {}
+        names = [p["name"] for p in f.get("params") or []]
+        if pname not in names:
+            return None
+        kinds = set()
+        for sig in f.get("sqlSignatures") or []:
+            args = sig.get("args") or []
+            if len(args) == len(names) and not sig.get("sqlArgParams"):
+                kinds.add(args[names.index(pname)])
+        classes = [self.sql_class.get(kind) for kind in sorted(kinds)]
+        return classes if classes and None not in classes else None
+
+    @functools.cached_property
+    def sql_class(self) -> dict[str, str]:
+        """The class of each SQL type, read off the MeosType each node of the object
+        model names (``temptype`` of a companion node, ``temptypes`` of a lattice node)."""
+        out = {}
+        nodes = [self.companion_nodes(c) for c in (*CORE_FAMILIES.values(), "Value")]
+        nodes.append({c: n for c, n in self.om["lattice"].items() if isinstance(n, dict)})
+        for group in nodes:
+            for cls, node in group.items():
+                # An abstract lattice node (TNumber) lists the MeosTypes of its leaves
+                types = [node.get("temptype")]
+                if node.get("kind") == "leaf":
+                    types += node.get("temptypes") or []
+                for t in types:
+                    if t and t.startswith("T_"):
+                        out.setdefault(t[2:].lower(), cls)
+        return out
+
     def is_temporal(self, cls: str) -> bool:
         """Whether a class is of the temporal lattice, as #_family_of reads a
         temporal function's family."""
@@ -385,8 +432,8 @@ class Model:
         function's family: the Value companion nodes the family conditions, or,
         for COLLECTION, the concrete sets, spans and span sets no family
         conditions."""
-        if family == "COLLECTION":
-            nodes = self.companion_nodes("Collection")
+        if family in CORE_FAMILIES:
+            nodes = self.companion_nodes(CORE_FAMILIES[family])
             # Each parent before its children, as #emit declares a class after its base
             return sorted(
                 (cls for cls, n in nodes.items() if not n.get("conditional") and n.get("kind") != "root"),
@@ -394,13 +441,15 @@ class Model:
             )
         nodes = self.om["companions"]["Value"]["nodes"]
         values = sorted(cls for cls, node in nodes.items() if node.get("conditional") == family)
-        # The sets the family conditions follow its values, as MEOS.NET's Model
-        # reads the nodes of every companion
-        sets = self.companion_nodes("Collection")
-        return values + sorted(
-            (cls for cls, n in sets.items() if n.get("conditional") == family),
-            key=lambda cls: (sets[cls].get("depth", 0), cls),
-        )
+        # The sets and the boxes the family conditions follow its values, as
+        # MEOS.NET's Model reads the nodes of every companion
+        for companion in CORE_FAMILIES.values():
+            nodes = self.companion_nodes(companion)
+            values += sorted(
+                (cls for cls, n in nodes.items() if n.get("conditional") == family),
+                key=lambda cls: (nodes[cls].get("depth", 0), cls),
+            )
+        return values
 
     def companion_nodes(self, companion: str) -> dict[str, dict]:
         """The nodes of an object-model companion, as #family_classes reads the Value companion's."""
@@ -408,9 +457,9 @@ class Model:
         return {cls: n for cls, n in (node.get("nodes") or node).items() if isinstance(n, dict)}
 
     def parent(self, cls: str) -> str | None:
-        """The parent the catalog names for a class, in the Collection or the Value
-        companion, as #family_classes reads its nodes."""
-        for companion in ("Collection", "Value"):
+        """The parent the catalog names for a class, in a companion of #CORE_FAMILIES
+        or the Value companion, as #family_classes reads their nodes."""
+        for companion in (*CORE_FAMILIES.values(), "Value"):
             node = self.companion_nodes(companion).get(cls)
             if node:
                 return node.get("parent")
@@ -934,9 +983,9 @@ class Generator:
             theirs = self.ladder(cls, name, static, ["self", *names], "        ")
             if mine is None or theirs is None:
                 return None
-            if len(forward) > 1:
+            (mine, first_differ), (theirs, _) = mine, theirs
+            if first_differ is not None:
                 # An instance no forward overload takes never reaches the static ones
-                first_differ = next(i for i in range(len(names)) if len({o["params"][i][1] for o in forward}) > 1)
                 mine.append(
                     f"            raise TypeError(f'{name} of {cls} takes no {{type({names[first_differ]}).__name__}}')"
                 )
@@ -969,14 +1018,17 @@ class Generator:
         body = self.ladder(cls, name, overloads, names, "        ")
         if body is None:
             return None
-        differ = [i for i in range(len(names)) if len({o["params"][i][1] for o in overloads}) > 1]
+        body, first_differ = body
         # Each argument takes what any overload takes there (#union)
         params = ", ".join(f"{n}: {self.union([o['params'][i][1] for o in overloads])}" for i, n in enumerate(names))
         head = f"def {name}({params})" if first["static"] else f"def {name}(self{', ' if params else ''}{params})"
         lines = ["    @staticmethod"] if first["static"] else []
         doc = "MEOS functions: " + ", ".join(o["fname"] for o in overloads)
         lines += [f"    {head} -> {self.union([o['returns'] for o in overloads])}:", f'        """{doc}"""', *body]
-        lines.append(f"        raise TypeError(f'{name} of {cls} takes no {{type({names[differ[0]]}).__name__}}')")
+        if first_differ is not None:
+            lines.append(
+                f"        raise TypeError(f'{name} of {cls} takes no {{type({names[first_differ]}).__name__}}')"
+            )
         return lines
 
     @staticmethod
@@ -990,21 +1042,59 @@ class Generator:
             return "typing.Any"
         return " | ".join([p for p in parts if p != "None"] + (["None"] if "None" in parts else []))
 
-    def ladder(self, cls: str, name: str, overloads: list[dict], names: list[str], indent: str) -> list[str] | None:
+    def c_param(self, o: dict, i: int) -> str | None:
+        """The name the catalog gives the C parameter of a member's ``i``-th argument:
+        the argument's own name, or, for the one operand an operator renames ``other``
+        (#member), the C parameter its call passes in that place."""
+        f = self.m.functions.get(o["fname"]) or {}
+        names = [p["name"] for p in f.get("params") or []]
+        if o["params"][i][0] in names:
+            return o["params"][i][0]
+        passed = [j for j, a in enumerate(o["args"]) if a != "self._inner"]
+        return names[passed[i]] if len(o["args"]) == len(names) and i < len(passed) else None
+
+    def ladder(
+        self, cls: str, name: str, overloads: list[dict], names: list[str], indent: str
+    ) -> tuple[list[str], int | None] | None:
         """The tests and calls of #dispatcher for overloads of one shape, their
         parameters renamed to ``names``: each overload is tried on the type of
         the arguments where the overloads differ, and a lone overload is called
-        as it is."""
-        differ = [i for i in range(len(names)) if len({o["params"][i][1] for o in overloads}) > 1]
+        as it is. With them, the first argument the tests read, which a caller
+        names when no test holds, or None where one overload is called as it is."""
+        kinds = [[p[1] for p in o["params"]] for o in overloads]
+        # An argument whose class several overloads share is told apart by the classes
+        # of its SQL types (#sql_classes): a span of numbers from a span of timestamps.
+        # A type no class of the package holds is no argument Python can pass, and an
+        # overload taking only such types is left out, the member keeping the others
+        unreachable = set()
+        for i in range(len(names)):
+            for n, (k, o) in enumerate(zip(kinds, overloads, strict=True)):
+                if sum(other[i] == k[i] for other in kinds) > 1:
+                    classes = self.m.sql_classes(o["fname"], self.c_param(o, i))
+                    held = [c for c in classes or [] if c in self.classes or hasattr(self.m.pymeos, c)]
+                    if held:
+                        k[i] = tuple(held)
+                    elif classes:
+                        unreachable.add(n)
+                        self.defer(cls, name, f"overload {o['fname']}: no class holds {', '.join(classes)}")
+        if unreachable:
+            overloads = [o for n, o in enumerate(overloads) if n not in unreachable]
+            kinds = [k for n, k in enumerate(kinds) if n not in unreachable]
+            if not overloads:
+                return None
+        differ = [i for i in range(len(names)) if len({k[i] for k in kinds}) > 1]
         tests, seen = [], set()
-        for o in overloads:
+        for k in kinds:
             if len(overloads) == 1:
                 tests.append(None)
                 break
             parts = []
             for i in differ:
-                ann = o["params"][i][1]
-                if ann in ("int", "float"):
+                ann = k[i]
+                if isinstance(ann, tuple):
+                    held = ", ".join(c if c in self.classes else f"pymeos.{c}" for c in ann)
+                    parts.append(f"isinstance({names[i]}, ({held},))")
+                elif ann in ("int", "float"):
                     parts.append(f"isinstance({names[i]}, (int, float))")
                 elif (
                     ann in ("bool", "str", "bytes", "date", "datetime", "timedelta", "shpb.BaseGeometry")
@@ -1037,7 +1127,7 @@ class Generator:
                 lines += [indent + c for c in call]
             else:
                 lines += [f"{indent}if {test}:", *(indent + "    " + c for c in call)]
-        return lines
+        return lines, (differ[0] if differ and len(overloads) > 1 else None)
 
     def forms(self, cls: str, one: dict[str, dict]) -> list[dict]:
         """The constructors of a class: its static members answering it whose SQL
