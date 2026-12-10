@@ -225,12 +225,18 @@ class Set:
         _r = set_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
-    def intersection(self, s2: Set) -> Set | None:
-        """MEOS function: intersection_set_set"""
-        if not isinstance(s2, Set):
-            raise TypeError(f"intersection of Set takes no {type(s2).__name__}")
-        _r = intersection_set_set(self._inner, s2._inner)
-        return _collection(_r)
+    def intersection(self, s2: Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: intersection_set_set, intersection_set_span, intersection_set_spanset"""
+        if isinstance(s2, Set):
+            _r = intersection_set_set(self._inner, s2._inner)
+            return _collection(_r)
+        if isinstance(s2, Span):
+            _r = intersection_set_span(self._inner, s2._inner)
+            return _collection(_r)
+        if isinstance(s2, SpanSet):
+            _r = intersection_set_spanset(self._inner, s2._inner)
+            return _collection(_r)
+        raise TypeError(f"intersection of Set takes no {type(s2).__name__}")
 
     def le(self, other: Set) -> bool:
         """MEOS function: set_le"""
@@ -277,12 +283,18 @@ class Set:
         _r = set_merge_query_spans(self._inner, query._inner)
         return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
 
-    def minus(self, s2: Set) -> Set | None:
-        """MEOS function: minus_set_set"""
-        if not isinstance(s2, Set):
-            raise TypeError(f"minus of Set takes no {type(s2).__name__}")
-        _r = minus_set_set(self._inner, s2._inner)
-        return _collection(_r)
+    def minus(self, s2: Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: minus_set_set, minus_set_span, minus_set_spanset"""
+        if isinstance(s2, Set):
+            _r = minus_set_set(self._inner, s2._inner)
+            return _collection(_r)
+        if isinstance(s2, Span):
+            _r = minus_set_span(self._inner, s2._inner)
+            return _collection(_r)
+        if isinstance(s2, SpanSet):
+            _r = minus_set_spanset(self._inner, s2._inner)
+            return _collection(_r)
+        raise TypeError(f"minus of Set takes no {type(s2).__name__}")
 
     def ne(self, other: Set) -> bool:
         """MEOS function: set_ne"""
@@ -384,12 +396,18 @@ class Set:
         _r = set_to_tbox(self._inner)
         return _wrap(pymeos.TBox, _r)
 
-    def union(self, s2: Set) -> Set | None:
-        """MEOS function: union_set_set"""
-        if not isinstance(s2, Set):
-            raise TypeError(f"union of Set takes no {type(s2).__name__}")
-        _r = union_set_set(self._inner, s2._inner)
-        return _collection(_r)
+    def union(self, s2: Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: union_set_set, union_set_span, union_set_spanset"""
+        if isinstance(s2, Set):
+            _r = union_set_set(self._inner, s2._inner)
+            return _collection(_r)
+        if isinstance(s2, Span):
+            _r = union_set_span(self._inner, s2._inner)
+            return _collection(_r)
+        if isinstance(s2, SpanSet):
+            _r = union_set_spanset(self._inner, s2._inner)
+            return _collection(_r)
+        raise TypeError(f"union of Set takes no {type(s2).__name__}")
 
 
 class Span:
@@ -560,15 +578,18 @@ class Span:
         _r = span_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
-    def intersection(self, s2: Span | SpanSet) -> Span | SpanSet | None:
-        """MEOS functions: intersection_span_span, intersection_span_spanset"""
-        if isinstance(s2, Span):
-            _r = intersection_span_span(self._inner, s2._inner)
+    def intersection(self, set: Set | Span | SpanSet) -> SpanSet | Span | None:
+        """MEOS functions: intersection_span_set, intersection_span_span, intersection_span_spanset"""
+        if isinstance(set, Set):
+            _r = intersection_span_set(self._inner, set._inner)
             return _collection(_r)
-        if isinstance(s2, SpanSet):
-            _r = intersection_span_spanset(self._inner, s2._inner)
+        if isinstance(set, Span):
+            _r = intersection_span_span(self._inner, set._inner)
             return _collection(_r)
-        raise TypeError(f"intersection of Span takes no {type(s2).__name__}")
+        if isinstance(set, SpanSet):
+            _r = intersection_span_spanset(self._inner, set._inner)
+            return _collection(_r)
+        raise TypeError(f"intersection of Span takes no {type(set).__name__}")
 
     def le(self, other: Span) -> bool:
         """MEOS function: span_le"""
@@ -599,15 +620,18 @@ class Span:
         _r = span_lt(self._inner, other._inner)
         return _r
 
-    def minus(self, s2: Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: minus_span_span, minus_span_spanset"""
-        if isinstance(s2, Span):
-            _r = minus_span_span(self._inner, s2._inner)
+    def minus(self, set: Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: minus_span_set, minus_span_span, minus_span_spanset"""
+        if isinstance(set, Set):
+            _r = minus_span_set(self._inner, set._inner)
             return _collection(_r)
-        if isinstance(s2, SpanSet):
-            _r = minus_span_spanset(self._inner, s2._inner)
+        if isinstance(set, Span):
+            _r = minus_span_span(self._inner, set._inner)
             return _collection(_r)
-        raise TypeError(f"minus of Span takes no {type(s2).__name__}")
+        if isinstance(set, SpanSet):
+            _r = minus_span_spanset(self._inner, set._inner)
+            return _collection(_r)
+        raise TypeError(f"minus of Span takes no {type(set).__name__}")
 
     def ne(self, other: Span) -> bool:
         """MEOS function: span_ne"""
@@ -696,15 +720,18 @@ class Span:
         _r = span_to_tbox(self._inner)
         return _wrap(pymeos.TBox, _r)
 
-    def union(self, s2: Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: union_span_span, union_span_spanset"""
-        if isinstance(s2, Span):
-            _r = union_span_span(self._inner, s2._inner)
+    def union(self, set: Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: union_span_set, union_span_span, union_span_spanset"""
+        if isinstance(set, Set):
+            _r = union_span_set(self._inner, set._inner)
             return _collection(_r)
-        if isinstance(s2, SpanSet):
-            _r = union_span_spanset(self._inner, s2._inner)
+        if isinstance(set, Span):
+            _r = union_span_span(self._inner, set._inner)
             return _collection(_r)
-        raise TypeError(f"union of Span takes no {type(s2).__name__}")
+        if isinstance(set, SpanSet):
+            _r = union_span_spanset(self._inner, set._inner)
+            return _collection(_r)
+        raise TypeError(f"union of Span takes no {type(set).__name__}")
 
     def upper_inc(self) -> bool:
         """MEOS function: span_upper_inc"""
@@ -888,15 +915,18 @@ class SpanSet:
         _r = spanset_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
-    def intersection(self, s: Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: intersection_spanset_span, intersection_spanset_spanset"""
-        if isinstance(s, Span):
-            _r = intersection_spanset_span(self._inner, s._inner)
+    def intersection(self, set: Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: intersection_spanset_set, intersection_spanset_span, intersection_spanset_spanset"""
+        if isinstance(set, Set):
+            _r = intersection_spanset_set(self._inner, set._inner)
             return _collection(_r)
-        if isinstance(s, SpanSet):
-            _r = intersection_spanset_spanset(self._inner, s._inner)
+        if isinstance(set, Span):
+            _r = intersection_spanset_span(self._inner, set._inner)
             return _collection(_r)
-        raise TypeError(f"intersection of SpanSet takes no {type(s).__name__}")
+        if isinstance(set, SpanSet):
+            _r = intersection_spanset_spanset(self._inner, set._inner)
+            return _collection(_r)
+        raise TypeError(f"intersection of SpanSet takes no {type(set).__name__}")
 
     def le(self, other: SpanSet) -> bool:
         """MEOS function: spanset_le"""
@@ -957,15 +987,18 @@ class SpanSet:
         _r = spanset_merge_query_spans(self._inner, query._inner)
         return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
 
-    def minus(self, s: Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: minus_spanset_span, minus_spanset_spanset"""
-        if isinstance(s, Span):
-            _r = minus_spanset_span(self._inner, s._inner)
+    def minus(self, set: Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: minus_spanset_set, minus_spanset_span, minus_spanset_spanset"""
+        if isinstance(set, Set):
+            _r = minus_spanset_set(self._inner, set._inner)
             return _collection(_r)
-        if isinstance(s, SpanSet):
-            _r = minus_spanset_spanset(self._inner, s._inner)
+        if isinstance(set, Span):
+            _r = minus_spanset_span(self._inner, set._inner)
             return _collection(_r)
-        raise TypeError(f"minus of SpanSet takes no {type(s).__name__}")
+        if isinstance(set, SpanSet):
+            _r = minus_spanset_spanset(self._inner, set._inner)
+            return _collection(_r)
+        raise TypeError(f"minus of SpanSet takes no {type(set).__name__}")
 
     def ne(self, other: SpanSet) -> bool:
         """MEOS function: spanset_ne"""
@@ -1084,15 +1117,18 @@ class SpanSet:
         _r = spanset_to_tbox(self._inner)
         return _wrap(pymeos.TBox, _r)
 
-    def union(self, s: Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: union_spanset_span, union_spanset_spanset"""
-        if isinstance(s, Span):
-            _r = union_spanset_span(self._inner, s._inner)
+    def union(self, set: Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: union_spanset_set, union_spanset_span, union_spanset_spanset"""
+        if isinstance(set, Set):
+            _r = union_spanset_set(self._inner, set._inner)
             return _collection(_r)
-        if isinstance(s, SpanSet):
-            _r = union_spanset_spanset(self._inner, s._inner)
+        if isinstance(set, Span):
+            _r = union_spanset_span(self._inner, set._inner)
             return _collection(_r)
-        raise TypeError(f"union of SpanSet takes no {type(s).__name__}")
+        if isinstance(set, SpanSet):
+            _r = union_spanset_spanset(self._inner, set._inner)
+            return _collection(_r)
+        raise TypeError(f"union of SpanSet takes no {type(set).__name__}")
 
     def upper_inc(self) -> bool:
         """MEOS function: spanset_upper_inc"""
@@ -1196,10 +1232,16 @@ class BigIntSet(Set):
         _r = contains_rid_bigintset_tnpoint(self._inner, temp._inner)
         return _r
 
-    def distance(self, s2: Set | int) -> int:
-        """MEOS functions: distance_bigintset_bigintset, distance_set_bigint"""
+    def distance(self, s2: Set | Span | SpanSet | int) -> int:
+        """MEOS functions: distance_bigintset_bigintset, distance_bigintset_bigintspan, distance_bigintset_bigintspanset, distance_set_bigint"""
         if isinstance(s2, Set):
             _r = distance_bigintset_bigintset(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, Span):
+            _r = distance_bigintset_bigintspan(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, SpanSet):
+            _r = distance_bigintset_bigintspanset(self._inner, s2._inner)
             return _r
         if isinstance(s2, (int, float)):
             _r = distance_set_bigint(self._inner, (int64_in(s2) if isinstance(s2, str) else s2))
@@ -1223,13 +1265,19 @@ class BigIntSet(Set):
         _r = bigintset_in(string)
         return _collection(_r)
 
-    def intersection(self, i: int | Set) -> Set | None:
-        """MEOS functions: intersection_set_bigint, intersection_set_set"""
+    def intersection(self, i: int | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: intersection_set_bigint, intersection_set_set, intersection_set_span, intersection_set_spanset"""
         if isinstance(i, (int, float)):
             _r = intersection_set_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
             return _collection(_r)
         if isinstance(i, Set):
             _r = intersection_set_set(self._inner, i._inner)
+            return _collection(_r)
+        if isinstance(i, Span):
+            _r = intersection_set_span(self._inner, i._inner)
+            return _collection(_r)
+        if isinstance(i, SpanSet):
+            _r = intersection_set_spanset(self._inner, i._inner)
             return _collection(_r)
         raise TypeError(f"intersection of BigIntSet takes no {type(i).__name__}")
 
@@ -1249,14 +1297,20 @@ class BigIntSet(Set):
         _r = bigintset_make(values)
         return _collection(_r)
 
-    def minus(self, i: int | Set) -> Set | None:
-        """MEOS functions: minus_bigint_set, minus_set_bigint, minus_set_set"""
+    def minus(self, i: int | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: minus_bigint_set, minus_set_bigint, minus_set_set, minus_set_span, minus_set_spanset"""
         if isinstance(self, BigIntSet):
             if isinstance(i, (int, float)):
                 _r = minus_set_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
                 return _collection(_r)
             if isinstance(i, Set):
                 _r = minus_set_set(self._inner, i._inner)
+                return _collection(_r)
+            if isinstance(i, Span):
+                _r = minus_set_span(self._inner, i._inner)
+                return _collection(_r)
+            if isinstance(i, SpanSet):
+                _r = minus_set_spanset(self._inner, i._inner)
                 return _collection(_r)
             raise TypeError(f"minus of BigIntSet takes no {type(i).__name__}")
         if not isinstance(i, Set):
@@ -1342,13 +1396,19 @@ class BigIntSet(Set):
         _r = bigintset_start_value(self._inner)
         return _r
 
-    def union(self, i: int | Set) -> Set | None:
-        """MEOS functions: union_set_bigint, union_set_set"""
+    def union(self, i: int | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: union_set_bigint, union_set_set, union_set_span, union_set_spanset"""
         if isinstance(i, (int, float)):
             _r = union_set_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
             return _collection(_r)
         if isinstance(i, Set):
             _r = union_set_set(self._inner, i._inner)
+            return _collection(_r)
+        if isinstance(i, Span):
+            _r = union_set_span(self._inner, i._inner)
+            return _collection(_r)
+        if isinstance(i, SpanSet):
+            _r = union_set_spanset(self._inner, i._inner)
             return _collection(_r)
         raise TypeError(f"union of BigIntSet takes no {type(i).__name__}")
 
@@ -1513,10 +1573,13 @@ class BigIntSpan(Span):
         )
         return _collection(_r)
 
-    def intersection(self, i: int | Span | SpanSet) -> Span | SpanSet | None:
-        """MEOS functions: intersection_span_bigint, intersection_span_span, intersection_span_spanset"""
+    def intersection(self, i: int | Set | Span | SpanSet) -> Span | SpanSet | None:
+        """MEOS functions: intersection_span_bigint, intersection_span_set, intersection_span_span, intersection_span_spanset"""
         if isinstance(i, (int, float)):
             _r = intersection_span_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
+            return _collection(_r)
+        if isinstance(i, Set):
+            _r = intersection_span_set(self._inner, i._inner)
             return _collection(_r)
         if isinstance(i, Span):
             _r = intersection_span_span(self._inner, i._inner)
@@ -1555,11 +1618,14 @@ class BigIntSpan(Span):
         )
         return _collection(_r)
 
-    def minus(self, i: int | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: minus_bigint_span, minus_span_bigint, minus_span_span, minus_span_spanset"""
+    def minus(self, i: int | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: minus_bigint_span, minus_span_bigint, minus_span_set, minus_span_span, minus_span_spanset"""
         if isinstance(self, BigIntSpan):
             if isinstance(i, (int, float)):
                 _r = minus_span_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
+                return _collection(_r)
+            if isinstance(i, Set):
+                _r = minus_span_set(self._inner, i._inner)
                 return _collection(_r)
             if isinstance(i, Span):
                 _r = minus_span_span(self._inner, i._inner)
@@ -1658,10 +1724,13 @@ class BigIntSpan(Span):
         _r = bigintspan_to_intspan(self._inner)
         return _collection(_r)
 
-    def union(self, i: int | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: union_span_bigint, union_span_span, union_span_spanset"""
+    def union(self, i: int | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: union_span_bigint, union_span_set, union_span_span, union_span_spanset"""
         if isinstance(i, (int, float)):
             _r = union_span_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
+            return _collection(_r)
+        if isinstance(i, Set):
+            _r = union_span_set(self._inner, i._inner)
             return _collection(_r)
         if isinstance(i, Span):
             _r = union_span_span(self._inner, i._inner)
@@ -1809,10 +1878,13 @@ class BigIntSpanSet(SpanSet):
         _r = bigintspanset_in(string)
         return _collection(_r)
 
-    def intersection(self, i: int | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: intersection_spanset_bigint, intersection_spanset_span, intersection_spanset_spanset"""
+    def intersection(self, i: int | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: intersection_spanset_bigint, intersection_spanset_set, intersection_spanset_span, intersection_spanset_spanset"""
         if isinstance(i, (int, float)):
             _r = intersection_spanset_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
+            return _collection(_r)
+        if isinstance(i, Set):
+            _r = intersection_spanset_set(self._inner, i._inner)
             return _collection(_r)
         if isinstance(i, Span):
             _r = intersection_spanset_span(self._inner, i._inner)
@@ -1840,11 +1912,14 @@ class BigIntSpanSet(SpanSet):
         _r = bigintspanset_lower(self._inner)
         return _r
 
-    def minus(self, i: int | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: minus_bigint_spanset, minus_spanset_bigint, minus_spanset_span, minus_spanset_spanset"""
+    def minus(self, i: int | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: minus_bigint_spanset, minus_spanset_bigint, minus_spanset_set, minus_spanset_span, minus_spanset_spanset"""
         if isinstance(self, BigIntSpanSet):
             if isinstance(i, (int, float)):
                 _r = minus_spanset_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
+                return _collection(_r)
+            if isinstance(i, Set):
+                _r = minus_spanset_set(self._inner, i._inner)
                 return _collection(_r)
             if isinstance(i, Span):
                 _r = minus_spanset_span(self._inner, i._inner)
@@ -1926,10 +2001,13 @@ class BigIntSpanSet(SpanSet):
         )
         return _collection(_r)
 
-    def union(self, i: int | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: union_spanset_bigint, union_spanset_span, union_spanset_spanset"""
+    def union(self, i: int | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: union_spanset_bigint, union_spanset_set, union_spanset_span, union_spanset_spanset"""
         if isinstance(i, (int, float)):
             _r = union_spanset_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
+            return _collection(_r)
+        if isinstance(i, Set):
+            _r = union_spanset_set(self._inner, i._inner)
             return _collection(_r)
         if isinstance(i, Span):
             _r = union_spanset_span(self._inner, i._inner)
@@ -2060,10 +2138,16 @@ class DateSet(Set):
             return _r
         raise TypeError(f"contains of DateSet takes no {type(d).__name__}")
 
-    def distance(self, s2: Set | date) -> int:
-        """MEOS functions: distance_dateset_dateset, distance_set_date"""
+    def distance(self, s2: Set | Span | SpanSet | date) -> int:
+        """MEOS functions: distance_dateset_dateset, distance_dateset_datespan, distance_dateset_datespanset, distance_set_date"""
         if isinstance(s2, Set):
             _r = distance_dateset_dateset(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, Span):
+            _r = distance_dateset_datespan(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, SpanSet):
+            _r = distance_dateset_datespanset(self._inner, s2._inner)
             return _r
         if isinstance(s2, date):
             _r = distance_set_date(self._inner, (date_in(s2) if isinstance(s2, str) else date_to_date_adt(s2)))
@@ -2087,13 +2171,19 @@ class DateSet(Set):
         _r = dateset_in(string)
         return _collection(_r)
 
-    def intersection(self, d: date | Set) -> Set | None:
-        """MEOS functions: intersection_set_date, intersection_set_set"""
+    def intersection(self, d: date | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: intersection_set_date, intersection_set_set, intersection_set_span, intersection_set_spanset"""
         if isinstance(d, date):
             _r = intersection_set_date(self._inner, (date_in(d) if isinstance(d, str) else date_to_date_adt(d)))
             return _collection(_r)
         if isinstance(d, Set):
             _r = intersection_set_set(self._inner, d._inner)
+            return _collection(_r)
+        if isinstance(d, Span):
+            _r = intersection_set_span(self._inner, d._inner)
+            return _collection(_r)
+        if isinstance(d, SpanSet):
+            _r = intersection_set_spanset(self._inner, d._inner)
             return _collection(_r)
         raise TypeError(f"intersection of DateSet takes no {type(d).__name__}")
 
@@ -2103,14 +2193,20 @@ class DateSet(Set):
         _r = dateset_make([date_to_date_adt(x) for x in values])
         return _collection(_r)
 
-    def minus(self, d: date | Set) -> Set | None:
-        """MEOS functions: minus_date_set, minus_set_date, minus_set_set"""
+    def minus(self, d: date | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: minus_date_set, minus_set_date, minus_set_set, minus_set_span, minus_set_spanset"""
         if isinstance(self, DateSet):
             if isinstance(d, date):
                 _r = minus_set_date(self._inner, (date_in(d) if isinstance(d, str) else date_to_date_adt(d)))
                 return _collection(_r)
             if isinstance(d, Set):
                 _r = minus_set_set(self._inner, d._inner)
+                return _collection(_r)
+            if isinstance(d, Span):
+                _r = minus_set_span(self._inner, d._inner)
+                return _collection(_r)
+            if isinstance(d, SpanSet):
+                _r = minus_set_spanset(self._inner, d._inner)
                 return _collection(_r)
             raise TypeError(f"minus of DateSet takes no {type(d).__name__}")
         if not isinstance(d, Set):
@@ -2182,13 +2278,19 @@ class DateSet(Set):
         _r = dateset_to_tstzset(self._inner)
         return _collection(_r)
 
-    def union(self, d: date | Set) -> Set | None:
-        """MEOS functions: union_set_date, union_set_set"""
+    def union(self, d: date | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: union_set_date, union_set_set, union_set_span, union_set_spanset"""
         if isinstance(d, date):
             _r = union_set_date(self._inner, (date_in(d) if isinstance(d, str) else date_to_date_adt(d)))
             return _collection(_r)
         if isinstance(d, Set):
             _r = union_set_set(self._inner, d._inner)
+            return _collection(_r)
+        if isinstance(d, Span):
+            _r = union_set_span(self._inner, d._inner)
+            return _collection(_r)
+        if isinstance(d, SpanSet):
+            _r = union_set_spanset(self._inner, d._inner)
             return _collection(_r)
         raise TypeError(f"union of DateSet takes no {type(d).__name__}")
 
@@ -2387,10 +2489,13 @@ class DateSpan(Span):
         )
         return _collection(_r)
 
-    def intersection(self, d: date | Span | SpanSet) -> Span | SpanSet | None:
-        """MEOS functions: intersection_span_date, intersection_span_span, intersection_span_spanset"""
+    def intersection(self, d: date | Set | Span | SpanSet) -> Span | SpanSet | None:
+        """MEOS functions: intersection_span_date, intersection_span_set, intersection_span_span, intersection_span_spanset"""
         if isinstance(d, date):
             _r = intersection_span_date(self._inner, (date_in(d) if isinstance(d, str) else date_to_date_adt(d)))
+            return _collection(_r)
+        if isinstance(d, Set):
+            _r = intersection_span_set(self._inner, d._inner)
             return _collection(_r)
         if isinstance(d, Span):
             _r = intersection_span_span(self._inner, d._inner)
@@ -2416,11 +2521,14 @@ class DateSpan(Span):
         )
         return _collection(_r)
 
-    def minus(self, d: date | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: minus_date_span, minus_span_date, minus_span_span, minus_span_spanset"""
+    def minus(self, d: date | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: minus_date_span, minus_span_date, minus_span_set, minus_span_span, minus_span_spanset"""
         if isinstance(self, DateSpan):
             if isinstance(d, date):
                 _r = minus_span_date(self._inner, (date_in(d) if isinstance(d, str) else date_to_date_adt(d)))
+                return _collection(_r)
+            if isinstance(d, Set):
+                _r = minus_span_set(self._inner, d._inner)
                 return _collection(_r)
             if isinstance(d, Span):
                 _r = minus_span_span(self._inner, d._inner)
@@ -2494,10 +2602,13 @@ class DateSpan(Span):
         _r = datespan_to_tstzspan(self._inner)
         return _collection(_r)
 
-    def union(self, d: date | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: union_span_date, union_span_span, union_span_spanset"""
+    def union(self, d: date | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: union_span_date, union_span_set, union_span_span, union_span_spanset"""
         if isinstance(d, date):
             _r = union_span_date(self._inner, (date_in(d) if isinstance(d, str) else date_to_date_adt(d)))
+            return _collection(_r)
+        if isinstance(d, Set):
+            _r = union_span_set(self._inner, d._inner)
             return _collection(_r)
         if isinstance(d, Span):
             _r = union_span_span(self._inner, d._inner)
@@ -2699,10 +2810,13 @@ class DateSpanSet(SpanSet):
         _r = datespanset_in(string)
         return _collection(_r)
 
-    def intersection(self, d: date | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: intersection_spanset_date, intersection_spanset_span, intersection_spanset_spanset"""
+    def intersection(self, d: date | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: intersection_spanset_date, intersection_spanset_set, intersection_spanset_span, intersection_spanset_spanset"""
         if isinstance(d, date):
             _r = intersection_spanset_date(self._inner, (date_in(d) if isinstance(d, str) else date_to_date_adt(d)))
+            return _collection(_r)
+        if isinstance(d, Set):
+            _r = intersection_spanset_set(self._inner, d._inner)
             return _collection(_r)
         if isinstance(d, Span):
             _r = intersection_spanset_span(self._inner, d._inner)
@@ -2717,11 +2831,14 @@ class DateSpanSet(SpanSet):
         _r = datespanset_lower(self._inner)
         return date_adt_to_date(_r) if _r is not None else None
 
-    def minus(self, d: date | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: minus_date_spanset, minus_spanset_date, minus_spanset_span, minus_spanset_spanset"""
+    def minus(self, d: date | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: minus_date_spanset, minus_spanset_date, minus_spanset_set, minus_spanset_span, minus_spanset_spanset"""
         if isinstance(self, DateSpanSet):
             if isinstance(d, date):
                 _r = minus_spanset_date(self._inner, (date_in(d) if isinstance(d, str) else date_to_date_adt(d)))
+                return _collection(_r)
+            if isinstance(d, Set):
+                _r = minus_spanset_set(self._inner, d._inner)
                 return _collection(_r)
             if isinstance(d, Span):
                 _r = minus_spanset_span(self._inner, d._inner)
@@ -2805,10 +2922,13 @@ class DateSpanSet(SpanSet):
         _r = datespanset_to_tstzspanset(self._inner)
         return _collection(_r)
 
-    def union(self, d: date | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: union_spanset_date, union_spanset_span, union_spanset_spanset"""
+    def union(self, d: date | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: union_spanset_date, union_spanset_set, union_spanset_span, union_spanset_spanset"""
         if isinstance(d, date):
             _r = union_spanset_date(self._inner, (date_in(d) if isinstance(d, str) else date_to_date_adt(d)))
+            return _collection(_r)
+        if isinstance(d, Set):
+            _r = union_spanset_set(self._inner, d._inner)
             return _collection(_r)
         if isinstance(d, Span):
             _r = union_spanset_span(self._inner, d._inner)
@@ -2916,10 +3036,16 @@ class FloatSet(Set):
         _r = floatset_degrees(self._inner, (bool_in(normalize) if isinstance(normalize, str) else normalize))
         return _collection(_r)
 
-    def distance(self, s2: Set | float) -> float:
-        """MEOS functions: distance_floatset_floatset, distance_set_float"""
+    def distance(self, s2: Set | Span | SpanSet | float) -> float:
+        """MEOS functions: distance_floatset_floatset, distance_floatset_floatspan, distance_floatset_floatspanset, distance_set_float"""
         if isinstance(s2, Set):
             _r = distance_floatset_floatset(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, Span):
+            _r = distance_floatset_floatspan(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, SpanSet):
+            _r = distance_floatset_floatspanset(self._inner, s2._inner)
             return _r
         if isinstance(s2, (int, float)):
             _r = distance_set_float(self._inner, (float8_in(s2) if isinstance(s2, str) else s2))
@@ -2948,13 +3074,19 @@ class FloatSet(Set):
         _r = floatset_in(string)
         return _collection(_r)
 
-    def intersection(self, d: float | Set) -> Set | None:
-        """MEOS functions: intersection_set_float, intersection_set_set"""
+    def intersection(self, d: float | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: intersection_set_float, intersection_set_set, intersection_set_span, intersection_set_spanset"""
         if isinstance(d, (int, float)):
             _r = intersection_set_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
             return _collection(_r)
         if isinstance(d, Set):
             _r = intersection_set_set(self._inner, d._inner)
+            return _collection(_r)
+        if isinstance(d, Span):
+            _r = intersection_set_span(self._inner, d._inner)
+            return _collection(_r)
+        if isinstance(d, SpanSet):
+            _r = intersection_set_spanset(self._inner, d._inner)
             return _collection(_r)
         raise TypeError(f"intersection of FloatSet takes no {type(d).__name__}")
 
@@ -2974,14 +3106,20 @@ class FloatSet(Set):
         _r = floatset_make(values)
         return _collection(_r)
 
-    def minus(self, d: float | Set) -> Set | None:
-        """MEOS functions: minus_float_set, minus_set_float, minus_set_set"""
+    def minus(self, d: float | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: minus_float_set, minus_set_float, minus_set_set, minus_set_span, minus_set_spanset"""
         if isinstance(self, FloatSet):
             if isinstance(d, (int, float)):
                 _r = minus_set_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
                 return _collection(_r)
             if isinstance(d, Set):
                 _r = minus_set_set(self._inner, d._inner)
+                return _collection(_r)
+            if isinstance(d, Span):
+                _r = minus_set_span(self._inner, d._inner)
+                return _collection(_r)
+            if isinstance(d, SpanSet):
+                _r = minus_set_spanset(self._inner, d._inner)
                 return _collection(_r)
             raise TypeError(f"minus of FloatSet takes no {type(d).__name__}")
         if not isinstance(d, Set):
@@ -3063,13 +3201,19 @@ class FloatSet(Set):
         _r = floatset_to_intset(self._inner)
         return _collection(_r)
 
-    def union(self, d: float | Set) -> Set | None:
-        """MEOS functions: union_set_float, union_set_set"""
+    def union(self, d: float | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: union_set_float, union_set_set, union_set_span, union_set_spanset"""
         if isinstance(d, (int, float)):
             _r = union_set_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
             return _collection(_r)
         if isinstance(d, Set):
             _r = union_set_set(self._inner, d._inner)
+            return _collection(_r)
+        if isinstance(d, Span):
+            _r = union_set_span(self._inner, d._inner)
+            return _collection(_r)
+        if isinstance(d, SpanSet):
+            _r = union_set_spanset(self._inner, d._inner)
             return _collection(_r)
         raise TypeError(f"union of FloatSet takes no {type(d).__name__}")
 
@@ -3249,10 +3393,13 @@ class FloatSpan(Span):
         )
         return _collection(_r)
 
-    def intersection(self, d: float | Span | SpanSet) -> Span | SpanSet | None:
-        """MEOS functions: intersection_span_float, intersection_span_span, intersection_span_spanset"""
+    def intersection(self, d: float | Set | Span | SpanSet) -> Span | SpanSet | None:
+        """MEOS functions: intersection_span_float, intersection_span_set, intersection_span_span, intersection_span_spanset"""
         if isinstance(d, (int, float)):
             _r = intersection_span_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
+            return _collection(_r)
+        if isinstance(d, Set):
+            _r = intersection_span_set(self._inner, d._inner)
             return _collection(_r)
         if isinstance(d, Span):
             _r = intersection_span_span(self._inner, d._inner)
@@ -3291,11 +3438,14 @@ class FloatSpan(Span):
         )
         return _collection(_r)
 
-    def minus(self, d: float | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: minus_float_span, minus_span_float, minus_span_span, minus_span_spanset"""
+    def minus(self, d: float | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: minus_float_span, minus_span_float, minus_span_set, minus_span_span, minus_span_spanset"""
         if isinstance(self, FloatSpan):
             if isinstance(d, (int, float)):
                 _r = minus_span_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
+                return _collection(_r)
+            if isinstance(d, Set):
+                _r = minus_span_set(self._inner, d._inner)
                 return _collection(_r)
             if isinstance(d, Span):
                 _r = minus_span_span(self._inner, d._inner)
@@ -3404,10 +3554,13 @@ class FloatSpan(Span):
         _r = floatspan_to_intspan(self._inner)
         return _collection(_r)
 
-    def union(self, d: float | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: union_span_float, union_span_span, union_span_spanset"""
+    def union(self, d: float | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: union_span_float, union_span_set, union_span_span, union_span_spanset"""
         if isinstance(d, (int, float)):
             _r = union_span_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
+            return _collection(_r)
+        if isinstance(d, Set):
+            _r = union_span_set(self._inner, d._inner)
             return _collection(_r)
         if isinstance(d, Span):
             _r = union_span_span(self._inner, d._inner)
@@ -3570,10 +3723,13 @@ class FloatSpanSet(SpanSet):
         _r = floatspanset_in(string)
         return _collection(_r)
 
-    def intersection(self, d: float | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: intersection_spanset_float, intersection_spanset_span, intersection_spanset_spanset"""
+    def intersection(self, d: float | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: intersection_spanset_float, intersection_spanset_set, intersection_spanset_span, intersection_spanset_spanset"""
         if isinstance(d, (int, float)):
             _r = intersection_spanset_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
+            return _collection(_r)
+        if isinstance(d, Set):
+            _r = intersection_spanset_set(self._inner, d._inner)
             return _collection(_r)
         if isinstance(d, Span):
             _r = intersection_spanset_span(self._inner, d._inner)
@@ -3601,11 +3757,14 @@ class FloatSpanSet(SpanSet):
         _r = floatspanset_lower(self._inner)
         return _r
 
-    def minus(self, d: float | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: minus_float_spanset, minus_spanset_float, minus_spanset_span, minus_spanset_spanset"""
+    def minus(self, d: float | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: minus_float_spanset, minus_spanset_float, minus_spanset_set, minus_spanset_span, minus_spanset_spanset"""
         if isinstance(self, FloatSpanSet):
             if isinstance(d, (int, float)):
                 _r = minus_spanset_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
+                return _collection(_r)
+            if isinstance(d, Set):
+                _r = minus_spanset_set(self._inner, d._inner)
                 return _collection(_r)
             if isinstance(d, Span):
                 _r = minus_spanset_span(self._inner, d._inner)
@@ -3702,10 +3861,13 @@ class FloatSpanSet(SpanSet):
         _r = floatspanset_to_intspanset(self._inner)
         return _collection(_r)
 
-    def union(self, d: float | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: union_spanset_float, union_spanset_span, union_spanset_spanset"""
+    def union(self, d: float | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: union_spanset_float, union_spanset_set, union_spanset_span, union_spanset_spanset"""
         if isinstance(d, (int, float)):
             _r = union_spanset_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
+            return _collection(_r)
+        if isinstance(d, Set):
+            _r = union_spanset_set(self._inner, d._inner)
             return _collection(_r)
         if isinstance(d, Span):
             _r = union_spanset_span(self._inner, d._inner)
@@ -3808,10 +3970,16 @@ class IntSet(Set):
             return _r
         raise TypeError(f"contains of IntSet takes no {type(i).__name__}")
 
-    def distance(self, s2: Set | int) -> int:
-        """MEOS functions: distance_intset_intset, distance_set_int"""
+    def distance(self, s2: Set | Span | SpanSet | int) -> int:
+        """MEOS functions: distance_intset_intset, distance_intset_intspan, distance_intset_intspanset, distance_set_int"""
         if isinstance(s2, Set):
             _r = distance_intset_intset(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, Span):
+            _r = distance_intset_intspan(self._inner, s2._inner)
+            return _r
+        if isinstance(s2, SpanSet):
+            _r = distance_intset_intspanset(self._inner, s2._inner)
             return _r
         if isinstance(s2, (int, float)):
             _r = distance_set_int(self._inner, (int32_in(s2) if isinstance(s2, str) else s2))
@@ -3835,13 +4003,19 @@ class IntSet(Set):
         _r = intset_in(string)
         return _collection(_r)
 
-    def intersection(self, i: int | Set) -> Set | None:
-        """MEOS functions: intersection_set_int, intersection_set_set"""
+    def intersection(self, i: int | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: intersection_set_int, intersection_set_set, intersection_set_span, intersection_set_spanset"""
         if isinstance(i, (int, float)):
             _r = intersection_set_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
             return _collection(_r)
         if isinstance(i, Set):
             _r = intersection_set_set(self._inner, i._inner)
+            return _collection(_r)
+        if isinstance(i, Span):
+            _r = intersection_set_span(self._inner, i._inner)
+            return _collection(_r)
+        if isinstance(i, SpanSet):
+            _r = intersection_set_spanset(self._inner, i._inner)
             return _collection(_r)
         raise TypeError(f"intersection of IntSet takes no {type(i).__name__}")
 
@@ -3861,14 +4035,20 @@ class IntSet(Set):
         _r = intset_make(values)
         return _collection(_r)
 
-    def minus(self, i: int | Set) -> Set | None:
-        """MEOS functions: minus_int_set, minus_set_int, minus_set_set"""
+    def minus(self, i: int | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: minus_int_set, minus_set_int, minus_set_set, minus_set_span, minus_set_spanset"""
         if isinstance(self, IntSet):
             if isinstance(i, (int, float)):
                 _r = minus_set_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
                 return _collection(_r)
             if isinstance(i, Set):
                 _r = minus_set_set(self._inner, i._inner)
+                return _collection(_r)
+            if isinstance(i, Span):
+                _r = minus_set_span(self._inner, i._inner)
+                return _collection(_r)
+            if isinstance(i, SpanSet):
+                _r = minus_set_spanset(self._inner, i._inner)
                 return _collection(_r)
             raise TypeError(f"minus of IntSet takes no {type(i).__name__}")
         if not isinstance(i, Set):
@@ -3945,13 +4125,19 @@ class IntSet(Set):
         _r = intset_to_floatset(self._inner)
         return _collection(_r)
 
-    def union(self, i: int | Set) -> Set | None:
-        """MEOS functions: union_set_int, union_set_set"""
+    def union(self, i: int | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: union_set_int, union_set_set, union_set_span, union_set_spanset"""
         if isinstance(i, (int, float)):
             _r = union_set_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
             return _collection(_r)
         if isinstance(i, Set):
             _r = union_set_set(self._inner, i._inner)
+            return _collection(_r)
+        if isinstance(i, Span):
+            _r = union_set_span(self._inner, i._inner)
+            return _collection(_r)
+        if isinstance(i, SpanSet):
+            _r = union_set_spanset(self._inner, i._inner)
             return _collection(_r)
         raise TypeError(f"union of IntSet takes no {type(i).__name__}")
 
@@ -4116,10 +4302,13 @@ class IntSpan(Span):
         )
         return _collection(_r)
 
-    def intersection(self, i: int | Span | SpanSet) -> Span | SpanSet | None:
-        """MEOS functions: intersection_span_int, intersection_span_span, intersection_span_spanset"""
+    def intersection(self, i: int | Set | Span | SpanSet) -> Span | SpanSet | None:
+        """MEOS functions: intersection_span_int, intersection_span_set, intersection_span_span, intersection_span_spanset"""
         if isinstance(i, (int, float)):
             _r = intersection_span_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
+            return _collection(_r)
+        if isinstance(i, Set):
+            _r = intersection_span_set(self._inner, i._inner)
             return _collection(_r)
         if isinstance(i, Span):
             _r = intersection_span_span(self._inner, i._inner)
@@ -4158,11 +4347,14 @@ class IntSpan(Span):
         )
         return _collection(_r)
 
-    def minus(self, i: int | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: minus_int_span, minus_span_int, minus_span_span, minus_span_spanset"""
+    def minus(self, i: int | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: minus_int_span, minus_span_int, minus_span_set, minus_span_span, minus_span_spanset"""
         if isinstance(self, IntSpan):
             if isinstance(i, (int, float)):
                 _r = minus_span_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
+                return _collection(_r)
+            if isinstance(i, Set):
+                _r = minus_span_set(self._inner, i._inner)
                 return _collection(_r)
             if isinstance(i, Span):
                 _r = minus_span_span(self._inner, i._inner)
@@ -4261,10 +4453,13 @@ class IntSpan(Span):
         _r = intspan_to_floatspan(self._inner)
         return _collection(_r)
 
-    def union(self, i: int | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: union_span_int, union_span_span, union_span_spanset"""
+    def union(self, i: int | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: union_span_int, union_span_set, union_span_span, union_span_spanset"""
         if isinstance(i, (int, float)):
             _r = union_span_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
+            return _collection(_r)
+        if isinstance(i, Set):
+            _r = union_span_set(self._inner, i._inner)
             return _collection(_r)
         if isinstance(i, Span):
             _r = union_span_span(self._inner, i._inner)
@@ -4412,10 +4607,13 @@ class IntSpanSet(SpanSet):
         _r = intspanset_in(string)
         return _collection(_r)
 
-    def intersection(self, i: int | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: intersection_spanset_int, intersection_spanset_span, intersection_spanset_spanset"""
+    def intersection(self, i: int | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: intersection_spanset_int, intersection_spanset_set, intersection_spanset_span, intersection_spanset_spanset"""
         if isinstance(i, (int, float)):
             _r = intersection_spanset_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
+            return _collection(_r)
+        if isinstance(i, Set):
+            _r = intersection_spanset_set(self._inner, i._inner)
             return _collection(_r)
         if isinstance(i, Span):
             _r = intersection_spanset_span(self._inner, i._inner)
@@ -4443,11 +4641,14 @@ class IntSpanSet(SpanSet):
         _r = intspanset_lower(self._inner)
         return _r
 
-    def minus(self, i: int | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: minus_int_spanset, minus_spanset_int, minus_spanset_span, minus_spanset_spanset"""
+    def minus(self, i: int | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: minus_int_spanset, minus_spanset_int, minus_spanset_set, minus_spanset_span, minus_spanset_spanset"""
         if isinstance(self, IntSpanSet):
             if isinstance(i, (int, float)):
                 _r = minus_spanset_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
+                return _collection(_r)
+            if isinstance(i, Set):
+                _r = minus_spanset_set(self._inner, i._inner)
                 return _collection(_r)
             if isinstance(i, Span):
                 _r = minus_spanset_span(self._inner, i._inner)
@@ -4534,10 +4735,13 @@ class IntSpanSet(SpanSet):
         _r = intspanset_to_floatspanset(self._inner)
         return _collection(_r)
 
-    def union(self, i: int | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: union_spanset_int, union_spanset_span, union_spanset_spanset"""
+    def union(self, i: int | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: union_spanset_int, union_spanset_set, union_spanset_span, union_spanset_spanset"""
         if isinstance(i, (int, float)):
             _r = union_spanset_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
+            return _collection(_r)
+        if isinstance(i, Set):
+            _r = union_spanset_set(self._inner, i._inner)
             return _collection(_r)
         if isinstance(i, Span):
             _r = union_spanset_span(self._inner, i._inner)
@@ -4727,13 +4931,19 @@ class TextSet(Set):
         _r = textset_initcap(self._inner)
         return _collection(_r)
 
-    def intersection(self, txt: str | Set) -> Set | None:
-        """MEOS functions: intersection_set_text, intersection_set_set"""
+    def intersection(self, txt: str | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: intersection_set_text, intersection_set_set, intersection_set_span, intersection_set_spanset"""
         if isinstance(txt, str):
             _r = intersection_set_text(self._inner, txt)
             return _collection(_r)
         if isinstance(txt, Set):
             _r = intersection_set_set(self._inner, txt._inner)
+            return _collection(_r)
+        if isinstance(txt, Span):
+            _r = intersection_set_span(self._inner, txt._inner)
+            return _collection(_r)
+        if isinstance(txt, SpanSet):
+            _r = intersection_set_spanset(self._inner, txt._inner)
             return _collection(_r)
         raise TypeError(f"intersection of TextSet takes no {type(txt).__name__}")
 
@@ -4758,13 +4968,19 @@ class TextSet(Set):
         _r = textset_make(values)
         return _collection(_r)
 
-    def minus(self, txt: str | Set) -> Set | None:
-        """MEOS functions: minus_set_text, minus_set_set"""
+    def minus(self, txt: str | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: minus_set_text, minus_set_set, minus_set_span, minus_set_spanset"""
         if isinstance(txt, str):
             _r = minus_set_text(self._inner, txt)
             return _collection(_r)
         if isinstance(txt, Set):
             _r = minus_set_set(self._inner, txt._inner)
+            return _collection(_r)
+        if isinstance(txt, Span):
+            _r = minus_set_span(self._inner, txt._inner)
+            return _collection(_r)
+        if isinstance(txt, SpanSet):
+            _r = minus_set_spanset(self._inner, txt._inner)
             return _collection(_r)
         raise TypeError(f"minus of TextSet takes no {type(txt).__name__}")
 
@@ -4808,13 +5024,19 @@ class TextSet(Set):
         _r = textset_to_jsonbset(self._inner)
         return _collection(_r)
 
-    def union(self, txt: str | Set) -> Set | None:
-        """MEOS functions: union_set_text, union_set_set"""
+    def union(self, txt: str | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: union_set_text, union_set_set, union_set_span, union_set_spanset"""
         if isinstance(txt, str):
             _r = union_set_text(self._inner, txt)
             return _collection(_r)
         if isinstance(txt, Set):
             _r = union_set_set(self._inner, txt._inner)
+            return _collection(_r)
+        if isinstance(txt, Span):
+            _r = union_set_span(self._inner, txt._inner)
+            return _collection(_r)
+        if isinstance(txt, SpanSet):
+            _r = union_set_spanset(self._inner, txt._inner)
             return _collection(_r)
         raise TypeError(f"union of TextSet takes no {type(txt).__name__}")
 
@@ -4950,8 +5172,8 @@ class TsTzSet(Set):
             return _r
         raise TypeError(f"contains of TsTzSet takes no {type(t).__name__}")
 
-    def distance(self, t: datetime | Set) -> timedelta | None:
-        """MEOS functions: distance_set_timestamptz, distance_tstzset_tstzset"""
+    def distance(self, t: datetime | Set | Span | SpanSet) -> timedelta | None:
+        """MEOS functions: distance_set_timestamptz, distance_tstzset_tstzset, distance_tstzset_tstzspan, distance_tstzset_tstzspanset"""
         if isinstance(t, datetime):
             _r = distance_set_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
@@ -4959,6 +5181,12 @@ class TsTzSet(Set):
             return interval_to_timedelta(_r) if _r is not None else None
         if isinstance(t, Set):
             _r = distance_tstzset_tstzset(self._inner, t._inner)
+            return interval_to_timedelta(_r) if _r is not None else None
+        if isinstance(t, Span):
+            _r = distance_tstzset_tstzspan(self._inner, t._inner)
+            return interval_to_timedelta(_r) if _r is not None else None
+        if isinstance(t, SpanSet):
+            _r = distance_tstzset_tstzspanset(self._inner, t._inner)
             return interval_to_timedelta(_r) if _r is not None else None
         raise TypeError(f"distance of TsTzSet takes no {type(t).__name__}")
 
@@ -4979,8 +5207,8 @@ class TsTzSet(Set):
         _r = timestamptz_to_set(timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
         return _collection(_r)
 
-    def intersection(self, t: datetime | Set) -> Set | None:
-        """MEOS functions: intersection_set_timestamptz, intersection_set_set"""
+    def intersection(self, t: datetime | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: intersection_set_timestamptz, intersection_set_set, intersection_set_span, intersection_set_spanset"""
         if isinstance(t, datetime):
             _r = intersection_set_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
@@ -4988,6 +5216,12 @@ class TsTzSet(Set):
             return _collection(_r)
         if isinstance(t, Set):
             _r = intersection_set_set(self._inner, t._inner)
+            return _collection(_r)
+        if isinstance(t, Span):
+            _r = intersection_set_span(self._inner, t._inner)
+            return _collection(_r)
+        if isinstance(t, SpanSet):
+            _r = intersection_set_spanset(self._inner, t._inner)
             return _collection(_r)
         raise TypeError(f"intersection of TsTzSet takes no {type(t).__name__}")
 
@@ -4997,8 +5231,8 @@ class TsTzSet(Set):
         _r = tstzset_make([datetime_to_timestamptz(x) for x in values])
         return _collection(_r)
 
-    def minus(self, t: datetime | Set) -> Set | None:
-        """MEOS functions: minus_set_timestamptz, minus_timestamptz_set, minus_set_set"""
+    def minus(self, t: datetime | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: minus_set_timestamptz, minus_timestamptz_set, minus_set_set, minus_set_span, minus_set_spanset"""
         if isinstance(self, TsTzSet):
             if isinstance(t, datetime):
                 _r = minus_set_timestamptz(
@@ -5007,6 +5241,12 @@ class TsTzSet(Set):
                 return _collection(_r)
             if isinstance(t, Set):
                 _r = minus_set_set(self._inner, t._inner)
+                return _collection(_r)
+            if isinstance(t, Span):
+                _r = minus_set_span(self._inner, t._inner)
+                return _collection(_r)
+            if isinstance(t, SpanSet):
+                _r = minus_set_spanset(self._inner, t._inner)
                 return _collection(_r)
             raise TypeError(f"minus of TsTzSet takes no {type(t).__name__}")
         if not isinstance(t, Set):
@@ -5093,8 +5333,8 @@ class TsTzSet(Set):
         )
         return _collection(_r)
 
-    def union(self, t: datetime | Set) -> Set | None:
-        """MEOS functions: union_set_timestamptz, union_set_set"""
+    def union(self, t: datetime | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: union_set_timestamptz, union_set_set, union_set_span, union_set_spanset"""
         if isinstance(t, datetime):
             _r = union_set_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
@@ -5102,6 +5342,12 @@ class TsTzSet(Set):
             return _collection(_r)
         if isinstance(t, Set):
             _r = union_set_set(self._inner, t._inner)
+            return _collection(_r)
+        if isinstance(t, Span):
+            _r = union_set_span(self._inner, t._inner)
+            return _collection(_r)
+        if isinstance(t, SpanSet):
+            _r = union_set_spanset(self._inner, t._inner)
             return _collection(_r)
         raise TypeError(f"union of TsTzSet takes no {type(t).__name__}")
 
@@ -5212,8 +5458,8 @@ class TsTzSpan(Span):
         _r = always_overlaps_tstzspan_temporal(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def adjacent(self, t: datetime | TBox | Temporal | Span | SpanSet) -> bool:
-        """MEOS functions: adjacent_span_timestamptz, adjacent_tstzspan_tbox, adjacent_tstzspan_temporal, adjacent_span_span, adjacent_span_spanset"""
+    def adjacent(self, t: datetime | TBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: adjacent_span_timestamptz, adjacent_tstzspan_tbox, adjacent_tstzspan_temporal, adjacent_tstzspan_stbox, adjacent_span_span, adjacent_span_spanset"""
         if isinstance(t, datetime):
             _r = adjacent_span_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
@@ -5225,6 +5471,9 @@ class TsTzSpan(Span):
         if isinstance(t, pymeos.Temporal):
             _r = adjacent_tstzspan_temporal(self._inner, t._inner)
             return _r
+        if isinstance(t, pymeos.STBox):
+            _r = adjacent_tstzspan_stbox(self._inner, t._inner)
+            return _r
         if isinstance(t, Span):
             _r = adjacent_span_span(self._inner, t._inner)
             return _r
@@ -5233,8 +5482,8 @@ class TsTzSpan(Span):
             return _r
         raise TypeError(f"adjacent of TsTzSpan takes no {type(t).__name__}")
 
-    def after(self, t: datetime | TBox | Temporal | TsTzSpan | TsTzSpanSet) -> bool:
-        """MEOS functions: after_span_timestamptz, after_tstzspan_tbox, after_tstzspan_temporal, right_span_span, right_span_spanset"""
+    def after(self, t: datetime | TBox | Temporal | STBox | TsTzSpan | TsTzSpanSet) -> bool:
+        """MEOS functions: after_span_timestamptz, after_tstzspan_tbox, after_tstzspan_temporal, after_tstzspan_stbox, right_span_span, right_span_spanset"""
         if isinstance(t, datetime):
             _r = after_span_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
@@ -5245,6 +5494,9 @@ class TsTzSpan(Span):
             return _r
         if isinstance(t, pymeos.Temporal):
             _r = after_tstzspan_temporal(self._inner, t._inner)
+            return _r
+        if isinstance(t, pymeos.STBox):
+            _r = after_tstzspan_stbox(self._inner, t._inner)
             return _r
         if isinstance(t, TsTzSpan):
             _r = right_span_span(self._inner, t._inner)
@@ -5261,8 +5513,8 @@ class TsTzSpan(Span):
         _r = always_overlaps_tstzspan_temporal(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def before(self, t: datetime | TBox | Temporal | TsTzSpan | TsTzSpanSet) -> bool:
-        """MEOS functions: before_span_timestamptz, before_tstzspan_tbox, before_tstzspan_temporal, left_span_span, left_span_spanset"""
+    def before(self, t: datetime | TBox | Temporal | STBox | TsTzSpan | TsTzSpanSet) -> bool:
+        """MEOS functions: before_span_timestamptz, before_tstzspan_tbox, before_tstzspan_temporal, before_tstzspan_stbox, left_span_span, left_span_spanset"""
         if isinstance(t, datetime):
             _r = before_span_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
@@ -5273,6 +5525,9 @@ class TsTzSpan(Span):
             return _r
         if isinstance(t, pymeos.Temporal):
             _r = before_tstzspan_temporal(self._inner, t._inner)
+            return _r
+        if isinstance(t, pymeos.STBox):
+            _r = before_tstzspan_stbox(self._inner, t._inner)
             return _r
         if isinstance(t, TsTzSpan):
             _r = left_span_span(self._inner, t._inner)
@@ -5292,13 +5547,16 @@ class TsTzSpan(Span):
         )
         return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
 
-    def contained(self, bbox: TBox | Temporal | Span | SpanSet) -> bool:
-        """MEOS functions: contained_tstzspan_tbox, contained_tstzspan_temporal, contained_span_span, contained_span_spanset"""
+    def contained(self, bbox: TBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: contained_tstzspan_tbox, contained_tstzspan_temporal, contained_tstzspan_stbox, contained_span_span, contained_span_spanset"""
         if isinstance(bbox, pymeos.TBox):
             _r = contained_tstzspan_tbox(self._inner, bbox._inner)
             return _r
         if isinstance(bbox, pymeos.Temporal):
             _r = contained_tstzspan_temporal(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = contained_tstzspan_stbox(self._inner, bbox._inner)
             return _r
         if isinstance(bbox, Span):
             _r = contained_span_span(self._inner, bbox._inner)
@@ -5308,8 +5566,8 @@ class TsTzSpan(Span):
             return _r
         raise TypeError(f"contained of TsTzSpan takes no {type(bbox).__name__}")
 
-    def contains(self, t: datetime | TBox | Temporal | Span | SpanSet) -> bool:
-        """MEOS functions: contains_span_timestamptz, contains_tstzspan_tbox, contains_tstzspan_temporal, contains_span_span, contains_span_spanset"""
+    def contains(self, t: datetime | TBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: contains_span_timestamptz, contains_tstzspan_tbox, contains_tstzspan_temporal, contains_tstzspan_stbox, contains_span_span, contains_span_spanset"""
         if isinstance(t, datetime):
             _r = contains_span_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
@@ -5321,6 +5579,9 @@ class TsTzSpan(Span):
         if isinstance(t, pymeos.Temporal):
             _r = contains_tstzspan_temporal(self._inner, t._inner)
             return _r
+        if isinstance(t, pymeos.STBox):
+            _r = contains_tstzspan_stbox(self._inner, t._inner)
+            return _r
         if isinstance(t, Span):
             _r = contains_span_span(self._inner, t._inner)
             return _r
@@ -5329,8 +5590,8 @@ class TsTzSpan(Span):
             return _r
         raise TypeError(f"contains of TsTzSpan takes no {type(t).__name__}")
 
-    def distance(self, t: datetime | Span) -> timedelta | None:
-        """MEOS functions: distance_span_timestamptz, distance_tstzspan_tstzspan"""
+    def distance(self, t: datetime | Span | Temporal | TBox | STBox) -> timedelta | None:
+        """MEOS functions: distance_span_timestamptz, distance_tstzspan_tstzspan, distance_tstzspan_temporal, distance_tstzspan_tbox, distance_tstzspan_stbox"""
         if isinstance(t, datetime):
             _r = distance_span_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
@@ -5338,6 +5599,15 @@ class TsTzSpan(Span):
             return interval_to_timedelta(_r) if _r is not None else None
         if isinstance(t, Span):
             _r = distance_tstzspan_tstzspan(self._inner, t._inner)
+            return interval_to_timedelta(_r) if _r is not None else None
+        if isinstance(t, pymeos.Temporal):
+            _r = distance_tstzspan_temporal(self._inner, t._inner)
+            return interval_to_timedelta(_r) if _r is not None else None
+        if isinstance(t, pymeos.TBox):
+            _r = distance_tstzspan_tbox(self._inner, t._inner)
+            return interval_to_timedelta(_r) if _r is not None else None
+        if isinstance(t, pymeos.STBox):
+            _r = distance_tstzspan_stbox(self._inner, t._inner)
             return interval_to_timedelta(_r) if _r is not None else None
         raise TypeError(f"distance of TsTzSpan takes no {type(t).__name__}")
 
@@ -5387,12 +5657,15 @@ class TsTzSpan(Span):
         )
         return _collection(_r)
 
-    def intersection(self, t: datetime | Span | SpanSet) -> Span | SpanSet | None:
-        """MEOS functions: intersection_span_timestamptz, intersection_span_span, intersection_span_spanset"""
+    def intersection(self, t: datetime | Set | Span | SpanSet) -> Span | SpanSet | None:
+        """MEOS functions: intersection_span_timestamptz, intersection_span_set, intersection_span_span, intersection_span_spanset"""
         if isinstance(t, datetime):
             _r = intersection_span_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
             )
+            return _collection(_r)
+        if isinstance(t, Set):
+            _r = intersection_span_set(self._inner, t._inner)
             return _collection(_r)
         if isinstance(t, Span):
             _r = intersection_span_span(self._inner, t._inner)
@@ -5418,13 +5691,16 @@ class TsTzSpan(Span):
         )
         return _collection(_r)
 
-    def minus(self, t: datetime | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: minus_span_timestamptz, minus_timestamptz_span, minus_span_span, minus_span_spanset"""
+    def minus(self, t: datetime | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: minus_span_timestamptz, minus_timestamptz_span, minus_span_set, minus_span_span, minus_span_spanset"""
         if isinstance(self, TsTzSpan):
             if isinstance(t, datetime):
                 _r = minus_span_timestamptz(
                     self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
                 )
+                return _collection(_r)
+            if isinstance(t, Set):
+                _r = minus_span_set(self._inner, t._inner)
                 return _collection(_r)
             if isinstance(t, Span):
                 _r = minus_span_span(self._inner, t._inner)
@@ -5440,8 +5716,8 @@ class TsTzSpan(Span):
         )
         return _collection(_r)
 
-    def overafter(self, t: datetime | TBox | Temporal | TsTzSpan | TsTzSpanSet | Span) -> bool:
-        """MEOS functions: overafter_span_timestamptz, overafter_timestamptz_span, overafter_tstzspan_tbox, overafter_tstzspan_temporal, overright_span_span, overright_span_spanset"""
+    def overafter(self, t: datetime | TBox | Temporal | STBox | TsTzSpan | TsTzSpanSet | Span) -> bool:
+        """MEOS functions: overafter_span_timestamptz, overafter_timestamptz_span, overafter_tstzspan_tbox, overafter_tstzspan_temporal, overafter_tstzspan_stbox, overright_span_span, overright_span_spanset"""
         if isinstance(self, TsTzSpan):
             if isinstance(t, datetime):
                 _r = overafter_span_timestamptz(
@@ -5453,6 +5729,9 @@ class TsTzSpan(Span):
                 return _r
             if isinstance(t, pymeos.Temporal):
                 _r = overafter_tstzspan_temporal(self._inner, t._inner)
+                return _r
+            if isinstance(t, pymeos.STBox):
+                _r = overafter_tstzspan_stbox(self._inner, t._inner)
                 return _r
             if isinstance(t, TsTzSpan):
                 _r = overright_span_span(self._inner, t._inner)
@@ -5468,8 +5747,8 @@ class TsTzSpan(Span):
         )
         return _r
 
-    def overbefore(self, t: datetime | TBox | Temporal | TsTzSpan | TsTzSpanSet | Span) -> bool:
-        """MEOS functions: overbefore_span_timestamptz, overbefore_timestamptz_span, overbefore_tstzspan_tbox, overbefore_tstzspan_temporal, overleft_span_span, overleft_span_spanset"""
+    def overbefore(self, t: datetime | TBox | Temporal | STBox | TsTzSpan | TsTzSpanSet | Span) -> bool:
+        """MEOS functions: overbefore_span_timestamptz, overbefore_timestamptz_span, overbefore_tstzspan_tbox, overbefore_tstzspan_temporal, overbefore_tstzspan_stbox, overleft_span_span, overleft_span_spanset"""
         if isinstance(self, TsTzSpan):
             if isinstance(t, datetime):
                 _r = overbefore_span_timestamptz(
@@ -5481,6 +5760,9 @@ class TsTzSpan(Span):
                 return _r
             if isinstance(t, pymeos.Temporal):
                 _r = overbefore_tstzspan_temporal(self._inner, t._inner)
+                return _r
+            if isinstance(t, pymeos.STBox):
+                _r = overbefore_tstzspan_stbox(self._inner, t._inner)
                 return _r
             if isinstance(t, TsTzSpan):
                 _r = overleft_span_span(self._inner, t._inner)
@@ -5496,13 +5778,16 @@ class TsTzSpan(Span):
         )
         return _r
 
-    def overlaps(self, bbox: TBox | Temporal | Span | SpanSet) -> bool:
-        """MEOS functions: overlaps_tstzspan_tbox, overlaps_tstzspan_temporal, overlaps_span_span, overlaps_span_spanset"""
+    def overlaps(self, bbox: TBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: overlaps_tstzspan_tbox, overlaps_tstzspan_temporal, overlaps_tstzspan_stbox, overlaps_span_span, overlaps_span_spanset"""
         if isinstance(bbox, pymeos.TBox):
             _r = overlaps_tstzspan_tbox(self._inner, bbox._inner)
             return _r
         if isinstance(bbox, pymeos.Temporal):
             _r = overlaps_tstzspan_temporal(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overlaps_tstzspan_stbox(self._inner, bbox._inner)
             return _r
         if isinstance(bbox, Span):
             _r = overlaps_span_span(self._inner, bbox._inner)
@@ -5512,13 +5797,16 @@ class TsTzSpan(Span):
             return _r
         raise TypeError(f"overlaps of TsTzSpan takes no {type(bbox).__name__}")
 
-    def same(self, bbox: TBox | Temporal | Span) -> bool:
-        """MEOS functions: same_tstzspan_tbox, same_tstzspan_temporal, same_span_span"""
+    def same(self, bbox: TBox | Temporal | STBox | Span) -> bool:
+        """MEOS functions: same_tstzspan_tbox, same_tstzspan_temporal, same_tstzspan_stbox, same_span_span"""
         if isinstance(bbox, pymeos.TBox):
             _r = same_tstzspan_tbox(self._inner, bbox._inner)
             return _r
         if isinstance(bbox, pymeos.Temporal):
             _r = same_tstzspan_temporal(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = same_tstzspan_stbox(self._inner, bbox._inner)
             return _r
         if isinstance(bbox, Span):
             _r = same_span_span(self._inner, bbox._inner)
@@ -5559,12 +5847,15 @@ class TsTzSpan(Span):
         )
         return _collection(_r)
 
-    def union(self, t: datetime | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: union_span_timestamptz, union_span_span, union_span_spanset"""
+    def union(self, t: datetime | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: union_span_timestamptz, union_span_set, union_span_span, union_span_spanset"""
         if isinstance(t, datetime):
             _r = union_span_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
             )
+            return _collection(_r)
+        if isinstance(t, Set):
+            _r = union_span_set(self._inner, t._inner)
             return _collection(_r)
         if isinstance(t, Span):
             _r = union_span_span(self._inner, t._inner)
@@ -5642,6 +5933,8 @@ class TsTzSpanSet(SpanSet):
 
     is_before = deprecated_alias("before")
 
+    is_contained_in = deprecated_alias("contained")
+
     is_left = deprecated_alias("before")
 
     is_over_or_after = deprecated_alias("overafter")
@@ -5654,6 +5947,8 @@ class TsTzSpanSet(SpanSet):
 
     is_right = deprecated_alias("after")
 
+    is_same = deprecated_alias("same")
+
     start_timestamp = deprecated_alias("start_timestamptz")
 
     end_timestamp = deprecated_alias("end_timestamptz")
@@ -5662,12 +5957,28 @@ class TsTzSpanSet(SpanSet):
 
     to_tstzspan = deprecated_alias("span")
 
-    def adjacent(self, t: datetime | Span | SpanSet) -> bool:
-        """MEOS functions: adjacent_spanset_timestamptz, adjacent_spanset_span, adjacent_spanset_spanset"""
+    def a_overlaps(self, temp: Temporal) -> bool | None:
+        """MEOS function: always_overlaps_tstzspanset_temporal"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"a_overlaps of TsTzSpanSet takes no {type(temp).__name__}")
+        _r = always_overlaps_tstzspanset_temporal(self._inner, temp._inner)
+        return None if _r < 0 else _r > 0
+
+    def adjacent(self, t: datetime | TBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: adjacent_spanset_timestamptz, adjacent_tstzspanset_tbox, adjacent_tstzspanset_temporal, adjacent_tstzspanset_stbox, adjacent_spanset_span, adjacent_spanset_spanset"""
         if isinstance(t, datetime):
             _r = adjacent_spanset_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
             )
+            return _r
+        if isinstance(t, pymeos.TBox):
+            _r = adjacent_tstzspanset_tbox(self._inner, t._inner)
+            return _r
+        if isinstance(t, pymeos.Temporal):
+            _r = adjacent_tstzspanset_temporal(self._inner, t._inner)
+            return _r
+        if isinstance(t, pymeos.STBox):
+            _r = adjacent_tstzspanset_stbox(self._inner, t._inner)
             return _r
         if isinstance(t, Span):
             _r = adjacent_spanset_span(self._inner, t._inner)
@@ -5677,12 +5988,21 @@ class TsTzSpanSet(SpanSet):
             return _r
         raise TypeError(f"adjacent of TsTzSpanSet takes no {type(t).__name__}")
 
-    def after(self, t: datetime | TsTzSpan | TsTzSpanSet) -> bool:
-        """MEOS functions: after_spanset_timestamptz, right_spanset_span, right_spanset_spanset"""
+    def after(self, t: datetime | TBox | Temporal | STBox | TsTzSpan | TsTzSpanSet) -> bool:
+        """MEOS functions: after_spanset_timestamptz, after_tstzspanset_tbox, after_tstzspanset_temporal, after_tstzspanset_stbox, right_spanset_span, right_spanset_spanset"""
         if isinstance(t, datetime):
             _r = after_spanset_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
             )
+            return _r
+        if isinstance(t, pymeos.TBox):
+            _r = after_tstzspanset_tbox(self._inner, t._inner)
+            return _r
+        if isinstance(t, pymeos.Temporal):
+            _r = after_tstzspanset_temporal(self._inner, t._inner)
+            return _r
+        if isinstance(t, pymeos.STBox):
+            _r = after_tstzspanset_stbox(self._inner, t._inner)
             return _r
         if isinstance(t, TsTzSpan):
             _r = right_spanset_span(self._inner, t._inner)
@@ -5692,12 +6012,28 @@ class TsTzSpanSet(SpanSet):
             return _r
         raise TypeError(f"after of TsTzSpanSet takes no {type(t).__name__}")
 
-    def before(self, t: datetime | TsTzSpan | TsTzSpanSet) -> bool:
-        """MEOS functions: before_spanset_timestamptz, left_spanset_span, left_spanset_spanset"""
+    def always_overlaps(self, temp: Temporal) -> bool | None:
+        """MEOS function: always_overlaps_tstzspanset_temporal"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"always_overlaps of TsTzSpanSet takes no {type(temp).__name__}")
+        _r = always_overlaps_tstzspanset_temporal(self._inner, temp._inner)
+        return None if _r < 0 else _r > 0
+
+    def before(self, t: datetime | TBox | Temporal | STBox | TsTzSpan | TsTzSpanSet) -> bool:
+        """MEOS functions: before_spanset_timestamptz, before_tstzspanset_tbox, before_tstzspanset_temporal, before_tstzspanset_stbox, left_spanset_span, left_spanset_spanset"""
         if isinstance(t, datetime):
             _r = before_spanset_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
             )
+            return _r
+        if isinstance(t, pymeos.TBox):
+            _r = before_tstzspanset_tbox(self._inner, t._inner)
+            return _r
+        if isinstance(t, pymeos.Temporal):
+            _r = before_tstzspanset_temporal(self._inner, t._inner)
+            return _r
+        if isinstance(t, pymeos.STBox):
+            _r = before_tstzspanset_stbox(self._inner, t._inner)
             return _r
         if isinstance(t, TsTzSpan):
             _r = left_spanset_span(self._inner, t._inner)
@@ -5717,12 +6053,40 @@ class TsTzSpanSet(SpanSet):
         )
         return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
 
-    def contains(self, t: datetime | Span | SpanSet) -> bool:
-        """MEOS functions: contains_spanset_timestamptz, contains_spanset_span, contains_spanset_spanset"""
+    def contained(self, bbox: TBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: contained_tstzspanset_tbox, contained_tstzspanset_temporal, contained_tstzspanset_stbox, contained_spanset_span, contained_spanset_spanset"""
+        if isinstance(bbox, pymeos.TBox):
+            _r = contained_tstzspanset_tbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Temporal):
+            _r = contained_tstzspanset_temporal(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = contained_tstzspanset_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Span):
+            _r = contained_spanset_span(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, SpanSet):
+            _r = contained_spanset_spanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"contained of TsTzSpanSet takes no {type(bbox).__name__}")
+
+    def contains(self, t: datetime | TBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: contains_spanset_timestamptz, contains_tstzspanset_tbox, contains_tstzspanset_temporal, contains_tstzspanset_stbox, contains_spanset_span, contains_spanset_spanset"""
         if isinstance(t, datetime):
             _r = contains_spanset_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
             )
+            return _r
+        if isinstance(t, pymeos.TBox):
+            _r = contains_tstzspanset_tbox(self._inner, t._inner)
+            return _r
+        if isinstance(t, pymeos.Temporal):
+            _r = contains_tstzspanset_temporal(self._inner, t._inner)
+            return _r
+        if isinstance(t, pymeos.STBox):
+            _r = contains_tstzspanset_stbox(self._inner, t._inner)
             return _r
         if isinstance(t, Span):
             _r = contains_spanset_span(self._inner, t._inner)
@@ -5732,8 +6096,8 @@ class TsTzSpanSet(SpanSet):
             return _r
         raise TypeError(f"contains of TsTzSpanSet takes no {type(t).__name__}")
 
-    def distance(self, t: datetime | Span | SpanSet) -> timedelta | None:
-        """MEOS functions: distance_spanset_timestamptz, distance_tstzspanset_tstzspan, distance_tstzspanset_tstzspanset"""
+    def distance(self, t: datetime | Span | SpanSet | Temporal | TBox | STBox) -> timedelta | None:
+        """MEOS functions: distance_spanset_timestamptz, distance_tstzspanset_tstzspan, distance_tstzspanset_tstzspanset, distance_tstzspanset_temporal, distance_tstzspanset_tbox, distance_tstzspanset_stbox"""
         if isinstance(t, datetime):
             _r = distance_spanset_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
@@ -5745,6 +6109,15 @@ class TsTzSpanSet(SpanSet):
         if isinstance(t, SpanSet):
             _r = distance_tstzspanset_tstzspanset(self._inner, t._inner)
             return interval_to_timedelta(_r) if _r is not None else None
+        if isinstance(t, pymeos.Temporal):
+            _r = distance_tstzspanset_temporal(self._inner, t._inner)
+            return interval_to_timedelta(_r) if _r is not None else None
+        if isinstance(t, pymeos.TBox):
+            _r = distance_tstzspanset_tbox(self._inner, t._inner)
+            return interval_to_timedelta(_r) if _r is not None else None
+        if isinstance(t, pymeos.STBox):
+            _r = distance_tstzspanset_stbox(self._inner, t._inner)
+            return interval_to_timedelta(_r) if _r is not None else None
         raise TypeError(f"distance of TsTzSpanSet takes no {type(t).__name__}")
 
     def duration(self, boundspan: bool = False) -> timedelta | None:
@@ -5752,10 +6125,24 @@ class TsTzSpanSet(SpanSet):
         _r = tstzspanset_duration(self._inner, (bool_in(boundspan) if isinstance(boundspan, str) else boundspan))
         return interval_to_timedelta(_r) if _r is not None else None
 
+    def e_overlaps(self, temp: Temporal) -> bool | None:
+        """MEOS function: ever_overlaps_tstzspanset_temporal"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"e_overlaps of TsTzSpanSet takes no {type(temp).__name__}")
+        _r = ever_overlaps_tstzspanset_temporal(self._inner, temp._inner)
+        return None if _r < 0 else _r > 0
+
     def end_timestamptz(self) -> datetime | None:
         """MEOS function: tstzspanset_end_timestamptz"""
         _r = tstzspanset_end_timestamptz(self._inner)
         return timestamptz_to_datetime(_r) if _r is not None else None
+
+    def ever_overlaps(self, temp: Temporal) -> bool | None:
+        """MEOS function: ever_overlaps_tstzspanset_temporal"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"ever_overlaps of TsTzSpanSet takes no {type(temp).__name__}")
+        _r = ever_overlaps_tstzspanset_temporal(self._inner, temp._inner)
+        return None if _r < 0 else _r > 0
 
     @staticmethod
     def from_text(string: str) -> SpanSet | None:
@@ -5769,12 +6156,15 @@ class TsTzSpanSet(SpanSet):
         _r = timestamptz_to_spanset(timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
         return _collection(_r)
 
-    def intersection(self, t: datetime | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: intersection_spanset_timestamptz, intersection_spanset_span, intersection_spanset_spanset"""
+    def intersection(self, t: datetime | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: intersection_spanset_timestamptz, intersection_spanset_set, intersection_spanset_span, intersection_spanset_spanset"""
         if isinstance(t, datetime):
             _r = intersection_spanset_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
             )
+            return _collection(_r)
+        if isinstance(t, Set):
+            _r = intersection_spanset_set(self._inner, t._inner)
             return _collection(_r)
         if isinstance(t, Span):
             _r = intersection_spanset_span(self._inner, t._inner)
@@ -5789,13 +6179,16 @@ class TsTzSpanSet(SpanSet):
         _r = tstzspanset_lower(self._inner)
         return timestamptz_to_datetime(_r) if _r is not None else None
 
-    def minus(self, t: datetime | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: minus_spanset_timestamptz, minus_timestamptz_spanset, minus_spanset_span, minus_spanset_spanset"""
+    def minus(self, t: datetime | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: minus_spanset_timestamptz, minus_timestamptz_spanset, minus_spanset_set, minus_spanset_span, minus_spanset_spanset"""
         if isinstance(self, TsTzSpanSet):
             if isinstance(t, datetime):
                 _r = minus_spanset_timestamptz(
                     self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
                 )
+                return _collection(_r)
+            if isinstance(t, Set):
+                _r = minus_spanset_set(self._inner, t._inner)
                 return _collection(_r)
             if isinstance(t, Span):
                 _r = minus_spanset_span(self._inner, t._inner)
@@ -5816,13 +6209,22 @@ class TsTzSpanSet(SpanSet):
         _r = tstzspanset_num_timestamps(self._inner)
         return _r
 
-    def overafter(self, t: datetime | TsTzSpan | TsTzSpanSet | SpanSet) -> bool:
-        """MEOS functions: overafter_spanset_timestamptz, overafter_timestamptz_spanset, overright_spanset_span, overright_spanset_spanset"""
+    def overafter(self, t: datetime | TBox | Temporal | STBox | TsTzSpan | TsTzSpanSet | SpanSet) -> bool:
+        """MEOS functions: overafter_spanset_timestamptz, overafter_timestamptz_spanset, overafter_tstzspanset_tbox, overafter_tstzspanset_temporal, overafter_tstzspanset_stbox, overright_spanset_span, overright_spanset_spanset"""
         if isinstance(self, TsTzSpanSet):
             if isinstance(t, datetime):
                 _r = overafter_spanset_timestamptz(
                     self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
                 )
+                return _r
+            if isinstance(t, pymeos.TBox):
+                _r = overafter_tstzspanset_tbox(self._inner, t._inner)
+                return _r
+            if isinstance(t, pymeos.Temporal):
+                _r = overafter_tstzspanset_temporal(self._inner, t._inner)
+                return _r
+            if isinstance(t, pymeos.STBox):
+                _r = overafter_tstzspanset_stbox(self._inner, t._inner)
                 return _r
             if isinstance(t, TsTzSpan):
                 _r = overright_spanset_span(self._inner, t._inner)
@@ -5838,13 +6240,22 @@ class TsTzSpanSet(SpanSet):
         )
         return _r
 
-    def overbefore(self, t: datetime | TsTzSpan | TsTzSpanSet | SpanSet) -> bool:
-        """MEOS functions: overbefore_spanset_timestamptz, overbefore_timestamptz_spanset, overleft_spanset_span, overleft_spanset_spanset"""
+    def overbefore(self, t: datetime | TBox | Temporal | STBox | TsTzSpan | TsTzSpanSet | SpanSet) -> bool:
+        """MEOS functions: overbefore_spanset_timestamptz, overbefore_timestamptz_spanset, overbefore_tstzspanset_tbox, overbefore_tstzspanset_temporal, overbefore_tstzspanset_stbox, overleft_spanset_span, overleft_spanset_spanset"""
         if isinstance(self, TsTzSpanSet):
             if isinstance(t, datetime):
                 _r = overbefore_spanset_timestamptz(
                     self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
                 )
+                return _r
+            if isinstance(t, pymeos.TBox):
+                _r = overbefore_tstzspanset_tbox(self._inner, t._inner)
+                return _r
+            if isinstance(t, pymeos.Temporal):
+                _r = overbefore_tstzspanset_temporal(self._inner, t._inner)
+                return _r
+            if isinstance(t, pymeos.STBox):
+                _r = overbefore_tstzspanset_stbox(self._inner, t._inner)
                 return _r
             if isinstance(t, TsTzSpan):
                 _r = overleft_spanset_span(self._inner, t._inner)
@@ -5859,6 +6270,38 @@ class TsTzSpanSet(SpanSet):
             (timestamptz_in(self, -1) if isinstance(self, str) else datetime_to_timestamptz(self)), t._inner
         )
         return _r
+
+    def overlaps(self, bbox: TBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: overlaps_tstzspanset_tbox, overlaps_tstzspanset_temporal, overlaps_tstzspanset_stbox, overlaps_spanset_span, overlaps_spanset_spanset"""
+        if isinstance(bbox, pymeos.TBox):
+            _r = overlaps_tstzspanset_tbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Temporal):
+            _r = overlaps_tstzspanset_temporal(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overlaps_tstzspanset_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Span):
+            _r = overlaps_spanset_span(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, SpanSet):
+            _r = overlaps_spanset_spanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overlaps of TsTzSpanSet takes no {type(bbox).__name__}")
+
+    def same(self, bbox: TBox | Temporal | STBox) -> bool:
+        """MEOS functions: same_tstzspanset_tbox, same_tstzspanset_temporal, same_tstzspanset_stbox"""
+        if isinstance(bbox, pymeos.TBox):
+            _r = same_tstzspanset_tbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Temporal):
+            _r = same_tstzspanset_temporal(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = same_tstzspanset_stbox(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"same of TsTzSpanSet takes no {type(bbox).__name__}")
 
     def scale(self, duration: timedelta) -> SpanSet | None:
         """MEOS function: tstzspanset_scale"""
@@ -5909,12 +6352,15 @@ class TsTzSpanSet(SpanSet):
         )
         return _collection(_r)
 
-    def union(self, t: datetime | Span | SpanSet) -> SpanSet | None:
-        """MEOS functions: union_spanset_timestamptz, union_spanset_span, union_spanset_spanset"""
+    def union(self, t: datetime | Set | Span | SpanSet) -> SpanSet | None:
+        """MEOS functions: union_spanset_timestamptz, union_spanset_set, union_spanset_span, union_spanset_spanset"""
         if isinstance(t, datetime):
             _r = union_spanset_timestamptz(
                 self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
             )
+            return _collection(_r)
+        if isinstance(t, Set):
+            _r = union_spanset_set(self._inner, t._inner)
             return _collection(_r)
         if isinstance(t, Span):
             _r = union_spanset_span(self._inner, t._inner)
@@ -5989,13 +6435,19 @@ class GeoSet(SpatialSet):
         _r = geoset_end_value(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def intersection(self, gs: shpb.BaseGeometry | Set) -> Set | None:
-        """MEOS functions: intersection_set_geo, intersection_set_set"""
+    def intersection(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: intersection_set_geo, intersection_set_set, intersection_set_span, intersection_set_spanset"""
         if isinstance(gs, shpb.BaseGeometry):
             _r = intersection_set_geo(self._inner, geo_to_gserialized(gs, False))
             return _collection(_r)
         if isinstance(gs, Set):
             _r = intersection_set_set(self._inner, gs._inner)
+            return _collection(_r)
+        if isinstance(gs, Span):
+            _r = intersection_set_span(self._inner, gs._inner)
+            return _collection(_r)
+        if isinstance(gs, SpanSet):
+            _r = intersection_set_spanset(self._inner, gs._inner)
             return _collection(_r)
         raise TypeError(f"intersection of GeoSet takes no {type(gs).__name__}")
 
@@ -6005,13 +6457,19 @@ class GeoSet(SpatialSet):
         _r = geoset_make([geo_to_gserialized(x, False) for x in values])
         return _collection(_r)
 
-    def minus(self, gs: shpb.BaseGeometry | Set) -> Set | None:
-        """MEOS functions: minus_set_geo, minus_set_set"""
+    def minus(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: minus_set_geo, minus_set_set, minus_set_span, minus_set_spanset"""
         if isinstance(gs, shpb.BaseGeometry):
             _r = minus_set_geo(self._inner, geo_to_gserialized(gs, False))
             return _collection(_r)
         if isinstance(gs, Set):
             _r = minus_set_set(self._inner, gs._inner)
+            return _collection(_r)
+        if isinstance(gs, Span):
+            _r = minus_set_span(self._inner, gs._inner)
+            return _collection(_r)
+        if isinstance(gs, SpanSet):
+            _r = minus_set_spanset(self._inner, gs._inner)
             return _collection(_r)
         raise TypeError(f"minus of GeoSet takes no {type(gs).__name__}")
 
@@ -6035,13 +6493,19 @@ class GeoSet(SpatialSet):
         _r = geoset_to_geo(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def union(self, gs: shpb.BaseGeometry | Set) -> Set | None:
-        """MEOS functions: union_set_geo, union_set_set"""
+    def union(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:
+        """MEOS functions: union_set_geo, union_set_set, union_set_span, union_set_spanset"""
         if isinstance(gs, shpb.BaseGeometry):
             _r = union_set_geo(self._inner, geo_to_gserialized(gs, False))
             return _collection(_r)
         if isinstance(gs, Set):
             _r = union_set_set(self._inner, gs._inner)
+            return _collection(_r)
+        if isinstance(gs, Span):
+            _r = union_set_span(self._inner, gs._inner)
+            return _collection(_r)
+        if isinstance(gs, SpanSet):
+            _r = union_set_spanset(self._inner, gs._inner)
             return _collection(_r)
         raise TypeError(f"union of GeoSet takes no {type(gs).__name__}")
 
