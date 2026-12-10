@@ -1,6 +1,7 @@
 from copy import copy
 
 import pytest
+from pymeos_cffi import MeosInvalidArgTypeError
 
 from pymeos import TextSet
 from tests.conftest import TestPyMEOS
@@ -50,12 +51,14 @@ class TestTextSetOutputs(TestTextSet):
 
 
 class TestTimestampConversions(TestTextSet):
+    # A set of text has no span: MEOS refuses set_to_span and set_to_spanset on it, which a
+    # TextSet inherits from #Set.to_span as MEOS.NET's TextSet inherits Set.ToSpan
     def test_to_spanset(self):
-        with pytest.raises(NotImplementedError):
+        with pytest.raises(MeosInvalidArgTypeError):
             self.tset.to_spanset()
 
     def test_to_span(self):
-        with pytest.raises(NotImplementedError):
+        with pytest.raises(MeosInvalidArgTypeError):
             self.tset.to_span()
 
 
@@ -71,11 +74,10 @@ class TestTextSetAccessors(TestTextSet):
         assert self.tset.end_element() == "ccc"
 
     def test_element_n(self):
-        assert self.tset.element_n(1) == "BB"
+        assert self.tset.value_n(2) == "BB"
 
     def test_element_n_out_of_range(self):
-        with pytest.raises(IndexError):
-            self.tset.element_n(3)
+        assert self.tset.value_n(4) is None
 
     def test_elements(self):
         assert self.tset.elements() == [

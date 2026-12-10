@@ -1,12 +1,7 @@
 from datetime import date, datetime, timedelta
 
-from .dateset import DateSet
-from .datespan import DateSpan
-from .datespanset import DateSpanSet
+from ...collection.collection import DateSet, DateSpan, DateSpanSet, TsTzSet, TsTzSpan, TsTzSpanSet
 from .time import Time, TimeDate
-from .tstzset import TsTzSet
-from .tstzspan import TsTzSpan
-from .tstzspanset import TsTzSpanSet
 
 __all__ = [
     "TimeDate",

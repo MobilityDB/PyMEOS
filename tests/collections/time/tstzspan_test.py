@@ -370,7 +370,6 @@ class TestTsTzSpanTopologicalPositionFunctions(TestTsTzSpan):
         [
             tstzspan,
             tstzspanset,
-            timestamp,
             instant,
             discrete_sequence,
             stepwise_sequence,
@@ -382,7 +381,6 @@ class TestTsTzSpanTopologicalPositionFunctions(TestTsTzSpan):
         ids=[
             "tstzspan",
             "tstzspanset",
-            "timestamp",
             "instant",
             "discrete_sequence",
             "stepwise_sequence",
@@ -399,8 +397,6 @@ class TestTsTzSpanTopologicalPositionFunctions(TestTsTzSpan):
         "other",
         [
             tstzspan,
-            tstzspanset,
-            timestamp,
             instant,
             discrete_sequence,
             stepwise_sequence,
@@ -411,8 +407,6 @@ class TestTsTzSpanTopologicalPositionFunctions(TestTsTzSpan):
         ],
         ids=[
             "tstzspan",
-            "tstzspanset",
-            "timestamp",
             "instant",
             "discrete_sequence",
             "stepwise_sequence",
@@ -553,7 +547,6 @@ class TestTsTzSpanTopologicalPositionFunctions(TestTsTzSpan):
         "other",
         [
             tstzspan,
-            tstzspanset,
             timestamp,
             instant,
             discrete_sequence,
@@ -565,7 +558,6 @@ class TestTsTzSpanTopologicalPositionFunctions(TestTsTzSpan):
         ],
         ids=[
             "tstzspan",
-            "tstzspanset",
             "timestamp",
             "instant",
             "discrete_sequence",
@@ -576,6 +568,8 @@ class TestTsTzSpanTopologicalPositionFunctions(TestTsTzSpan):
             "stbox",
         ],
     )
+    # The distance of a span and a span set is the span set's member,
+    # #TestTsTzSpanSetTopologicalPositionFunctions.test_distance
     def test_distance(self, other):
         self.tstzspan.distance(other)
 

@@ -1,5 +1,3 @@
-from .set import Set
-from .span import Span
-from .spanset import SpanSet
+from ...collection.collection import Set, Span, SpanSet
 
 __all__ = ["Set", "Span", "SpanSet"]

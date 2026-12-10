@@ -1,3 +1,3 @@
-from .textset import TextSet
+from ...collection.collection import TextSet
 
 __all__ = ["TextSet"]

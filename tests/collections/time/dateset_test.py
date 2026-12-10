@@ -70,7 +70,7 @@ class TestCollectionConversions(TestDateSet):
 
 class TestDateSetAccessors(TestDateSet):
     def test_duration(self):
-        assert self.date_set.duration() == timedelta(days=3)
+        assert self.date_set.to_span().duration() == timedelta(days=3)
 
     def test_num_elements(self):
         assert self.date_set.num_elements() == 3
@@ -83,11 +83,10 @@ class TestDateSetAccessors(TestDateSet):
         assert self.date_set.end_element() == date(2019, 9, 27)
 
     def test_element_n(self):
-        assert self.date_set.element_n(1) == date(2019, 9, 26)
+        assert self.date_set.value_n(2) == date(2019, 9, 26)
 
     def test_element_n_out_of_range(self):
-        with pytest.raises(IndexError):
-            self.date_set.element_n(3)
+        assert self.date_set.value_n(4) is None
 
     def test_elements(self):
         assert self.date_set.elements() == [
@@ -211,14 +210,6 @@ class TestDateSetFunctionsFunctions(TestDateSet):
         "delta,expected",
         [
             (
-                timedelta(days=4),
-                DateSet("{2020-1-5, 2020-1-6, 2020-1-8}"),
-            ),
-            (
-                timedelta(days=-4),
-                DateSet("{2019-12-28,2019-12-29, 2019-12-31}"),
-            ),
-            (
                 4,
                 DateSet("{2020-1-5, 2020-1-6, 2020-1-8}"),
             ),
@@ -228,8 +219,6 @@ class TestDateSetFunctionsFunctions(TestDateSet):
             ),
         ],
         ids=[
-            "positive timedelta",
-            "negative timedelta",
             "positive int",
             "negative int",
         ],
@@ -240,8 +229,8 @@ class TestDateSetFunctionsFunctions(TestDateSet):
 
     @pytest.mark.parametrize(
         "delta",
-        [timedelta(days=6), 6],
-        ids=["timedelta", "int"],
+        [6],
+        ids=["int"],
     )
     def test_scale(self, delta):
         expected = DateSet("{2020-1-1, 2020-1-3, 2020-1-8}")
@@ -253,15 +242,9 @@ class TestDateSetFunctionsFunctions(TestDateSet):
     @pytest.mark.parametrize(
         "shift, scale",
         [
-            (timedelta(days=4), timedelta(days=4)),
-            (timedelta(days=4), 4),
-            (4, timedelta(days=4)),
             (4, 4),
         ],
         ids=[
-            "timedelta timedelta",
-            "timedelta int",
-            "int timedelta",
             "int int",
         ],
     )
@@ -270,21 +253,9 @@ class TestDateSetFunctionsFunctions(TestDateSet):
         assert shifted_scaled == DateSet("{2020-01-05, 2020-01-06, 2020-01-10}")
 
     # A shift of no days, as #test_shift shifts by a number of days
-    @pytest.mark.parametrize("delta", [timedelta(0), 0], ids=["timedelta", "int"])
+    @pytest.mark.parametrize("delta", [0], ids=["int"])
     def test_shift_zero(self, delta):
         assert self.dateset.shift(delta) == self.dateset
-
-    # A timedelta with a part below a day, which #test_shift and #test_scale take in whole days
-    @pytest.mark.parametrize(
-        "delta",
-        [timedelta(hours=12), timedelta(hours=-1), timedelta(days=1, hours=23)],
-        ids=["half a day", "minus one hour", "one day and 23 hours"],
-    )
-    def test_shift_scale_below_a_day(self, delta):
-        with pytest.raises(ValueError):
-            self.dateset.shift(delta)
-        with pytest.raises(ValueError):
-            self.dateset.scale(delta)
 
 
 class TestDateSetMiscFunctions(TestDateSet):

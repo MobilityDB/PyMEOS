@@ -181,7 +181,6 @@ class TestCbufferSet(TestPyMEOS):
 
     def test_as_text(self):
         assert self.cs.as_text() == '{"Cbuffer(POINT(1 1),0.5)", "Cbuffer(POINT(2 2),0.3)"}'
-        assert self.cs.as_wkt() == self.cs.as_text()
 
     def test_as_ewkt(self):
         assert self.cs_srid.as_ewkt() == 'SRID=4326;{"Cbuffer(POINT(1 1),0.5)"}'

@@ -7,10 +7,13 @@ import shapely.geometry.base as shpb
 from pymeos_cffi import *
 from pymeos_cffi.functions import _ffi
 
+import pymeos
+
 from .._deprecated import deprecated_alias
+from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
-__all__ = ["PCPatch", "PCPoint", "Pcschema"]
+__all__ = ["PCPatch", "PCPoint", "Pcschema", "PCPatchSet", "PCPointSet"]
 
 
 def _wrap(cls, inner):
@@ -59,6 +62,15 @@ class PCPatch:
     def __ge__(self, other):
         return self.ge(other) if isinstance(other, PCPatch) else NotImplemented
 
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
     def __hash__(self):
         return self.hash()
 
@@ -71,41 +83,53 @@ class PCPatch:
 
     def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_pcpatch_tpcpatch"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"a_equal of PCPatch takes no {type(temp).__name__}")
         _r = always_eq_pcpatch_tpcpatch(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def a_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_pcpatch_tpcpatch"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"a_not_equal of PCPatch takes no {type(temp).__name__}")
         _r = always_ne_pcpatch_tpcpatch(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_pcpatch_tpcpatch"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"always_equal of PCPatch takes no {type(temp).__name__}")
         _r = always_eq_pcpatch_tpcpatch(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def always_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_pcpatch_tpcpatch"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"always_not_equal of PCPatch takes no {type(temp).__name__}")
         _r = always_ne_pcpatch_tpcpatch(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def as_binary(self, endian: str = "") -> typing.Any:
+    def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: pcpatch_as_wkb"""
         _r = pcpatch_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hexwkb(self, endian: str = "") -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> str:
         """MEOS function: pcpatch_as_hexwkb"""
         _r = pcpatch_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def cmp(self, other: PCPatch) -> typing.Any:
+    def cmp(self, other: PCPatch) -> int:
         """MEOS function: pcpatch_cmp"""
+        if not isinstance(other, PCPatch):
+            raise TypeError(f"cmp of PCPatch takes no {type(other).__name__}")
         _r = pcpatch_cmp(self._inner, other._inner)
         return _r
 
-    def contained(self, s: Set) -> typing.Any:
+    def contained(self, s: Set) -> bool:
         """MEOS function: contained_pcpatch_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"contained of PCPatch takes no {type(s).__name__}")
         _r = contained_pcpatch_set(self._inner, s._inner)
         return _r
 
@@ -116,26 +140,36 @@ class PCPatch:
 
     def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_pcpatch_tpcpatch"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"e_equal of PCPatch takes no {type(temp).__name__}")
         _r = ever_eq_pcpatch_tpcpatch(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def e_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_pcpatch_tpcpatch"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"e_not_equal of PCPatch takes no {type(temp).__name__}")
         _r = ever_ne_pcpatch_tpcpatch(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def eq(self, other: PCPatch) -> typing.Any:
+    def eq(self, other: PCPatch) -> bool:
         """MEOS function: pcpatch_eq"""
+        if not isinstance(other, PCPatch):
+            raise TypeError(f"eq of PCPatch takes no {type(other).__name__}")
         _r = pcpatch_eq(self._inner, other._inner)
         return _r
 
     def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_pcpatch_tpcpatch"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"ever_equal of PCPatch takes no {type(temp).__name__}")
         _r = ever_eq_pcpatch_tpcpatch(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def ever_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_pcpatch_tpcpatch"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"ever_not_equal of PCPatch takes no {type(temp).__name__}")
         _r = ever_ne_pcpatch_tpcpatch(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
@@ -151,29 +185,33 @@ class PCPatch:
         _r = pcpatch_from_hexwkb(hexwkb)
         return _wrap(PCPatch, _r)
 
-    def ge(self, other: PCPatch) -> typing.Any:
+    def ge(self, other: PCPatch) -> bool:
         """MEOS function: pcpatch_ge"""
+        if not isinstance(other, PCPatch):
+            raise TypeError(f"ge of PCPatch takes no {type(other).__name__}")
         _r = pcpatch_ge(self._inner, other._inner)
         return _r
 
-    def get_pcid(self) -> typing.Any:
+    def get_pcid(self) -> int:
         """MEOS function: pcpatch_get_pcid"""
         _r = pcpatch_get_pcid(self._inner)
         return _r
 
-    def gt(self, other: PCPatch) -> typing.Any:
+    def gt(self, other: PCPatch) -> bool:
         """MEOS function: pcpatch_gt"""
+        if not isinstance(other, PCPatch):
+            raise TypeError(f"gt of PCPatch takes no {type(other).__name__}")
         _r = pcpatch_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: pcpatch_hash"""
         _r = pcpatch_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: pcpatch_hash_extended"""
-        _r = pcpatch_hash_extended(self._inner, seed)
+        _r = pcpatch_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
     @staticmethod
@@ -182,23 +220,29 @@ class PCPatch:
         _r = pcpatch_hex_in(string)
         return _wrap(PCPatch, _r)
 
-    def hex_out(self, maxdd: int) -> typing.Any:
+    def hex_out(self, maxdd: int) -> str:
         """MEOS function: pcpatch_hex_out"""
         _r = pcpatch_hex_out(self._inner, maxdd)
         return _r
 
-    def intersection(self, s: Set) -> typing.Any:
+    def intersection(self, s: Set) -> pymeos.Set | None:
         """MEOS function: intersection_pcpatch_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"intersection of PCPatch takes no {type(s).__name__}")
         _r = intersection_pcpatch_set(self._inner, s._inner)
         return _collection(_r)
 
-    def le(self, other: PCPatch) -> typing.Any:
+    def le(self, other: PCPatch) -> bool:
         """MEOS function: pcpatch_le"""
+        if not isinstance(other, PCPatch):
+            raise TypeError(f"le of PCPatch takes no {type(other).__name__}")
         _r = pcpatch_le(self._inner, other._inner)
         return _r
 
-    def lt(self, other: PCPatch) -> typing.Any:
+    def lt(self, other: PCPatch) -> bool:
         """MEOS function: pcpatch_lt"""
+        if not isinstance(other, PCPatch):
+            raise TypeError(f"lt of PCPatch takes no {type(other).__name__}")
         _r = pcpatch_lt(self._inner, other._inner)
         return _r
 
@@ -209,34 +253,38 @@ class PCPatch:
         return _wrap(PCPatch, _r)
 
     @staticmethod
-    def make_coords(pcid: int, values: typing.Any) -> PCPatch | None:
+    def make_coords(pcid: int, values: list[float]) -> PCPatch | None:
         """MEOS function: pcpatch_make_coords"""
-        _r = pcpatch_make_coords(pcid, values)
+        _r = pcpatch_make_coords((int32_in(pcid) if isinstance(pcid, str) else pcid), values)
         return _wrap(PCPatch, _r)
 
-    def mem_size(self) -> typing.Any:
+    def mem_size(self) -> int:
         """MEOS function: pcpatch_mem_size"""
         _r = pcpatch_mem_size(self._inner)
         return _r
 
-    def minus(self, s: Set) -> typing.Any:
+    def minus(self, s: Set) -> pymeos.Set | None:
         """MEOS function: minus_pcpatch_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"minus of PCPatch takes no {type(s).__name__}")
         _r = minus_pcpatch_set(self._inner, s._inner)
         return _collection(_r)
 
-    def ne(self, other: PCPatch) -> typing.Any:
+    def ne(self, other: PCPatch) -> bool:
         """MEOS function: pcpatch_ne"""
+        if not isinstance(other, PCPatch):
+            raise TypeError(f"ne of PCPatch takes no {type(other).__name__}")
         _r = pcpatch_ne(self._inner, other._inner)
         return _r
 
-    def num_points(self) -> typing.Any:
+    def num_points(self) -> int:
         """MEOS function: pcpatch_num_points"""
         _r = pcpatch_num_points(self._inner)
         return _r
 
     def point_n(self, n: int) -> PCPoint | None:
         """MEOS function: pcpatch_point_n"""
-        _r = pcpatch_point_n(self._inner, n)
+        _r = pcpatch_point_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _wrap(PCPoint, _r)
 
     def points(self) -> list[PCPoint] | None:
@@ -245,7 +293,7 @@ class PCPatch:
         return [_wrap(PCPoint, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
 
     @staticmethod
-    def set_union_agg(values: list[PCPatch]) -> typing.Any:
+    def set_union_agg(values: list[PCPatch]) -> pymeos.Set | None:
         """Aggregate setUnion: MEOS pcpatch_union_transfn over the values, then set_union_finalfn"""
         _state = None
         for _v in values:
@@ -253,23 +301,31 @@ class PCPatch:
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
-    def t_equal(self, temp: Temporal) -> typing.Any:
+    def t_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_pcpatch_tpcpatch"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"t_equal of PCPatch takes no {type(temp).__name__}")
         _r = teq_pcpatch_tpcpatch(self._inner, temp._inner)
         return _temporal(_r)
 
-    def t_not_equal(self, temp: Temporal) -> typing.Any:
+    def t_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_pcpatch_tpcpatch"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"t_not_equal of PCPatch takes no {type(temp).__name__}")
         _r = tne_pcpatch_tpcpatch(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_equal(self, temp: Temporal) -> typing.Any:
+    def temporal_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_pcpatch_tpcpatch"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"temporal_equal of PCPatch takes no {type(temp).__name__}")
         _r = teq_pcpatch_tpcpatch(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_not_equal(self, temp: Temporal) -> typing.Any:
+    def temporal_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_pcpatch_tpcpatch"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"temporal_not_equal of PCPatch takes no {type(temp).__name__}")
         _r = tne_pcpatch_tpcpatch(self._inner, temp._inner)
         return _temporal(_r)
 
@@ -293,18 +349,20 @@ class PCPatch:
         _r = pcpatch_to_geom(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def to_set(self) -> typing.Any:
+    def to_set(self) -> pymeos.Set | None:
         """MEOS function: pcpatch_to_set"""
         _r = pcpatch_to_set(self._inner)
         return _collection(_r)
 
     def transform(self, pcid: int) -> PCPatch | None:
         """MEOS function: pcpatch_transform"""
-        _r = pcpatch_transform(self._inner, pcid)
+        _r = pcpatch_transform(self._inner, (int32_in(pcid) if isinstance(pcid, str) else pcid))
         return _wrap(PCPatch, _r)
 
-    def union(self, s: Set) -> typing.Any:
+    def union(self, s: Set) -> pymeos.Set | None:
         """MEOS function: union_pcpatch_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"union of PCPatch takes no {type(s).__name__}")
         _r = union_pcpatch_set(self._inner, s._inner)
         return _collection(_r)
 
@@ -335,6 +393,15 @@ class PCPoint:
     def __ge__(self, other):
         return self.ge(other) if isinstance(other, PCPoint) else NotImplemented
 
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
     def __hash__(self):
         return self.hash()
 
@@ -347,41 +414,53 @@ class PCPoint:
 
     def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_pcpoint_tpcpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"a_equal of PCPoint takes no {type(temp).__name__}")
         _r = always_eq_pcpoint_tpcpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def a_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_pcpoint_tpcpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"a_not_equal of PCPoint takes no {type(temp).__name__}")
         _r = always_ne_pcpoint_tpcpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_pcpoint_tpcpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"always_equal of PCPoint takes no {type(temp).__name__}")
         _r = always_eq_pcpoint_tpcpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def always_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_pcpoint_tpcpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"always_not_equal of PCPoint takes no {type(temp).__name__}")
         _r = always_ne_pcpoint_tpcpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def as_binary(self, endian: str = "") -> typing.Any:
+    def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: pcpoint_as_wkb"""
         _r = pcpoint_as_wkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_hexwkb(self, endian: str = "") -> typing.Any:
+    def as_hexwkb(self, endian: str = "") -> str:
         """MEOS function: pcpoint_as_hexwkb"""
         _r = pcpoint_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def cmp(self, other: PCPoint) -> typing.Any:
+    def cmp(self, other: PCPoint) -> int:
         """MEOS function: pcpoint_cmp"""
+        if not isinstance(other, PCPoint):
+            raise TypeError(f"cmp of PCPoint takes no {type(other).__name__}")
         _r = pcpoint_cmp(self._inner, other._inner)
         return _r
 
-    def contained(self, s: Set) -> typing.Any:
+    def contained(self, s: Set) -> bool:
         """MEOS function: contained_pcpoint_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"contained of PCPoint takes no {type(s).__name__}")
         _r = contained_pcpoint_set(self._inner, s._inner)
         return _r
 
@@ -392,26 +471,36 @@ class PCPoint:
 
     def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_pcpoint_tpcpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"e_equal of PCPoint takes no {type(temp).__name__}")
         _r = ever_eq_pcpoint_tpcpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def e_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_pcpoint_tpcpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"e_not_equal of PCPoint takes no {type(temp).__name__}")
         _r = ever_ne_pcpoint_tpcpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
-    def eq(self, other: PCPoint) -> typing.Any:
+    def eq(self, other: PCPoint) -> bool:
         """MEOS function: pcpoint_eq"""
+        if not isinstance(other, PCPoint):
+            raise TypeError(f"eq of PCPoint takes no {type(other).__name__}")
         _r = pcpoint_eq(self._inner, other._inner)
         return _r
 
     def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_pcpoint_tpcpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"ever_equal of PCPoint takes no {type(temp).__name__}")
         _r = ever_eq_pcpoint_tpcpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
     def ever_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_pcpoint_tpcpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"ever_not_equal of PCPoint takes no {type(temp).__name__}")
         _r = ever_ne_pcpoint_tpcpoint(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
@@ -427,8 +516,10 @@ class PCPoint:
         _r = pcpoint_from_hexwkb(hexwkb)
         return _wrap(PCPoint, _r)
 
-    def ge(self, other: PCPoint) -> typing.Any:
+    def ge(self, other: PCPoint) -> bool:
         """MEOS function: pcpoint_ge"""
+        if not isinstance(other, PCPoint):
+            raise TypeError(f"ge of PCPoint takes no {type(other).__name__}")
         _r = pcpoint_ge(self._inner, other._inner)
         return _r
 
@@ -437,7 +528,7 @@ class PCPoint:
         _r = pcpoint_get_dim(self._inner, name)
         return (_r[0], _r[1])
 
-    def get_pcid(self) -> typing.Any:
+    def get_pcid(self) -> int:
         """MEOS function: pcpoint_get_pcid"""
         _r = pcpoint_get_pcid(self._inner)
         return _r
@@ -457,19 +548,21 @@ class PCPoint:
         _r = pcpoint_get_z(self._inner)
         return (_r[0], _r[1])
 
-    def gt(self, other: PCPoint) -> typing.Any:
+    def gt(self, other: PCPoint) -> bool:
         """MEOS function: pcpoint_gt"""
+        if not isinstance(other, PCPoint):
+            raise TypeError(f"gt of PCPoint takes no {type(other).__name__}")
         _r = pcpoint_gt(self._inner, other._inner)
         return _r
 
-    def hash(self) -> typing.Any:
+    def hash(self) -> int:
         """MEOS function: pcpoint_hash"""
         _r = pcpoint_hash(self._inner)
         return _r
 
-    def hash_extended(self, seed: int) -> typing.Any:
+    def hash_extended(self, seed: int) -> int:
         """MEOS function: pcpoint_hash_extended"""
-        _r = pcpoint_hash_extended(self._inner, seed)
+        _r = pcpoint_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
     @staticmethod
@@ -478,49 +571,59 @@ class PCPoint:
         _r = pcpoint_hex_in(string)
         return _wrap(PCPoint, _r)
 
-    def hex_out(self, maxdd: int) -> typing.Any:
+    def hex_out(self, maxdd: int) -> str:
         """MEOS function: pcpoint_hex_out"""
         _r = pcpoint_hex_out(self._inner, maxdd)
         return _r
 
-    def intersection(self, s: Set) -> typing.Any:
+    def intersection(self, s: Set) -> pymeos.Set | None:
         """MEOS function: intersection_pcpoint_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"intersection of PCPoint takes no {type(s).__name__}")
         _r = intersection_pcpoint_set(self._inner, s._inner)
         return _collection(_r)
 
-    def le(self, other: PCPoint) -> typing.Any:
+    def le(self, other: PCPoint) -> bool:
         """MEOS function: pcpoint_le"""
+        if not isinstance(other, PCPoint):
+            raise TypeError(f"le of PCPoint takes no {type(other).__name__}")
         _r = pcpoint_le(self._inner, other._inner)
         return _r
 
-    def lt(self, other: PCPoint) -> typing.Any:
+    def lt(self, other: PCPoint) -> bool:
         """MEOS function: pcpoint_lt"""
+        if not isinstance(other, PCPoint):
+            raise TypeError(f"lt of PCPoint takes no {type(other).__name__}")
         _r = pcpoint_lt(self._inner, other._inner)
         return _r
 
     @staticmethod
-    def make(pcid: int, values: typing.Any) -> PCPoint | None:
+    def make(pcid: int, values: list[float]) -> PCPoint | None:
         """MEOS function: pcpoint_make"""
-        _r = pcpoint_make(pcid, values)
+        _r = pcpoint_make((int32_in(pcid) if isinstance(pcid, str) else pcid), values)
         return _wrap(PCPoint, _r)
 
-    def mem_size(self) -> typing.Any:
+    def mem_size(self) -> int:
         """MEOS function: pcpoint_mem_size"""
         _r = pcpoint_mem_size(self._inner)
         return _r
 
-    def minus(self, s: Set) -> typing.Any:
+    def minus(self, s: Set) -> pymeos.Set | None:
         """MEOS function: minus_pcpoint_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"minus of PCPoint takes no {type(s).__name__}")
         _r = minus_pcpoint_set(self._inner, s._inner)
         return _collection(_r)
 
-    def ne(self, other: PCPoint) -> typing.Any:
+    def ne(self, other: PCPoint) -> bool:
         """MEOS function: pcpoint_ne"""
+        if not isinstance(other, PCPoint):
+            raise TypeError(f"ne of PCPoint takes no {type(other).__name__}")
         _r = pcpoint_ne(self._inner, other._inner)
         return _r
 
     @staticmethod
-    def set_union_agg(values: list[PCPoint]) -> typing.Any:
+    def set_union_agg(values: list[PCPoint]) -> pymeos.Set | None:
         """Aggregate setUnion: MEOS pcpoint_union_transfn over the values, then set_union_finalfn"""
         _state = None
         for _v in values:
@@ -528,38 +631,48 @@ class PCPoint:
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
-    def t_equal(self, temp: Temporal) -> typing.Any:
+    def t_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_pcpoint_tpcpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"t_equal of PCPoint takes no {type(temp).__name__}")
         _r = teq_pcpoint_tpcpoint(self._inner, temp._inner)
         return _temporal(_r)
 
-    def t_not_equal(self, temp: Temporal) -> typing.Any:
+    def t_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_pcpoint_tpcpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"t_not_equal of PCPoint takes no {type(temp).__name__}")
         _r = tne_pcpoint_tpcpoint(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_equal(self, temp: Temporal) -> typing.Any:
+    def temporal_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_pcpoint_tpcpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"temporal_equal of PCPoint takes no {type(temp).__name__}")
         _r = teq_pcpoint_tpcpoint(self._inner, temp._inner)
         return _temporal(_r)
 
-    def temporal_not_equal(self, temp: Temporal) -> typing.Any:
+    def temporal_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_pcpoint_tpcpoint"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"temporal_not_equal of PCPoint takes no {type(temp).__name__}")
         _r = tne_pcpoint_tpcpoint(self._inner, temp._inner)
         return _temporal(_r)
 
-    def to_set(self) -> typing.Any:
+    def to_set(self) -> pymeos.Set | None:
         """MEOS function: pcpoint_to_set"""
         _r = pcpoint_to_set(self._inner)
         return _collection(_r)
 
     def transform(self, pcid: int) -> PCPoint | None:
         """MEOS function: pcpoint_transform"""
-        _r = pcpoint_transform(self._inner, pcid)
+        _r = pcpoint_transform(self._inner, (int32_in(pcid) if isinstance(pcid, str) else pcid))
         return _wrap(PCPoint, _r)
 
-    def union(self, s: Set) -> typing.Any:
+    def union(self, s: Set) -> pymeos.Set | None:
         """MEOS function: union_pcpoint_set"""
+        if not isinstance(s, pymeos.Set):
+            raise TypeError(f"union of PCPoint takes no {type(s).__name__}")
         _r = union_pcpoint_set(self._inner, s._inner)
         return _collection(_r)
 
@@ -573,15 +686,15 @@ class Pcschema:
         self._inner = _inner
 
     @staticmethod
-    def clear() -> typing.Any:
+    def clear() -> None:
         """MEOS function: meos_pc_schema_clear"""
         _r = meos_pc_schema_clear()
-        return _r
+        return None
 
     @staticmethod
-    def compression(pcid: int) -> typing.Any:
+    def compression(pcid: int) -> str:
         """MEOS function: meos_pc_schema_compression"""
-        _r = meos_pc_schema_compression(pcid)
+        _r = meos_pc_schema_compression(int32_in(pcid) if isinstance(pcid, str) else pcid)
         return _r
 
     @staticmethod
@@ -597,37 +710,249 @@ class Pcschema:
         return _wrap(Pcschema, _r)
 
     @staticmethod
-    def n_dims(pcid: int) -> typing.Any:
+    def n_dims(pcid: int) -> int:
         """MEOS function: meos_pc_schema_ndims"""
-        _r = meos_pc_schema_ndims(pcid)
+        _r = meos_pc_schema_ndims(int32_in(pcid) if isinstance(pcid, str) else pcid)
         return _r
 
     @staticmethod
-    def register(pcid: int, schema: Pcschema) -> typing.Any:
+    def register(pcid: int, schema: Pcschema) -> None:
         """MEOS function: meos_pc_schema_register"""
+        if not isinstance(schema, Pcschema):
+            raise TypeError(f"register of Pcschema takes no {type(schema).__name__}")
         _r = meos_pc_schema_register(pcid, schema._inner)
-        return _r
+        return None
 
     @staticmethod
-    def register_dims(pcid: int, srid: int, compression: str, dims: typing.Any) -> typing.Any:
+    def register_dims(pcid: int, srid: int, compression: str, dims: typing.Any) -> bool:
         """MEOS function: meos_pc_schema_register_dims"""
         _r = meos_pc_schema_register_dims(pcid, srid, compression, dims)
         return _r
 
     @staticmethod
-    def register_xml(pcid: int, schema: Pcschema, xml_text: str) -> typing.Any:
+    def register_xml(pcid: int, schema: Pcschema, xml_text: str) -> None:
         """MEOS function: meos_pc_schema_register_xml"""
+        if not isinstance(schema, Pcschema):
+            raise TypeError(f"register_xml of Pcschema takes no {type(schema).__name__}")
         _r = meos_pc_schema_register_xml(pcid, schema._inner, xml_text)
-        return _r
+        return None
 
     @staticmethod
-    def srid(pcid: int) -> typing.Any:
+    def srid(pcid: int) -> int:
         """MEOS function: meos_pc_schema_srid"""
-        _r = meos_pc_schema_srid(pcid)
+        _r = meos_pc_schema_srid(int32_in(pcid) if isinstance(pcid, str) else pcid)
         return _r
 
     @staticmethod
-    def xml(pcid: int) -> typing.Any:
+    def xml(pcid: int) -> str:
         """MEOS function: meos_pc_schema_xml"""
         _r = meos_pc_schema_xml(pcid)
         return _r
+
+
+class PCPatchSet(SpatialSet):
+    """A MEOS PCPatchSet."""
+
+    __slots__ = ()
+
+    def __init__(self, string: str | None = None, *, values: list[PCPatch] | None = None, _inner=None):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = pcpatchset_in(string)
+        elif {"values"} <= _kw.keys() <= {"values"}:
+            self._inner = PCPatchSet.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of PCPatchSet takes the keywords {', '.join(_kw)}")
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return PCPatchSet(string=value) if value else None
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
+    def __contains__(self, item):
+        return self.contains(item)
+
+    def contains(self, pa: PCPatch) -> bool:
+        """MEOS function: contains_set_pcpatch"""
+        if not isinstance(pa, PCPatch):
+            raise TypeError(f"contains of PCPatchSet takes no {type(pa).__name__}")
+        _r = contains_set_pcpatch(self._inner, pa._inner)
+        return _r
+
+    def end_value(self) -> PCPatch | None:
+        """MEOS function: pcpatchset_end_value"""
+        _r = pcpatchset_end_value(self._inner)
+        return _wrap(PCPatch, _r)
+
+    @staticmethod
+    def from_ewkt(string: str) -> pymeos.Set | None:
+        """MEOS function: pcpatchset_in"""
+        _r = pcpatchset_in(string)
+        return _collection(_r)
+
+    @staticmethod
+    def from_text(string: str) -> pymeos.Set | None:
+        """MEOS function: pcpatchset_in"""
+        _r = pcpatchset_in(string)
+        return _collection(_r)
+
+    def intersection(self, pa: PCPatch) -> pymeos.Set | None:
+        """MEOS function: intersection_set_pcpatch"""
+        if not isinstance(pa, PCPatch):
+            raise TypeError(f"intersection of PCPatchSet takes no {type(pa).__name__}")
+        _r = intersection_set_pcpatch(self._inner, pa._inner)
+        return _collection(_r)
+
+    @staticmethod
+    def make(values: list[PCPatch]) -> pymeos.Set | None:
+        """MEOS function: pcpatchset_make"""
+        _r = pcpatchset_make([x._inner for x in values])
+        return _collection(_r)
+
+    def minus(self, pa: PCPatch) -> pymeos.Set | None:
+        """MEOS function: minus_set_pcpatch"""
+        if not isinstance(pa, PCPatch):
+            raise TypeError(f"minus of PCPatchSet takes no {type(pa).__name__}")
+        _r = minus_set_pcpatch(self._inner, pa._inner)
+        return _collection(_r)
+
+    def start_value(self) -> PCPatch | None:
+        """MEOS function: pcpatchset_start_value"""
+        _r = pcpatchset_start_value(self._inner)
+        return _wrap(PCPatch, _r)
+
+    def union(self, pa: PCPatch) -> pymeos.Set | None:
+        """MEOS function: union_set_pcpatch"""
+        if not isinstance(pa, PCPatch):
+            raise TypeError(f"union of PCPatchSet takes no {type(pa).__name__}")
+        _r = union_set_pcpatch(self._inner, pa._inner)
+        return _collection(_r)
+
+    def value_n(self, n: int) -> PCPatch | None:
+        """MEOS function: pcpatchset_value_n"""
+        _r = pcpatchset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
+        return (lambda _v: _wrap(PCPatch, _v))(_r[0]) if _r is not None else None
+
+    def values(self) -> list[PCPatch] | None:
+        """MEOS function: pcpatchset_values"""
+        _r = pcpatchset_values(self._inner)
+        return [_wrap(PCPatch, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
+
+
+class PCPointSet(SpatialSet):
+    """A MEOS PCPointSet."""
+
+    __slots__ = ()
+
+    def __init__(self, string: str | None = None, *, values: list[PCPoint] | None = None, _inner=None):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = pcpointset_in(string)
+        elif {"values"} <= _kw.keys() <= {"values"}:
+            self._inner = PCPointSet.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of PCPointSet takes the keywords {', '.join(_kw)}")
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return PCPointSet(string=value) if value else None
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __sub__(self, other):
+        return self.minus(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
+    def __contains__(self, item):
+        return self.contains(item)
+
+    def contains(self, pt: PCPoint) -> bool:
+        """MEOS function: contains_set_pcpoint"""
+        if not isinstance(pt, PCPoint):
+            raise TypeError(f"contains of PCPointSet takes no {type(pt).__name__}")
+        _r = contains_set_pcpoint(self._inner, pt._inner)
+        return _r
+
+    def end_value(self) -> PCPoint | None:
+        """MEOS function: pcpointset_end_value"""
+        _r = pcpointset_end_value(self._inner)
+        return _wrap(PCPoint, _r)
+
+    @staticmethod
+    def from_ewkt(string: str) -> pymeos.Set | None:
+        """MEOS function: pcpointset_in"""
+        _r = pcpointset_in(string)
+        return _collection(_r)
+
+    @staticmethod
+    def from_text(string: str) -> pymeos.Set | None:
+        """MEOS function: pcpointset_in"""
+        _r = pcpointset_in(string)
+        return _collection(_r)
+
+    def intersection(self, pt: PCPoint) -> pymeos.Set | None:
+        """MEOS function: intersection_set_pcpoint"""
+        if not isinstance(pt, PCPoint):
+            raise TypeError(f"intersection of PCPointSet takes no {type(pt).__name__}")
+        _r = intersection_set_pcpoint(self._inner, pt._inner)
+        return _collection(_r)
+
+    @staticmethod
+    def make(values: list[PCPoint]) -> pymeos.Set | None:
+        """MEOS function: pcpointset_make"""
+        _r = pcpointset_make([x._inner for x in values])
+        return _collection(_r)
+
+    def minus(self, pt: PCPoint) -> pymeos.Set | None:
+        """MEOS function: minus_set_pcpoint"""
+        if not isinstance(pt, PCPoint):
+            raise TypeError(f"minus of PCPointSet takes no {type(pt).__name__}")
+        _r = minus_set_pcpoint(self._inner, pt._inner)
+        return _collection(_r)
+
+    def start_value(self) -> PCPoint | None:
+        """MEOS function: pcpointset_start_value"""
+        _r = pcpointset_start_value(self._inner)
+        return _wrap(PCPoint, _r)
+
+    def union(self, pt: PCPoint) -> pymeos.Set | None:
+        """MEOS function: union_set_pcpoint"""
+        if not isinstance(pt, PCPoint):
+            raise TypeError(f"union of PCPointSet takes no {type(pt).__name__}")
+        _r = union_set_pcpoint(self._inner, pt._inner)
+        return _collection(_r)
+
+    def value_n(self, n: int) -> PCPoint | None:
+        """MEOS function: pcpointset_value_n"""
+        _r = pcpointset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
+        return (lambda _v: _wrap(PCPoint, _v))(_r[0]) if _r is not None else None
+
+    def values(self) -> list[PCPoint] | None:
+        """MEOS function: pcpointset_values"""
+        _r = pcpointset_values(self._inner)
+        return [_wrap(PCPoint, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None

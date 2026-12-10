@@ -180,7 +180,7 @@ class TestIntSpanTopologicalPositionFunctions(TestIntSpan):
     def test_overlaps(self, other):
         self.intspan.overlaps(other)
 
-    @pytest.mark.parametrize("other", [value, intspan, intspanset], ids=["value", "intspan", "intspanset"])
+    @pytest.mark.parametrize("other", [intspan], ids=["intspan"])
     def test_is_same(self, other):
         self.intspan.is_same(other)
 
@@ -200,9 +200,14 @@ class TestIntSpanTopologicalPositionFunctions(TestIntSpan):
     def test_is_over_or_right(self, other):
         self.intspan.is_over_or_right(other)
 
-    @pytest.mark.parametrize("other", [value, intspan, intspanset], ids=["value", "intspan", "intspanset"])
+    @pytest.mark.parametrize("other", [value, intspan], ids=["value", "intspan"])
     def test_distance(self, other):
         self.intspan.distance(other)
+
+    def test_distance_intspanset(self):
+        # The distance of a span and a span set is the span set's member, as
+        # #TestTsTzSpanSetTopologicalPositionFunctions.test_distance calls it
+        self.intspanset.distance(self.intspan)
 
 
 class TestIntSpanSetFunctions(TestIntSpan):

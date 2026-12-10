@@ -70,11 +70,10 @@ class TestFloatSetAccessors(TestFloatSet):
         assert self.floatset.end_element() == 3
 
     def test_element_n(self):
-        assert self.floatset.element_n(1) == 2
+        assert self.floatset.value_n(2) == 2
 
     def test_element_n_out_of_range(self):
-        with pytest.raises(IndexError):
-            self.floatset.element_n(3)
+        assert self.floatset.value_n(4) is None
 
     def test_elements(self):
         assert self.floatset.elements() == [1, 2, 3]

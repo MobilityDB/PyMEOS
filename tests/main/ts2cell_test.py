@@ -100,16 +100,16 @@ class TestS2CellSet(TestPyMEOS):
         assert S2CellSet.from_ewkb(self.cs.as_ewkb()) == self.cs
 
     def test_elements(self):
-        assert S2CellSet(elements=["47c3c444c000000c", S2Cell("47c3c444c0000004")]) == self.cs
-        assert self.cs.start_element() == S2Cell("47c3c444c0000004")
-        assert self.cs.end_element() == S2Cell("47c3c444c000000c")
-        assert self.cs.element_n(1) == S2Cell("47c3c444c000000c")
-        assert self.cs.elements() == [S2Cell("47c3c444c0000004"), S2Cell("47c3c444c000000c")]
+        assert S2CellSet(values=[S2Cell("47c3c444c000000c"), S2Cell("47c3c444c0000004")]) == self.cs
+        assert self.cs.start_value() == S2Cell("47c3c444c0000004")
+        assert self.cs.end_value() == S2Cell("47c3c444c000000c")
+        assert self.cs.value_n(2) == S2Cell("47c3c444c000000c")
+        assert self.cs.values() == [S2Cell("47c3c444c0000004"), S2Cell("47c3c444c000000c")]
 
     def test_set_operations(self):
         assert self.cs.contains(S2Cell("47c3c444c0000004"))
         assert self.cs.minus(S2Cell("47c3c444c0000004")) == S2CellSet("{47c3c444c000000c}")
-        assert self.cs.subtract_from(S2Cell("47c3c444c0000004")) is None
+        assert S2CellSet.minus(S2Cell("47c3c444c0000004"), self.cs) is None
         assert self.cs.intersection(S2Cell("47c3c444c0000004")) == S2CellSet("{47c3c444c0000004}")
         assert self.cs.union(S2Cell("54b5c9")) == S2CellSet("{47c3c444c0000004, 47c3c444c000000c, 54b5c9}")
 

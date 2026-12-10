@@ -72,6 +72,29 @@ def with_readable_names(om: dict) -> dict:
     return dict(om, classes=classes)
 
 
+def with_pair_names(om: dict) -> dict:
+    """The object model with each pair of an operator's `instantiations` that
+    names its own operation (`ooName`: `left_span_span` on two timestamptz spans
+    is `before`, as SQL spanBefore names it) also stated on the pair's receiver
+    class under that name, its other operand of the pair's class, calling the
+    entry's function. The member under the entry's name stays, as the readable
+    names do (#with_readable_names). As #_instantiate of MEOS.NET's
+    tools/objectgen.py reads a named pair."""
+    classes = {cls: dict(spec) for cls, spec in (om.get("classes") or {}).items()}
+    for spec in list(classes.values()):
+        for e in spec.get("operators") or []:
+            for pair in e.get("instantiations") or []:
+                name, receiver = pair.get("ooName"), pair.get("receiverClass")
+                if not name or name == e["ooName"] or receiver not in classes:
+                    continue
+                named = {k: v for k, v in e.items() if k not in ("instantiations", "readableName")}
+                target = classes[receiver]
+                target["operators"] = list(target.get("operators") or []) + [
+                    dict(named, ooName=name, pairClass=pair.get("otherClass"), pairOf=e["ooName"])
+                ]
+    return dict(om, classes=classes)
+
+
 def readable_aliases(idl: dict, pymeos) -> list[tuple[str, str, str]]:
     """The readable names the classes of the PyMEOS core take from the catalog:
     (class, readable name, name), one for each member of the object model with a
@@ -170,11 +193,59 @@ TIME_ANSWERS = {"TimestampTz": ("datetime", "timestamptz_to_datetime"), "DateADT
 
 # A name a released PyMEOS gave a member and the name it has now, kept one
 # release as a deprecated alias (pymeos/_deprecated.py)
-RENAMED = {"as_wkb": "as_binary", "from_wkb": "from_binary"}
+RENAMED = {
+    "as_wkb": "as_binary",
+    "from_wkb": "from_binary",
+}
+
+# The names the collections of a released PyMEOS gave a member and the names
+# they have now, kept one release as deprecated aliases of the COLLECTION
+# family, whose classes that release has: those collections spelled the position
+# and topological predicates as questions and named a set's values its elements
+RENAMED_COLLECTION = {
+    "is_adjacent": "adjacent",
+    "is_after": "after",
+    "is_before": "before",
+    "is_contained_in": "contained",
+    "is_left": "left",
+    "is_over_or_after": "overafter",
+    "is_over_or_before": "overbefore",
+    "is_over_or_left": "overleft",
+    "is_over_or_right": "overright",
+    "is_right": "right",
+    "is_same": "same",
+    "element_n": "value_n",
+    "elements": "values",
+    "end_element": "end_value",
+    "num_elements": "num_values",
+    "start_element": "start_value",
+}
+
+# A keyword a released constructor took and the keyword it has now, where the
+# released class named no member so: a span set's span_list its spans
+RENAMED_KEYWORD = {"span_list": "spans"}
+
+# A name a released class gave a member and the name it has now, where another
+# class answers that name with another meaning: kept one release as a deprecated
+# alias of that class alone, stated (class, name, name now) as #readable_aliases
+# states its own
+RENAMED_IN = [
+    ("TextSet", "lowercase", "lower"),
+    ("TextSet", "uppercase", "upper"),
+    ("TsTzSpanSet", "start_timestamp", "start_timestamptz"),
+    ("TsTzSpanSet", "end_timestamp", "end_timestamptz"),
+    ("TsTzSpanSet", "timestamp_n", "timestamptz_n"),
+    ("TsTzSpanSet", "to_tstzspan", "span"),
+    ("SpanSet", "to_span", "span"),
+]
 
 # The comparisons a class answers as Python's operators, by the name of the
 # member answering each
 OPERATORS = {"eq": "__eq__", "ne": "__ne__", "lt": "__lt__", "le": "__le__", "gt": "__gt__", "ge": "__ge__"}
+
+# The Python operator of a SQL operator symbol the catalog states (``sqlop``): ``s - t`` is
+# ``s.minus(t)`` as ``s - t`` is spanMinus in SQL, as the hand classes' __sub__ answers it
+SQL_OPERATORS = {"+": "__add__", "-": "__sub__", "*": "__mul__"}
 
 
 def sql_literal(sql: str | None) -> str | None:
@@ -184,8 +255,9 @@ def sql_literal(sql: str | None) -> str | None:
         return '""'
     if sql is not None and re.fullmatch(r"-?\d+(\.\d+)?", sql):
         return sql
-    if sql in ("true", "false"):
-        return sql.capitalize()
+    # A SQL keyword is read in any case, so `DEFAULT FALSE` is `DEFAULT false`
+    if sql is not None and sql.lower() in ("true", "false"):
+        return sql.lower().capitalize()
     return None
 
 
@@ -203,6 +275,7 @@ class Slot:
         """Read a pymeos_cffi annotation as #_arg_token reads a C member name."""
         self.optional = False
         self.is_list = False
+        self.boxed = False
         self.ctype = None
         # The annotation a scalar keeps, the Python type pymeos_cffi states.
         self.python = getattr(hint, "__name__", None) if hint in (int, float, bool, str, bytes) else "typing.Any"
@@ -216,6 +289,9 @@ class Slot:
             self.is_list = True
             hint = args[0]
             args = typing.get_args(hint)
+            if hint in (int, float, bool, str, bytes):
+                # A list of scalars pymeos_cffi takes as it is (floatset_make(values: list[float]))
+                self.python = f"list[{hint.__name__}]"
         if typing.get_origin(hint) is typing.Annotated and len(args) > 1 and isinstance(args[1], str):
             self.ctype = clean(args[1])
             if args[0] in (int, float, bool, str, bytes):
@@ -226,6 +302,9 @@ class Slot:
             self.raw = args[0].__name__ in ("_CDataBase", "CData")
             if args[0] is list and self.ctype.endswith("**"):
                 self.is_list, self.raw, self.ctype = True, True, self.ctype[:-1]
+                # As an answer, the box of the one value an out-parameter writes, which
+                # the hand classes read at [0] (poseset_value_n(s, n)[0])
+                self.boxed = True
         else:
             self.raw = False
 
@@ -239,7 +318,7 @@ class Model:
         self.idl = idl
         self.cffi = cffi
         self.pymeos = pymeos
-        self.om = with_readable_names(idl["objectModel"])
+        self.om = with_pair_names(with_readable_names(idl["objectModel"]))
         self.functions = {f["name"]: f for f in idl["functions"]}
         # A C type several classes share (Temporal for TInt, TFloat, ...) names
         # the class of its own name, the one the others descend from.
@@ -255,11 +334,20 @@ class Model:
 
     def slots(self, fname: str, count: int) -> list[dict] | None:
         """The catalog's parameters of a function, those pymeos_cffi takes: all but its
-        out parameters, when as many as the names it exports."""
+        out parameters and the length of an array it takes as a list (the count of
+        dateset_make, which PyMEOS-CFFI's #apply_input_arrays derives for a public
+        function from shape.inputArrays), when as many as the names it exports."""
         f = self.functions.get(fname)
         if f is None:
             return None
-        out = set((f.get("shape") or {}).get("outParams") or [])
+        shape = f.get("shape") or {}
+        out = set(shape.get("outParams") or [])
+        if f.get("api") == "public":
+            out |= {
+                a["lengthFrom"]["name"]
+                for a in shape.get("inputArrays") or []
+                if (a.get("lengthFrom") or {}).get("kind") == "param"
+            }
         params = [p for p in f["params"] if p["name"] not in out]
         return params if len(params) == count else None
 
@@ -294,9 +382,39 @@ class Model:
 
     def family_classes(self, family: str) -> list[str]:
         """The classes of a family, read off the catalog as #_family_of reads a
-        function's family: the Value companion nodes the family conditions."""
+        function's family: the Value companion nodes the family conditions, or,
+        for COLLECTION, the concrete sets, spans and span sets no family
+        conditions."""
+        if family == "COLLECTION":
+            nodes = self.companion_nodes("Collection")
+            # Each parent before its children, as #emit declares a class after its base
+            return sorted(
+                (cls for cls, n in nodes.items() if not n.get("conditional") and n.get("kind") != "root"),
+                key=lambda cls: (nodes[cls].get("depth", 0), cls),
+            )
         nodes = self.om["companions"]["Value"]["nodes"]
-        return sorted(cls for cls, node in nodes.items() if node.get("conditional") == family)
+        values = sorted(cls for cls, node in nodes.items() if node.get("conditional") == family)
+        # The sets the family conditions follow its values, as MEOS.NET's Model
+        # reads the nodes of every companion
+        sets = self.companion_nodes("Collection")
+        return values + sorted(
+            (cls for cls, n in sets.items() if n.get("conditional") == family),
+            key=lambda cls: (sets[cls].get("depth", 0), cls),
+        )
+
+    def companion_nodes(self, companion: str) -> dict[str, dict]:
+        """The nodes of an object-model companion, as #family_classes reads the Value companion's."""
+        node = self.om["companions"][companion]
+        return {cls: n for cls, n in (node.get("nodes") or node).items() if isinstance(n, dict)}
+
+    def parent(self, cls: str) -> str | None:
+        """The parent the catalog names for a class, in the Collection or the Value
+        companion, as #family_classes reads its nodes."""
+        for companion in ("Collection", "Value"):
+            node = self.companion_nodes(companion).get(cls)
+            if node:
+                return node.get("parent")
+        return None
 
     def signature(self, fname: str):
         """The type hints and argument names pymeos_cffi exports for a function,
@@ -360,12 +478,30 @@ class Generator:
         byte order it is read from, a geometry as a shapely geometry read as a
         geography when ``geodetic``, a Python expression, holds."""
         cls = self.by_value(param)
+        if cls and slot.is_list:
+            # An array of by-value elements (h3indexset_make's values, typedef H3Index) takes
+            # the value each holds, as a list of a held class below takes each _inner
+            expr = f"[x._inner for x in {name}]"
+            return f"list[{cls}]", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if cls:
             return cls, f"{name}._inner"
         base = clean((param or {}).get("cType") or "")
         if base in TIME_ARGUMENTS:
             python, convert = TIME_ARGUMENTS[base]
-            return python, f"{convert}({name})"
+            return self.read_text(sql_type, name, python, f"{convert}({name})")
+        if slot.is_list and base.endswith("*") and base[:-1] in TIME_ARGUMENTS:
+            # An array of time values (dateset_make's const DateADT *) takes each element
+            # as a time argument is taken, as #element reads each element of a time array
+            python, convert = TIME_ARGUMENTS[base[:-1]]
+            return f"list[{python}]", f"[{convert}(x) for x in {name}]"
+        element = self.m.class_of_ctype.get(f"{slot.ctype}*") if slot.is_list and slot.raw else None
+        if element and not slot.ctype.endswith("*") and (element in self.classes or hasattr(self.m.pymeos, element)):
+            # An array of values one after another (spanset_make's Span *) takes the value
+            # each element holds, as #element reads such an array by the address of one
+            return f"list[{element}]", f"[x._inner[0] for x in {name}]"
+        if slot.is_list and slot.raw and slot.ctype == GEOMETRY:
+            # An array of geometries (geoset_make) takes each as a geometry argument is taken
+            return "list[shpb.BaseGeometry]", f"[geo_to_gserialized(x, {geodetic}) for x in {name}]"
         if (param or {}).get("name") == "variant" and sql_type == "text":
             # The SQL function takes the byte order, named as the hand classes name it
             # in as_hexwkb(endian), read through wkb_variant_from_endian(endian)
@@ -387,7 +523,23 @@ class Generator:
             return "shpb.BaseGeometry", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if slot.raw and slot.ctype and slot.ctype.endswith("*"):
             return None
-        return slot.python, name
+        return self.read_text(sql_type, name, slot.python, name)
+
+    def read_text(self, sql_type: str | None, name: str, python: str, expr: str) -> tuple[str, str]:
+        """(annotation, expression) of a base value that may also be given as its text,
+        read by the text reader the catalog states for its SQL type (``sqlTypes``,
+        ``element.codec.decoder``: ``int32_in`` for an integer, ``timestamptz_in`` for
+        a timestamptz), as the hand classes read ``IntSpan(lower="7", ...)`` through
+        int_in and a TsTzSpan's bounds through pg_timestamptz_in."""
+        element = ((self.m.idl.get("sqlTypes") or {}).get(sql_type or "") or {}).get("element") or {}
+        codec = element.get("codec") or {}
+        if python == "str" or codec.get("kind") != "text" or not codec.get("decoder") or not element.get("byValue"):
+            return python, expr
+        if not hasattr(self.m.cffi, codec["decoder"]):
+            return python, expr
+        aux = "".join(f", {a['default']}" for a in codec.get("decoderAux") or [])
+        # The annotation stays the value's own: #dispatcher tells overloads apart by it
+        return python, f"({codec['decoder']}({name}{aux}) if isinstance({name}, str) else {expr})"
 
     def answer(self, hint: typing.Any, expr: str, ret: dict | None = None) -> str | None:
         """The expression of one answer, as #_result_return post-processes one:
@@ -395,13 +547,27 @@ class Generator:
         collection as the PyMEOS core's factories wrap them, and another class
         of the core by its own constructor."""
         slot = hint if isinstance(hint, Slot) else Slot(hint)
+        if slot.boxed:
+            one = copy.copy(slot)
+            one.is_list, one.boxed = False, False
+            # A boxed text is read as a text element is (#element)
+            inner = "text_to_cstring(_v)" if one.ctype == "text*" else self.answer(one, "_v", ret)
+            if inner is None:
+                return None
+            return f"(lambda _v: {inner})({expr}[0]) if {expr} is not None else None"
         held = self.by_value(ret)
         if held:
             return f"_wrap({held}, {expr})" if held in self.classes else f"_wrap(pymeos.{held}, {expr})"
-        base = clean((ret or {}).get("c") or "")
+        # The type answered: the C type pymeos_cffi states, which is the value an
+        # out-parameter writes (a DateADT of dateset_value_n), else the C return
+        base = slot.ctype if slot.ctype in TIME_ANSWERS else clean((ret or {}).get("c") or "")
         if base in TIME_ANSWERS:
             return f"{TIME_ANSWERS[base][1]}({expr}) if {expr} is not None else None"
         cls = self.held(slot)
+        if cls and self.m.is_collection(cls) and self.m.companion_nodes("Collection")[cls].get("kind") != "leaf":
+            # A set, span or span set of a class with subclasses is the class of the
+            # type its header carries, as MEOS.NET's MEOSFactory answers it
+            return f"_collection({expr})"
         if cls in self.classes:
             return f"_wrap({cls}, {expr})"
         if cls and self.m.is_temporal(cls):
@@ -429,7 +595,17 @@ class Generator:
             return expr
         if ctype in CONVERTED_ELEMENTS:
             return f"{CONVERTED_ELEMENTS[ctype]}({expr})"
+        if ctype in TIME_ANSWERS:
+            # A time element is read as a time answer is, as #map_array_item of
+            # MEOS.NET's tools/objectgen.py reads a TimestampTz or a DateADT array
+            return f"{TIME_ANSWERS[ctype][1]}({expr})"
         if not ctype.endswith("*"):
+            if f"{ctype}*" in self.m.class_of_ctype and expr.endswith("[i]"):
+                # Values one after another in one block (spanset_spans) are each the
+                # address of one, as MEOS.NET's ReleaseTests read spanset_spans
+                one = copy.copy(slot)
+                one.ctype, one.is_list = f"{ctype}*", False
+                return self.answer(one, f"({expr[:-3]} + i)")
             # A Datum states no type to read it as.
             return None
         one = copy.copy(slot)
@@ -454,6 +630,8 @@ class Generator:
             annotation = f"list[{SCALAR_ELEMENTS[ctype]}]"
         elif ctype == "text*":
             annotation = "list[str]"
+        elif ctype in TIME_ANSWERS:
+            annotation = f"list[{TIME_ANSWERS[ctype][0]}]"
         elif cls in self.classes:
             annotation = f"list[{cls}]"
         else:
@@ -468,13 +646,27 @@ class Generator:
         rets = {s.get("ret") for s in (self.m.functions.get(fname) or {}).get("sqlSignatures") or []}
         if clean((catalog or {}).get("c") or "") == "int" and rets == {"boolean"}:
             return "None if _r < 0 else _r > 0", "bool | None"
+        entry = self.m.functions.get(fname) or {}
+        shape = entry.get("shape") or {}
         held = self.by_value(catalog)
+        if held and shape.get("arrayReturn"):
+            # An array of by-value elements (h3indexset_values, typedef H3Index) is the
+            # list of each held in its class, as #array reads an array and its count
+            one = self.answer(None, "_r[0][i]", catalog)
+            return f"[{one} for i in range(_r[1])] if _r[0] is not None else None", f"list[{held}] | None"
         if held:
-            return self.answer(None, "_r", catalog), (f"{held} | None" if held in self.classes else "typing.Any")
+            return self.answer(None, "_r", catalog), self.annotation(held)
+        # The value an out-parameter of a by-value type writes (h3indexset_value_n's
+        # result, typedef H3Index) is held in its class, as a by-value answer above
+        written = [p for p in entry.get("params") or [] if p.get("name") in (shape.get("outParams") or [])]
+        held = self.by_value(written[0]) if len(written) == 1 and shape.get("nullableResult") else None
+        if held:
+            return self.answer(None, "_r", written[0]), self.annotation(held)
         if clean((catalog or {}).get("c") or "") in TIME_ANSWERS:
             return self.answer(None, "_r", catalog), f"{TIME_ANSWERS[clean(catalog['c'])][0]} | None"
         ret = hints.get("return")
-        if ret is None or ret is type(None):
+        # pymeos_cffi states a void answer Annotated[None, 'void']
+        if ret is None or ret is type(None) or typing.get_args(ret)[:1] == (type(None),):
             return "None", "None"
         if typing.get_origin(ret) is tuple and self.array(typing.get_args(ret)):
             return self.array(typing.get_args(ret))
@@ -486,12 +678,24 @@ class Generator:
         one = self.answer(ret, "_r")
         if one is None:
             return None
-        cls = self.m.class_of_ctype.get(Slot(ret).ctype or "")
-        if Slot(ret).ctype == "Interval*":
+        slot = Slot(ret)
+        if slot.ctype == "Interval*":
             return one, "timedelta | None"
-        if Slot(ret).ctype == GEOMETRY:
+        if slot.ctype == GEOMETRY:
             return one, "shpb.BaseGeometry | None"
-        return one, (f"{cls} | None" if cls in self.classes else "typing.Any")
+        if slot.ctype in TIME_ANSWERS:
+            return one, f"{TIME_ANSWERS[slot.ctype][0]} | None"
+        cls = self.held(slot)
+        if cls:
+            return one, self.annotation(cls)
+        # A scalar answers the Python type pymeos_cffi states (Annotated[bool, 'bool']),
+        # None when it may be missing (a value an out-parameter writes)
+        return one, slot.python + (" | None" if slot.optional else "")
+
+    def annotation(self, cls: str) -> str:
+        """The annotation of an answer of a class, as #answer wraps it: a class this
+        module emits by its name, a class of the PyMEOS core by ``pymeos.<name>``."""
+        return f"{cls} | None" if cls in self.classes else f"pymeos.{cls} | None"
 
     def member(self, cls: str, entry: dict) -> dict | None:
         """One method or operator of the object model, as #emit_faithful_mixin
@@ -532,6 +736,9 @@ class Generator:
             arg = self.argument(name, Slot(hints.get(name)), slot, sql_type, geodetic)
             if arg is not None and operand:
                 arg = (arg[0], re.sub(rf"\b{re.escape(name)}\b", "other", arg[1]), "other")
+            # The other operand of a named pair is of the pair's class (#with_pair_names)
+            if arg is not None and arg[0] in self.classes and entry.get("pairClass") in self.classes:
+                arg = (entry["pairClass"], *arg[1:])
             if arg is None:
                 self.defer(cls, entry["ooName"], f"argument {name} of {fname}")
                 return None
@@ -555,10 +762,13 @@ class Generator:
             "params": params,
             "call": f"{fname}({', '.join(args)})",
             "fname": fname,
+            "role": entry.get("role"),
+            "sugar": entry.get("ooSugar") or [],
             "args": args,
             "answer": ret[0],
             "returns": ret[1],
             "doc": f"MEOS function: {fname}",
+            "pairOf": entry.get("pairOf"),  # the operation a pair of #with_pair_names is named after
         }
 
     def name(self, entry: dict) -> str:
@@ -730,7 +940,12 @@ class Generator:
                 mine.append(
                     f"            raise TypeError(f'{name} of {cls} takes no {{type({names[first_differ]}).__name__}}')"
                 )
-            params = ", ".join(names)
+            # Each argument takes what a forward overload takes there or a static one takes
+            # one place on, after the operand self is (#union)
+            params = ", ".join(
+                f"{n}: {self.union([o['params'][i][1] for o in forward] + [o['params'][i + 1][1] for o in static])}"
+                for i, n in enumerate(names)
+            )
             doc = "MEOS functions: " + ", ".join(o["fname"] for o in overloads)
             # A lone static overload is called as it is, so nothing follows it
             close = (
@@ -738,8 +953,9 @@ class Generator:
                 if len(static) > 1
                 else []
             )
+            returns = self.union([o["returns"] for o in overloads])
             return [
-                f"    def {name}(self{', ' if params else ''}{params}) -> typing.Any:",
+                f"    def {name}(self{', ' if params else ''}{params}) -> {returns}:",
                 f'        """{doc}"""',
                 f"        if isinstance(self, {cls}):",
                 *mine,
@@ -754,13 +970,25 @@ class Generator:
         if body is None:
             return None
         differ = [i for i in range(len(names)) if len({o["params"][i][1] for o in overloads}) > 1]
-        params = ", ".join(names)
+        # Each argument takes what any overload takes there (#union)
+        params = ", ".join(f"{n}: {self.union([o['params'][i][1] for o in overloads])}" for i, n in enumerate(names))
         head = f"def {name}({params})" if first["static"] else f"def {name}(self{', ' if params else ''}{params})"
         lines = ["    @staticmethod"] if first["static"] else []
         doc = "MEOS functions: " + ", ".join(o["fname"] for o in overloads)
-        lines += [f"    {head} -> typing.Any:", f'        """{doc}"""', *body]
+        lines += [f"    {head} -> {self.union([o['returns'] for o in overloads])}:", f'        """{doc}"""', *body]
         lines.append(f"        raise TypeError(f'{name} of {cls} takes no {{type({names[differ[0]]}).__name__}}')")
         return lines
+
+    @staticmethod
+    def union(annotations: list[str]) -> str:
+        """The annotation of a member answering or taking any of several, as the hand
+        classes annotated a dispatched member (``is_adjacent(self, other: Union[Span,
+        SpanSet, ...]) -> bool`` of the removed pymeos/collections/base/span.py): each
+        one once, in order, None last, and typing.Any when one of them is"""
+        parts = list(dict.fromkeys(p for a in annotations for p in a.split(" | ")))
+        if "typing.Any" in parts:
+            return "typing.Any"
+        return " | ".join([p for p in parts if p != "None"] + (["None"] if "None" in parts else []))
 
     def ladder(self, cls: str, name: str, overloads: list[dict], names: list[str], indent: str) -> list[str] | None:
         """The tests and calls of #dispatcher for overloads of one shape, their
@@ -778,7 +1006,10 @@ class Generator:
                 ann = o["params"][i][1]
                 if ann in ("int", "float"):
                     parts.append(f"isinstance({names[i]}, (int, float))")
-                elif ann in ("bool", "str", "bytes", "timedelta", "shpb.BaseGeometry") or ann in self.classes:
+                elif (
+                    ann in ("bool", "str", "bytes", "date", "datetime", "timedelta", "shpb.BaseGeometry")
+                    or ann in self.classes
+                ):
                     parts.append(f"isinstance({names[i]}, {ann})")
                 elif ann != "typing.Any" and hasattr(self.m.pymeos, ann):
                     parts.append(f"isinstance({names[i]}, pymeos.{ann})")
@@ -795,7 +1026,13 @@ class Generator:
         for test, o in zip(tests, overloads, strict=True):
             mapping = {old: new for (old, *_), new in zip(o["params"], names, strict=True)}
             args = [re.sub(r"\b\w+\b", lambda w, mp=mapping: mp.get(w.group(0), w.group(0)), a) for a in o["args"]]
-            call = [f"_r = {o['fname']}({', '.join(args)})", f"return {o['answer']}"]
+            # An argument no isinstance test of the ladder reads is tested by #guards
+            kept = [(names[i], *p[1:]) for i, p in enumerate(o["params"]) if test is None or i not in differ]
+            call = [
+                *(g[len(indent) :] for g in self.guards(cls, name, kept, args, indent)),
+                f"_r = {o['fname']}({', '.join(args)})",
+                f"return {o['answer']}",
+            ]
             if test is None:
                 lines += [indent + c for c in call]
             else:
@@ -810,6 +1047,22 @@ class Generator:
         every form out, as #dispatcher leaves out overloads no argument tells apart."""
         node = self.m.om["companions"]["Value"]["nodes"].get(cls) or {}
         types = set(node.get("prefixes") or [])
+        # A constructor only an ancestor declares, answering the class its header
+        # carries (spanset_make for every span set, read by _collection), makes the
+        # class too: #inherited joins a name the class declares, never one it lacks
+        one = dict(one)
+        ancestor = self.m.parent(cls)
+        while ancestor in self.every:
+            for n, ms in self.every[ancestor].items():
+                if (
+                    n not in one
+                    and len(ms) == 1
+                    and ms[0].get("role") == "constructor"
+                    and ms[0]["static"]
+                    and ms[0]["answer"] == "_collection(_r)"
+                ):
+                    one[n] = ms[0]
+            ancestor = self.m.parent(ancestor)
         out = []
         for name in sorted(one):
             m = one[name]
@@ -818,7 +1071,13 @@ class Generator:
             # One function under two names (from_geompoint, from_geometry) is one form
             if any(o["fname"] == m.get("fname") for o in out):
                 continue
-            if m["static"] and m["params"] and sql & types and m["answer"] == f"_wrap({cls}, _r)":
+            # A constructor the object model states other than a reader, as
+            # span(lower, upper, ...) is intspan_make, is a form as one named after
+            # the SQL type is
+            made = sql & types or (m.get("role") == "constructor" and "io" not in m.get("sugar", []))
+            # intspan_make answers a Span, which #answer reads by its header (_collection)
+            answers = {f"_wrap({cls}, _r)", "_collection(_r)"}
+            if m["static"] and m["params"] and made and m["answer"] in answers:
                 out.append(m)
         for a, b in itertools.combinations(out, 2):
             need = {n for n, _, d in a["params"] if d is None} | {n for n, _, d in b["params"] if d is None}
@@ -838,11 +1097,28 @@ class Generator:
         keywords = "".join(
             f"{n}: {next(iter(t)) if len(t) == 1 else 'typing.Any'} | None = None, " for n, t in kinds.items()
         )
+        # A keyword a released collection named otherwise (#RENAMED_COLLECTION, a set's
+        # elements its values, or #RENAMED_KEYWORD, a span set's span_list its spans) is
+        # kept one release, typed as the keyword it is now, warning as #deprecated_alias does
+        renamed = {**RENAMED_COLLECTION, **RENAMED_KEYWORD} if self.family == "COLLECTION" else {}
+        former = {old: new for old, new in renamed.items() if new in kinds}
+        keywords += "".join(
+            f"{old}: {next(iter(kinds[new])) if len(kinds[new]) == 1 else 'typing.Any'} | None = None, "
+            for old, new in former.items()
+        )
         given = ", ".join(f'"{n}": {n}' for n in kinds)
         lines = [
             f"    def __init__(self, string: str | None = None, *, {keywords}_inner=None):",
             '        """The value a text writes, the value a constructor makes of the keywords',
             '        given, or the value around a MEOS one."""',
+        ]
+        for old, new in former.items():
+            lines += [
+                f"        if {old} is not None:",
+                f'            warn_deprecated("{old}", "{new}")',
+                f"            {new} = {old}",
+            ]
+        lines += [
             f"        _kw = {{k: v for k, v in {{{given}}}.items() if v is not None}}",
             "        if (string is not None) + (_inner is not None) + bool(_kw) != 1:",
             '            raise ValueError("Either string, _inner or the keywords of a constructor must be given")',
@@ -876,7 +1152,8 @@ class Generator:
         of their database adapter, #deprecated_alias of a former name): the
         constructor from its text reader (``ooSugar`` io), ``str`` its text writer,
         the comparison operators its comparisons (``ooSugar`` operator), ``hash``
-        its hash, ``copy.copy`` its copy, and each name of #RENAMED a deprecated alias."""
+        its hash, ``len`` the count of its members (``ooSugar`` size), ``copy.copy`` its
+        copy, and each name of #RENAMED a deprecated alias."""
         one = {name: o[0] for name, o in members.items() if len(o) == 1}
         reader = one.get("from_text")
         forms = self.forms(cls, one)
@@ -916,20 +1193,86 @@ class Generator:
                     f"        return self.{name}(other) if isinstance(other, {cls}) else NotImplemented",
                     "",
                 ]
+        for symbol, dunder in SQL_OPERATORS.items():
+            named = sorted(
+                n
+                for n, ms in members.items()
+                if any(
+                    not o["static"]
+                    and len(o["params"]) == 1
+                    and (self.m.functions.get(o.get("fname") or "") or {}).get("sqlop") == symbol
+                    for o in ms
+                )
+            )
+            if len(named) == 1:
+                lines += [f"    def {dunder}(self, other):", f"        return self.{named[0]}(other)", ""]
         digest = one.get("hash")
         if digest and not digest["static"] and not digest["params"]:
             lines += ["    def __hash__(self):", "        return self.hash()", ""]
+        if any(not o["static"] for o in members.get("contains") or []):
+            # ``x in value`` is value.contains(x), as the hand classes' __contains__ answers it
+            lines += ["    def __contains__(self, item):", "        return self.contains(item)", ""]
+        # len(value) is the count of its members, the member the object model marks
+        # ``ooSugar`` size (a set's values, a span set's spans), keeping its MEOS name
+        sized = sorted(
+            n
+            for n, ms in members.items()
+            if any(not o["static"] and not o["params"] and "size" in o["sugar"] for o in ms)
+        )
+        if len(sized) > 1:
+            raise ValueError(f"{cls}: the object model marks {len(sized)} members size: {', '.join(sized)}")
+        if sized:
+            lines += ["    def __len__(self):", f"        return self.{sized[0]}()", ""]
         duplicate = one.get("copy")
         if duplicate and not duplicate["static"] and not duplicate["params"]:
             # copy.copy(value) is its copy, as the hand classes' __copy__ answers pose_copy
             lines += ["    def __copy__(self):", "        return self.copy()", ""]
-        for old, new in RENAMED.items():
-            if new in members and old not in members:
+        renamed = {**RENAMED, **RENAMED_COLLECTION} if self.family == "COLLECTION" else RENAMED
+        # A pair of the class named by its own operation (#with_pair_names: a time span's
+        # left is its before) answers the former name of the operation it pairs
+        paired = {m["pairOf"]: n for n, ms in members.items() for m in ms if m.get("pairOf")}
+        for old, new in renamed.items():
+            if new in paired and old not in members:
+                lines += [f"    {old} = deprecated_alias({paired[new]!r})", ""]
+            elif new in members and old not in members:
+                lines += [f"    {old} = deprecated_alias({new!r})", ""]
+        for _c, old, new in (r for r in RENAMED_IN if r[0] == cls):
+            # The class or an ancestor answers the name the alias calls, as
+            # #inherited follows the parent edges
+            ancestor = cls
+            while ancestor in self.every and new not in self.every[ancestor]:
+                ancestor = self.m.parent(ancestor)
+            if ancestor in self.every and old not in members:
                 lines += [f"    {old} = deprecated_alias({new!r})", ""]
         return lines
 
-    def emit_member(self, m: dict) -> list[str]:
-        """The lines of one member, as #emit_faithful_mixin lays out one."""
+    def guards(self, cls: str, name: str, params: list, args: list[str], indent: str) -> list[str]:
+        """The test of each argument a call reads through its ``_inner``: an object of
+        another class raises the TypeError #dispatcher raises, where the call would pass
+        its pointer on. PyMEOS-CFFI casts every pointer to the C type of the parameter,
+        so a span set reaching same_span_span is read as a span. An argument the call
+        takes as optional (``x._inner if x is not None else None``) may be None."""
+        out = []
+        for n, ann, *_ in params:
+            if not any(re.search(rf"(?<![\w.]){re.escape(n)}\._inner\b", a) for a in args):
+                continue
+            if ann in self.classes or (ann.startswith("pymeos.") and hasattr(self.m.pymeos, ann[len("pymeos.") :])):
+                typ = ann
+            elif hasattr(self.m.pymeos, ann):
+                typ = f"pymeos.{ann}"
+            else:
+                continue
+            optional = any(f"{n}._inner if {n} is not None" in a for a in args)
+            test = f"not isinstance({n}, {typ})" + (f" and {n} is not None" if optional else "")
+            out += [
+                f"{indent}if {test}:",
+                f"{indent}    raise TypeError(f'{name} of {cls} takes no {{type({n}).__name__}}')",
+            ]
+        return out
+
+    def emit_member(self, m: dict, cls: str) -> list[str]:
+        """The lines of one member, as #emit_faithful_mixin lays out one, each argument
+        read through its ``_inner`` tested first (#guards)."""
         params = ", ".join(f"{n}: {t}" + (f" = {d}" if d is not None else "") for n, t, d in m["params"])
         head = f"def {m['name']}({params})" if m["static"] else f"def {m['name']}(self{', ' if params else ''}{params})"
         lines = ["    @staticmethod"] if m["static"] else []
@@ -943,9 +1286,82 @@ class Generator:
                 f"        _r = {final}(_state)",
             ]
         else:
+            lines += self.guards(cls, m["name"], m["params"], m["args"], "        ")
             lines.append(f"        _r = {m['call']}")
         lines.append(f"        return {m['answer']}")
         return lines
+
+    def class_members(self, cls: str) -> dict[str, list[dict]]:
+        """The members a class declares, by name: its methods and operators as
+        #member builds each, the casts named after a SQL type, the casts into it
+        and its aggregates, as #emit wrote them for each class."""
+        spec = self.m.om["classes"].get(cls, {})
+        members: dict[str, list[dict]] = {}
+        casts: list[tuple[dict, dict]] = []
+        casts_in: list[tuple[dict, dict]] = []
+        for entry in (spec.get("methods") or []) + (spec.get("operators") or []):
+            if entry.get("ooExclude"):
+                continue
+            m = self.member(cls, entry)
+            if m:
+                members.setdefault(m["name"], []).append(m)
+                for other in self.reader_names(entry) if m["static"] else []:
+                    if other != m["name"]:
+                        members.setdefault(other, []).append({**m, "name": other})
+                if m["static"]:
+                    casts_in.append((entry, m))
+                if not m["static"] and not m["params"]:
+                    casts.append((entry, m))
+        # A cast takes the name of a SQL type no member of the class already has
+        for entry, m in casts:
+            for other in self.cast_names(entry):
+                if other not in members:
+                    members[other] = [{**m, "name": other}]
+        # A cast into the class, from a geometry or another value, is a static member of the class
+        for entry in self.casts_into(cls):
+            m = self.member(cls, entry)
+            if m and m["static"]:
+                casts_in.append((entry, m))
+        for entry, m in casts_in:
+            for other in self.from_names(entry):
+                if other not in members:
+                    members[other] = [{**m, "name": other}]
+        for m in self.aggregates(cls):
+            members.setdefault(m["name"], []).append(m)
+        return members
+
+    def inherited(self, cls: str, every: dict[str, dict[str, list[dict]]]) -> dict[str, list[dict]]:
+        """The members a class defines: each of its own names followed by the
+        overloads its ancestors in the family declare under that name, so
+        ``IntSet.minus`` takes an int and then any Set, as the hand IntSet.minus
+        falls back to Set.minus, and #dispatcher tells them apart by the operand.
+        A name only an ancestor declares is inherited. Where the forward or the
+        static overloads joined differ in arity the class keeps its own, overriding
+        the ancestor's.
+        No sibling joins a hierarchy: the families before COLLECTION are flat."""
+        out = {}
+        for name, overloads in every[cls].items():
+            joined, seen = list(overloads), {o.get("fname") or o["doc"] for o in overloads}
+            # An overload taking what one nearer the class takes is overridden by it:
+            # SpatialSet.as_text (spatialset_as_text) is Set.as_text (set_out) for a set of geometries
+            taken = {(o["static"], tuple(p[1] for p in o["params"])) for o in overloads}
+            ancestor = self.m.parent(cls)
+            while ancestor in every:
+                more = [
+                    o
+                    for o in every[ancestor].get(name, [])
+                    if (o.get("fname") or o["doc"]) not in seen
+                    and (o["static"], tuple(p[1] for p in o["params"])) not in taken
+                ]
+                joined += more
+                seen |= {o.get("fname") or o["doc"] for o in more}
+                taken |= {(o["static"], tuple(p[1] for p in o["params"])) for o in more}
+                ancestor = self.m.parent(ancestor)
+            # #dispatcher tells the forward overloads from the static ones of an
+            # operator without a commutator, so each kind keeps one arity
+            shapes = {(o["static"], len(o["params"])) for o in joined}
+            out[name] = joined if len(shapes) == len({static for static, _n in shapes}) else overloads
+        return out
 
     def emit(self) -> str:
         """The module of the family's classes, as #emit_faithful_mixin writes a
@@ -984,42 +1400,22 @@ class Generator:
             "    return _CollectionFactory.create_collection(inner)",
             "",
         ]
+        # A parent of the COLLECTION family is imported from its module
+        core = [] if self.family == "COLLECTION" else self.m.family_classes("COLLECTION")
+        imported = sorted({p for p in map(self.m.parent, self.classes) if p in core})
+        if imported:
+            out[out.index("import pymeos") + 1 : out.index("import pymeos") + 1] = [
+                f"from ..collection.collection import {', '.join(imported)}"
+            ]
+        every = self.every = {cls: self.class_members(cls) for cls in self.classes}
         for cls in self.classes:
-            spec = self.m.om["classes"].get(cls, {})
-            members: dict[str, list[dict]] = {}
-            casts: list[tuple[dict, dict]] = []
-            casts_in: list[tuple[dict, dict]] = []
-            for entry in (spec.get("methods") or []) + (spec.get("operators") or []):
-                if entry.get("ooExclude"):
-                    continue
-                m = self.member(cls, entry)
-                if m:
-                    members.setdefault(m["name"], []).append(m)
-                    for other in self.reader_names(entry) if m["static"] else []:
-                        if other != m["name"]:
-                            members.setdefault(other, []).append({**m, "name": other})
-                    if m["static"]:
-                        casts_in.append((entry, m))
-                    if not m["static"] and not m["params"]:
-                        casts.append((entry, m))
-            # A cast takes the name of a SQL type no member of the class already has
-            for entry, m in casts:
-                for other in self.cast_names(entry):
-                    if other not in members:
-                        members[other] = [{**m, "name": other}]
-            # A cast into the class, from a geometry or another value, is a static member of the class
-            for entry in self.casts_into(cls):
-                m = self.member(cls, entry)
-                if m and m["static"]:
-                    casts_in.append((entry, m))
-            for entry, m in casts_in:
-                for other in self.from_names(entry):
-                    if other not in members:
-                        members[other] = [{**m, "name": other}]
-            for m in self.aggregates(cls):
-                members.setdefault(m["name"], []).append(m)
+            members = self.inherited(cls, every)
             doc = (self.m.om["companions"]["Value"]["nodes"].get(cls) or {}).get("doc") or f"A MEOS {cls}."
-            out += ["", f"class {cls}:", f'    """{doc}"""', "", '    __slots__ = ["_inner"]', ""]
+            parent = self.m.parent(cls)
+            if parent in self.classes or parent in imported:
+                out += ["", f"class {cls}({parent}):", f'    """{doc}"""', "", "    __slots__ = ()", ""]
+            else:
+                out += ["", f"class {cls}:", f'    """{doc}"""', "", '    __slots__ = ["_inner"]', ""]
             out += self.protocol(cls, members)
             for name in sorted(members):
                 overloads = members[name]
@@ -1028,7 +1424,7 @@ class Generator:
                     if lines:
                         out += lines + [""]
                     continue
-                out += self.emit_member(overloads[0]) + [""]
+                out += self.emit_member(overloads[0], cls) + [""]
         text = "\n".join(out)
         times = [t for t in ("date", "datetime", "timedelta") if re.search(rf"\b{t}\b", text)]
         if times:
@@ -1038,8 +1434,9 @@ class Generator:
             # A geometry is a shapely geometry, as codegen.py's mixins import it.
             out.insert(out.index("import typing") + 1, "")
             out.insert(out.index("import typing") + 2, "import shapely.geometry.base as shpb")
-        if "deprecated_alias(" in text:
-            out.insert(out.index("import pymeos") + 1, "from .._deprecated import deprecated_alias")
+        used = [name for name in ("deprecated_alias", "warn_deprecated") if f"{name}(" in text]
+        if used:
+            out.insert(out.index("import pymeos") + 1, f"from .._deprecated import {', '.join(used)}")
         if any("gserialized_to_shapely_geometry(" in line for line in out):
             # The shapely geometry of an answer is PyMEOS's, as #emit_faithful_mixin imports it.
             out.insert(
