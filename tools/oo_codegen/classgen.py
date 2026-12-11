@@ -367,7 +367,21 @@ class Model:
         f = self.functions.get(fname) or {}
         for sig in f.get("sqlSignatures") or []:
             if len(sig.get("args") or []) == count:
-                return sig["args"], sig.get("argDefaults") or [None] * count
+                defaults = list(sig.get("argDefaults") or [None] * count)
+                # An argument a shorter SQL signature binds (spaceTiles(stbox, float, ...)
+                # binds ysize and zsize to 0) is the literal it binds when not given, as
+                # long as every argument after it has a default too
+                bound = {}
+                for other in f.get("sqlSignatures") or []:
+                    for name, value in (other.get("boundArgs") or {}).items():
+                        bound.setdefault(name, value)
+                names = [p["name"] for p in (self.slots(fname, count) or [])] if bound else []
+                for i in range(len(names) - 1, -1, -1):
+                    if defaults[i] is None:
+                        if names[i] not in bound:
+                            break
+                        defaults[i] = bound[names[i]]
+                return sig["args"], defaults
         # A parameter every SQL wrapper binds (shape.boundArgs: union_stbox_stbox's strict
         # is true in stboxUnion) takes the literal bound as its default, the others the
         # SQL signature without it, as #sql_literal reads a SQL default

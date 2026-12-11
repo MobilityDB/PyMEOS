@@ -622,7 +622,11 @@ class STBox:
 
     @staticmethod
     def get_space_tile(
-        point: shpb.BaseGeometry, xsize: float, ysize: float, zsize: float, sorigin: shpb.BaseGeometry = "Point(0 0 0)"
+        point: shpb.BaseGeometry,
+        xsize: float,
+        ysize: float = 0,
+        zsize: float = 0,
+        sorigin: shpb.BaseGeometry = "Point(0 0 0)",
     ) -> STBox | None:
         """MEOS function: stbox_get_space_tile"""
         _r = stbox_get_space_tile(
@@ -961,8 +965,8 @@ class STBox:
     def space_tiles(
         self,
         xsize: float,
-        ysize: float,
-        zsize: float,
+        ysize: float = 0,
+        zsize: float = 0,
         sorigin: shpb.BaseGeometry = "Point(0 0 0)",
         border_inc: bool = True,
     ) -> list | None:
