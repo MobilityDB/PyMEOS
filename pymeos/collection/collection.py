@@ -6407,7 +6407,9 @@ class GeoSet(SpatialSet):
     def contains(self, gs: shpb.BaseGeometry | Set) -> bool:
         """MEOS functions: contains_set_geo, contains_set_set"""
         if isinstance(gs, shpb.BaseGeometry):
-            _r = contains_set_geo(self._inner, geo_to_gserialized(gs, False))
+            _r = contains_set_geo(
+                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            )
             return _r
         if isinstance(gs, Set):
             _r = contains_set_set(self._inner, gs._inner)
@@ -6424,7 +6426,7 @@ class GeoSet(SpatialSet):
         if isinstance(s2, shpb.BaseGeometry):
             _r = distance_set_geo(
                 self._inner,
-                geo_to_gserialized(s2, False),
+                (geom_from_ewkt(s2) if isinstance(s2, str) else geo_to_gserialized(s2, False)),
                 (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
             )
             return _r
@@ -6438,7 +6440,9 @@ class GeoSet(SpatialSet):
     def intersection(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:
         """MEOS functions: intersection_set_geo, intersection_set_set, intersection_set_span, intersection_set_spanset"""
         if isinstance(gs, shpb.BaseGeometry):
-            _r = intersection_set_geo(self._inner, geo_to_gserialized(gs, False))
+            _r = intersection_set_geo(
+                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            )
             return _collection(_r)
         if isinstance(gs, Set):
             _r = intersection_set_set(self._inner, gs._inner)
@@ -6460,7 +6464,9 @@ class GeoSet(SpatialSet):
     def minus(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:
         """MEOS functions: minus_set_geo, minus_set_set, minus_set_span, minus_set_spanset"""
         if isinstance(gs, shpb.BaseGeometry):
-            _r = minus_set_geo(self._inner, geo_to_gserialized(gs, False))
+            _r = minus_set_geo(
+                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            )
             return _collection(_r)
         if isinstance(gs, Set):
             _r = minus_set_set(self._inner, gs._inner)
@@ -6496,7 +6502,9 @@ class GeoSet(SpatialSet):
     def union(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:
         """MEOS functions: union_set_geo, union_set_set, union_set_span, union_set_spanset"""
         if isinstance(gs, shpb.BaseGeometry):
-            _r = union_set_geo(self._inner, geo_to_gserialized(gs, False))
+            _r = union_set_geo(
+                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            )
             return _collection(_r)
         if isinstance(gs, Set):
             _r = union_set_set(self._inner, gs._inner)

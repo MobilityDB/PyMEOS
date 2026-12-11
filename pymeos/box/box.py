@@ -410,7 +410,11 @@ class STBox:
     def from_geo_timestamptz(gs: shpb.BaseGeometry, t: datetime, geodetic: bool = False) -> STBox | None:
         """MEOS function: geo_timestamptz_to_stbox"""
         _r = geo_timestamptz_to_stbox(
-            geo_to_gserialized(gs, geodetic),
+            (
+                (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
+                if isinstance(gs, str)
+                else geo_to_gserialized(gs, geodetic)
+            ),
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
         )
         return _wrap(STBox, _r)
@@ -420,19 +424,34 @@ class STBox:
         """MEOS function: geo_tstzspan_to_stbox"""
         if not isinstance(s, pymeos.Span):
             raise TypeError(f"from_geo_tstzspan of STBox takes no {type(s).__name__}")
-        _r = geo_tstzspan_to_stbox(geo_to_gserialized(gs, geodetic), s._inner)
+        _r = geo_tstzspan_to_stbox(
+            (
+                (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
+                if isinstance(gs, str)
+                else geo_to_gserialized(gs, geodetic)
+            ),
+            s._inner,
+        )
         return _wrap(STBox, _r)
 
     @staticmethod
     def from_geography(gs: shpb.BaseGeometry, geodetic: bool = False) -> STBox | None:
         """MEOS function: geo_to_stbox"""
-        _r = geo_to_stbox(geo_to_gserialized(gs, geodetic))
+        _r = geo_to_stbox(
+            (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
+            if isinstance(gs, str)
+            else geo_to_gserialized(gs, geodetic)
+        )
         return _wrap(STBox, _r)
 
     @staticmethod
     def from_geometry(gs: shpb.BaseGeometry, geodetic: bool = False) -> STBox | None:
         """MEOS function: geo_to_stbox"""
-        _r = geo_to_stbox(geo_to_gserialized(gs, geodetic))
+        _r = geo_to_stbox(
+            (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
+            if isinstance(gs, str)
+            else geo_to_gserialized(gs, geodetic)
+        )
         return _wrap(STBox, _r)
 
     @staticmethod
@@ -603,15 +622,15 @@ class STBox:
 
     @staticmethod
     def get_space_tile(
-        point: shpb.BaseGeometry, xsize: float, ysize: float, zsize: float, sorigin: shpb.BaseGeometry
+        point: shpb.BaseGeometry, xsize: float, ysize: float, zsize: float, sorigin: shpb.BaseGeometry = "Point(0 0 0)"
     ) -> STBox | None:
         """MEOS function: stbox_get_space_tile"""
         _r = stbox_get_space_tile(
-            geo_to_gserialized(point, False),
+            (geom_from_ewkt(point) if isinstance(point, str) else geo_to_gserialized(point, False)),
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            geo_to_gserialized(sorigin, False),
+            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
         )
         return _wrap(STBox, _r)
 
@@ -623,18 +642,18 @@ class STBox:
         ysize: float,
         zsize: float,
         duration: timedelta,
-        sorigin: shpb.BaseGeometry,
+        sorigin: shpb.BaseGeometry = "Point(0 0 0)",
         torigin: datetime = "2000-01-03",
     ) -> STBox | None:
         """MEOS function: stbox_get_space_time_tile"""
         _r = stbox_get_space_time_tile(
-            geo_to_gserialized(point, False),
+            (geom_from_ewkt(point) if isinstance(point, str) else geo_to_gserialized(point, False)),
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
             timedelta_to_interval(duration),
-            geo_to_gserialized(sorigin, False),
+            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
         )
         return _wrap(STBox, _r)
@@ -744,7 +763,7 @@ class STBox:
         if isinstance(gs, shpb.BaseGeometry):
             _r = nad_stbox_geo(
                 self._inner,
-                geo_to_gserialized(gs, False),
+                (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)),
                 (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
             )
             return _r
@@ -940,7 +959,12 @@ class STBox:
         return _r
 
     def space_tiles(
-        self, xsize: float, ysize: float, zsize: float, sorigin: shpb.BaseGeometry, border_inc: bool = True
+        self,
+        xsize: float,
+        ysize: float,
+        zsize: float,
+        sorigin: shpb.BaseGeometry = "Point(0 0 0)",
+        border_inc: bool = True,
     ) -> list | None:
         """MEOS function: stbox_space_tiles"""
         _r = stbox_space_tiles(
@@ -948,7 +972,7 @@ class STBox:
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            geo_to_gserialized(sorigin, False),
+            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return [_wrap(STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
@@ -959,7 +983,7 @@ class STBox:
         ysize: float,
         zsize: float,
         duration: timedelta,
-        sorigin: shpb.BaseGeometry,
+        sorigin: shpb.BaseGeometry = "Point(0 0 0)",
         torigin: datetime = "2000-01-03",
         border_inc: bool = True,
     ) -> list | None:
@@ -970,7 +994,7 @@ class STBox:
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
             timedelta_to_interval(duration),
-            geo_to_gserialized(sorigin, False),
+            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )

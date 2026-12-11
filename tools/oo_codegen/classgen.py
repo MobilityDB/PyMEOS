@@ -602,6 +602,18 @@ class Generator:
             # A geometry crosses as a shapely geometry, as the hand classes pass
             # geo_to_gserialized(geom, geodetic); geodetic is the flag #member decides.
             expr = f"geo_to_gserialized({name}, {geodetic})"
+            # A text is read by the text reader the catalog states for a geometry and for a
+            # geography (typeEncodings readers.text: geom_from_ewkt, geog_from_ewkt), the
+            # one the same geodetic decision picks, as #read_text reads a base value's text
+            readers = (
+                ((self.m.idl.get("typeEncodings") or {}).get(clean(GEOMETRY).rstrip("*")) or {}).get("readers") or {}
+            ).get("text") or {}
+            geom, geog = readers.get("geometry"), readers.get("geography")
+            if geom and geog and hasattr(self.m.cffi, geom) and hasattr(self.m.cffi, geog):
+                text = {"False": f"{geom}({name})", "True": f"{geog}({name})"}.get(
+                    geodetic, f"({geog}({name}) if {geodetic} else {geom}({name}))"
+                )
+                expr = f"({text} if isinstance({name}, str) else {expr})"
             return "shpb.BaseGeometry", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if slot.raw and slot.ctype and slot.ctype.endswith("*"):
             return None
