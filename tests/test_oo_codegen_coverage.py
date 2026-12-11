@@ -116,6 +116,24 @@ class GeneratedClasses(unittest.TestCase):
                     f"{path.name} is not the generator's output: run classgen.py --family {family}",
                 )
 
+    def test_every_generated_class_is_a_name_of_pymeos(self):
+        """A class a family module exports is reached as ``pymeos.<name>``, as the
+        generated modules call one another's classes (``pymeos.BigIntSpan``). It reads
+        the modules #test_committed_matches_generator reads, through #module_path."""
+        import importlib
+
+        import classgen as clg
+
+        import pymeos
+
+        for family in self.FAMILIES:
+            path = clg.module_path(family)
+            module = importlib.import_module(".".join(path.relative_to(path.parents[2]).with_suffix("").parts))
+            for name in module.__all__:
+                with self.subTest(family=family, name=name):
+                    self.assertIn(name, pymeos.__all__)
+                    self.assertIs(getattr(pymeos, name), getattr(module, name))
+
 
 class GeneratedIntervals(unittest.TestCase):
     """An interval crosses a generated class as a timedelta, as it crosses the hand classes:

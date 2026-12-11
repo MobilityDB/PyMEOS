@@ -3561,6 +3561,9 @@ class TestTGeomPointGeneratedSurface(TestTGeomPoint):
         assert not hasattr(TGeomPoint, method)
         assert not hasattr(TGeogPoint, method)
 
-    def test_geography_point_has_no_touches(self):
-        assert not hasattr(TGeogPoint, "touches")
-        assert not hasattr(TGeogPoint, "ever_touches")
+    def test_geography_point_has_touches(self):
+        # The members the catalog admits for a temporal geography point, as
+        # #test_no_containment_or_covering_on_points reads the ones it does not
+        assert hasattr(TGeogPoint, "touches")
+        assert hasattr(TGeogPoint, "ever_touches")
+        assert hasattr(TGeogPoint, "always_touches")
