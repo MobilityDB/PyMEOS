@@ -82,6 +82,18 @@ class TGeogPointRegularMixin:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result == 1
 
+    def always_touches(self, other):
+        """Generated regular ``always_touches``.
+
+        MEOS Functions:
+            atouches_geo_tgeo, atouches_geo_tpoint, atouches_tgeo_geo, atouches_tgeo_tgeo, atouches_tpoint_geo
+        """
+        if isinstance(other, shpb.BaseGeometry):
+            result = atouches_tpoint_geo(self._inner, geo_to_gserialized(other, True))
+        else:
+            raise TypeError(f"Operation not supported with type {other.__class__}")
+        return result == 1
+
     def at(self, other):
         """Generated regular ``at``.
 
@@ -178,6 +190,18 @@ class TGeogPointRegularMixin:
             result = eintersects_tgeo_geo(self._inner, geo_to_gserialized(other, True))
         elif isinstance(other, TGeogPoint):
             result = eintersects_tgeo_tgeo(self._inner, other._inner)
+        else:
+            raise TypeError(f"Operation not supported with type {other.__class__}")
+        return result == 1
+
+    def ever_touches(self, other):
+        """Generated regular ``ever_touches``.
+
+        MEOS Functions:
+            etouches_geo_tgeo, etouches_geo_tpoint, etouches_tgeo_geo, etouches_tgeo_tgeo, etouches_tpoint_geo
+        """
+        if isinstance(other, shpb.BaseGeometry):
+            result = etouches_tpoint_geo(self._inner, geo_to_gserialized(other, True))
         else:
             raise TypeError(f"Operation not supported with type {other.__class__}")
         return result == 1
@@ -355,6 +379,18 @@ class TGeogPointRegularMixin:
             result = tne_tgeo_geo(self._inner, geo_to_gserialized(other, True))
         else:
             return super().t_not_equal(other)
+        return Temporal._factory(result)
+
+    def touches(self, other):
+        """Generated regular ``touches``.
+
+        MEOS Functions:
+            ttouches_geo_tgeo, ttouches_tgeo_geo, ttouches_tgeo_tgeo
+        """
+        if isinstance(other, shpb.BaseGeometry):
+            result = ttouches_tgeo_geo(self._inner, geo_to_gserialized(other, True))
+        else:
+            raise TypeError(f"Operation not supported with type {other.__class__}")
         return Temporal._factory(result)
 
     def within_distance(self, other, distance):
