@@ -151,6 +151,20 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
         """
         return gserialized_to_shapely_geometry(tpoint_trajectory(self._inner, unary_union), precision)
 
+    def to_dataframe(self) -> GeoDataFrame:
+        """
+        Returns the trajectory of the temporal point as a GeoPandas DataFrame.
+
+        Returns:
+            A new :class:`GeoDataFrame` representing the trajectory.
+        """
+        gpd = import_geopandas()
+        data = {
+            "time": self.timestamps(),
+            "geometry": [i.value() for i in self.instants()],
+        }
+        return gpd.GeoDataFrame(data, crs=self.srid()).set_index(keys=["time"])
+
     # ------------------------- Accessors -------------------------------------
     def bounding_box(self) -> STBox:
         """
@@ -1101,20 +1115,6 @@ class TGeomPoint(
         """
         result = tgeometry_to_tgeography(self._inner)
         return Temporal._factory(result)
-
-    def to_dataframe(self) -> GeoDataFrame:
-        """
-        Returns the trajectory of the temporal point as a GeoPandas DataFrame.
-
-        Returns:
-            A new :class:`GeoDataFrame` representing the trajectory.
-        """
-        gpd = import_geopandas()
-        data = {
-            "time": self.timestamps(),
-            "geometry": [i.value() for i in self.instants()],
-        }
-        return gpd.GeoDataFrame(data, crs=self.srid()).set_index(keys=["time"])
 
     # --------------------- Temporal Spatial Relationships --------------------
 

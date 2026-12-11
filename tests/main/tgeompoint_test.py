@@ -1535,6 +1535,24 @@ class TestTGeomPointConversions(TestTGeomPoint):
         assert temporal.to_geographic() == expected
 
     @pytest.mark.parametrize(
+        "temporal, expected_points",
+        [
+            (TGeomPointInst("SRID=4326;Point(1 1)@2019-09-01"), [(1, 1)]),
+            (TGeomPointSeq("SRID=4326;{Point(1 1)@2019-09-01, Point(2 2)@2019-09-02}"), [(1, 1), (2, 2)]),
+            (TGeomPointSeq("SRID=4326;[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]"), [(1, 1), (2, 2)]),
+        ],
+        ids=["Instant", "Discrete Sequence", "Sequence"],
+    )
+    def test_to_dataframe(self, temporal, expected_points):
+        gpd = pytest.importorskip("geopandas")
+        df = temporal.to_dataframe()
+        assert isinstance(df, gpd.GeoDataFrame)
+        assert df.index.name == "time"
+        assert list(df.index) == temporal.timestamps()
+        assert [(p.x, p.y) for p in df.geometry] == expected_points
+        assert df.crs.to_epsg() == 4326
+
+    @pytest.mark.parametrize(
         "temporal, expected",
         [
             (tpi, Point(1, 1)),
