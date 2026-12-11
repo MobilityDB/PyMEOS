@@ -95,12 +95,10 @@ class Pose:
             self._inner = Pose.from_binary(**_kw)._inner
         elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
             self._inner = Pose.from_hexewkb(**_kw)._inner
-        elif {"x", "y", "theta", "geodetic", "srid"} <= _kw.keys() <= {"x", "y", "theta", "geodetic", "srid"}:
+        elif {"x", "y", "theta"} <= _kw.keys() <= {"x", "y", "theta", "geodetic", "srid"}:
             self._inner = Pose.make2d(**_kw)._inner
         elif (
-            {"x", "y", "z", "W", "X", "Y", "Z", "geodetic", "srid"}
-            <= _kw.keys()
-            <= {"x", "y", "z", "W", "X", "Y", "Z", "geodetic", "srid"}
+            {"x", "y", "z", "W", "X", "Y", "Z"} <= _kw.keys() <= {"x", "y", "z", "W", "X", "Y", "Z", "geodetic", "srid"}
         ):
             self._inner = Pose.make3d(**_kw)._inner
         elif {"gs", "theta"} <= _kw.keys() <= {"gs", "theta", "geodetic"}:
@@ -197,7 +195,9 @@ class Pose:
 
     def apply_geo(self, body: shpb.BaseGeometry) -> shpb.BaseGeometry | None:
         """MEOS function: pose_apply_geo"""
-        _r = pose_apply_geo(self._inner, geo_to_gserialized(body, False))
+        _r = pose_apply_geo(
+            self._inner, (geom_from_ewkt(body) if isinstance(body, str) else geo_to_gserialized(body, False))
+        )
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
     def as_binary(self, endian: str = "") -> bytes:
@@ -275,7 +275,9 @@ class Pose:
     def distance(self, gs: shpb.BaseGeometry | Pose | STBox) -> float:
         """MEOS functions: distance_pose_geo, distance_pose_pose, distance_pose_stbox"""
         if isinstance(gs, shpb.BaseGeometry):
-            _r = distance_pose_geo(self._inner, geo_to_gserialized(gs, False))
+            _r = distance_pose_geo(
+                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            )
             return _r
         if isinstance(gs, Pose):
             _r = distance_pose_pose(self._inner, gs._inner)
@@ -419,24 +421,45 @@ class Pose:
         return _r
 
     @staticmethod
-    def make2d(x: float, y: float, theta: float, geodetic: bool, srid: int) -> Pose | None:
+    def make2d(x: float, y: float, theta: float, geodetic: bool = False, srid: int = 0) -> Pose | None:
         """MEOS function: pose_make_2d"""
-        _r = pose_make_2d(x, y, theta, geodetic, srid)
+        _r = pose_make_2d(
+            (float8_in(x) if isinstance(x, str) else x),
+            (float8_in(y) if isinstance(y, str) else y),
+            (float8_in(theta) if isinstance(theta, str) else theta),
+            geodetic,
+            (int32_in(srid) if isinstance(srid, str) else srid),
+        )
         return _wrap(Pose, _r)
 
     @staticmethod
     def make3d(
-        x: float, y: float, z: float, W: float, X: float, Y: float, Z: float, geodetic: bool, srid: int
+        x: float, y: float, z: float, W: float, X: float, Y: float, Z: float, geodetic: bool = False, srid: int = 0
     ) -> Pose | None:
         """MEOS function: pose_make_3d"""
-        _r = pose_make_3d(x, y, z, W, X, Y, Z, geodetic, srid)
+        _r = pose_make_3d(
+            (float8_in(x) if isinstance(x, str) else x),
+            (float8_in(y) if isinstance(y, str) else y),
+            (float8_in(z) if isinstance(z, str) else z),
+            (float8_in(W) if isinstance(W, str) else W),
+            (float8_in(X) if isinstance(X, str) else X),
+            (float8_in(Y) if isinstance(Y, str) else Y),
+            (float8_in(Z) if isinstance(Z, str) else Z),
+            geodetic,
+            (int32_in(srid) if isinstance(srid, str) else srid),
+        )
         return _wrap(Pose, _r)
 
     @staticmethod
     def make_point2d(gs: shpb.BaseGeometry, theta: float, geodetic: bool = False) -> Pose | None:
         """MEOS function: pose_make_point2d"""
         _r = pose_make_point2d(
-            geo_to_gserialized(gs, geodetic), (float8_in(theta) if isinstance(theta, str) else theta)
+            (
+                (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
+                if isinstance(gs, str)
+                else geo_to_gserialized(gs, geodetic)
+            ),
+            (float8_in(theta) if isinstance(theta, str) else theta),
         )
         return _wrap(Pose, _r)
 
@@ -446,7 +469,11 @@ class Pose:
     ) -> Pose | None:
         """MEOS function: pose_make_point3d"""
         _r = pose_make_point3d(
-            geo_to_gserialized(gs, geodetic),
+            (
+                (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
+                if isinstance(gs, str)
+                else geo_to_gserialized(gs, geodetic)
+            ),
             (float8_in(W) if isinstance(W, str) else W),
             (float8_in(X) if isinstance(X, str) else X),
             (float8_in(Y) if isinstance(Y, str) else Y),
@@ -460,7 +487,11 @@ class Pose:
     ) -> Pose | None:
         """MEOS function: pose_make_point3d_ypr"""
         _r = pose_make_point3d_ypr(
-            geo_to_gserialized(gs, geodetic),
+            (
+                (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
+                if isinstance(gs, str)
+                else geo_to_gserialized(gs, geodetic)
+            ),
             (float8_in(yaw) if isinstance(yaw, str) else yaw),
             (float8_in(pitch) if isinstance(pitch, str) else pitch),
             (float8_in(roll) if isinstance(roll, str) else roll),
@@ -798,7 +829,9 @@ class PoseChain:
     def distance(self, gs: shpb.BaseGeometry | PoseChain | STBox) -> float:
         """MEOS functions: distance_posechain_geo, distance_posechain_posechain, distance_posechain_stbox"""
         if isinstance(gs, shpb.BaseGeometry):
-            _r = distance_posechain_geo(self._inner, geo_to_gserialized(gs, False))
+            _r = distance_posechain_geo(
+                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            )
             return _r
         if isinstance(gs, PoseChain):
             _r = distance_posechain_posechain(self._inner, gs._inner)

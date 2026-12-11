@@ -6,6 +6,7 @@ import pytest
 from pymeos import (
     FloatSpan,
     IntSpan,
+    MeosException,
     TBox,
     TFloatInst,
     TFloatSeq,
@@ -34,21 +35,21 @@ class TestTBox(TestPyMEOS):
         tmax_inc: bool = None,
     ):
         if xmin is not None:
-            assert tbox.xmin() == xmin
+            assert tbox.x_min() == xmin
         if xmax is not None:
-            assert tbox.xmax() == xmax
+            assert tbox.x_max() == xmax
         if tmin is not None:
-            assert tbox.tmin() == tmin
+            assert tbox.t_min() == tmin
         if tmax is not None:
-            assert tbox.tmax() == tmax
+            assert tbox.t_max() == tmax
         if xmin_inc is not None:
-            assert tbox.xmin_inc() == xmin_inc
+            assert tbox.x_min_inc() == xmin_inc
         if xmax_inc is not None:
-            assert tbox.xmax_inc() == xmax_inc
+            assert tbox.x_max_inc() == xmax_inc
         if tmin_inc is not None:
-            assert tbox.tmin_inc() == tmin_inc
+            assert tbox.t_min_inc() == tmin_inc
         if tmax_inc is not None:
-            assert tbox.tmax_inc() == tmax_inc
+            assert tbox.t_max_inc() == tmax_inc
 
 
 class TestTBoxConstructors(TestTBox):
@@ -79,39 +80,16 @@ class TestTBoxConstructors(TestTBox):
     @pytest.mark.parametrize(
         "args, expected",
         [
-            (
-                {"tmin": "2019-09-01", "tmax": datetime(2019, 9, 2), "tmax_inc": True},
-                tbt,
-            ),
-            ({"xmin": "1", "xmax": 2.0, "xmax_inc": True}, tbfx),
-            (
-                {
-                    "tmin": "2019-09-01",
-                    "tmax": datetime(2019, 9, 2),
-                    "tmax_inc": True,
-                    "xmin": "1",
-                    "xmax": 2.0,
-                    "xmax_inc": True,
-                },
-                tbfxt,
-            ),
-            ({"xmin": 1, "xmax": 2, "xmax_inc": True}, tbix),
-            (
-                {
-                    "tmin": "2019-09-01",
-                    "tmax": datetime(2019, 9, 2),
-                    "tmax_inc": True,
-                    "xmin": 1,
-                    "xmax": 2,
-                    "xmax_inc": True,
-                },
-                tbixt,
-            ),
+            ((None, TsTzSpan("[2019-09-01, 2019-09-02]")), tbt),
+            ((FloatSpan("[1, 2]"), None), tbfx),
+            ((FloatSpan("[1, 2]"), TsTzSpan("[2019-09-01, 2019-09-02]")), tbfxt),
+            ((IntSpan("[1, 2]"), None), tbix),
+            ((IntSpan("[1, 2]"), TsTzSpan("[2019-09-01, 2019-09-02]")), tbixt),
         ],
         ids=["TBox T", "TBoxFloat X", "TBoxFloat XT", "TBoxInt X", "TBoxInt XT"],
     )
     def test_values_constructor(self, args, expected):
-        tb = TBox(**args)
+        tb = TBox.make(*args)
         assert isinstance(tb, TBox)
         assert tb == expected
 
@@ -127,15 +105,15 @@ class TestTBoxConstructors(TestTBox):
     @pytest.mark.parametrize(
         "value, expected",
         [
-            (1, "TBOXINT X([1, 2))"),
-            (1.5, "TBOXFLOAT X([1.5, 1.5])"),
-            (IntSpan("[1, 2]"), "TBOXINT X([1, 3))"),
-            (FloatSpan("[1.5, 2.5]"), "TBOXFLOAT X([1.5, 2.5])"),
+            (TBox.from_int(1), "TBOXINT X([1, 2))"),
+            (TBox.from_float(1.5), "TBOXFLOAT X([1.5, 1.5])"),
+            (IntSpan("[1, 2]").to_tbox(), "TBOXINT X([1, 3))"),
+            (FloatSpan("[1.5, 2.5]").to_tbox(), "TBOXFLOAT X([1.5, 2.5])"),
         ],
         ids=["int", "float", "IntSpan", "FloatSpan"],
     )
     def test_from_value_constructor(self, value, expected):
-        tb = TBox.from_value(value)
+        tb = value
         assert isinstance(tb, TBox)
         assert str(tb) == expected
 
@@ -143,26 +121,26 @@ class TestTBoxConstructors(TestTBox):
         "time, expected",
         [
             (
-                datetime(2019, 9, 1),
+                TBox.from_timestamptz(datetime(2019, 9, 1)),
                 "TBOX T([2019-09-01 00:00:00+00, 2019-09-01 00:00:00+00])",
             ),
             (
-                TsTzSet("{2019-09-01, 2019-09-02}"),
+                TsTzSet("{2019-09-01, 2019-09-02}").to_tbox(),
                 "TBOX T([2019-09-01 00:00:00+00, 2019-09-02 00:00:00+00])",
             ),
             (
-                TsTzSpan("[2019-09-01, 2019-09-02]"),
+                TsTzSpan("[2019-09-01, 2019-09-02]").to_tbox(),
                 "TBOX T([2019-09-01 00:00:00+00, 2019-09-02 00:00:00+00])",
             ),
             (
-                TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}"),
+                TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}").to_tbox(),
                 "TBOX T([2019-09-01 00:00:00+00, 2019-09-05 00:00:00+00])",
             ),
         ],
         ids=["Timestamp", "TsTzSet", "TsTzSpan", "TsTzSpanSet"],
     )
     def test_from_time_constructor(self, time, expected):
-        tb = TBox.from_time(time)
+        tb = time
         assert isinstance(tb, TBox)
         assert str(tb) == expected
 
@@ -222,7 +200,9 @@ class TestTBoxConstructors(TestTBox):
         ],
     )
     def test_from_value_time_constructor(self, value, time, expected):
-        tb = TBox.from_value_time(value, time)
+        kind = "int" if isinstance(value, int) else "float" if isinstance(value, float) else "numspan"
+        at = "timestamptz" if isinstance(time, datetime) else "tstzspan"
+        tb = getattr(TBox, f"from_{kind}_{at}")(value, time)
         assert isinstance(tb, TBox)
         assert str(tb) == expected
 
@@ -274,7 +254,7 @@ class TestTBoxConstructors(TestTBox):
         ],
     )
     def test_from_tnumber_constructor(self, tnumber, expected):
-        tb = TBox.from_tnumber(tnumber)
+        tb = tnumber.bounding_box()
         assert isinstance(tb, TBox)
         assert str(tb) == expected
 
@@ -293,11 +273,11 @@ class TestTBoxConstructors(TestTBox):
     @pytest.mark.parametrize(
         "constructor, args",
         [
-            (TBox.from_value, (None,)),
-            (TBox.from_time, (None,)),
-            (TBox.from_value_time, (None, None)),
+            (TBox.from_numspan_timestamptz, (1, datetime(2019, 9, 1))),
+            (TBox.from_int_tstzspan, (1, 1)),
+            (TBox.make, (1, None)),
         ],
-        ids=["from_value", "from_time", "from_value_time"],
+        ids=["from_numspan_timestamptz", "from_int_tstzspan", "make"],
     )
     def test_wrong_type_in_constructors(self, constructor, args):
         with pytest.raises(TypeError):
@@ -431,7 +411,7 @@ class TestTBoxAccessors(TestTBox):
         ids=["TBox T", "TBoxFloat X", "TBoxFloat XT", "TBoxInt X", "TBoxInt XT"],
     )
     def test_xmin(self, tbox, expected):
-        assert tbox.xmin() == expected
+        assert tbox.x_min() == expected
 
     @pytest.mark.parametrize(
         "tbox, expected",
@@ -439,7 +419,7 @@ class TestTBoxAccessors(TestTBox):
         ids=["TBox T", "TBoxFloat X", "TBoxFloat XT", "TBoxInt X", "TBoxInt XT"],
     )
     def test_xmin_inc(self, tbox, expected):
-        assert tbox.xmin_inc() == expected
+        assert tbox.x_min_inc() == expected
 
     @pytest.mark.parametrize(
         "tbox, expected",
@@ -447,7 +427,7 @@ class TestTBoxAccessors(TestTBox):
         ids=["TBoxFloat X", "TBox T", "TBoxFloat XT"],
     )
     def test_xmax(self, tbox, expected):
-        assert tbox.xmax() == expected
+        assert tbox.x_max() == expected
 
     @pytest.mark.parametrize(
         "tbox, expected",
@@ -455,7 +435,7 @@ class TestTBoxAccessors(TestTBox):
         ids=["TBox T", "TBoxFloat X", "TBoxFloat XT", "TBoxInt X", "TBoxInt XT"],
     )
     def test_xmax_inc(self, tbox, expected):
-        assert tbox.xmax_inc() == expected
+        assert tbox.x_max_inc() == expected
 
     @pytest.mark.parametrize(
         "tbox, expected",
@@ -469,7 +449,7 @@ class TestTBoxAccessors(TestTBox):
         ids=["TBox T", "TBoxFloat X", "TBoxFloat XT", "TBoxInt X", "TBoxInt XT"],
     )
     def test_tmin(self, tbox, expected):
-        assert tbox.tmin() == expected
+        assert tbox.t_min() == expected
 
     @pytest.mark.parametrize(
         "tbox, expected",
@@ -477,7 +457,7 @@ class TestTBoxAccessors(TestTBox):
         ids=["TBox T", "TBoxFloat X", "TBoxFloat XT", "TBoxInt X", "TBoxInt XT"],
     )
     def test_tmin_inc(self, tbox, expected):
-        assert tbox.tmin_inc() == expected
+        assert tbox.t_min_inc() == expected
 
     @pytest.mark.parametrize(
         "tbox, expected",
@@ -491,7 +471,7 @@ class TestTBoxAccessors(TestTBox):
         ids=["TBox T", "TBoxFloat X", "TBoxFloat XT", "TBoxInt X", "TBoxInt XT"],
     )
     def test_tmax(self, tbox, expected):
-        assert tbox.tmax() == expected
+        assert tbox.t_max() == expected
 
     @pytest.mark.parametrize(
         "tbox, expected",
@@ -499,7 +479,7 @@ class TestTBoxAccessors(TestTBox):
         ids=["TBox T", "TBoxFloat X", "TBoxFloat XT", "TBoxInt X", "TBoxInt XT"],
     )
     def test_tmax_inc(self, tbox, expected):
-        assert tbox.tmax_inc() == expected
+        assert tbox.t_max_inc() == expected
 
 
 class TestTBoxTransformations(TestTBox):
@@ -522,7 +502,7 @@ class TestTBoxTransformations(TestTBox):
         ids=["TBoxFloat X", "TBoxFloat XT", "TBoxInt X", "TBoxInt XT"],
     )
     def test_expand_value(self, tbox, expected):
-        tb = tbox.expand(1)
+        tb = tbox.expand_int(1) if isinstance(tbox.to_span(), IntSpan) else tbox.expand_float(1)
         assert isinstance(tb, TBox)
         assert tb == expected
 
@@ -536,7 +516,7 @@ class TestTBoxTransformations(TestTBox):
         ids=["TBox T", "TBoxFloat XT", "TBoxInt XT"],
     )
     def test_expand_time(self, tbox, expected):
-        tb = tbox.expand(timedelta(days=1))
+        tb = tbox.expand_time(timedelta(days=1))
         assert isinstance(tb, TBox)
         assert tb == expected
 
@@ -564,7 +544,8 @@ class TestTBoxTransformations(TestTBox):
         ],
     )
     def test_shift_value(self, tbox, delta, expected):
-        assert tbox.shift_value(delta) == expected
+        typed = tbox.shift_value_int if isinstance(delta, int) else tbox.shift_value_float
+        assert typed(delta) == expected
 
     @pytest.mark.parametrize(
         "tbox, delta, expected",
@@ -651,7 +632,8 @@ class TestTBoxTransformations(TestTBox):
         ids=["TBox T", "TBoxFloat XT", "TBoxInt X", "TBoxInt XT"],
     )
     def test_scale_value(self, tbox, delta, expected):
-        assert tbox.scale_value(delta) == expected
+        typed = tbox.scale_value_int if isinstance(delta, int) else tbox.scale_value_float
+        assert typed(delta) == expected
 
     @pytest.mark.parametrize(
         "tbox, delta, expected",
@@ -715,7 +697,9 @@ class TestTBoxTransformations(TestTBox):
         ],
     )
     def test_shift_scale_value(self, tbox, delta, width, expected):
-        assert tbox.shift_scale_value(delta, width) == expected
+        number = delta if delta is not None else width
+        typed = tbox.shift_scale_value_int if isinstance(number, int) else tbox.shift_scale_value_float
+        assert typed(delta, width) == expected
 
     @pytest.mark.parametrize(
         "tbox, delta, duration, expected",
@@ -780,19 +764,21 @@ class TestTBoxTransformations(TestTBox):
                 TBox("TBOXFLOAT XT([1.123456789,2.123456789],[2019-09-01, 2019-09-02])"),
                 TBox("TBOXFLOAT XT([1.12,2.12],[2019-09-01, 2019-09-02])"),
             ),
-            (
-                TBox("TBOXINT X([1,2])"),
-                TBox("TBOXINT X([1,2])"),
-            ),
-            (
-                TBox("TBOXINT XT([1,2],[2019-09-01, 2019-09-02])"),
-                TBox("TBOXINT XT([1,2],[2019-09-01, 2019-09-02])"),
-            ),
         ],
-        ids=["TBoxFloat X", "TBoxFloat XT", "TBoxInt X", "TBoxInt XT"],
+        ids=["TBoxFloat X", "TBoxFloat XT"],
     )
     def test_round(self, tbox, expected):
-        assert tbox.round(max_decimals=2) == expected
+        assert tbox.round(maxdd=2) == expected
+
+    # Rounding is defined on float values alone, as round(tfloat) and round(floatspan) are
+    @pytest.mark.parametrize(
+        "tbox",
+        [TBox("TBOXINT X([1,2])"), TBox("TBOXINT XT([1,2],[2019-09-01, 2019-09-02])")],
+        ids=["TBoxInt X", "TBoxInt XT"],
+    )
+    def test_round_of_an_integer_box_raises(self, tbox):
+        with pytest.raises(MeosException):
+            tbox.round(maxdd=2)
 
 
 class TestTBoxTopologicalFunctions(TestTBox):
@@ -820,7 +806,7 @@ class TestTBoxTopologicalFunctions(TestTBox):
         ],
     )
     def test_is_adjacent(self, tbox, argument, expected):
-        assert tbox.is_adjacent(argument) == expected
+        assert tbox.adjacent(argument) == expected
 
     @pytest.mark.parametrize(
         "tbox, argument, expected",
@@ -842,7 +828,7 @@ class TestTBoxTopologicalFunctions(TestTBox):
         ],
     )
     def test_is_contained_in_contains(self, tbox, argument, expected):
-        assert tbox.is_contained_in(argument) == expected
+        assert tbox.contained(argument) == expected
         assert argument.contains(tbox) == expected
 
     @pytest.mark.parametrize(
@@ -887,7 +873,7 @@ class TestTBoxTopologicalFunctions(TestTBox):
         ],
     )
     def test_is_same(self, tbox, argument, expected):
-        assert tbox.is_same(argument) == expected
+        assert tbox.same(argument) == expected
 
 
 class TestTBoxPositionFunctions(TestTBox):
@@ -939,8 +925,10 @@ class TestTBoxPositionFunctions(TestTBox):
         ],
     )
     def test_is_left_right(self, tbox, argument, expected):
-        assert tbox.is_left(argument) == expected
-        assert argument.is_right(tbox) == expected
+        assert tbox.left(argument) == expected
+        # The temporal numbers name it is_right, the boxes right
+        right = argument.right if isinstance(argument, TBox) else argument.is_right
+        assert right(tbox) == expected
 
     @pytest.mark.parametrize(
         "tbox, argument, expected",
@@ -982,7 +970,7 @@ class TestTBoxPositionFunctions(TestTBox):
         ],
     )
     def test_is_over_or_left(self, tbox, argument, expected):
-        assert tbox.is_over_or_left(argument) == expected
+        assert tbox.overleft(argument) == expected
 
     @pytest.mark.parametrize(
         "tbox, argument, expected",
@@ -1000,7 +988,9 @@ class TestTBoxPositionFunctions(TestTBox):
         ],
     )
     def test_is_over_or_right(self, tbox, argument, expected):
-        assert argument.is_over_or_right(tbox) == expected
+        # The temporal numbers name it is_over_or_right, the boxes overright
+        overright = argument.overright if isinstance(argument, TBox) else argument.is_over_or_right
+        assert overright(tbox) == expected
 
     @pytest.mark.parametrize(
         "tbox, argument, expected",
@@ -1013,8 +1003,8 @@ class TestTBoxPositionFunctions(TestTBox):
         ids=["TBox T False", "TBox T True", "TBoxFloat XT False", "TBoxFloat XT True"],
     )
     def test_is_before_after(self, tbox, argument, expected):
-        assert tbox.is_before(argument) == expected
-        assert argument.is_after(tbox) == expected
+        assert tbox.before(argument) == expected
+        assert argument.after(tbox) == expected
 
     @pytest.mark.parametrize(
         "tbox, argument, expected",
@@ -1027,7 +1017,7 @@ class TestTBoxPositionFunctions(TestTBox):
         ids=["TBox T False", "TBox T True", "TBoxFloat XT False", "TBoxFloat XT True"],
     )
     def test_is_over_or_before(self, tbox, argument, expected):
-        assert tbox.is_over_or_before(argument) == expected
+        assert tbox.overbefore(argument) == expected
 
     @pytest.mark.parametrize(
         "tbox, argument, expected",
@@ -1040,7 +1030,7 @@ class TestTBoxPositionFunctions(TestTBox):
         ids=["TBox T False", "TBox T True", "TBoxFloat XT False", "TBoxFloat XT True"],
     )
     def test_is_over_or_after(self, tbox, argument, expected):
-        assert tbox.is_over_or_after(argument) == expected
+        assert tbox.overafter(argument) == expected
 
 
 class TestTBoxSetFunctions(TestTBox):
@@ -1099,7 +1089,7 @@ class TestTBoxDistanceFunctions(TestTBox):
         ],
     )
     def test_nearest_approach_distance(self, tbox, argument, expected):
-        assert tbox.nearest_approach_distance(argument) == expected
+        assert tbox.nad(argument) == expected
 
 
 class TestTBoxComparisons(TestTBox):
@@ -1129,7 +1119,9 @@ class TestTBoxTiling(TestTBox):
     # Mirrors #test_value_time_split of the temporal split tests, on the value-time tiles
     def test_tile(self):
         box = TBox("TBOXFLOAT XT([0, 33.35670867892772],[2020-06-01 08:00:15.533+02, 2020-06-06 01:53:54.08198+02])")
-        tiles = box.tile(10, "1 day", 0.0, "2020-06-01 00:00:00+02")
+        tiles = box.value_time_tiles_float(
+            10, timedelta(days=1), 0.0, datetime(2020, 6, 1, tzinfo=timezone(timedelta(hours=2)))
+        )
         assert tiles == [
             TBox(f"TBOXFLOAT XT([{v}, {v + 10}),[2020-06-0{d} 00:00:00+02, 2020-06-0{d + 1} 00:00:00+02))")
             for d in range(1, 7)

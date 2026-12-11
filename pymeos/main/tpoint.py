@@ -505,7 +505,7 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
         See Also:
             :meth:`TsTzSpan.is_before`
         """
-        return self.bounding_box().is_left(other)
+        return self.bounding_box().left(other)
 
     def is_over_or_left(self, other: Temporal | Box) -> bool:
         """
@@ -520,7 +520,7 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
         See Also:
             :meth:`TsTzSpan.is_over_or_before`
         """
-        return self.bounding_box().is_over_or_left(other)
+        return self.bounding_box().overleft(other)
 
     def is_right(self, other: Temporal | Box) -> bool:
         """
@@ -535,7 +535,7 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
         See Also:
             :meth:`TsTzSpan.is_after`
         """
-        return self.bounding_box().is_right(other)
+        return self.bounding_box().right(other)
 
     def is_over_or_right(self, other: Temporal | Box) -> bool:
         """
@@ -550,7 +550,7 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
         See Also:
             :meth:`TsTzSpan.is_over_or_before`
         """
-        return self.bounding_box().is_over_or_right(other)
+        return self.bounding_box().overright(other)
 
     def is_below(self, other: Temporal | Box) -> bool:
         """
@@ -565,7 +565,7 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
         See Also:
             :meth:`TsTzSpan.is_before`
         """
-        return self.bounding_box().is_below(other)
+        return self.bounding_box().below(other)
 
     def is_over_or_below(self, other: Temporal | Box) -> bool:
         """
@@ -580,7 +580,7 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
         See Also:
             :meth:`TsTzSpan.is_over_or_before`
         """
-        return self.bounding_box().is_over_or_below(other)
+        return self.bounding_box().overbelow(other)
 
     def is_above(self, other: Temporal | Box) -> bool:
         """
@@ -595,7 +595,7 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
         See Also:
             :meth:`TsTzSpan.is_after`
         """
-        return self.bounding_box().is_above(other)
+        return self.bounding_box().above(other)
 
     def is_over_or_above(self, other: Temporal | Box) -> bool:
         """
@@ -610,7 +610,7 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
         See Also:
             :meth:`TsTzSpan.is_over_or_before`
         """
-        return self.bounding_box().is_over_or_above(other)
+        return self.bounding_box().overabove(other)
 
     def is_front(self, other: Temporal | Box) -> bool:
         """
@@ -625,7 +625,7 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
         See Also:
             :meth:`TsTzSpan.is_before`
         """
-        return self.bounding_box().is_front(other)
+        return self.bounding_box().front(other)
 
     def is_over_or_front(self, other: Temporal | Box) -> bool:
         """
@@ -640,7 +640,7 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
         See Also:
             :meth:`TsTzSpan.is_over_or_before`
         """
-        return self.bounding_box().is_over_or_front(other)
+        return self.bounding_box().overfront(other)
 
     def is_behind(self, other: Temporal | Box) -> bool:
         """
@@ -655,7 +655,7 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
         See Also:
             :meth:`TsTzSpan.is_after`
         """
-        return self.bounding_box().is_behind(other)
+        return self.bounding_box().back(other)
 
     def is_over_or_behind(self, other: Temporal | Box) -> bool:
         """
@@ -670,7 +670,7 @@ class TPoint(Temporal[shp.Point, TG, TI, TS, TSS], TSimplifiable, TSpatialIO, AB
         See Also:
             :meth:`TsTzSpan.is_over_or_before`
         """
-        return self.bounding_box().is_over_or_behind(other)
+        return self.bounding_box().overback(other)
 
     # ------------------------- Ever Spatial Relationships --------------------
     def is_ever_contained_in(self, container: shpb.BaseGeometry | STBox) -> bool:

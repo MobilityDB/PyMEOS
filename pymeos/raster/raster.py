@@ -615,7 +615,7 @@ class Raster:
         _r = raster_clip(
             self._inner,
             bands,
-            geo_to_gserialized(gs, False),
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)),
             nodata,
             (bool_in(crop) if isinstance(crop, str) else crop),
             (bool_in(touched) if isinstance(touched, str) else touched),

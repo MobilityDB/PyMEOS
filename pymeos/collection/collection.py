@@ -2429,7 +2429,7 @@ class DateSpan(Span):
             return _r
         raise TypeError(f"before of DateSpan takes no {type(d).__name__}")
 
-    def bins(self, duration: timedelta, torigin: date, border_inc: bool = True) -> list | None:
+    def bins(self, duration: timedelta, torigin: date = "2000-01-03", border_inc: bool = True) -> list | None:
         """MEOS function: datespan_bins"""
         _r = datespan_bins(
             self._inner,
@@ -2480,7 +2480,7 @@ class DateSpan(Span):
         return _collection(_r)
 
     @staticmethod
-    def get_bin(d: date, duration: timedelta, torigin: date) -> Span | None:
+    def get_bin(d: date, duration: timedelta, torigin: date = "2000-01-03") -> Span | None:
         """MEOS function: datespan_get_bin"""
         _r = datespan_get_bin(
             (date_in(d) if isinstance(d, str) else date_to_date_adt(d)),
@@ -2742,7 +2742,7 @@ class DateSpanSet(SpanSet):
             return _r
         raise TypeError(f"before of DateSpanSet takes no {type(d).__name__}")
 
-    def bins(self, duration: timedelta, torigin: date, border_inc: bool = True) -> list | None:
+    def bins(self, duration: timedelta, torigin: date = "2000-01-03", border_inc: bool = True) -> list | None:
         """MEOS function: datespanset_bins"""
         _r = datespanset_bins(
             self._inner,
@@ -5324,7 +5324,7 @@ class TsTzSet(Set):
         _r = tstzset_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tprecision(self, duration: timedelta, torigin: datetime) -> Set | None:
+    def tprecision(self, duration: timedelta, torigin: datetime = "2000-01-03") -> Set | None:
         """MEOS function: tstzset_tprecision"""
         _r = tstzset_tprecision(
             self._inner,
@@ -5537,7 +5537,7 @@ class TsTzSpan(Span):
             return _r
         raise TypeError(f"before of TsTzSpan takes no {type(t).__name__}")
 
-    def bins(self, duration: timedelta, torigin: datetime, border_inc: bool = True) -> list | None:
+    def bins(self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True) -> list | None:
         """MEOS function: tstzspan_bins"""
         _r = tstzspan_bins(
             self._inner,
@@ -5648,7 +5648,7 @@ class TsTzSpan(Span):
         return _collection(_r)
 
     @staticmethod
-    def get_bin(t: datetime, duration: timedelta, torigin: datetime) -> Span | None:
+    def get_bin(t: datetime, duration: timedelta, torigin: datetime = "2000-01-03") -> Span | None:
         """MEOS function: tstzspan_get_bin"""
         _r = tstzspan_get_bin(
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
@@ -5838,7 +5838,7 @@ class TsTzSpan(Span):
         _r = tstzspan_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tprecision(self, duration: timedelta, torigin: datetime) -> Span | None:
+    def tprecision(self, duration: timedelta, torigin: datetime = "2000-01-03") -> Span | None:
         """MEOS function: tstzspan_tprecision"""
         _r = tstzspan_tprecision(
             self._inner,
@@ -6043,7 +6043,7 @@ class TsTzSpanSet(SpanSet):
             return _r
         raise TypeError(f"before of TsTzSpanSet takes no {type(t).__name__}")
 
-    def bins(self, duration: timedelta, torigin: datetime, border_inc: bool = True) -> list | None:
+    def bins(self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True) -> list | None:
         """MEOS function: tstzspanset_bins"""
         _r = tstzspanset_bins(
             self._inner,
@@ -6343,7 +6343,7 @@ class TsTzSpanSet(SpanSet):
         _r = tstzspanset_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tprecision(self, duration: timedelta, torigin: datetime) -> SpanSet | None:
+    def tprecision(self, duration: timedelta, torigin: datetime = "2000-01-03") -> SpanSet | None:
         """MEOS function: tstzspanset_tprecision"""
         _r = tstzspanset_tprecision(
             self._inner,
@@ -6407,14 +6407,16 @@ class GeoSet(SpatialSet):
     def contains(self, gs: shpb.BaseGeometry | Set) -> bool:
         """MEOS functions: contains_set_geo, contains_set_set"""
         if isinstance(gs, shpb.BaseGeometry):
-            _r = contains_set_geo(self._inner, geo_to_gserialized(gs, False))
+            _r = contains_set_geo(
+                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            )
             return _r
         if isinstance(gs, Set):
             _r = contains_set_set(self._inner, gs._inner)
             return _r
         raise TypeError(f"contains of GeoSet takes no {type(gs).__name__}")
 
-    def distance(self, s2: Set | shpb.BaseGeometry, spheroid: bool) -> float:
+    def distance(self, s2: Set | shpb.BaseGeometry, spheroid: bool = True) -> float:
         """MEOS functions: distance_geoset_geoset, distance_set_geo"""
         if isinstance(s2, Set):
             _r = distance_geoset_geoset(
@@ -6424,7 +6426,7 @@ class GeoSet(SpatialSet):
         if isinstance(s2, shpb.BaseGeometry):
             _r = distance_set_geo(
                 self._inner,
-                geo_to_gserialized(s2, True),
+                (geom_from_ewkt(s2) if isinstance(s2, str) else geo_to_gserialized(s2, False)),
                 (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
             )
             return _r
@@ -6438,7 +6440,9 @@ class GeoSet(SpatialSet):
     def intersection(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:
         """MEOS functions: intersection_set_geo, intersection_set_set, intersection_set_span, intersection_set_spanset"""
         if isinstance(gs, shpb.BaseGeometry):
-            _r = intersection_set_geo(self._inner, geo_to_gserialized(gs, False))
+            _r = intersection_set_geo(
+                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            )
             return _collection(_r)
         if isinstance(gs, Set):
             _r = intersection_set_set(self._inner, gs._inner)
@@ -6460,7 +6464,9 @@ class GeoSet(SpatialSet):
     def minus(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:
         """MEOS functions: minus_set_geo, minus_set_set, minus_set_span, minus_set_spanset"""
         if isinstance(gs, shpb.BaseGeometry):
-            _r = minus_set_geo(self._inner, geo_to_gserialized(gs, False))
+            _r = minus_set_geo(
+                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            )
             return _collection(_r)
         if isinstance(gs, Set):
             _r = minus_set_set(self._inner, gs._inner)
@@ -6496,7 +6502,9 @@ class GeoSet(SpatialSet):
     def union(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:
         """MEOS functions: union_set_geo, union_set_set, union_set_span, union_set_spanset"""
         if isinstance(gs, shpb.BaseGeometry):
-            _r = union_set_geo(self._inner, geo_to_gserialized(gs, False))
+            _r = union_set_geo(
+                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            )
             return _collection(_r)
         if isinstance(gs, Set):
             _r = union_set_set(self._inner, gs._inner)

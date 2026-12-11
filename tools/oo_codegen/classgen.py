@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import functools
 import itertools
 import json
 import keyword
@@ -198,6 +199,15 @@ RENAMED = {
     "from_wkb": "from_binary",
 }
 
+# The families of the core classes no family conditions, each the object-model
+# companion whose nodes it emits: the sets, spans and span sets, and the boxes.
+# A node of one of them that a family conditions (NPointSet, TPCBox) belongs to
+# that family, as #family_classes reads it
+CORE_FAMILIES = {
+    "COLLECTION": "Collection",
+    "BOX": "Box",
+}
+
 # The names the collections of a released PyMEOS gave a member and the names
 # they have now, kept one release as deprecated aliases of the COLLECTION
 # family, whose classes that release has: those collections spelled the position
@@ -354,21 +364,105 @@ class Model:
     def sql_arguments(self, fname: str, count: int) -> tuple[list, list]:
         """The SQL types and defaults of a function's arguments, from its SQL signature
         of as many arguments as it takes."""
-        for sig in (self.functions.get(fname) or {}).get("sqlSignatures") or []:
+        f = self.functions.get(fname) or {}
+        for sig in f.get("sqlSignatures") or []:
             if len(sig.get("args") or []) == count:
-                return sig["args"], sig.get("argDefaults") or [None] * count
+                defaults = list(sig.get("argDefaults") or [None] * count)
+                # An argument a shorter SQL signature binds (spaceTiles(stbox, float, ...)
+                # binds ysize and zsize to 0) is the literal it binds when not given, as
+                # long as every argument after it has a default too
+                bound = {}
+                for other in f.get("sqlSignatures") or []:
+                    for name, value in (other.get("boundArgs") or {}).items():
+                        bound.setdefault(name, value)
+                names = [p["name"] for p in (self.slots(fname, count) or [])] if bound else []
+                for i in range(len(names) - 1, -1, -1):
+                    if defaults[i] is None:
+                        if names[i] not in bound:
+                            break
+                        defaults[i] = bound[names[i]]
+                return sig["args"], defaults
+        # A parameter every SQL wrapper binds (shape.boundArgs: union_stbox_stbox's strict
+        # is true in stboxUnion) takes the literal bound as its default, the others the
+        # SQL signature without it, as #sql_literal reads a SQL default
+        bound = (f.get("shape") or {}).get("boundArgs") or {}
+        params = self.slots(fname, count) if bound else None
+        if params:
+            for sig in f.get("sqlSignatures") or []:
+                args = list(sig.get("args") or [])
+                if len(args) != count - len(bound):
+                    continue
+                defaults = list(sig.get("argDefaults") or [None] * len(args))
+                types, values = [], []
+                for p in params:
+                    if p["name"] in bound:
+                        types.append(None)
+                        values.append(bound[p["name"]])
+                    else:
+                        types.append(args.pop(0))
+                        values.append(defaults.pop(0))
+                return types, values
         return [None] * count, [None] * count
 
     def sql_types_at(self, fname: str, count: int, i: int) -> set[str]:
         """The SQL types argument ``i`` of a function takes over all its SQL signatures
         of as many arguments, where #sql_arguments reads the first: ``pose(geometry,
         float)`` and ``geodpose(geography, float)`` give ``{geometry, geography}``. A
-        signature reordering the C arguments (``sqlArgParams``) states another order."""
-        return {
-            sig["args"][i]
-            for sig in (self.functions.get(fname) or {}).get("sqlSignatures") or []
-            if len(sig.get("args") or []) == count and not sig.get("sqlArgParams")
-        }
+        signature reordering the C arguments (``sqlArgParams``) states another order. A
+        signature binding arguments (``boundArgs``) states its own at the C arguments it
+        leaves free: ``nearestApproachDistance(stbox, geometry)``, binding ``spheroid``,
+        gives ``nad_stbox_geo``'s ``gs`` a geometry beside its geography."""
+        f = self.functions.get(fname) or {}
+        names = [p["name"] for p in f.get("params") or []]
+        out = set()
+        for sig in f.get("sqlSignatures") or []:
+            args = list(sig.get("args") or [])
+            if sig.get("sqlArgParams"):
+                continue
+            bound = sig.get("boundArgs") or {}
+            if bound and len(names) == count and len(args) + len(bound) == count:
+                free = iter(args)
+                args = [None if n in bound else next(free) for n in names]
+            if len(args) == count and args[i] is not None:
+                out.add(args[i])
+        return out
+
+    def sql_classes(self, fname: str, pname: str) -> list[str] | None:
+        """The classes of the SQL types a function's parameter takes over all its SQL
+        signatures, each the class whose node names that type's MeosType
+        (``T_INTSPAN`` is ``intspan``, the class IntSpan): ``overlaps_tbox_numspan``'s
+        ``s`` takes an IntSpan, a BigIntSpan or a FloatSpan, where its C type, a Span,
+        is that of ``overlaps_tbox_tstzspan``'s too. None where a type names no class,
+        as #sql_types_at reads the signatures of as many arguments."""
+        f = self.functions.get(fname) or {}
+        names = [p["name"] for p in f.get("params") or []]
+        if pname not in names:
+            return None
+        kinds = set()
+        for sig in f.get("sqlSignatures") or []:
+            args = sig.get("args") or []
+            if len(args) == len(names) and not sig.get("sqlArgParams"):
+                kinds.add(args[names.index(pname)])
+        classes = [self.sql_class.get(kind) for kind in sorted(kinds)]
+        return classes if classes and None not in classes else None
+
+    @functools.cached_property
+    def sql_class(self) -> dict[str, str]:
+        """The class of each SQL type, read off the MeosType each node of the object
+        model names (``temptype`` of a companion node, ``temptypes`` of a lattice node)."""
+        out = {}
+        nodes = [self.companion_nodes(c) for c in (*CORE_FAMILIES.values(), "Value")]
+        nodes.append({c: n for c, n in self.om["lattice"].items() if isinstance(n, dict)})
+        for group in nodes:
+            for cls, node in group.items():
+                # An abstract lattice node (TNumber) lists the MeosTypes of its leaves
+                types = [node.get("temptype")]
+                if node.get("kind") == "leaf":
+                    types += node.get("temptypes") or []
+                for t in types:
+                    if t and t.startswith("T_"):
+                        out.setdefault(t[2:].lower(), cls)
+        return out
 
     def is_temporal(self, cls: str) -> bool:
         """Whether a class is of the temporal lattice, as #_family_of reads a
@@ -385,8 +479,8 @@ class Model:
         function's family: the Value companion nodes the family conditions, or,
         for COLLECTION, the concrete sets, spans and span sets no family
         conditions."""
-        if family == "COLLECTION":
-            nodes = self.companion_nodes("Collection")
+        if family in CORE_FAMILIES:
+            nodes = self.companion_nodes(CORE_FAMILIES[family])
             # Each parent before its children, as #emit declares a class after its base
             return sorted(
                 (cls for cls, n in nodes.items() if not n.get("conditional") and n.get("kind") != "root"),
@@ -394,13 +488,15 @@ class Model:
             )
         nodes = self.om["companions"]["Value"]["nodes"]
         values = sorted(cls for cls, node in nodes.items() if node.get("conditional") == family)
-        # The sets the family conditions follow its values, as MEOS.NET's Model
-        # reads the nodes of every companion
-        sets = self.companion_nodes("Collection")
-        return values + sorted(
-            (cls for cls, n in sets.items() if n.get("conditional") == family),
-            key=lambda cls: (sets[cls].get("depth", 0), cls),
-        )
+        # The sets and the boxes the family conditions follow its values, as
+        # MEOS.NET's Model reads the nodes of every companion
+        for companion in CORE_FAMILIES.values():
+            nodes = self.companion_nodes(companion)
+            values += sorted(
+                (cls for cls, n in nodes.items() if n.get("conditional") == family),
+                key=lambda cls: (nodes[cls].get("depth", 0), cls),
+            )
+        return values
 
     def companion_nodes(self, companion: str) -> dict[str, dict]:
         """The nodes of an object-model companion, as #family_classes reads the Value companion's."""
@@ -408,9 +504,9 @@ class Model:
         return {cls: n for cls, n in (node.get("nodes") or node).items() if isinstance(n, dict)}
 
     def parent(self, cls: str) -> str | None:
-        """The parent the catalog names for a class, in the Collection or the Value
-        companion, as #family_classes reads its nodes."""
-        for companion in ("Collection", "Value"):
+        """The parent the catalog names for a class, in a companion of #CORE_FAMILIES
+        or the Value companion, as #family_classes reads their nodes."""
+        for companion in (*CORE_FAMILIES.values(), "Value"):
             node = self.companion_nodes(companion).get(cls)
             if node:
                 return node.get("parent")
@@ -520,6 +616,18 @@ class Generator:
             # A geometry crosses as a shapely geometry, as the hand classes pass
             # geo_to_gserialized(geom, geodetic); geodetic is the flag #member decides.
             expr = f"geo_to_gserialized({name}, {geodetic})"
+            # A text is read by the text reader the catalog states for a geometry and for a
+            # geography (typeEncodings readers.text: geom_from_ewkt, geog_from_ewkt), the
+            # one the same geodetic decision picks, as #read_text reads a base value's text
+            readers = (
+                ((self.m.idl.get("typeEncodings") or {}).get(clean(GEOMETRY).rstrip("*")) or {}).get("readers") or {}
+            ).get("text") or {}
+            geom, geog = readers.get("geometry"), readers.get("geography")
+            if geom and geog and hasattr(self.m.cffi, geom) and hasattr(self.m.cffi, geog):
+                text = {"False": f"{geom}({name})", "True": f"{geog}({name})"}.get(
+                    geodetic, f"({geog}({name}) if {geodetic} else {geom}({name}))"
+                )
+                expr = f"({text} if isinstance({name}, str) else {expr})"
             return "shpb.BaseGeometry", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if slot.raw and slot.ctype and slot.ctype.endswith("*"):
             return None
@@ -743,7 +851,17 @@ class Generator:
                 self.defer(cls, entry["ooName"], f"argument {name} of {fname}")
                 return None
             # An argument crossing as another value takes the name of that value
-            params.append((arg[2] if len(arg) > 2 else name, arg[0], sql_literal(sql_default)))
+            default = sql_literal(sql_default)
+            # A quoted SQL default (the origin timeTiles defaults to) is the text the
+            # argument's own reader takes, where the argument reads one (#read_text)
+            if (
+                default is None
+                and sql_default
+                and re.fullmatch(r"'[^']*'", sql_default)
+                and f"isinstance({name}, str)" in arg[1]
+            ):
+                default = repr(sql_default[1:-1])
+            params.append((arg[2] if len(arg) > 2 else name, arg[0], default))
             args.append(arg[1])
         if flag:
             params.append((flag, "bool", "False"))
@@ -786,6 +904,11 @@ class Generator:
         if "io" in (entry.get("ooSugar") or []):
             if entry.get("role") == "output" and "asText" in sqlfns:
                 return "as_text"
+            # A writer of another format is named by the SQL function it backs, as
+            # #reader_names names a reader: stbox_out backs asEWKT, so it is as_ewkt
+            written = [n for n in sqlfns if re.fullmatch(r"as[A-Z][A-Za-z0-9]*", n)]
+            if entry.get("role") == "output" and len(written) == 1:
+                return "as_" + written[0][2:].lower()
             if entry.get("role") == "constructor" and any(n.endswith("FromText") for n in sqlfns):
                 return "from_text"
         return snake(entry["ooName"])
@@ -934,9 +1057,9 @@ class Generator:
             theirs = self.ladder(cls, name, static, ["self", *names], "        ")
             if mine is None or theirs is None:
                 return None
-            if len(forward) > 1:
+            (mine, first_differ), (theirs, _) = mine, theirs
+            if first_differ is not None:
                 # An instance no forward overload takes never reaches the static ones
-                first_differ = next(i for i in range(len(names)) if len({o["params"][i][1] for o in forward}) > 1)
                 mine.append(
                     f"            raise TypeError(f'{name} of {cls} takes no {{type({names[first_differ]}).__name__}}')"
                 )
@@ -962,6 +1085,8 @@ class Generator:
                 *theirs,
                 *close,
             ]
+        overloads = self.padded(overloads)
+        first = overloads[0]
         if any(o["static"] != first["static"] or len(o["params"]) != len(first["params"]) for o in overloads):
             self.defer(cls, name, "overloads of different shapes")
             return None
@@ -969,15 +1094,52 @@ class Generator:
         body = self.ladder(cls, name, overloads, names, "        ")
         if body is None:
             return None
-        differ = [i for i in range(len(names)) if len({o["params"][i][1] for o in overloads}) > 1]
-        # Each argument takes what any overload takes there (#union)
-        params = ", ".join(f"{n}: {self.union([o['params'][i][1] for o in overloads])}" for i, n in enumerate(names))
+        body, first_differ = body
+        # Each argument takes what any overload takes there (#union), and the default
+        # every overload gives it where each later argument has one too
+        defaults: list[str | None] = []
+        for i in range(len(names) - 1, -1, -1):
+            given = {o["params"][i][2] for o in overloads}
+            one = given.pop() if len(given) == 1 else None
+            if one is None:
+                defaults = [None] * (i + 1) + defaults
+                break
+            defaults.insert(0, one)
+        params = ", ".join(
+            f"{n}: {self.union([o['params'][i][1] for o in overloads])}"
+            + (f" = {defaults[i]}" if defaults[i] is not None else "")
+            for i, n in enumerate(names)
+        )
         head = f"def {name}({params})" if first["static"] else f"def {name}(self{', ' if params else ''}{params})"
         lines = ["    @staticmethod"] if first["static"] else []
         doc = "MEOS functions: " + ", ".join(o["fname"] for o in overloads)
         lines += [f"    {head} -> {self.union([o['returns'] for o in overloads])}:", f'        """{doc}"""', *body]
-        lines.append(f"        raise TypeError(f'{name} of {cls} takes no {{type({names[differ[0]]}).__name__}}')")
+        if first_differ is not None:
+            lines.append(
+                f"        raise TypeError(f'{name} of {cls} takes no {{type({names[first_differ]}).__name__}}')"
+            )
         return lines
+
+    @staticmethod
+    def padded(overloads: list[dict]) -> list[dict]:
+        """The overloads of one name brought to the shape of the longest, where each
+        shorter one takes the same leading arguments and the longest's later ones
+        each have a default: ``nad_stbox_trgeometry(bbox, temp)`` beside
+        ``nad_stbox_stbox(box1, box2, spheroid)``, whose ``spheroid`` SQL defaults to
+        true. An argument an overload does not take is ``absent`` from its call,
+        which refuses any value but the default. Overloads of other shapes are
+        returned as they are, for #dispatcher to leave out."""
+        longest = max(overloads, key=lambda o: len(o["params"]))
+        out = []
+        for o in overloads:
+            tail = longest["params"][len(o["params"]) :]
+            if not tail:
+                out.append(o)
+                continue
+            if o["static"] != longest["static"] or any(p[2] is None for p in tail):
+                return overloads
+            out.append({**o, "params": [*o["params"], *tail], "absent": [(p[0], p[2]) for p in tail]})
+        return out
 
     @staticmethod
     def union(annotations: list[str]) -> str:
@@ -990,21 +1152,59 @@ class Generator:
             return "typing.Any"
         return " | ".join([p for p in parts if p != "None"] + (["None"] if "None" in parts else []))
 
-    def ladder(self, cls: str, name: str, overloads: list[dict], names: list[str], indent: str) -> list[str] | None:
+    def c_param(self, o: dict, i: int) -> str | None:
+        """The name the catalog gives the C parameter of a member's ``i``-th argument:
+        the argument's own name, or, for the one operand an operator renames ``other``
+        (#member), the C parameter its call passes in that place."""
+        f = self.m.functions.get(o["fname"]) or {}
+        names = [p["name"] for p in f.get("params") or []]
+        if o["params"][i][0] in names:
+            return o["params"][i][0]
+        passed = [j for j, a in enumerate(o["args"]) if a != "self._inner"]
+        return names[passed[i]] if len(o["args"]) == len(names) and i < len(passed) else None
+
+    def ladder(
+        self, cls: str, name: str, overloads: list[dict], names: list[str], indent: str
+    ) -> tuple[list[str], int | None] | None:
         """The tests and calls of #dispatcher for overloads of one shape, their
         parameters renamed to ``names``: each overload is tried on the type of
         the arguments where the overloads differ, and a lone overload is called
-        as it is."""
-        differ = [i for i in range(len(names)) if len({o["params"][i][1] for o in overloads}) > 1]
+        as it is. With them, the first argument the tests read, which a caller
+        names when no test holds, or None where one overload is called as it is."""
+        kinds = [[p[1] for p in o["params"]] for o in overloads]
+        # An argument whose class several overloads share is told apart by the classes
+        # of its SQL types (#sql_classes): a span of numbers from a span of timestamps.
+        # A type no class of the package holds is no argument Python can pass, and an
+        # overload taking only such types is left out, the member keeping the others
+        unreachable = set()
+        for i in range(len(names)):
+            for n, (k, o) in enumerate(zip(kinds, overloads, strict=True)):
+                if sum(other[i] == k[i] for other in kinds) > 1:
+                    classes = self.m.sql_classes(o["fname"], self.c_param(o, i))
+                    held = [c for c in classes or [] if c in self.classes or hasattr(self.m.pymeos, c)]
+                    if held:
+                        k[i] = tuple(held)
+                    elif classes:
+                        unreachable.add(n)
+                        self.defer(cls, name, f"overload {o['fname']}: no class holds {', '.join(classes)}")
+        if unreachable:
+            overloads = [o for n, o in enumerate(overloads) if n not in unreachable]
+            kinds = [k for n, k in enumerate(kinds) if n not in unreachable]
+            if not overloads:
+                return None
+        differ = [i for i in range(len(names)) if len({k[i] for k in kinds}) > 1]
         tests, seen = [], set()
-        for o in overloads:
+        for k in kinds:
             if len(overloads) == 1:
                 tests.append(None)
                 break
             parts = []
             for i in differ:
-                ann = o["params"][i][1]
-                if ann in ("int", "float"):
+                ann = k[i]
+                if isinstance(ann, tuple):
+                    held = ", ".join(c if c in self.classes else f"pymeos.{c}" for c in ann)
+                    parts.append(f"isinstance({names[i]}, ({held},))")
+                elif ann in ("int", "float"):
                     parts.append(f"isinstance({names[i]}, (int, float))")
                 elif (
                     ann in ("bool", "str", "bytes", "date", "datetime", "timedelta", "shpb.BaseGeometry")
@@ -1027,8 +1227,24 @@ class Generator:
             mapping = {old: new for (old, *_), new in zip(o["params"], names, strict=True)}
             args = [re.sub(r"\b\w+\b", lambda w, mp=mapping: mp.get(w.group(0), w.group(0)), a) for a in o["args"]]
             # An argument no isinstance test of the ladder reads is tested by #guards
-            kept = [(names[i], *p[1:]) for i, p in enumerate(o["params"]) if test is None or i not in differ]
+            absent = {n for n, _ in o.get("absent") or []}
+            kept = [
+                (names[i], *p[1:])
+                for i, p in enumerate(o["params"])
+                if (test is None or i not in differ) and p[0] not in absent
+            ]
+            # An argument the overload does not take (#padded) holds its default, a
+            # singleton (True, False, None) compared by identity
+            refuse = [
+                line
+                for n, d in o.get("absent") or []
+                for line in (
+                    f"if {mapping[n]} {'is not' if d in ('True', 'False', 'None') else '!='} {d}:",
+                    f"    raise TypeError('{name} of {cls} takes no {mapping[n]} with this operand')",
+                )
+            ]
             call = [
+                *refuse,
                 *(g[len(indent) :] for g in self.guards(cls, name, kept, args, indent)),
                 f"_r = {o['fname']}({', '.join(args)})",
                 f"return {o['answer']}",
@@ -1037,7 +1253,7 @@ class Generator:
                 lines += [indent + c for c in call]
             else:
                 lines += [f"{indent}if {test}:", *(indent + "    " + c for c in call)]
-        return lines
+        return lines, (differ[0] if differ and len(overloads) > 1 else None)
 
     def forms(self, cls: str, one: dict[str, dict]) -> list[dict]:
         """The constructors of a class: its static members answering it whose SQL
@@ -1199,7 +1415,10 @@ class Generator:
                 for n, ms in members.items()
                 if any(
                     not o["static"]
-                    and len(o["params"]) == 1
+                    # one operand, the parameters a SQL wrapper binds taking their default
+                    # (stbox + stbox is union_stbox_stbox with strict true, #sql_arguments)
+                    and len(o["params"]) >= 1
+                    and all(d is not None for *_, d in o["params"][1:])
                     and (self.m.functions.get(o.get("fname") or "") or {}).get("sqlop") == symbol
                     for o in ms
                 )

@@ -238,7 +238,7 @@ class TNumber(Temporal[TBase, TG, TI, TS, TSS], ABC):
         See Also:
             :meth:`TsTzSpan.is_before`
         """
-        return self.bounding_box().is_left(other)
+        return self.bounding_box().left(other)
 
     def is_over_or_left(self, other: Temporal | Box) -> bool:
         """
@@ -254,7 +254,7 @@ class TNumber(Temporal[TBase, TG, TI, TS, TSS], ABC):
         See Also:
             :meth:`TsTzSpan.is_over_or_before`
         """
-        return self.bounding_box().is_over_or_left(other)
+        return self.bounding_box().overleft(other)
 
     def is_right(self, other: Temporal | Box) -> bool:
         """
@@ -270,7 +270,7 @@ class TNumber(Temporal[TBase, TG, TI, TS, TSS], ABC):
         See Also:
             :meth:`TsTzSpan.is_after`
         """
-        return self.bounding_box().is_right(other)
+        return self.bounding_box().right(other)
 
     def is_over_or_right(self, other: Temporal | Box) -> bool:
         """
@@ -286,7 +286,7 @@ class TNumber(Temporal[TBase, TG, TI, TS, TSS], ABC):
         See Also:
             :meth:`TsTzSpan.is_over_or_before`
         """
-        return self.bounding_box().is_over_or_right(other)
+        return self.bounding_box().overright(other)
 
     # ------------------------- Mathematical Operations -------------------------
     def add(self, other: int | float | TNumber) -> TNumber:

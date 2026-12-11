@@ -265,20 +265,21 @@ class NPoint:
     @staticmethod
     def from_geometry(gs: shpb.BaseGeometry) -> NPoint | None:
         """MEOS function: geompoint_to_npoint"""
-        _r = geompoint_to_npoint(geo_to_gserialized(gs, False))
+        _r = geompoint_to_npoint(geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
         return _wrap(NPoint, _r)
 
     @staticmethod
     def from_geompoint(gs: shpb.BaseGeometry) -> NPoint | None:
         """MEOS function: geompoint_to_npoint"""
-        _r = geompoint_to_npoint(geo_to_gserialized(gs, False))
+        _r = geompoint_to_npoint(geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
         return _wrap(NPoint, _r)
 
     @staticmethod
     def from_geompoint_tolerance(gs: shpb.BaseGeometry, tolerance: float) -> NPoint | None:
         """MEOS function: geompoint_to_npoint_tolerance"""
         _r = geompoint_to_npoint_tolerance(
-            geo_to_gserialized(gs, False), (float8_in(tolerance) if isinstance(tolerance, str) else tolerance)
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)),
+            (float8_in(tolerance) if isinstance(tolerance, str) else tolerance),
         )
         return _wrap(NPoint, _r)
 
@@ -606,7 +607,7 @@ class NSegment:
     @staticmethod
     def from_geometry(gs: shpb.BaseGeometry) -> NSegment | None:
         """MEOS function: geom_to_nsegment"""
-        _r = geom_to_nsegment(geo_to_gserialized(gs, False))
+        _r = geom_to_nsegment(geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
         return _wrap(NSegment, _r)
 
     @staticmethod

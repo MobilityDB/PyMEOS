@@ -998,7 +998,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         See Also:
             :meth:`TsTzSpan.is_adjacent`
         """
-        return self.bounding_box().is_adjacent(other)
+        return self.bounding_box().adjacent(other)
 
     def is_temporally_adjacent(self, other: Time | Temporal | Box) -> bool:
         """
@@ -1014,7 +1014,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         See Also:
             :meth:`TsTzSpan.is_adjacent`
         """
-        return self.tstzspan().is_adjacent(other)
+        return self.tstzspan().adjacent(other)
 
     def is_contained_in(self, container: Time | Temporal | Box) -> bool:
         """
@@ -1031,7 +1031,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         See Also:
             :meth:`TsTzSpan.is_contained_in`
         """
-        return self.bounding_box().is_contained_in(container)
+        return self.bounding_box().contained(container)
 
     def is_temporally_contained_in(self, container: Time | Temporal | Box) -> bool:
         """
@@ -1047,7 +1047,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         See Also:
             :meth:`TsTzSpan.is_contained_in`
         """
-        return self.tstzspan().is_contained_in(container)
+        return self.tstzspan().contained(container)
 
     def contains(self, content: Time | Temporal | Box) -> bool:
         """
@@ -1146,7 +1146,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         See Also:
             :meth:`TsTzSpan.is_same`
         """
-        return self.bounding_box().is_same(other)
+        return self.bounding_box().same(other)
 
     # ------------------------- Position Operations ---------------------------
     def is_before(self, other: Time | Temporal | Box) -> bool:
@@ -1162,7 +1162,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         See Also:
             :meth:`TsTzSpan.is_before`
         """
-        return self.tstzspan().is_before(other)
+        return self.tstzspan().before(other)
 
     def is_over_or_before(self, other: Time | Temporal | Box) -> bool:
         """
@@ -1178,7 +1178,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         See Also:
             :meth:`TsTzSpan.is_over_or_before`
         """
-        return self.tstzspan().is_over_or_before(other)
+        return self.tstzspan().overbefore(other)
 
     def is_after(self, other: Time | Temporal | Box) -> bool:
         """
@@ -1193,7 +1193,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         See Also:
             :meth:`TsTzSpan.is_after`
         """
-        return self.tstzspan().is_after(other)
+        return self.tstzspan().after(other)
 
     def is_over_or_after(self, other: Time | Temporal | Box) -> bool:
         """
@@ -1209,7 +1209,7 @@ class Temporal(Generic[TBase, TG, TI, TS, TSS], TComparable, TTemporallyEquatabl
         See Also:
             :meth:`TsTzSpan.is_over_or_after`
         """
-        return self.tstzspan().is_over_or_after(other)
+        return self.tstzspan().overafter(other)
 
     # ------------------------- Similarity Operations -------------------------
     def frechet_distance(self, other: Temporal) -> float:

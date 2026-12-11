@@ -79,7 +79,7 @@ TEXT = [
     ),
     (
         STBox("SRID=4326;STBOX XT(((1,1),(2,2)),[2001-01-01, 2001-01-02])"),
-        "SRID=4326;STBOX XT(((1,1),(2,2)),[2001-01-01 00:00:00+00, 2001-01-02 00:00:00+00])",
+        "STBOX XT(((1,1),(2,2)),[2001-01-01 00:00:00+00, 2001-01-02 00:00:00+00])",
     ),
     (Pose("SRID=3812;Pose(Point(1 1),0.5)"), "Pose(POINT(1 1),0.5)"),
     (CBuffer("SRID=3812;Cbuffer(Point(1 1),0.5)"), "Cbuffer(POINT(1 1),0.5)"),
@@ -116,6 +116,9 @@ EWKT = [
         (15, "SRID=3812;"),
         (16, "SRID=3812;"),
         (17, "SRID=5676;"),
+        # A box writes its SRID as every other spatial type does: asText without it,
+        # asEWKT with it (doc/contributing/io/00-INDEX.md of MobilityDB)
+        (24, "SRID=4326;"),
         (25, "SRID=3812;"),
         (26, "SRID=3812;"),
         (27, "SRID=5676;"),
@@ -132,9 +135,8 @@ EWKT = [
     )
 ]
 EWKT_IDS = [type(v).__name__ for v, _ in EWKT]
-# The values whose binary forms carry an SRID: those of EWKT, and STBox, whose
-# text carries it.
-EWKB = [v for v, _ in EWKT] + [TEXT[24][0]]
+# The values whose binary forms carry an SRID: those of EWKT.
+EWKB = [v for v, _ in EWKT]
 EWKB_IDS = [type(v).__name__ for v in EWKB]
 
 

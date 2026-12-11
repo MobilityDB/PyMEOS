@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import typing
+from datetime import datetime
 
 import shapely.geometry.base as shpb
 from pymeos_cffi import *
@@ -13,7 +14,7 @@ from .._deprecated import deprecated_alias
 from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
-__all__ = ["PCPatch", "PCPoint", "PCSchema", "PCPatchSet", "PCPointSet"]
+__all__ = ["PCPatch", "PCPoint", "PCSchema", "PCPatchSet", "PCPointSet", "TPCBox"]
 
 
 def _wrap(cls, inner):
@@ -354,6 +355,11 @@ class PCPatch:
         _r = pcpatch_to_set(self._inner)
         return _collection(_r)
 
+    def to_tpcbox(self) -> TPCBox | None:
+        """MEOS function: pcpatch_to_tpcbox"""
+        _r = pcpatch_to_tpcbox(self._inner)
+        return _wrap(TPCBox, _r)
+
     def transform(self, pcid: int) -> PCPatch | None:
         """MEOS function: pcpatch_transform"""
         _r = pcpatch_transform(self._inner, (int32_in(pcid) if isinstance(pcid, str) else pcid))
@@ -664,6 +670,11 @@ class PCPoint:
         _r = pcpoint_to_set(self._inner)
         return _collection(_r)
 
+    def to_tpcbox(self) -> TPCBox | None:
+        """MEOS function: pcpoint_to_tpcbox"""
+        _r = pcpoint_to_tpcbox(self._inner)
+        return _wrap(TPCBox, _r)
+
     def transform(self, pcid: int) -> PCPoint | None:
         """MEOS function: pcpoint_transform"""
         _r = pcpoint_transform(self._inner, (int32_in(pcid) if isinstance(pcid, str) else pcid))
@@ -956,3 +967,624 @@ class PCPointSet(SpatialSet):
         """MEOS function: pcpointset_values"""
         _r = pcpointset_values(self._inner)
         return [_wrap(PCPoint, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
+
+
+class TPCBox:
+    """A MEOS TPCBox."""
+
+    __slots__ = ["_inner"]
+
+    def __init__(
+        self,
+        string: str | None = None,
+        *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
+        temp: Temporal | None = None,
+        hasx: bool | None = None,
+        hasz: bool | None = None,
+        geodetic: bool | None = None,
+        pcid: int | None = None,
+        xmin: float | None = None,
+        xmax: float | None = None,
+        ymin: float | None = None,
+        ymax: float | None = None,
+        zmin: float | None = None,
+        zmax: float | None = None,
+        period: Span | None = None,
+        _inner=None,
+    ):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {
+            k: v
+            for k, v in {
+                "wkb": wkb,
+                "hexwkb": hexwkb,
+                "temp": temp,
+                "hasx": hasx,
+                "hasz": hasz,
+                "geodetic": geodetic,
+                "pcid": pcid,
+                "xmin": xmin,
+                "xmax": xmax,
+                "ymin": ymin,
+                "ymax": ymax,
+                "zmin": zmin,
+                "zmax": zmax,
+                "period": period,
+            }.items()
+            if v is not None
+        }
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = tpcbox_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = TPCBox.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = TPCBox.from_hexewkb(**_kw)._inner
+        elif {"temp"} <= _kw.keys() <= {"temp"}:
+            self._inner = TPCBox.from_tpcpatch(**_kw)._inner
+        elif (
+            {"hasx", "hasz", "geodetic", "pcid", "xmin", "xmax", "ymin", "ymax", "zmin", "zmax", "period"}
+            <= _kw.keys()
+            <= {"hasx", "hasz", "geodetic", "pcid", "xmin", "xmax", "ymin", "ymax", "zmin", "zmax", "period"}
+        ):
+            self._inner = TPCBox.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of TPCBox takes the keywords {', '.join(_kw)}")
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return TPCBox(string=value) if value else None
+
+    def __str__(self):
+        return self.as_text()
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}({self})"
+
+    def __eq__(self, other):
+        return self.eq(other) if isinstance(other, TPCBox) else NotImplemented
+
+    def __ne__(self, other):
+        return self.ne(other) if isinstance(other, TPCBox) else NotImplemented
+
+    def __lt__(self, other):
+        return self.lt(other) if isinstance(other, TPCBox) else NotImplemented
+
+    def __le__(self, other):
+        return self.le(other) if isinstance(other, TPCBox) else NotImplemented
+
+    def __gt__(self, other):
+        return self.gt(other) if isinstance(other, TPCBox) else NotImplemented
+
+    def __ge__(self, other):
+        return self.ge(other) if isinstance(other, TPCBox) else NotImplemented
+
+    def __add__(self, other):
+        return self.union(other)
+
+    def __mul__(self, other):
+        return self.intersection(other)
+
+    def __contains__(self, item):
+        return self.contains(item)
+
+    def __copy__(self):
+        return self.copy()
+
+    as_wkb = deprecated_alias("as_binary")
+
+    from_wkb = deprecated_alias("from_binary")
+
+    def above(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: above_tpcbox_tpcbox, above_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = above_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = above_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"above of TPCBox takes no {type(box2).__name__}")
+
+    def adjacent(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: adjacent_tpcbox_tpcbox, adjacent_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = adjacent_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = adjacent_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"adjacent of TPCBox takes no {type(box2).__name__}")
+
+    def after(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: after_tpcbox_tpcbox, after_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = after_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = after_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"after of TPCBox takes no {type(box2).__name__}")
+
+    def as_binary(self, endian: str = "") -> bytes:
+        """MEOS function: tpcbox_as_wkb"""
+        _r = tpcbox_as_wkb(self._inner, wkb_variant_from_endian(endian))
+        return _r
+
+    def as_ewkb(self, endian: str = "") -> bytes:
+        """MEOS function: tpcbox_as_ewkb"""
+        _r = tpcbox_as_ewkb(self._inner, wkb_variant_from_endian(endian))
+        return _r
+
+    def as_ewkt(self, maxdd: int = 15) -> str:
+        """MEOS function: tpcbox_out"""
+        _r = tpcbox_out(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
+        return _r
+
+    def as_hexewkb(self, endian: str = "") -> str:
+        """MEOS function: tpcbox_as_hexewkb"""
+        _r = tpcbox_as_hexewkb(self._inner, wkb_variant_from_endian(endian))
+        return _r
+
+    def as_hexwkb(self, endian: str = "") -> str:
+        """MEOS function: tpcbox_as_hexwkb"""
+        _r = tpcbox_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
+        return _r
+
+    def as_text(self, maxdd: int = 15) -> str:
+        """MEOS function: tpcbox_as_text"""
+        _r = tpcbox_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
+        return _r
+
+    def back(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: back_tpcbox_tpcbox, back_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = back_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = back_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"back of TPCBox takes no {type(box2).__name__}")
+
+    def before(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: before_tpcbox_tpcbox, before_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = before_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = before_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"before of TPCBox takes no {type(box2).__name__}")
+
+    def below(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: below_tpcbox_tpcbox, below_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = below_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = below_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"below of TPCBox takes no {type(box2).__name__}")
+
+    def cmp(self, other: TPCBox) -> int:
+        """MEOS function: tpcbox_cmp"""
+        if not isinstance(other, TPCBox):
+            raise TypeError(f"cmp of TPCBox takes no {type(other).__name__}")
+        _r = tpcbox_cmp(self._inner, other._inner)
+        return _r
+
+    def contained(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: contained_tpcbox_tpcbox, contained_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = contained_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = contained_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"contained of TPCBox takes no {type(box2).__name__}")
+
+    def contains(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: contains_tpcbox_tpcbox, contains_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = contains_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = contains_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"contains of TPCBox takes no {type(box2).__name__}")
+
+    def copy(self) -> TPCBox | None:
+        """MEOS function: tpcbox_copy"""
+        _r = tpcbox_copy(self._inner)
+        return _wrap(TPCBox, _r)
+
+    def eq(self, other: TPCBox) -> bool:
+        """MEOS function: tpcbox_eq"""
+        if not isinstance(other, TPCBox):
+            raise TypeError(f"eq of TPCBox takes no {type(other).__name__}")
+        _r = tpcbox_eq(self._inner, other._inner)
+        return _r
+
+    @staticmethod
+    def from_binary(wkb: bytes) -> TPCBox | None:
+        """MEOS function: tpcbox_from_wkb"""
+        _r = tpcbox_from_wkb(wkb)
+        return _wrap(TPCBox, _r)
+
+    @staticmethod
+    def from_ewkb(wkb: bytes) -> TPCBox | None:
+        """MEOS function: tpcbox_from_wkb"""
+        _r = tpcbox_from_wkb(wkb)
+        return _wrap(TPCBox, _r)
+
+    @staticmethod
+    def from_ewkt(string: str) -> TPCBox | None:
+        """MEOS function: tpcbox_in"""
+        _r = tpcbox_in(string)
+        return _wrap(TPCBox, _r)
+
+    @staticmethod
+    def from_hexewkb(hexwkb: str) -> TPCBox | None:
+        """MEOS function: tpcbox_from_hexwkb"""
+        _r = tpcbox_from_hexwkb(hexwkb)
+        return _wrap(TPCBox, _r)
+
+    @staticmethod
+    def from_hexwkb(hexwkb: str) -> TPCBox | None:
+        """MEOS function: tpcbox_from_hexwkb"""
+        _r = tpcbox_from_hexwkb(hexwkb)
+        return _wrap(TPCBox, _r)
+
+    @staticmethod
+    def from_text(string: str) -> TPCBox | None:
+        """MEOS function: tpcbox_in"""
+        _r = tpcbox_in(string)
+        return _wrap(TPCBox, _r)
+
+    @staticmethod
+    def from_tpcpatch(temp: Temporal) -> TPCBox | None:
+        """MEOS function: tpointcloud_to_tpcbox"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"from_tpcpatch of TPCBox takes no {type(temp).__name__}")
+        _r = tpointcloud_to_tpcbox(temp._inner)
+        return _wrap(TPCBox, _r)
+
+    @staticmethod
+    def from_tpcpoint(temp: Temporal) -> TPCBox | None:
+        """MEOS function: tpointcloud_to_tpcbox"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"from_tpcpoint of TPCBox takes no {type(temp).__name__}")
+        _r = tpointcloud_to_tpcbox(temp._inner)
+        return _wrap(TPCBox, _r)
+
+    @staticmethod
+    def from_tpointcloud(temp: Temporal) -> TPCBox | None:
+        """MEOS function: tpointcloud_to_tpcbox"""
+        if not isinstance(temp, pymeos.Temporal):
+            raise TypeError(f"from_tpointcloud of TPCBox takes no {type(temp).__name__}")
+        _r = tpointcloud_to_tpcbox(temp._inner)
+        return _wrap(TPCBox, _r)
+
+    def front(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: front_tpcbox_tpcbox, front_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = front_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = front_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"front of TPCBox takes no {type(box2).__name__}")
+
+    def ge(self, other: TPCBox) -> bool:
+        """MEOS function: tpcbox_ge"""
+        if not isinstance(other, TPCBox):
+            raise TypeError(f"ge of TPCBox takes no {type(other).__name__}")
+        _r = tpcbox_ge(self._inner, other._inner)
+        return _r
+
+    def geodetic(self) -> bool:
+        """MEOS function: tpcbox_geodetic"""
+        _r = tpcbox_geodetic(self._inner)
+        return _r
+
+    def gt(self, other: TPCBox) -> bool:
+        """MEOS function: tpcbox_gt"""
+        if not isinstance(other, TPCBox):
+            raise TypeError(f"gt of TPCBox takes no {type(other).__name__}")
+        _r = tpcbox_gt(self._inner, other._inner)
+        return _r
+
+    def has_t(self) -> bool:
+        """MEOS function: tpcbox_hast"""
+        _r = tpcbox_hast(self._inner)
+        return _r
+
+    def has_x(self) -> bool:
+        """MEOS function: tpcbox_hasx"""
+        _r = tpcbox_hasx(self._inner)
+        return _r
+
+    def has_z(self) -> bool:
+        """MEOS function: tpcbox_hasz"""
+        _r = tpcbox_hasz(self._inner)
+        return _r
+
+    def intersection(self, box2: TPCBox) -> TPCBox | None:
+        """MEOS function: intersection_tpcbox_tpcbox"""
+        if not isinstance(box2, TPCBox):
+            raise TypeError(f"intersection of TPCBox takes no {type(box2).__name__}")
+        _r = intersection_tpcbox_tpcbox(self._inner, box2._inner)
+        return _wrap(TPCBox, _r)
+
+    def le(self, other: TPCBox) -> bool:
+        """MEOS function: tpcbox_le"""
+        if not isinstance(other, TPCBox):
+            raise TypeError(f"le of TPCBox takes no {type(other).__name__}")
+        _r = tpcbox_le(self._inner, other._inner)
+        return _r
+
+    def left(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: left_tpcbox_tpcbox, left_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = left_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = left_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"left of TPCBox takes no {type(box2).__name__}")
+
+    def lt(self, other: TPCBox) -> bool:
+        """MEOS function: tpcbox_lt"""
+        if not isinstance(other, TPCBox):
+            raise TypeError(f"lt of TPCBox takes no {type(other).__name__}")
+        _r = tpcbox_lt(self._inner, other._inner)
+        return _r
+
+    @staticmethod
+    def make(
+        hasx: bool,
+        hasz: bool,
+        geodetic: bool,
+        pcid: int,
+        xmin: float,
+        xmax: float,
+        ymin: float,
+        ymax: float,
+        zmin: float,
+        zmax: float,
+        period: Span,
+    ) -> TPCBox | None:
+        """MEOS function: tpcbox_make"""
+        if not isinstance(period, pymeos.Span) and period is not None:
+            raise TypeError(f"make of TPCBox takes no {type(period).__name__}")
+        _r = tpcbox_make(
+            hasx,
+            hasz,
+            geodetic,
+            pcid,
+            xmin,
+            xmax,
+            ymin,
+            ymax,
+            zmin,
+            zmax,
+            period._inner if period is not None else None,
+        )
+        return _wrap(TPCBox, _r)
+
+    def nad(self, box2: TPCBox) -> float:
+        """MEOS function: nad_tpcbox_tpcbox"""
+        if not isinstance(box2, TPCBox):
+            raise TypeError(f"nad of TPCBox takes no {type(box2).__name__}")
+        _r = nad_tpcbox_tpcbox(self._inner, box2._inner)
+        return _r
+
+    def ne(self, other: TPCBox) -> bool:
+        """MEOS function: tpcbox_ne"""
+        if not isinstance(other, TPCBox):
+            raise TypeError(f"ne of TPCBox takes no {type(other).__name__}")
+        _r = tpcbox_ne(self._inner, other._inner)
+        return _r
+
+    def overabove(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: overabove_tpcbox_tpcbox, overabove_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = overabove_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = overabove_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"overabove of TPCBox takes no {type(box2).__name__}")
+
+    def overafter(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: overafter_tpcbox_tpcbox, overafter_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = overafter_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = overafter_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"overafter of TPCBox takes no {type(box2).__name__}")
+
+    def overback(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: overback_tpcbox_tpcbox, overback_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = overback_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = overback_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"overback of TPCBox takes no {type(box2).__name__}")
+
+    def overbefore(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: overbefore_tpcbox_tpcbox, overbefore_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = overbefore_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = overbefore_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"overbefore of TPCBox takes no {type(box2).__name__}")
+
+    def overbelow(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: overbelow_tpcbox_tpcbox, overbelow_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = overbelow_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = overbelow_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"overbelow of TPCBox takes no {type(box2).__name__}")
+
+    def overfront(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: overfront_tpcbox_tpcbox, overfront_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = overfront_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = overfront_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"overfront of TPCBox takes no {type(box2).__name__}")
+
+    def overlaps(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: overlaps_tpcbox_tpcbox, overlaps_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = overlaps_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = overlaps_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"overlaps of TPCBox takes no {type(box2).__name__}")
+
+    def overleft(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: overleft_tpcbox_tpcbox, overleft_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = overleft_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = overleft_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"overleft of TPCBox takes no {type(box2).__name__}")
+
+    def overright(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: overright_tpcbox_tpcbox, overright_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = overright_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = overright_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"overright of TPCBox takes no {type(box2).__name__}")
+
+    def pcid(self) -> int:
+        """MEOS function: tpcbox_pcid"""
+        _r = tpcbox_pcid(self._inner)
+        return _r
+
+    def right(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: right_tpcbox_tpcbox, right_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = right_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = right_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"right of TPCBox takes no {type(box2).__name__}")
+
+    def round(self, maxdd: int = 0) -> TPCBox | None:
+        """MEOS function: tpcbox_round"""
+        _r = tpcbox_round(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
+        return _wrap(TPCBox, _r)
+
+    def same(self, box2: TPCBox | Temporal) -> bool:
+        """MEOS functions: same_tpcbox_tpcbox, same_tpcbox_tpointcloud"""
+        if isinstance(box2, TPCBox):
+            _r = same_tpcbox_tpcbox(self._inner, box2._inner)
+            return _r
+        if isinstance(box2, pymeos.Temporal):
+            _r = same_tpcbox_tpointcloud(self._inner, box2._inner)
+            return _r
+        raise TypeError(f"same of TPCBox takes no {type(box2).__name__}")
+
+    def sortkey(self) -> bytes:
+        """MEOS function: tpcbox_sortkey"""
+        _r = tpcbox_sortkey(self._inner)
+        return _r
+
+    def srid(self) -> int:
+        """MEOS function: tpcbox_srid"""
+        _r = tpcbox_srid(self._inner)
+        return _r
+
+    def t_max(self) -> datetime | None:
+        """MEOS function: tpcbox_tmax"""
+        _r = tpcbox_tmax(self._inner)
+        return timestamptz_to_datetime(_r) if _r is not None else None
+
+    def t_max_inc(self) -> bool | None:
+        """MEOS function: tpcbox_tmax_inc"""
+        _r = tpcbox_tmax_inc(self._inner)
+        return _r
+
+    def t_min(self) -> datetime | None:
+        """MEOS function: tpcbox_tmin"""
+        _r = tpcbox_tmin(self._inner)
+        return timestamptz_to_datetime(_r) if _r is not None else None
+
+    def t_min_inc(self) -> bool | None:
+        """MEOS function: tpcbox_tmin_inc"""
+        _r = tpcbox_tmin_inc(self._inner)
+        return _r
+
+    def to_stbox(self) -> pymeos.STBox | None:
+        """MEOS function: tpcbox_to_stbox"""
+        _r = tpcbox_to_stbox(self._inner)
+        return _wrap(pymeos.STBox, _r)
+
+    def transform(self, pcid: int) -> TPCBox | None:
+        """MEOS function: tpcbox_transform"""
+        _r = tpcbox_transform(self._inner, (int32_in(pcid) if isinstance(pcid, str) else pcid))
+        return _wrap(TPCBox, _r)
+
+    def union(self, box2: TPCBox, strict: bool = True) -> TPCBox | None:
+        """MEOS function: union_tpcbox_tpcbox"""
+        if not isinstance(box2, TPCBox):
+            raise TypeError(f"union of TPCBox takes no {type(box2).__name__}")
+        _r = union_tpcbox_tpcbox(self._inner, box2._inner, strict)
+        return _wrap(TPCBox, _r)
+
+    def x_max(self) -> float | None:
+        """MEOS function: tpcbox_xmax"""
+        _r = tpcbox_xmax(self._inner)
+        return _r
+
+    def x_min(self) -> float | None:
+        """MEOS function: tpcbox_xmin"""
+        _r = tpcbox_xmin(self._inner)
+        return _r
+
+    def y_max(self) -> float | None:
+        """MEOS function: tpcbox_ymax"""
+        _r = tpcbox_ymax(self._inner)
+        return _r
+
+    def y_min(self) -> float | None:
+        """MEOS function: tpcbox_ymin"""
+        _r = tpcbox_ymin(self._inner)
+        return _r
+
+    def z_max(self) -> float | None:
+        """MEOS function: tpcbox_zmax"""
+        _r = tpcbox_zmax(self._inner)
+        return _r
+
+    def z_min(self) -> float | None:
+        """MEOS function: tpcbox_zmin"""
+        _r = tpcbox_zmin(self._inner)
+        return _r

@@ -313,7 +313,9 @@ class CBuffer:
             _r = distance_cbuffer_cbuffer(self._inner, cb2._inner)
             return _r
         if isinstance(cb2, shpb.BaseGeometry):
-            _r = distance_cbuffer_geo(self._inner, geo_to_gserialized(cb2, False))
+            _r = distance_cbuffer_geo(
+                self._inner, (geom_from_ewkt(cb2) if isinstance(cb2, str) else geo_to_gserialized(cb2, False))
+            )
             return _r
         if isinstance(cb2, pymeos.STBox):
             _r = distance_cbuffer_stbox(self._inner, cb2._inner)
@@ -467,7 +469,7 @@ class CBuffer:
     @staticmethod
     def from_geometry(gs: shpb.BaseGeometry) -> CBuffer | None:
         """MEOS function: geom_to_cbuffer"""
-        _r = geom_to_cbuffer(geo_to_gserialized(gs, False))
+        _r = geom_to_cbuffer(geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
         return _wrap(CBuffer, _r)
 
     @staticmethod
@@ -543,7 +545,10 @@ class CBuffer:
     @staticmethod
     def make(point: shpb.BaseGeometry, radius: float) -> CBuffer | None:
         """MEOS function: cbuffer_make"""
-        _r = cbuffer_make(geo_to_gserialized(point, False), (float8_in(radius) if isinstance(radius, str) else radius))
+        _r = cbuffer_make(
+            (geom_from_ewkt(point) if isinstance(point, str) else geo_to_gserialized(point, False)),
+            (float8_in(radius) if isinstance(radius, str) else radius),
+        )
         return _wrap(CBuffer, _r)
 
     def mem_size(self) -> int:
