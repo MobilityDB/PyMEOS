@@ -624,7 +624,7 @@ class STBox:
         zsize: float,
         duration: timedelta,
         sorigin: shpb.BaseGeometry,
-        torigin: datetime,
+        torigin: datetime = "2000-01-03",
     ) -> STBox | None:
         """MEOS function: stbox_get_space_time_tile"""
         _r = stbox_get_space_time_tile(
@@ -640,7 +640,7 @@ class STBox:
         return _wrap(STBox, _r)
 
     @staticmethod
-    def get_time_tile(t: datetime, duration: timedelta, torigin: datetime) -> STBox | None:
+    def get_time_tile(t: datetime, duration: timedelta, torigin: datetime = "2000-01-03") -> STBox | None:
         """MEOS function: stbox_get_time_tile"""
         _r = stbox_get_time_tile(
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
@@ -960,7 +960,7 @@ class STBox:
         zsize: float,
         duration: timedelta,
         sorigin: shpb.BaseGeometry,
-        torigin: datetime,
+        torigin: datetime = "2000-01-03",
         border_inc: bool = True,
     ) -> list | None:
         """MEOS function: stbox_space_time_tiles"""
@@ -1008,7 +1008,7 @@ class STBox:
         _r = stbox_tmin_inc(self._inner)
         return _r
 
-    def time_tiles(self, duration: timedelta, torigin: datetime, border_inc: bool = True) -> list | None:
+    def time_tiles(self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True) -> list | None:
         """MEOS function: stbox_time_tiles"""
         _r = stbox_time_tiles(
             self._inner,
@@ -1490,7 +1490,7 @@ class TBox:
         return _r
 
     @staticmethod
-    def get_time_tile(t: datetime, duration: timedelta, torigin: datetime) -> TBox | None:
+    def get_time_tile(t: datetime, duration: timedelta, torigin: datetime = "2000-01-03") -> TBox | None:
         """MEOS function: tbox_get_time_tile"""
         _r = tbox_get_time_tile(
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
@@ -1511,7 +1511,12 @@ class TBox:
 
     @staticmethod
     def get_value_time_tile(
-        value: float, t: datetime, vsize: float, duration: timedelta, vorigin: float, torigin: datetime
+        value: float,
+        t: datetime,
+        vsize: float,
+        duration: timedelta,
+        vorigin: float = 0.0,
+        torigin: datetime = "2000-01-03",
     ) -> TBox | None:
         """MEOS function: tbox_get_value_time_tile"""
         _r = tbox_get_value_time_tile(
@@ -1834,7 +1839,7 @@ class TBox:
         _r = tbox_tmin_inc(self._inner)
         return _r
 
-    def time_tiles(self, duration: timedelta, torigin: datetime, border_inc: bool = True) -> list | None:
+    def time_tiles(self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True) -> list | None:
         """MEOS function: tbox_time_tiles"""
         _r = tbox_time_tiles(
             self._inner,
@@ -1928,7 +1933,12 @@ class TBox:
         return [_wrap(TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def value_time_tiles_bigint(
-        self, vsize: int, duration: timedelta, vorigin: int, torigin: datetime, border_inc: bool = True
+        self,
+        vsize: int,
+        duration: timedelta,
+        vorigin: int = 0,
+        torigin: datetime = "2000-01-03",
+        border_inc: bool = True,
     ) -> list | None:
         """MEOS function: tbigintbox_value_time_tiles"""
         _r = tbigintbox_value_time_tiles(
@@ -1942,7 +1952,12 @@ class TBox:
         return [_wrap(TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def value_time_tiles_float(
-        self, vsize: float, duration: timedelta, vorigin: float, torigin: datetime, border_inc: bool = True
+        self,
+        vsize: float,
+        duration: timedelta,
+        vorigin: float = 0.0,
+        torigin: datetime = "2000-01-03",
+        border_inc: bool = True,
     ) -> list | None:
         """MEOS function: tfloatbox_value_time_tiles"""
         _r = tfloatbox_value_time_tiles(
@@ -1956,7 +1971,12 @@ class TBox:
         return [_wrap(TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def value_time_tiles_int(
-        self, vsize: int, duration: timedelta, vorigin: int, torigin: datetime, border_inc: bool = True
+        self,
+        vsize: int,
+        duration: timedelta,
+        vorigin: int = 0,
+        torigin: datetime = "2000-01-03",
+        border_inc: bool = True,
     ) -> list | None:
         """MEOS function: tintbox_value_time_tiles"""
         _r = tintbox_value_time_tiles(

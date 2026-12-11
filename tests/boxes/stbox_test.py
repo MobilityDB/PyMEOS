@@ -1266,8 +1266,8 @@ class TestSTBoxTiling(TestSTBox):
     # January 3, 2000 and the upper border included
     def test_time_tiles_defaults(self):
         box = self.trip.bounding_box()
-        assert [str(tile) for tile in box.time_tiles("1 hour")] == [
-            str(tile) for tile in box.time_tiles("1 hour", "2000-01-03", True)
+        assert [str(tile) for tile in box.time_tiles(timedelta(hours=1))] == [
+            str(tile) for tile in box.time_tiles(timedelta(hours=1), "2000-01-03", True)
         ]
 
     # The fragments of the trip in those tiles, as #test_time_split reads the time fragments

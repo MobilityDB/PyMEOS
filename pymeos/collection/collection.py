@@ -2429,7 +2429,7 @@ class DateSpan(Span):
             return _r
         raise TypeError(f"before of DateSpan takes no {type(d).__name__}")
 
-    def bins(self, duration: timedelta, torigin: date, border_inc: bool = True) -> list | None:
+    def bins(self, duration: timedelta, torigin: date = "2000-01-03", border_inc: bool = True) -> list | None:
         """MEOS function: datespan_bins"""
         _r = datespan_bins(
             self._inner,
@@ -2480,7 +2480,7 @@ class DateSpan(Span):
         return _collection(_r)
 
     @staticmethod
-    def get_bin(d: date, duration: timedelta, torigin: date) -> Span | None:
+    def get_bin(d: date, duration: timedelta, torigin: date = "2000-01-03") -> Span | None:
         """MEOS function: datespan_get_bin"""
         _r = datespan_get_bin(
             (date_in(d) if isinstance(d, str) else date_to_date_adt(d)),
@@ -2742,7 +2742,7 @@ class DateSpanSet(SpanSet):
             return _r
         raise TypeError(f"before of DateSpanSet takes no {type(d).__name__}")
 
-    def bins(self, duration: timedelta, torigin: date, border_inc: bool = True) -> list | None:
+    def bins(self, duration: timedelta, torigin: date = "2000-01-03", border_inc: bool = True) -> list | None:
         """MEOS function: datespanset_bins"""
         _r = datespanset_bins(
             self._inner,
@@ -5324,7 +5324,7 @@ class TsTzSet(Set):
         _r = tstzset_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tprecision(self, duration: timedelta, torigin: datetime) -> Set | None:
+    def tprecision(self, duration: timedelta, torigin: datetime = "2000-01-03") -> Set | None:
         """MEOS function: tstzset_tprecision"""
         _r = tstzset_tprecision(
             self._inner,
@@ -5537,7 +5537,7 @@ class TsTzSpan(Span):
             return _r
         raise TypeError(f"before of TsTzSpan takes no {type(t).__name__}")
 
-    def bins(self, duration: timedelta, torigin: datetime, border_inc: bool = True) -> list | None:
+    def bins(self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True) -> list | None:
         """MEOS function: tstzspan_bins"""
         _r = tstzspan_bins(
             self._inner,
@@ -5648,7 +5648,7 @@ class TsTzSpan(Span):
         return _collection(_r)
 
     @staticmethod
-    def get_bin(t: datetime, duration: timedelta, torigin: datetime) -> Span | None:
+    def get_bin(t: datetime, duration: timedelta, torigin: datetime = "2000-01-03") -> Span | None:
         """MEOS function: tstzspan_get_bin"""
         _r = tstzspan_get_bin(
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
@@ -5838,7 +5838,7 @@ class TsTzSpan(Span):
         _r = tstzspan_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tprecision(self, duration: timedelta, torigin: datetime) -> Span | None:
+    def tprecision(self, duration: timedelta, torigin: datetime = "2000-01-03") -> Span | None:
         """MEOS function: tstzspan_tprecision"""
         _r = tstzspan_tprecision(
             self._inner,
@@ -6043,7 +6043,7 @@ class TsTzSpanSet(SpanSet):
             return _r
         raise TypeError(f"before of TsTzSpanSet takes no {type(t).__name__}")
 
-    def bins(self, duration: timedelta, torigin: datetime, border_inc: bool = True) -> list | None:
+    def bins(self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True) -> list | None:
         """MEOS function: tstzspanset_bins"""
         _r = tstzspanset_bins(
             self._inner,
@@ -6343,7 +6343,7 @@ class TsTzSpanSet(SpanSet):
         _r = tstzspanset_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tprecision(self, duration: timedelta, torigin: datetime) -> SpanSet | None:
+    def tprecision(self, duration: timedelta, torigin: datetime = "2000-01-03") -> SpanSet | None:
         """MEOS function: tstzspanset_tprecision"""
         _r = tstzspanset_tprecision(
             self._inner,

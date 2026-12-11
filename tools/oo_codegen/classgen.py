@@ -825,7 +825,17 @@ class Generator:
                 self.defer(cls, entry["ooName"], f"argument {name} of {fname}")
                 return None
             # An argument crossing as another value takes the name of that value
-            params.append((arg[2] if len(arg) > 2 else name, arg[0], sql_literal(sql_default)))
+            default = sql_literal(sql_default)
+            # A quoted SQL default (the origin timeTiles defaults to) is the text the
+            # argument's own reader takes, where the argument reads one (#read_text)
+            if (
+                default is None
+                and sql_default
+                and re.fullmatch(r"'[^']*'", sql_default)
+                and f"isinstance({name}, str)" in arg[1]
+            ):
+                default = repr(sql_default[1:-1])
+            params.append((arg[2] if len(arg) > 2 else name, arg[0], default))
             args.append(arg[1])
         if flag:
             params.append((flag, "bool", "False"))
