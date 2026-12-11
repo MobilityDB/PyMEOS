@@ -739,6 +739,25 @@ class STBox:
         )
         return _wrap(STBox, _r)
 
+    def nad(self, gs: shpb.BaseGeometry | STBox | Temporal, spheroid: bool = True) -> float:
+        """MEOS functions: nad_stbox_geo, nad_stbox_stbox, nad_stbox_trgeometry"""
+        if isinstance(gs, shpb.BaseGeometry):
+            _r = nad_stbox_geo(
+                self._inner,
+                geo_to_gserialized(gs, False),
+                (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
+            )
+            return _r
+        if isinstance(gs, STBox):
+            _r = nad_stbox_stbox(self._inner, gs._inner, (bool_in(spheroid) if isinstance(spheroid, str) else spheroid))
+            return _r
+        if isinstance(gs, pymeos.Temporal):
+            if spheroid is not True:
+                raise TypeError("nad of STBox takes no spheroid with this operand")
+            _r = nad_stbox_trgeometry(self._inner, gs._inner)
+            return _r
+        raise TypeError(f"nad of STBox takes no {type(gs).__name__}")
+
     def ne(self, other: STBox) -> bool:
         """MEOS function: stbox_ne"""
         if not isinstance(other, STBox):

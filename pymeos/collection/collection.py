@@ -6414,7 +6414,7 @@ class GeoSet(SpatialSet):
             return _r
         raise TypeError(f"contains of GeoSet takes no {type(gs).__name__}")
 
-    def distance(self, s2: Set | shpb.BaseGeometry, spheroid: bool) -> float:
+    def distance(self, s2: Set | shpb.BaseGeometry, spheroid: bool = True) -> float:
         """MEOS functions: distance_geoset_geoset, distance_set_geo"""
         if isinstance(s2, Set):
             _r = distance_geoset_geoset(
@@ -6424,7 +6424,7 @@ class GeoSet(SpatialSet):
         if isinstance(s2, shpb.BaseGeometry):
             _r = distance_set_geo(
                 self._inner,
-                geo_to_gserialized(s2, True),
+                geo_to_gserialized(s2, False),
                 (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
             )
             return _r

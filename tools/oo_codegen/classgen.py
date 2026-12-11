@@ -394,12 +394,24 @@ class Model:
         """The SQL types argument ``i`` of a function takes over all its SQL signatures
         of as many arguments, where #sql_arguments reads the first: ``pose(geometry,
         float)`` and ``geodpose(geography, float)`` give ``{geometry, geography}``. A
-        signature reordering the C arguments (``sqlArgParams``) states another order."""
-        return {
-            sig["args"][i]
-            for sig in (self.functions.get(fname) or {}).get("sqlSignatures") or []
-            if len(sig.get("args") or []) == count and not sig.get("sqlArgParams")
-        }
+        signature reordering the C arguments (``sqlArgParams``) states another order. A
+        signature binding arguments (``boundArgs``) states its own at the C arguments it
+        leaves free: ``nearestApproachDistance(stbox, geometry)``, binding ``spheroid``,
+        gives ``nad_stbox_geo``'s ``gs`` a geometry beside its geography."""
+        f = self.functions.get(fname) or {}
+        names = [p["name"] for p in f.get("params") or []]
+        out = set()
+        for sig in f.get("sqlSignatures") or []:
+            args = list(sig.get("args") or [])
+            if sig.get("sqlArgParams"):
+                continue
+            bound = sig.get("boundArgs") or {}
+            if bound and len(names) == count and len(args) + len(bound) == count:
+                free = iter(args)
+                args = [None if n in bound else next(free) for n in names]
+            if len(args) == count and args[i] is not None:
+                out.add(args[i])
+        return out
 
     def sql_classes(self, fname: str, pname: str) -> list[str] | None:
         """The classes of the SQL types a function's parameter takes over all its SQL
@@ -1037,6 +1049,8 @@ class Generator:
                 *theirs,
                 *close,
             ]
+        overloads = self.padded(overloads)
+        first = overloads[0]
         if any(o["static"] != first["static"] or len(o["params"]) != len(first["params"]) for o in overloads):
             self.defer(cls, name, "overloads of different shapes")
             return None
@@ -1045,8 +1059,21 @@ class Generator:
         if body is None:
             return None
         body, first_differ = body
-        # Each argument takes what any overload takes there (#union)
-        params = ", ".join(f"{n}: {self.union([o['params'][i][1] for o in overloads])}" for i, n in enumerate(names))
+        # Each argument takes what any overload takes there (#union), and the default
+        # every overload gives it where each later argument has one too
+        defaults: list[str | None] = []
+        for i in range(len(names) - 1, -1, -1):
+            given = {o["params"][i][2] for o in overloads}
+            one = given.pop() if len(given) == 1 else None
+            if one is None:
+                defaults = [None] * (i + 1) + defaults
+                break
+            defaults.insert(0, one)
+        params = ", ".join(
+            f"{n}: {self.union([o['params'][i][1] for o in overloads])}"
+            + (f" = {defaults[i]}" if defaults[i] is not None else "")
+            for i, n in enumerate(names)
+        )
         head = f"def {name}({params})" if first["static"] else f"def {name}(self{', ' if params else ''}{params})"
         lines = ["    @staticmethod"] if first["static"] else []
         doc = "MEOS functions: " + ", ".join(o["fname"] for o in overloads)
@@ -1056,6 +1083,27 @@ class Generator:
                 f"        raise TypeError(f'{name} of {cls} takes no {{type({names[first_differ]}).__name__}}')"
             )
         return lines
+
+    @staticmethod
+    def padded(overloads: list[dict]) -> list[dict]:
+        """The overloads of one name brought to the shape of the longest, where each
+        shorter one takes the same leading arguments and the longest's later ones
+        each have a default: ``nad_stbox_trgeometry(bbox, temp)`` beside
+        ``nad_stbox_stbox(box1, box2, spheroid)``, whose ``spheroid`` SQL defaults to
+        true. An argument an overload does not take is ``absent`` from its call,
+        which refuses any value but the default. Overloads of other shapes are
+        returned as they are, for #dispatcher to leave out."""
+        longest = max(overloads, key=lambda o: len(o["params"]))
+        out = []
+        for o in overloads:
+            tail = longest["params"][len(o["params"]) :]
+            if not tail:
+                out.append(o)
+                continue
+            if o["static"] != longest["static"] or any(p[2] is None for p in tail):
+                return overloads
+            out.append({**o, "params": [*o["params"], *tail], "absent": [(p[0], p[2]) for p in tail]})
+        return out
 
     @staticmethod
     def union(annotations: list[str]) -> str:
@@ -1143,8 +1191,24 @@ class Generator:
             mapping = {old: new for (old, *_), new in zip(o["params"], names, strict=True)}
             args = [re.sub(r"\b\w+\b", lambda w, mp=mapping: mp.get(w.group(0), w.group(0)), a) for a in o["args"]]
             # An argument no isinstance test of the ladder reads is tested by #guards
-            kept = [(names[i], *p[1:]) for i, p in enumerate(o["params"]) if test is None or i not in differ]
+            absent = {n for n, _ in o.get("absent") or []}
+            kept = [
+                (names[i], *p[1:])
+                for i, p in enumerate(o["params"])
+                if (test is None or i not in differ) and p[0] not in absent
+            ]
+            # An argument the overload does not take (#padded) holds its default, a
+            # singleton (True, False, None) compared by identity
+            refuse = [
+                line
+                for n, d in o.get("absent") or []
+                for line in (
+                    f"if {mapping[n]} {'is not' if d in ('True', 'False', 'None') else '!='} {d}:",
+                    f"    raise TypeError('{name} of {cls} takes no {mapping[n]} with this operand')",
+                )
+            ]
             call = [
+                *refuse,
                 *(g[len(indent) :] for g in self.guards(cls, name, kept, args, indent)),
                 f"_r = {o['fname']}({', '.join(args)})",
                 f"return {o['answer']}",
