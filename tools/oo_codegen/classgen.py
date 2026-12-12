@@ -208,6 +208,10 @@ CORE_FAMILIES = {
     "BOX": "Box",
 }
 
+# The suffix of a concrete temporal class per template subtype, as SUBTYPE_SUFFIX of MEOS.NET's
+# tools/objectgen.py names them: TIntSeq is TInt in a TSequence
+SUBTYPE_SUFFIX = {"TInstant": "Inst", "TSequence": "Seq", "TSequenceSet": "SeqSet"}
+
 # The names the collections of a released PyMEOS gave a member and the names
 # they have now, kept one release as deprecated aliases of the COLLECTION
 # family, whose classes that release has: those collections spelled the position
@@ -474,11 +478,70 @@ class Model:
         node = self.om["companions"]["Collection"]
         return cls in (node.get("nodes") or node)
 
+    def temporal_classes(self) -> tuple[list[str], dict[str, list[str]]]:
+        """The classes of the temporal lattice and the bases of each, as #_build of
+        MEOS.NET's tools/objectgen.py reads them: the lattice, each parent before its
+        children; the template subtypes of the subtype axis (TInstant, TSequence,
+        TSequenceSet) under Temporal; and each concrete class `<leaf><Inst|Seq|SeqSet>`
+        objectModel.classes states, after the leaves, with its leaf and its subtype as
+        bases, Python taking both where C# spends its one base on the leaf."""
+        lattice = self.om["lattice"]
+        order = sorted(lattice, key=lambda n: (lattice[n].get("depth", 0), n))
+        bases = {n: [lattice[n]["parent"]] if lattice[n].get("parent") else [] for n in order}
+        subtypes = [v["class"] for v in self.om["axes"]["subtype"]["values"] if v.get("class")]
+        for sub in subtypes:
+            bases[sub] = [order[0]]
+        concrete = []
+        for leaf in (n for n in order if lattice[n]["kind"] == "leaf"):
+            for sub in subtypes:
+                cls = leaf + SUBTYPE_SUFFIX[sub]
+                if cls in self.om["classes"]:
+                    bases[cls] = [leaf, sub]
+                    concrete.append(cls)
+        return order[:1] + subtypes + order[1:] + concrete, bases
+
+    def bases(self, cls: str) -> list[str]:
+        """The bases of a class: the two of a concrete temporal class
+        (#temporal_classes), else its one #parent."""
+        temporal = self.temporal_classes()[1]
+        if cls in temporal:
+            return temporal[cls]
+        parent = self.parent(cls)
+        return [parent] if parent else []
+
+    def ancestors(self, cls: str) -> list[str]:
+        """The ancestors of a class nearest first, in the order Python resolves a
+        member through its #bases (the C3 linearization of its method resolution
+        order), so TIntSeq reads TInt, TNumber, TSequence, then Temporal."""
+
+        def merge(seqs: list[list[str]]) -> list[str]:
+            out = []
+            seqs = [list(q) for q in seqs if q]
+            while seqs:
+                for q in seqs:
+                    head = q[0]
+                    if not any(head in r[1:] for r in seqs):
+                        break
+                else:
+                    raise ValueError(f"no consistent order for the bases of {cls}")
+                out.append(head)
+                seqs = [[x for x in q if x != head] for q in seqs]
+                seqs = [q for q in seqs if q]
+            return out
+
+        def mro(c: str) -> list[str]:
+            bs = self.bases(c)
+            return [c] + merge([mro(b) for b in bs] + [bs])
+
+        return mro(cls)[1:]
+
     def family_classes(self, family: str) -> list[str]:
         """The classes of a family, read off the catalog as #_family_of reads a
         function's family: the Value companion nodes the family conditions, or,
         for COLLECTION, the concrete sets, spans and span sets no family
-        conditions."""
+        conditions, or, for TEMPORAL, #temporal_classes."""
+        if family == "TEMPORAL":
+            return self.temporal_classes()[0]
         if family in CORE_FAMILIES:
             nodes = self.companion_nodes(CORE_FAMILIES[family])
             # Each parent before its children, as #emit declares a class after its base
@@ -505,7 +568,11 @@ class Model:
 
     def parent(self, cls: str) -> str | None:
         """The parent the catalog names for a class, in a companion of #CORE_FAMILIES
-        or the Value companion, as #family_classes reads their nodes."""
+        or the Value companion, as #family_classes reads their nodes; for a class
+        of the temporal lattice its first base (#temporal_classes)."""
+        temporal = self.temporal_classes()[1]
+        if cls in temporal:
+            return (temporal[cls] or [None])[0]
         for companion in (*CORE_FAMILIES.values(), "Value"):
             node = self.companion_nodes(companion).get(cls)
             if node:
@@ -1267,8 +1334,9 @@ class Generator:
         # carries (spanset_make for every span set, read by _collection), makes the
         # class too: #inherited joins a name the class declares, never one it lacks
         one = dict(one)
-        ancestor = self.m.parent(cls)
-        while ancestor in self.every:
+        for ancestor in self.m.ancestors(cls):
+            if ancestor not in self.every:
+                break
             for n, ms in self.every[ancestor].items():
                 if (
                     n not in one
@@ -1278,7 +1346,6 @@ class Generator:
                     and ms[0]["answer"] == "_collection(_r)"
                 ):
                     one[n] = ms[0]
-            ancestor = self.m.parent(ancestor)
         out = []
         for name in sorted(one):
             m = one[name]
@@ -1458,9 +1525,8 @@ class Generator:
         for _c, old, new in (r for r in RENAMED_IN if r[0] == cls):
             # The class or an ancestor answers the name the alias calls, as
             # #inherited follows the parent edges
-            ancestor = cls
-            while ancestor in self.every and new not in self.every[ancestor]:
-                ancestor = self.m.parent(ancestor)
+            chain = [cls] + self.m.ancestors(cls)
+            ancestor = next((a for a in chain if a not in self.every or new in self.every[a]), None)
             if ancestor in self.every and old not in members:
                 lines += [f"    {old} = deprecated_alias({new!r})", ""]
         return lines
@@ -1564,8 +1630,9 @@ class Generator:
             # An overload taking what one nearer the class takes is overridden by it:
             # SpatialSet.as_text (spatialset_as_text) is Set.as_text (set_out) for a set of geometries
             taken = {(o["static"], tuple(p[1] for p in o["params"])) for o in overloads}
-            ancestor = self.m.parent(cls)
-            while ancestor in every:
+            for ancestor in self.m.ancestors(cls):
+                if ancestor not in every:
+                    break
                 more = [
                     o
                     for o in every[ancestor].get(name, [])
@@ -1575,7 +1642,6 @@ class Generator:
                 joined += more
                 seen |= {o.get("fname") or o["doc"] for o in more}
                 taken |= {(o["static"], tuple(p[1] for p in o["params"])) for o in more}
-                ancestor = self.m.parent(ancestor)
             # #dispatcher tells the forward overloads from the static ones of an
             # operator without a commutator, so each kind keeps one arity
             shapes = {(o["static"], len(o["params"])) for o in joined}
@@ -1630,9 +1696,9 @@ class Generator:
         for cls in self.classes:
             members = self.inherited(cls, every)
             doc = (self.m.om["companions"]["Value"]["nodes"].get(cls) or {}).get("doc") or f"A MEOS {cls}."
-            parent = self.m.parent(cls)
-            if parent in self.classes or parent in imported:
-                out += ["", f"class {cls}({parent}):", f'    """{doc}"""', "", "    __slots__ = ()", ""]
+            bases = [b for b in self.m.bases(cls) if b in self.classes or b in imported]
+            if bases:
+                out += ["", f"class {cls}({', '.join(bases)}):", f'    """{doc}"""', "", "    __slots__ = ()", ""]
             else:
                 out += ["", f"class {cls}:", f'    """{doc}"""', "", '    __slots__ = ["_inner"]', ""]
             out += self.protocol(cls, members)
