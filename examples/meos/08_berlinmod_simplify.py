@@ -39,8 +39,8 @@ print(f"\n{len(trips)} records read.\n{nulls} incomplete records ignored.")
 
 # Simplify the trips
 for vehid, day, seq, trip in trips:
-    trip_dp = trip.simplify_douglas_peucker(DELTA_DISTANCE, False)
-    trip_sed = trip.simplify_douglas_peucker(DELTA_DISTANCE, True)
+    trip_dp = trip.douglas_peucker_simplify(DELTA_DISTANCE, False)
+    trip_sed = trip.douglas_peucker_simplify(DELTA_DISTANCE, True)
     print(
         f"Vehicle: {vehid}, Date: {day}, Seq: {seq}, No. of instants: {trip.num_instants()}, "
         f"No. of instants DP: {trip_dp.num_instants()}, No. of instants SED: {trip_sed.num_instants()}"

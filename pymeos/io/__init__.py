@@ -7,11 +7,13 @@ bounding-box *sidecar* columns that let Parquet/Arrow engines prune row groups
 without decoding the temporal payload, and a ``temporal`` footer declaring the
 column encodings.
 
-The public surface lives in :mod:`pymeos.io.parquet`. Importing this package
+The Parquet surface lives in :mod:`pymeos.io.parquet`, the DataFrame of a temporal
+value in :mod:`pymeos.io.dataframe`. Importing this package
 does not require ``pyarrow``; only calling the read/write helpers does
 (``pip install pymeos[parquet]``).
 """
 
+from .dataframe import to_dataframe
 from .parquet import (
     FOOTER_VERSION,
     WKB_ENCODING,
@@ -24,6 +26,7 @@ from .parquet import (
 )
 
 __all__ = [
+    "to_dataframe",
     "temporal_footer",
     "to_arrow",
     "from_arrow",

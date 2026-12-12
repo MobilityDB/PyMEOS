@@ -61,21 +61,23 @@ class TestTIntConstructors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_constructor(self, source, type, interpolation):
-        ti = TInt.from_base_temporal(1, source)
+        ti = TInt.from_base_temp(1, source)
         assert isinstance(ti, type)
-        assert ti.interpolation() == interpolation
+        assert ti.interp() == interpolation
 
     @pytest.mark.parametrize(
-        "source, type, interpolation",
+        "constructor, source, type, interpolation",
         [
-            (datetime(2000, 1, 1), TIntInst, "None"),
+            (TIntInst.make, datetime(2000, 1, 1), TIntInst, "None"),
             (
+                TIntSeq.from_base_tstzset,
                 TsTzSet("{2019-09-01, 2019-09-02}"),
                 TIntSeq,
                 "Discrete",
             ),
-            (TsTzSpan("[2019-09-01, 2019-09-02]"), TIntSeq, "Step"),
+            (TIntSeq.from_base_tstzspan, TsTzSpan("[2019-09-01, 2019-09-02]"), TIntSeq, "Step"),
             (
+                TIntSeqSet.from_base_tstzspanset,
                 TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}"),
                 TIntSeqSet,
                 "Step",
@@ -83,10 +85,10 @@ class TestTIntConstructors(TestTInt):
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
-    def test_from_base_time_constructor(self, source, type, interpolation):
-        ti = TInt.from_base_time(1, source)
+    def test_from_base_time_constructor(self, constructor, source, type, interpolation):
+        ti = constructor(1, source)
         assert isinstance(ti, type)
-        assert ti.interpolation() == interpolation
+        assert ti.interp() == interpolation
 
     @pytest.mark.parametrize(
         "source, type, interpolation, expected",
@@ -117,7 +119,7 @@ class TestTIntConstructors(TestTInt):
     def test_string_constructor(self, source, type, interpolation, expected):
         ti = type(source)
         assert isinstance(ti, type)
-        assert ti.interpolation() == interpolation
+        assert ti.interp() == interpolation
         assert str(ti) == expected
 
     @pytest.mark.parametrize(
@@ -138,7 +140,7 @@ class TestTIntConstructors(TestTInt):
         ids=["Sequence", "SequenceSet"],
     )
     def test_string_constructor_normalization(self, source, type, expected):
-        ti = type(source, normalize=True)
+        ti = type(source)
         assert isinstance(ti, type)
         assert str(ti) == expected
 
@@ -153,20 +155,20 @@ class TestTIntConstructors(TestTInt):
         ids=["int-datetime", "string-datetime", "int-string", "string-string"],
     )
     def test_value_timestamp_instant_constructor(self, value, timestamp):
-        tii = TIntInst(value=value, timestamp=timestamp)
+        tii = TIntInst.make(value, timestamp)
         assert str(tii) == "1@2019-09-01 00:00:00+00"
 
     @pytest.mark.parametrize(
         "list, interpolation, normalize, expected",
         [
             (
-                ["1@2019-09-01", "2@2019-09-03"],
+                [TIntInst("1@2019-09-01"), TIntInst("2@2019-09-03")],
                 "Discrete",
                 False,
                 "{1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00}",
             ),
             (
-                ["1@2019-09-01", "2@2019-09-03"],
+                [TIntInst("1@2019-09-01"), TIntInst("2@2019-09-03")],
                 "Step",
                 False,
                 "[1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00]",
@@ -184,19 +186,19 @@ class TestTIntConstructors(TestTInt):
                 "[1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00]",
             ),
             (
-                ["1@2019-09-01", TIntInst("2@2019-09-03")],
+                [TIntInst("1@2019-09-01"), TIntInst("2@2019-09-03")],
                 "Discrete",
                 False,
                 "{1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00}",
             ),
             (
-                ["1@2019-09-01", TIntInst("2@2019-09-03")],
+                [TIntInst("1@2019-09-01"), TIntInst("2@2019-09-03")],
                 "Step",
                 False,
                 "[1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00]",
             ),
             (
-                ["1@2019-09-01", "1@2019-09-02", "2@2019-09-03"],
+                [TIntInst("1@2019-09-01"), TIntInst("1@2019-09-02"), TIntInst("2@2019-09-03")],
                 "Step",
                 True,
                 "[1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00]",
@@ -212,7 +214,7 @@ class TestTIntConstructors(TestTInt):
                 "[1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00]",
             ),
             (
-                ["1@2019-09-01", "1@2019-09-02", TIntInst("2@2019-09-03")],
+                [TIntInst("1@2019-09-01"), TIntInst("1@2019-09-02"), TIntInst("2@2019-09-03")],
                 "Step",
                 True,
                 "[1@2019-09-01 00:00:00+00, 2@2019-09-03 00:00:00+00]",
@@ -231,18 +233,9 @@ class TestTIntConstructors(TestTInt):
         ],
     )
     def test_instant_list_sequence_constructor(self, list, interpolation, normalize, expected):
-        tis = TIntSeq(
-            instant_list=list,
-            interpolation=interpolation,
-            normalize=normalize,
-            upper_inc=True,
-        )
+        tis = TIntSeq.make(list, True, True, interpolation, normalize)
         assert str(tis) == expected
-        assert tis.interpolation() == interpolation
-
-        tis2 = TIntSeq.from_instants(list, interpolation=interpolation, normalize=normalize, upper_inc=True)
-        assert str(tis2) == expected
-        assert tis2.interpolation() == interpolation
+        assert tis.interp() == interpolation
 
     @pytest.mark.parametrize(
         "params, result",
@@ -256,6 +249,7 @@ class TestTIntConstructors(TestTInt):
                     ],
                     "Step",
                     None,
+                    0.0,
                 ),
                 TIntSeqSet("Interp=Step;{[1@2000-01-01, 5@2000-01-02, 6@2000-01-05]}"),
             ),
@@ -281,6 +275,7 @@ class TestTIntConstructors(TestTInt):
                     ],
                     "Step",
                     timedelta(days=2),
+                    0.0,
                 ),
                 TIntSeqSet("Interp=Step;{[1@2000-01-01, 5@2000-01-02], [6@2000-01-05]}"),
             ),
@@ -306,13 +301,13 @@ class TestTIntConstructors(TestTInt):
         ],
     )
     def test_gaps_constructor(self, params, result):
-        assert TIntSeqSet.from_instants_with_gaps(*params) == result
+        assert TIntSeqSet.make_gaps(*params) == result
 
     @pytest.mark.parametrize(
         "params",
         [
-            {"interpolation": "Linear"},
-            {"interpolation": "Discrete"},
+            {"interp": "Linear"},
+            {"interp": "Discrete"},
         ],
         ids=[
             "Linear Interpolation",
@@ -321,12 +316,12 @@ class TestTIntConstructors(TestTInt):
     )
     def test_gaps_constructor_with_invalid_parameters_raises(self, params):
         instants = [
-            TIntInst(value=1, timestamp="2000-01-01"),
-            TIntInst(value=5, timestamp="2000-01-02"),
-            TIntInst(value=6, timestamp="2000-01-03"),
+            TIntInst.make(1, "2000-01-01"),
+            TIntInst.make(5, "2000-01-02"),
+            TIntInst.make(6, "2000-01-03"),
         ]
         with pytest.raises(MeosException):
-            TIntSeqSet.from_instants_with_gaps(instants, **params)
+            TIntSeqSet.make_gaps(instants, maxt=None, maxdist=0.0, **params)
 
     @pytest.mark.parametrize(
         "temporal",
@@ -405,7 +400,7 @@ class TestTIntOutputs(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_as_wkt(self, temporal, expected):
-        assert temporal.as_wkt() == expected
+        assert temporal.as_text() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -554,7 +549,7 @@ class TestTIntOutputs(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_as_mfjson(self, temporal, expected):
-        assert temporal.as_mfjson() == expected
+        assert temporal.as_mfjson(1, 3, 6) == expected
 
 
 class TestTIntConversions(TestTInt):
@@ -571,7 +566,7 @@ class TestTIntConversions(TestTInt):
             (tis, TFloatSeq("Interp=Step;[1@2019-09-01,2@2019-09-02]")),
             (
                 tiss,
-                TFloatSeq("Interp=Step;{[1@2019-09-01,2@2019-09-02],[1@2019-09-03,1@2019-09-05]}"),
+                TFloatSeqSet("Interp=Step;{[1@2019-09-01,2@2019-09-02],[1@2019-09-03,1@2019-09-05]}"),
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Step Sequence", "Step Sequence Set"],
@@ -599,7 +594,7 @@ class TestTIntAccessors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_bounding_box(self, temporal, expected):
-        assert temporal.bounding_box() == expected
+        assert temporal.to_tbox() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -612,19 +607,24 @@ class TestTIntAccessors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_interpolation(self, temporal, expected):
-        assert temporal.interpolation() == expected
+        assert temporal.interp() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
-        [(tii, {1}), (tids, {1, 2}), (tis, {1, 2}), (tiss, {1, 2})],
+        [
+            (tii, IntSet("{1}")),
+            (tids, IntSet("{1, 2}")),
+            (tis, IntSet("{1, 2}")),
+            (tiss, IntSet("{1, 2}")),
+        ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_set(self, temporal, expected):
-        assert temporal.value_set() == expected
+        assert temporal.valueset() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
-        [(tii, [1]), (tids, [1, 2]), (tis, [1, 2]), (tiss, [1, 2, 1, 1])],
+        [(tii, [1]), (tids, [1, 2]), (tis, [1, 2]), (tiss, [1, 2])],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_values(self, temporal, expected):
@@ -641,7 +641,7 @@ class TestTIntAccessors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_span(self, temporal, expected):
-        assert temporal.value_span() == expected
+        assert temporal.to_span() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -654,7 +654,7 @@ class TestTIntAccessors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_spans(self, temporal, expected):
-        assert temporal.value_spans() == expected
+        assert temporal.valuespans() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -694,7 +694,7 @@ class TestTIntAccessors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_at_timestamp(self, temporal, expected):
-        assert temporal.value_at_timestamp(datetime(2019, 9, 1)) == expected
+        assert temporal.value_at_timestamptz(datetime(2019, 9, 1)) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -733,7 +733,7 @@ class TestTIntAccessors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_duration_ignoring_gaps(self, temporal, expected):
-        assert temporal.duration(ignore_gaps=True) == expected
+        assert temporal.duration(boundspan=True) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -746,7 +746,7 @@ class TestTIntAccessors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_tstzspan(self, temporal, expected):
-        assert temporal.tstzspan() == expected
+        assert temporal.to_tstzspan() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -759,7 +759,7 @@ class TestTIntAccessors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_timespan(self, temporal, expected):
-        assert temporal.timespan() == expected
+        assert temporal.to_tstzspan() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -829,10 +829,10 @@ class TestTIntAccessors(TestTInt):
     @pytest.mark.parametrize(
         "temporal, n, expected",
         [
-            (tii, 0, tii),
-            (tids, 1, TIntInst("2@2019-09-02")),
-            (tis, 1, TIntInst("2@2019-09-02")),
-            (tiss, 2, TIntInst("1@2019-09-03")),
+            (tii, 1, tii),
+            (tids, 2, TIntInst("2@2019-09-02")),
+            (tis, 2, TIntInst("2@2019-09-02")),
+            (tiss, 3, TIntInst("1@2019-09-03")),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -884,7 +884,7 @@ class TestTIntAccessors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_start_timestamp(self, temporal, expected):
-        assert temporal.start_timestamp() == expected
+        assert temporal.start_timestamptz() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -897,20 +897,20 @@ class TestTIntAccessors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_end_timestamp(self, temporal, expected):
-        assert temporal.end_timestamp() == expected
+        assert temporal.end_timestamptz() == expected
 
     @pytest.mark.parametrize(
         "temporal, n, expected",
         [
-            (tii, 0, datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)),
-            (tids, 1, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
-            (tis, 1, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
-            (tiss, 2, datetime(year=2019, month=9, day=3, tzinfo=timezone.utc)),
+            (tii, 1, datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)),
+            (tids, 2, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
+            (tis, 2, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
+            (tiss, 3, datetime(year=2019, month=9, day=3, tzinfo=timezone.utc)),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_timestamp_n(self, temporal, n, expected):
-        assert temporal.timestamp_n(n) == expected
+        assert temporal.timestamptz_n(n) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -974,7 +974,7 @@ class TestTIntAccessors(TestTInt):
 
     def test_value_timestamp(self):
         assert self.tii.value() == 1
-        assert self.tii.timestamp() == datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)
+        assert self.tii.timestamptz() == datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -993,7 +993,7 @@ class TestTIntAccessors(TestTInt):
         assert tiss1.num_sequences() == 3
         assert tiss1.start_sequence() == TIntSeq("[1@2019-09-01, 2@2019-09-02]")
         assert tiss1.end_sequence() == TIntSeq("[3@2019-09-06]")
-        assert tiss1.sequence_n(1) == TIntSeq("[1@2019-09-03, 1@2019-09-05]")
+        assert tiss1.sequence_n(2) == TIntSeq("[1@2019-09-03, 1@2019-09-05]")
         assert tiss1.sequences() == [
             TIntSeq("[1@2019-09-01, 2@2019-09-02]"),
             TIntSeq("[1@2019-09-03, 1@2019-09-05]"),
@@ -1024,7 +1024,7 @@ class TestTIntAccessors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_time_weighted_average(self, temporal, expected):
-        assert temporal.time_weighted_average() == expected
+        assert temporal.tw_avg() == expected
 
 
 class TestTIntTransformations(TestTInt):
@@ -1047,7 +1047,7 @@ class TestTIntTransformations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_instant(self, temporal, expected):
-        temp = temporal.to_instant()
+        temp = temporal.as_tinstant()
         assert isinstance(temp, TIntInst)
         assert temp == expected
 
@@ -1078,7 +1078,7 @@ class TestTIntTransformations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_sequence(self, temporal, interpolation, expected):
-        temp = temporal.to_sequence(interpolation)
+        temp = temporal.as_tsequence(interpolation)
         assert isinstance(temp, TIntSeq)
         assert temp == expected
 
@@ -1109,7 +1109,7 @@ class TestTIntTransformations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_sequenceset(self, temporal, interpolation, expected):
-        temp = temporal.to_sequenceset(interpolation)
+        temp = temporal.as_tsequenceset(interpolation)
         assert isinstance(temp, TIntSeqSet)
         assert temp == expected
 
@@ -1141,7 +1141,7 @@ class TestTIntTransformations(TestTInt):
         ],
     )
     def test_set_interpolation(self, temporal, interpolation, expected):
-        assert temporal.set_interpolation(interpolation) == expected
+        assert temporal.set_interp(interpolation) == expected
 
     @pytest.mark.parametrize(
         "tint, delta, expected",
@@ -1363,23 +1363,25 @@ class TestTIntTransformations(TestTInt):
         )
 
     @pytest.mark.parametrize(
-        "tint, delta, expected",
+        "tint, delta, interpolation, expected",
         [
-            (tii, timedelta(days=4), TIntInst("1@2019-09-01")),
-            (tii, timedelta(hours=12), TIntInst("1@2019-09-01")),
-            (tids, timedelta(days=4), TIntSeq("{1@2019-09-01}")),
-            (tids, timedelta(hours=12), TIntSeq("{1@2019-09-01, 2@2019-09-02}")),
-            (tis, timedelta(days=4), TIntSeq("[1@2019-09-01]")),
+            (tii, timedelta(days=4), "None", TIntInst("1@2019-09-01")),
+            (tii, timedelta(hours=12), "None", TIntInst("1@2019-09-01")),
+            (tids, timedelta(days=4), "Discrete", TIntSeq("{1@2019-09-01}")),
+            (tids, timedelta(hours=12), "Discrete", TIntSeq("{1@2019-09-01, 2@2019-09-02}")),
+            (tis, timedelta(days=4), "Step", TIntSeq("[1@2019-09-01]")),
             (
                 tis,
                 timedelta(hours=12),
+                "Step",
                 TIntSeq("[1@2019-09-01, 2@2019-09-02]"),
             ),
-            (tiss, timedelta(days=4), TIntSeq("{1@2019-09-01,1@2019-09-05}")),
+            (tiss, timedelta(days=4), "Step", TIntSeq("{1@2019-09-01,1@2019-09-05}")),
             (
                 tiss,
                 timedelta(hours=12),
-                TIntSeq(
+                "Step",
+                TIntSeqSet(
                     "{[1@2019-09-01 00:00:00+00, 2@2019-09-02 00:00:00+00], "
                     "[1@2019-09-03 00:00:00+00, 1@2019-09-05 00:00:00+00]}"
                 ),
@@ -1396,8 +1398,8 @@ class TestTIntTransformations(TestTInt):
             "Sequence Set hours",
         ],
     )
-    def test_temporal_sample(self, tint, delta, expected):
-        assert tint.temporal_sample(delta, "2019-09-01") == expected
+    def test_temporal_sample(self, tint, delta, interpolation, expected):
+        assert tint.tsample(delta, "2019-09-01", interpolation) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1498,32 +1500,35 @@ class TestTIntModifications(TestTInt):
         ],
     )
     def test_delete(self, temporal, time, expected):
-        assert temporal.delete(time) == expected
+        assert temporal.delete_timestamptz(time) == expected
 
     @pytest.mark.parametrize(
-        "temporal, instant, expected",
+        "temporal, instant, interpolation, expected",
         [
-            (tii, TIntInst("1@2019-09-02"), TIntSeq("[1@2019-09-01, 1@2019-09-02]")),
+            (tii, TIntInst("1@2019-09-02"), "Step", TIntSeq("[1@2019-09-01, 1@2019-09-02]")),
             (
                 tids,
                 TIntInst("1@2019-09-03"),
+                "Discrete",
                 TIntSeq("{1@2019-09-01, 2@2019-09-02, 1@2019-09-03}"),
             ),
             (
                 tis,
                 TIntInst("1@2019-09-03"),
+                "Step",
                 TIntSeq("[1@2019-09-01, 2@2019-09-02, 1@2019-09-03]"),
             ),
             (
                 tiss,
                 TIntInst("1@2019-09-06"),
+                "Step",
                 TIntSeqSet("{[1@2019-09-01, 2@2019-09-02],[1@2019-09-03, 1@2019-09-06]}"),
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
-    def test_append_instant(self, temporal, instant, expected):
-        assert temporal.append_instant(instant) == expected
+    def test_append_instant(self, temporal, instant, interpolation, expected):
+        assert temporal.append_tinstant(instant, interpolation) == expected
 
     @pytest.mark.parametrize(
         "temporal, sequence, expected",
@@ -1547,7 +1552,7 @@ class TestTIntModifications(TestTInt):
         ids=["Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_append_sequence(self, temporal, sequence, expected):
-        assert temporal.append_sequence(sequence) == expected
+        assert temporal.append_tsequence(sequence) == expected
 
 
 class TestTIntMathematicalOperations(TestTInt):
@@ -1572,7 +1577,7 @@ class TestTIntMathematicalOperations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_add_temporal(self, temporal, argument, expected):
-        assert temporal.add(argument) == expected
+        assert temporal.t_add(argument) == expected
         assert temporal + argument == expected
 
     @pytest.mark.parametrize(
@@ -1590,8 +1595,7 @@ class TestTIntMathematicalOperations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_add_int_float(self, temporal, argument, expected):
-        assert temporal.add(argument) == expected
-        assert temporal.radd(argument) == expected
+        assert temporal.t_add(argument) == expected
         assert (temporal + argument) == expected
         assert (argument + temporal) == expected
 
@@ -1610,7 +1614,7 @@ class TestTIntMathematicalOperations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_sub_temporal(self, temporal, argument, expected):
-        assert temporal.sub(argument) == expected
+        assert temporal.t_sub(argument) == expected
         assert temporal - argument == expected
 
     @pytest.mark.parametrize(
@@ -1628,10 +1632,10 @@ class TestTIntMathematicalOperations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_sub_int_float(self, temporal, argument, expected):
-        assert temporal.sub(argument) == expected
-        assert temporal.rsub(argument) == -1 * expected
+        assert temporal.t_sub(argument) == expected
+        assert TInt.t_sub(argument, temporal) == expected.t_mul(-1)
         assert (temporal - argument) == expected
-        assert (argument - temporal) == -1 * expected
+        assert (argument - temporal) == expected.t_mul(-1)
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -1648,16 +1652,16 @@ class TestTIntMathematicalOperations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_mul_temporal(self, temporal, argument, expected):
-        assert temporal.mul(argument) == expected
+        assert temporal.t_mul(argument) == expected
         assert temporal * argument == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
         [
-            (tii, 0, TInt.from_base_temporal(0, tii)),
-            (tids, 0, TInt.from_base_temporal(0, tids)),
-            (tis, 0, TInt.from_base_temporal(0, tis)),
-            (tiss, 0, TInt.from_base_temporal(0, tiss)),
+            (tii, 0, TInt.from_base_temp(0, tii)),
+            (tids, 0, TInt.from_base_temp(0, tids)),
+            (tis, 0, TInt.from_base_temp(0, tis)),
+            (tiss, 0, TInt.from_base_temp(0, tiss)),
             (tii, 1, tii),
             (tids, 1, tids),
             (tis, 1, tis),
@@ -1687,8 +1691,7 @@ class TestTIntMathematicalOperations(TestTInt):
         ],
     )
     def test_temporal_mul_int_float(self, temporal, argument, expected):
-        assert temporal.mul(argument) == expected
-        assert temporal.rmul(argument) == expected
+        assert temporal.t_mul(argument) == expected
         assert (temporal * argument) == expected
         assert (argument * temporal) == expected
 
@@ -1707,7 +1710,7 @@ class TestTIntMathematicalOperations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_div_temporal(self, temporal, argument, expected):
-        assert temporal.div(argument) == expected
+        assert temporal.t_div(argument) == expected
         assert temporal / argument == expected
 
     @pytest.mark.parametrize(
@@ -1738,7 +1741,7 @@ class TestTIntMathematicalOperations(TestTInt):
         ],
     )
     def test_temporal_div_int_float(self, temporal, argument, expected):
-        assert temporal.div(argument) == expected
+        assert temporal.t_div(argument) == expected
         assert (temporal / argument) == expected
 
     @pytest.mark.parametrize(
@@ -1748,7 +1751,7 @@ class TestTIntMathematicalOperations(TestTInt):
     )
     def test_abs(self, temporal):
         assert temporal.abs() == temporal
-        assert (-1 * temporal).abs() == temporal
+        assert temporal.t_mul(-1).abs() == temporal
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1782,25 +1785,26 @@ class TestTIntRestrictors(TestTInt):
     tstzspan_set = TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}")
 
     @pytest.mark.parametrize(
-        "temporal, restrictor, expected",
+        "temporal, kind, restrictor, expected",
         [
-            (tii, timestamp, TIntInst("1@2019-09-01")),
-            (tii, timestamp_set, TIntInst("1@2019-09-01")),
-            (tii, tstzspan, TIntInst("1@2019-09-01")),
-            (tii, tstzspan_set, TIntInst("1@2019-09-01")),
-            (tids, timestamp, TIntSeq("{1@2019-09-01}")),
-            (tids, timestamp_set, TIntSeq("{1@2019-09-01}")),
-            (tids, tstzspan, TIntSeq("{1@2019-09-01, 2@2019-09-02}")),
-            (tids, tstzspan_set, TIntSeq("{1@2019-09-01, 2@2019-09-02}")),
-            (tis, timestamp, TIntSeq("[1@2019-09-01]")),
-            (tis, timestamp_set, TIntSeq("{1@2019-09-01}")),
-            (tis, tstzspan, TIntSeq("[1@2019-09-01, 2@2019-09-02]")),
-            (tis, tstzspan_set, TIntSeq("[1@2019-09-01, 2@2019-09-02]")),
-            (tiss, timestamp, TIntSeqSet("[1@2019-09-01]")),
-            (tiss, timestamp_set, TIntSeq("{1@2019-09-01, 1@2019-09-03}")),
-            (tiss, tstzspan, TIntSeqSet("{[1@2019-09-01, 2@2019-09-02]}")),
+            (tii, "timestamptz", timestamp, TIntInst("1@2019-09-01")),
+            (tii, "tstzset", timestamp_set, TIntInst("1@2019-09-01")),
+            (tii, "tstzspan", tstzspan, TIntInst("1@2019-09-01")),
+            (tii, "tstzspanset", tstzspan_set, TIntInst("1@2019-09-01")),
+            (tids, "timestamptz", timestamp, TIntSeq("{1@2019-09-01}")),
+            (tids, "tstzset", timestamp_set, TIntSeq("{1@2019-09-01}")),
+            (tids, "tstzspan", tstzspan, TIntSeq("{1@2019-09-01, 2@2019-09-02}")),
+            (tids, "tstzspanset", tstzspan_set, TIntSeq("{1@2019-09-01, 2@2019-09-02}")),
+            (tis, "timestamptz", timestamp, TIntSeq("[1@2019-09-01]")),
+            (tis, "tstzset", timestamp_set, TIntSeq("{1@2019-09-01}")),
+            (tis, "tstzspan", tstzspan, TIntSeq("[1@2019-09-01, 2@2019-09-02]")),
+            (tis, "tstzspanset", tstzspan_set, TIntSeq("[1@2019-09-01, 2@2019-09-02]")),
+            (tiss, "timestamptz", timestamp, TIntSeq("[1@2019-09-01]")),
+            (tiss, "tstzset", timestamp_set, TIntSeq("{1@2019-09-01, 1@2019-09-03}")),
+            (tiss, "tstzspan", tstzspan, TIntSeqSet("{[1@2019-09-01, 2@2019-09-02]}")),
             (
                 tiss,
+                "tstzspanset",
                 tstzspan_set,
                 TIntSeqSet("{[1@2019-09-01, 2@2019-09-02],[1@2019-09-03, 1@2019-09-05]}"),
             ),
@@ -1824,22 +1828,24 @@ class TestTIntRestrictors(TestTInt):
             "SequenceSet-TsTzSpanSet",
         ],
     )
-    def test_at_time(self, temporal, restrictor, expected):
-        assert temporal.at(restrictor) == expected
+    def test_at_time(self, temporal, kind, restrictor, expected):
+        assert getattr(temporal, "at_" + kind)(restrictor) == expected
 
     @pytest.mark.parametrize(
-        "temporal, restrictor, expected",
+        "temporal, kind, restrictor, expected",
         [
-            (tii, 1, TIntInst("1@2019-09-01")),
-            (tii, 2, None),
-            (tii, IntSet(elements=[1, 2]), tii),
+            (tii, "value", 1, TIntInst("1@2019-09-01")),
+            (tii, "value", 2, None),
+            (tii, "values", IntSet(elements=[1, 2]), tii),
             (
                 tii,
+                "span",
                 IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
                 TIntInst("1@2019-09-01"),
             ),
             (
                 tii,
+                "spanset",
                 IntSpanSet(
                     span_list=[
                         IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
@@ -1848,16 +1854,18 @@ class TestTIntRestrictors(TestTInt):
                 ),
                 TIntInst("1@2019-09-01"),
             ),
-            (tids, 1, TIntSeq("{1@2019-09-01}")),
-            (tids, 2, TIntSeq("{2@2019-09-02}")),
-            (tids, IntSet(elements=[1, 2]), tids),
+            (tids, "value", 1, TIntSeq("{1@2019-09-01}")),
+            (tids, "value", 2, TIntSeq("{2@2019-09-02}")),
+            (tids, "values", IntSet(elements=[1, 2]), tids),
             (
                 tids,
+                "span",
                 IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
                 TIntSeq("{1@2019-09-01}"),
             ),
             (
                 tids,
+                "spanset",
                 IntSpanSet(
                     span_list=[
                         IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
@@ -1866,16 +1874,18 @@ class TestTIntRestrictors(TestTInt):
                 ),
                 tids,
             ),
-            (tis, 1, TIntSeq("[1@2019-09-01, 1@2019-09-02)")),
-            (tis, 2, TIntSeq("[2@2019-09-02]")),
-            (tis, IntSet(elements=[1, 2]), tis),
+            (tis, "value", 1, TIntSeq("[1@2019-09-01, 1@2019-09-02)")),
+            (tis, "value", 2, TIntSeq("[2@2019-09-02]")),
+            (tis, "values", IntSet(elements=[1, 2]), tis),
             (
                 tis,
+                "span",
                 IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
                 TIntSeq("[1@2019-09-01, 1@2019-09-02)"),
             ),
             (
                 tis,
+                "spanset",
                 IntSpanSet(
                     span_list=[
                         IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
@@ -1886,18 +1896,21 @@ class TestTIntRestrictors(TestTInt):
             ),
             (
                 tiss,
+                "value",
                 1,
                 TIntSeqSet("{[1@2019-09-01, 1@2019-09-02),[1@2019-09-03, 1@2019-09-05]}"),
             ),
-            (tiss, 2, TIntSeqSet("{[2@2019-09-02]}")),
-            (tiss, IntSet(elements=[1, 2]), tiss),
+            (tiss, "value", 2, TIntSeqSet("{[2@2019-09-02]}")),
+            (tiss, "values", IntSet(elements=[1, 2]), tiss),
             (
                 tiss,
+                "span",
                 IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
                 TIntSeqSet("{[1@2019-09-01, 1@2019-09-02),[1@2019-09-03, 1@2019-09-05]}"),
             ),
             (
                 tiss,
+                "spanset",
                 IntSpanSet(
                     span_list=[
                         IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
@@ -1930,15 +1943,15 @@ class TestTIntRestrictors(TestTInt):
             "SequenceSet-SpanSet",
         ],
     )
-    def test_at_values(self, temporal, restrictor, expected):
-        assert temporal.at(restrictor) == expected
+    def test_at_values(self, temporal, kind, restrictor, expected):
+        assert getattr(temporal, "at_" + kind)(restrictor) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
         [
             (tii, TIntInst("1@2019-09-01")),
             (tids, TIntSeq("{1@2019-09-01}")),
-            (tis, TIntSeq("{[1@2019-09-01, 1@2019-09-02)}")),
+            (tis, TIntSeqSet("{[1@2019-09-01, 1@2019-09-02)}")),
             (
                 tiss,
                 TIntSeqSet("{[1@2019-09-01, 1@2019-09-02),[1@2019-09-03, 1@2019-09-05]}"),
@@ -1954,7 +1967,7 @@ class TestTIntRestrictors(TestTInt):
         [
             (tii, TIntInst("1@2019-09-01")),
             (tids, TIntSeq("{2@2019-09-02}")),
-            (tis, TIntSeq("{[2@2019-09-02]}")),
+            (tis, TIntSeqSet("{[2@2019-09-02]}")),
             (tiss, TIntSeqSet("{[2@2019-09-02]}")),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -1963,32 +1976,34 @@ class TestTIntRestrictors(TestTInt):
         assert temporal.at_max() == expected
 
     @pytest.mark.parametrize(
-        "temporal, restrictor, expected",
+        "temporal, kind, restrictor, expected",
         [
-            (tii, timestamp, None),
-            (tii, timestamp_set, None),
-            (tii, tstzspan, None),
-            (tii, tstzspan_set, None),
-            (tids, timestamp, TIntSeq("{2@2019-09-02}")),
-            (tids, timestamp_set, TIntSeq("{2@2019-09-02}")),
-            (tids, tstzspan, None),
-            (tids, tstzspan_set, None),
-            (tis, timestamp, TIntSeqSet("{(1@2019-09-01, 2@2019-09-02]}")),
-            (tis, timestamp_set, TIntSeqSet("{(1@2019-09-01, 2@2019-09-02]}")),
-            (tis, tstzspan, None),
-            (tis, tstzspan_set, None),
+            (tii, "timestamptz", timestamp, None),
+            (tii, "tstzset", timestamp_set, None),
+            (tii, "tstzspan", tstzspan, None),
+            (tii, "tstzspanset", tstzspan_set, None),
+            (tids, "timestamptz", timestamp, TIntSeq("{2@2019-09-02}")),
+            (tids, "tstzset", timestamp_set, TIntSeq("{2@2019-09-02}")),
+            (tids, "tstzspan", tstzspan, None),
+            (tids, "tstzspanset", tstzspan_set, None),
+            (tis, "timestamptz", timestamp, TIntSeqSet("{(1@2019-09-01, 2@2019-09-02]}")),
+            (tis, "tstzset", timestamp_set, TIntSeqSet("{(1@2019-09-01, 2@2019-09-02]}")),
+            (tis, "tstzspan", tstzspan, None),
+            (tis, "tstzspanset", tstzspan_set, None),
             (
                 tiss,
+                "timestamptz",
                 timestamp,
                 TIntSeqSet("{(1@2019-09-01, 2@2019-09-02],[1@2019-09-03, 1@2019-09-05]}"),
             ),
             (
                 tiss,
+                "tstzset",
                 timestamp_set,
                 TIntSeqSet("{(1@2019-09-01, 2@2019-09-02],(1@2019-09-03, 1@2019-09-05]}"),
             ),
-            (tiss, tstzspan, TIntSeqSet("{[1@2019-09-03, 1@2019-09-05]}")),
-            (tiss, tstzspan_set, None),
+            (tiss, "tstzspan", tstzspan, TIntSeqSet("{[1@2019-09-03, 1@2019-09-05]}")),
+            (tiss, "tstzspanset", tstzspan_set, None),
         ],
         ids=[
             "Instant-Timestamp",
@@ -2009,18 +2024,19 @@ class TestTIntRestrictors(TestTInt):
             "SequenceSet-TsTzSpanSet",
         ],
     )
-    def test_minus_time(self, temporal, restrictor, expected):
-        assert temporal.minus(restrictor) == expected
+    def test_minus_time(self, temporal, kind, restrictor, expected):
+        assert getattr(temporal, "minus_" + kind)(restrictor) == expected
 
     @pytest.mark.parametrize(
-        "temporal, restrictor, expected",
+        "temporal, kind, restrictor, expected",
         [
-            (tii, 1, None),
-            (tii, 2, TIntInst("1@2019-09-01")),
-            (tii, IntSet(elements=[1, 2]), None),
-            (tii, IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True), None),
+            (tii, "value", 1, None),
+            (tii, "value", 2, TIntInst("1@2019-09-01")),
+            (tii, "values", IntSet(elements=[1, 2]), None),
+            (tii, "span", IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True), None),
             (
                 tii,
+                "spanset",
                 IntSpanSet(
                     span_list=[
                         IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
@@ -2029,16 +2045,18 @@ class TestTIntRestrictors(TestTInt):
                 ),
                 None,
             ),
-            (tids, 1, TIntSeq("{2@2019-09-02}")),
-            (tids, 2, TIntSeq("{1@2019-09-01}")),
-            (tids, IntSet(elements=[1, 2]), None),
+            (tids, "value", 1, TIntSeq("{2@2019-09-02}")),
+            (tids, "value", 2, TIntSeq("{1@2019-09-01}")),
+            (tids, "values", IntSet(elements=[1, 2]), None),
             (
                 tids,
+                "span",
                 IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
                 TIntSeq("{2@2019-09-02}"),
             ),
             (
                 tids,
+                "spanset",
                 IntSpanSet(
                     span_list=[
                         IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
@@ -2047,16 +2065,18 @@ class TestTIntRestrictors(TestTInt):
                 ),
                 None,
             ),
-            (tis, 1, TIntSeqSet("{[2@2019-09-02]}")),
-            (tis, 2, TIntSeqSet("{[1@2019-09-01, 1@2019-09-02)}")),
-            (tis, IntSet(elements=[1, 2]), None),
+            (tis, "value", 1, TIntSeqSet("{[2@2019-09-02]}")),
+            (tis, "value", 2, TIntSeqSet("{[1@2019-09-01, 1@2019-09-02)}")),
+            (tis, "values", IntSet(elements=[1, 2]), None),
             (
                 tis,
+                "span",
                 IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
                 TIntSeqSet("{[2@2019-09-02]}"),
             ),
             (
                 tis,
+                "spanset",
                 IntSpanSet(
                     span_list=[
                         IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
@@ -2065,20 +2085,23 @@ class TestTIntRestrictors(TestTInt):
                 ),
                 None,
             ),
-            (tiss, 1, TIntSeqSet("{[2@2019-09-02]}")),
+            (tiss, "value", 1, TIntSeqSet("{[2@2019-09-02]}")),
             (
                 tiss,
+                "value",
                 2,
                 TIntSeqSet("{[1@2019-09-01, 1@2019-09-02),[1@2019-09-03, 1@2019-09-05]}"),
             ),
-            (tiss, IntSet(elements=[1, 2]), None),
+            (tiss, "values", IntSet(elements=[1, 2]), None),
             (
                 tis,
+                "span",
                 IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
                 TIntSeqSet("{[2@2019-09-02]}"),
             ),
             (
                 tiss,
+                "spanset",
                 IntSpanSet(
                     span_list=[
                         IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
@@ -2111,11 +2134,11 @@ class TestTIntRestrictors(TestTInt):
             "SequenceSet-SpanSet",
         ],
     )
-    def test_minus_values(self, temporal, restrictor, expected):
+    def test_minus_values(self, temporal, kind, restrictor, expected):
         if expected is None:
-            assert temporal.minus(restrictor) is None
+            assert getattr(temporal, "minus_" + kind)(restrictor) is None
         else:
-            assert temporal.minus(restrictor) == expected
+            assert getattr(temporal, "minus_" + kind)(restrictor) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -2147,18 +2170,19 @@ class TestTIntRestrictors(TestTInt):
         assert temporal.minus_min() == expected
 
     @pytest.mark.parametrize(
-        "temporal, restrictor",
+        "temporal, kind, restrictor",
         [
-            (tii, timestamp),
-            (tii, timestamp_set),
-            (tii, tstzspan),
-            (tii, tstzspan_set),
-            (tii, 1),
-            (tii, 2),
-            (tii, IntSet(elements=[1, 2])),
-            (tii, IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True)),
+            (tii, "timestamptz", timestamp),
+            (tii, "tstzset", timestamp_set),
+            (tii, "tstzspan", tstzspan),
+            (tii, "tstzspanset", tstzspan_set),
+            (tii, "value", 1),
+            (tii, "value", 2),
+            (tii, "values", IntSet(elements=[1, 2])),
+            (tii, "span", IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True)),
             (
                 tii,
+                "spanset",
                 IntSpanSet(
                     span_list=[
                         IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
@@ -2166,16 +2190,17 @@ class TestTIntRestrictors(TestTInt):
                     ]
                 ),
             ),
-            (tids, timestamp),
-            (tids, timestamp_set),
-            (tids, tstzspan),
-            (tids, tstzspan_set),
-            (tids, 1),
-            (tids, 2),
-            (tids, IntSet(elements=[1, 2])),
-            (tids, IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True)),
+            (tids, "timestamptz", timestamp),
+            (tids, "tstzset", timestamp_set),
+            (tids, "tstzspan", tstzspan),
+            (tids, "tstzspanset", tstzspan_set),
+            (tids, "value", 1),
+            (tids, "value", 2),
+            (tids, "values", IntSet(elements=[1, 2])),
+            (tids, "span", IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True)),
             (
                 tids,
+                "spanset",
                 IntSpanSet(
                     span_list=[
                         IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
@@ -2183,16 +2208,17 @@ class TestTIntRestrictors(TestTInt):
                     ]
                 ),
             ),
-            (tis, timestamp),
-            (tis, timestamp_set),
-            (tis, tstzspan),
-            (tis, tstzspan_set),
-            (tis, 1),
-            (tis, 2),
-            (tis, IntSet(elements=[1, 2])),
-            (tis, IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True)),
+            (tis, "timestamptz", timestamp),
+            (tis, "tstzset", timestamp_set),
+            (tis, "tstzspan", tstzspan),
+            (tis, "tstzspanset", tstzspan_set),
+            (tis, "value", 1),
+            (tis, "value", 2),
+            (tis, "values", IntSet(elements=[1, 2])),
+            (tis, "span", IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True)),
             (
                 tis,
+                "spanset",
                 IntSpanSet(
                     span_list=[
                         IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
@@ -2200,16 +2226,17 @@ class TestTIntRestrictors(TestTInt):
                     ]
                 ),
             ),
-            (tiss, timestamp),
-            (tiss, timestamp_set),
-            (tiss, tstzspan),
-            (tiss, tstzspan_set),
-            (tiss, 1),
-            (tiss, 2),
-            (tiss, IntSet(elements=[1, 2])),
-            (tiss, IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True)),
+            (tiss, "timestamptz", timestamp),
+            (tiss, "tstzset", timestamp_set),
+            (tiss, "tstzspan", tstzspan),
+            (tiss, "tstzspanset", tstzspan_set),
+            (tiss, "value", 1),
+            (tiss, "value", 2),
+            (tiss, "values", IntSet(elements=[1, 2])),
+            (tiss, "span", IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True)),
             (
                 tiss,
+                "spanset",
                 IntSpanSet(
                     span_list=[
                         IntSpan(lower=1, upper=1, lower_inc=True, upper_inc=True),
@@ -2257,8 +2284,10 @@ class TestTIntRestrictors(TestTInt):
             "SequenceSet-SpanSet",
         ],
     )
-    def test_at_minus(self, temporal, restrictor):
-        assert TInt.from_merge(temporal.at(restrictor), temporal.minus(restrictor)) == temporal
+    def test_at_minus(self, temporal, kind, restrictor):
+        at = getattr(temporal, "at_" + kind)(restrictor)
+        minus = getattr(temporal, "minus_" + kind)(restrictor)
+        assert TInt.merge_array([r for r in (at, minus) if r is not None]) == temporal
 
     @pytest.mark.parametrize(
         "temporal",
@@ -2266,8 +2295,8 @@ class TestTIntRestrictors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_at_minus_min_max(self, temporal):
-        assert TInt.from_merge(temporal.at_min(), temporal.minus_min()) == temporal
-        assert TInt.from_merge(temporal.at_max(), temporal.minus_max()) == temporal
+        assert temporal.at_min().merge(temporal.minus_min()) == temporal
+        assert temporal.at_max().merge(temporal.minus_max()) == temporal
 
 
 class TestTIntTopologicalFunctions(TestTInt):
@@ -2300,7 +2329,7 @@ class TestTIntTopologicalFunctions(TestTInt):
         ],
     )
     def test_is_adjacent(self, temporal, argument, expected):
-        assert temporal.is_adjacent(argument) == expected
+        assert temporal.adjacent(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2326,7 +2355,7 @@ class TestTIntTopologicalFunctions(TestTInt):
         ],
     )
     def test_is_temporally_adjacent(self, temporal, argument, expected):
-        assert temporal.is_temporally_adjacent(argument) == expected
+        assert temporal.adjacent(argument.to_tstzspan()) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2352,7 +2381,7 @@ class TestTIntTopologicalFunctions(TestTInt):
         ],
     )
     def test_is_contained_in_contains(self, temporal, argument, expected):
-        assert temporal.is_contained_in(argument) == expected
+        assert temporal.contained(argument) == expected
         assert argument.contains(temporal) == expected
 
     @pytest.mark.parametrize(
@@ -2379,8 +2408,8 @@ class TestTIntTopologicalFunctions(TestTInt):
         ],
     )
     def test_is_temporally_contained_in_contains(self, temporal, argument, expected):
-        assert temporal.is_temporally_contained_in(argument) == expected
-        assert argument.temporally_contains(temporal) == expected
+        assert temporal.contained(argument.to_tstzspan()) == expected
+        assert argument.contains(temporal.to_tstzspan()) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2407,7 +2436,7 @@ class TestTIntTopologicalFunctions(TestTInt):
     )
     def test_overlaps_is_same(self, temporal, argument, expected):
         assert temporal.overlaps(argument) == expected
-        assert temporal.is_same(argument) == expected
+        assert temporal.same(argument) == expected
 
 
 class TestTIntPositionFunctions(TestTInt):
@@ -2440,8 +2469,8 @@ class TestTIntPositionFunctions(TestTInt):
         ],
     )
     def test_is_before_after(self, temporal, argument, expected):
-        assert temporal.is_before(argument) == expected
-        assert argument.is_after(temporal) == expected
+        assert temporal.before(argument) == expected
+        assert argument.after(temporal) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2467,7 +2496,7 @@ class TestTIntPositionFunctions(TestTInt):
         ],
     )
     def test_is_over_or_before(self, temporal, argument, expected):
-        assert temporal.is_over_or_before(argument) == expected
+        assert temporal.overbefore(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2493,7 +2522,7 @@ class TestTIntPositionFunctions(TestTInt):
         ],
     )
     def test_is_over_or_after(self, temporal, argument, expected):
-        assert temporal.is_over_or_after(argument) == expected
+        assert temporal.overafter(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2519,8 +2548,8 @@ class TestTIntPositionFunctions(TestTInt):
         ],
     )
     def test_is_left_right(self, temporal, argument, expected):
-        assert temporal.is_left(argument) == expected
-        assert argument.is_right(temporal) == expected
+        assert temporal.left(argument) == expected
+        assert argument.right(temporal) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2546,7 +2575,7 @@ class TestTIntPositionFunctions(TestTInt):
         ],
     )
     def test_is_over_or_left(self, temporal, argument, expected):
-        assert temporal.is_over_or_left(argument) == expected
+        assert temporal.overleft(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2572,7 +2601,7 @@ class TestTIntPositionFunctions(TestTInt):
         ],
     )
     def test_is_over_or_right(self, temporal, argument, expected):
-        assert argument.is_over_or_right(temporal) == expected
+        assert argument.overright(temporal) == expected
 
 
 class TestTIntSimilarityFunctions(TestTInt):
@@ -2605,7 +2634,7 @@ class TestTIntSimilarityFunctions(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "Sequence Set"],
     )
     def test_dyntimewarp_distance(self, temporal, argument, expected):
-        assert temporal.dyntimewarp_distance(argument) == expected
+        assert temporal.dyn_time_warp_distance(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2644,7 +2673,8 @@ class TestTIntSplitOperations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_split(self, temporal, expected):
-        assert temporal.value_split(2) == expected
+        fragments, _ = temporal.value_split(2)
+        assert fragments == expected
 
     ## The PyMEOS function uses as default origin the initial timestamp of the
     ## temporal value while in MEOS the default origin is Monday Janury 3, 2000
@@ -2666,7 +2696,8 @@ class TestTIntSplitOperations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_time_split(self, temporal, expected):
-        assert temporal.time_split(timedelta(days=2), "2019-09-01") == expected
+        fragments, _ = temporal.time_split(timedelta(days=2), "2019-09-01")
+        assert fragments == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -2687,7 +2718,8 @@ class TestTIntSplitOperations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_time_split(self, temporal, expected):
-        assert temporal.value_time_split(2, timedelta(days=2), 0, "2019-09-01") == expected
+        fragments, _, _ = temporal.value_time_split(2, timedelta(days=2), 0, "2019-09-01")
+        assert fragments == expected
 
 
 class TestTIntComparisons(TestTInt):
@@ -2744,7 +2776,6 @@ class TestTIntEverAlwaysComparisons(TestTInt):
     )
     def test_always_equal_ever_not_equal(self, temporal, argument, expected):
         assert temporal.a_equal(argument) == expected
-        assert temporal.never_not_equal(argument) == expected
         assert temporal.e_not_equal(argument) == not_(expected)
 
     @pytest.mark.parametrize(
@@ -2773,7 +2804,6 @@ class TestTIntEverAlwaysComparisons(TestTInt):
     def test_ever_equal_always_not_equal(self, temporal, argument, expected):
         assert temporal.e_equal(argument) == expected
         assert temporal.a_not_equal(argument) == not_(expected)
-        assert temporal.never_equal(argument) == not_(expected)
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2800,7 +2830,6 @@ class TestTIntEverAlwaysComparisons(TestTInt):
     )
     def test_always_less_ever_greater_or_equal(self, temporal, argument, expected):
         assert temporal.a_less_than(argument) == expected
-        assert temporal.never_greater_or_equal(argument) == expected
         assert temporal.e_greater_equal(argument) == not_(expected)
 
     @pytest.mark.parametrize(
@@ -2829,7 +2858,6 @@ class TestTIntEverAlwaysComparisons(TestTInt):
     def test_ever_less_always_greater_or_equal(self, temporal, argument, expected):
         assert temporal.e_less_than(argument) == expected
         assert temporal.a_greater_equal(argument) == not_(expected)
-        assert temporal.never_less(argument) == not_(expected)
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2856,7 +2884,6 @@ class TestTIntEverAlwaysComparisons(TestTInt):
     )
     def test_always_less_or_equal_ever_greater(self, temporal, argument, expected):
         assert temporal.a_less_equal(argument) == expected
-        assert temporal.never_greater(argument) == expected
         assert temporal.e_greater_than(argument) == not_(expected)
 
     @pytest.mark.parametrize(
@@ -2885,7 +2912,6 @@ class TestTIntEverAlwaysComparisons(TestTInt):
     def test_ever_less_or_equal_always_greater(self, temporal, argument, expected):
         assert temporal.e_less_equal(argument) == expected
         assert temporal.a_greater_than(argument) == not_(expected)
-        assert temporal.never_less_or_equal(argument) == not_(expected)
 
 
 class TestTIntTemporalComparisons(TestTInt):
@@ -2927,7 +2953,7 @@ class TestTIntTemporalComparisons(TestTInt):
     def test_temporal_equal_int(self, temporal, expected):
         assert temporal.t_equal(1) == expected
 
-        assert temporal.t_equal(2) == ~expected
+        assert temporal.t_equal(2) == expected.t_not()
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -2961,4 +2987,4 @@ class TestTIntTemporalComparisons(TestTInt):
     def test_temporal_not_equal_int(self, temporal, expected):
         assert temporal.t_not_equal(1) == expected
 
-        assert temporal.t_not_equal(2) == ~expected
+        assert temporal.t_not_equal(2) == expected.t_not()

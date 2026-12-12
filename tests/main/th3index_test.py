@@ -159,8 +159,8 @@ class TestTH3IndexConstructors(TestTH3Index):
         assert temporal is not other
 
     def test_instant_value_constructor(self):
-        assert TH3IndexInst(value=H3Index("880326b885fffff"), timestamp="2001-01-01") == self.tci
-        assert TH3IndexInst(value="880326b885fffff", timestamp="2001-01-01") == self.tci
+        assert TH3IndexInst.make(H3Index("880326b885fffff"), "2001-01-01") == self.tci
+        assert TH3IndexInst.make(H3Index("880326b885fffff"), datetime(2001, 1, 1, tzinfo=timezone.utc)) == self.tci
 
 
 class TestTH3IndexOutputs(TestTH3Index):
@@ -181,7 +181,7 @@ class TestTH3IndexOutputs(TestTH3Index):
     def test_str(self, temporal, expected):
         assert str(temporal) == expected
         assert temporal.as_text() == expected
-        assert temporal.as_wkt() == expected
+        assert temporal.as_text() == expected
         assert TH3Index.from_text(expected) == temporal
 
     # As #TestIOForms.test_as_ewkt and #TestTCbufferAccessors.test_srid.
@@ -211,10 +211,10 @@ class TestTH3IndexAccessors(TestTH3Index):
     tcs = TH3IndexSeq(TS)
 
     def test_interpolation(self):
-        assert self.tcs.interpolation() == "Step"
+        assert self.tcs.interp() == "Step"
 
     def test_bounding_box(self):
-        assert isinstance(self.tcs.bounding_box(), STBox)
+        assert isinstance(self.tcs.to_stbox(), STBox)
 
     def test_get_resolution(self):
         resolution = self.tcs.get_resolution()
@@ -264,10 +264,16 @@ class TestTH3IndexValueFunctions(TestTH3Index):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_time_constructor(self, base, expected):
-        assert TH3Index.from_base_time(self.value, base) == expected
+        make = {
+            datetime: TH3IndexInst.make,
+            TsTzSet: TH3IndexSeq.from_base_tstzset,
+            TsTzSpan: TH3IndexSeq.from_base_tstzspan,
+            TsTzSpanSet: TH3IndexSeqSet.from_base_tstzspanset,
+        }[type(base)]
+        assert make(self.value, base) == expected
 
     def test_from_base_temporal_constructor(self):
-        assert TH3Index.from_base_temporal(self.value, self.ts) == TH3IndexSeq(
+        assert TH3Index.from_base_temp(self.value, self.ts) == TH3IndexSeq(
             "[880326b885fffff@2001-01-01, 880326b885fffff@2001-01-02]"
         )
 
@@ -275,11 +281,11 @@ class TestTH3IndexValueFunctions(TestTH3Index):
         assert self.tss.start_value() == self.value
         assert self.tss.end_value() == H3Index("880326b885fffff")
 
-    def test_value_set(self):
-        assert self.ts.value_set() == {self.value, self.other}
+    def test_valueset(self):
+        assert self.ts.valueset() == H3IndexSet(values=[self.value, self.other])
 
     def test_value_at_timestamp(self):
-        assert self.ts.value_at_timestamp(datetime(2001, 1, 2, tzinfo=timezone.utc)) == self.other
+        assert self.ts.value_at_timestamptz(datetime(2001, 1, 2, tzinfo=timezone.utc)) == self.other
 
 
 class TestTH3IndexGeneratedFamilies(TestTH3Index):
@@ -291,7 +297,6 @@ class TestTH3IndexGeneratedFamilies(TestTH3Index):
         assert self.ts.a_equal(self.value) is False
         assert self.ts.e_not_equal(self.value) is True
         assert self.ts.a_not_equal(self.value) is False
-        assert self.ts.never_equal(self.value) is False
         assert self.ts.e_equal(H3IndexSet("{880326b88dfffff}")) is True
         assert self.ts.e_equal(self.ts) is True
 
@@ -301,6 +306,8 @@ class TestTH3IndexGeneratedFamilies(TestTH3Index):
         assert self.ts.t_equal(self.ts) == TBoolSeq("[t@2001-01-01, t@2001-01-02]")
 
     def test_restriction(self):
-        assert self.ts.at(self.value) == TH3IndexSeqSet("{[880326b885fffff@2001-01-01, 880326b885fffff@2001-01-02)}")
-        assert self.ts.minus(self.value) == TH3IndexSeqSet("{[880326b88dfffff@2001-01-02]}")
-        assert self.ts.at(TsTzSpan("[2001-01-02, 2001-01-03]")) == TH3IndexSeq("[880326b88dfffff@2001-01-02]")
+        assert self.ts.at_value(self.value) == TH3IndexSeqSet(
+            "{[880326b885fffff@2001-01-01, 880326b885fffff@2001-01-02)}"
+        )
+        assert self.ts.minus_value(self.value) == TH3IndexSeqSet("{[880326b88dfffff@2001-01-02]}")
+        assert self.ts.at_tstzspan(TsTzSpan("[2001-01-02, 2001-01-03]")) == TH3IndexSeq("[880326b88dfffff@2001-01-02]")

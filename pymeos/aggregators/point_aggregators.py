@@ -1,7 +1,7 @@
 from pymeos_cffi import tspatial_extent_transfn
 
 from ..boxes import STBox
-from ..main import TPoint
+from ..temporal import TPoint
 from .aggregator import BaseAggregator
 
 

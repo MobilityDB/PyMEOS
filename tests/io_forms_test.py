@@ -33,7 +33,7 @@ from pymeos import (
     TNPointInst,
     TPoseInst,
     TQuadbinInst,
-    TRgeometryInst,
+    TRGeometryInst,
     TS2CellSeq,
     TsTzSet,
     TsTzSpan,
@@ -57,7 +57,7 @@ TEXT = [
     (TPoseInst("SRID=3812;Pose(Point(1 1),0.5)@2001-01-01"), "Pose(POINT(1 1),0.5)@2001-01-01 00:00:00+00"),
     (TNPointInst("NPoint(1,0.5)@2001-01-01"), "NPoint(1,0.5)@2001-01-01 00:00:00+00"),
     (
-        TRgeometryInst("SRID=3812;Polygon((0 0,1 0,0 1,0 0));Pose(Point(1 1),0.5)@2001-01-01"),
+        TRGeometryInst("SRID=3812;Polygon((0 0,1 0,0 1,0 0));Pose(Point(1 1),0.5)@2001-01-01"),
         "POLYGON((0 0,1 0,0 1,0 0));Pose(POINT(1 1),0.5)@2001-01-01 00:00:00+00",
     ),
     (IntSet("{1, 2}"), "{1, 2}"),

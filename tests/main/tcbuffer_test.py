@@ -74,14 +74,14 @@ class TestTCbufferOutputs(TestTCbuffer):
         assert isinstance(repr(self.tci), str)
 
     def test_as_wkt(self):
-        assert isinstance(self.tcs.as_wkt(), str)
+        assert isinstance(self.tcs.as_text(), str)
 
 
 class TestTCbufferAccessors(TestTCbuffer):
     tcs = TCBufferSeq("[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(2 2), 0.3)@2019-09-02]")
 
     def test_interpolation(self):
-        assert self.tcs.interpolation() == "Linear"
+        assert self.tcs.interp() == "Linear"
 
     def test_srid(self):
         assert isinstance(self.tcs.srid(), int)
@@ -99,8 +99,8 @@ class TestTCbufferEverAlways(TestTCbuffer):
     def test_ever_equal(self):
         assert isinstance(self.tcs.e_equal(CBuffer("Cbuffer(Point(1 1), 0.5)")), bool)
 
-    def test_never_not_equal(self):
-        assert isinstance(self.tcs.never_not_equal(CBuffer("Cbuffer(Point(1 1), 0.5)")), bool)
+    def test_always_equal(self):
+        assert isinstance(self.tcs.a_equal(CBuffer("Cbuffer(Point(1 1), 0.5)")), bool)
 
 
 class TestTCbufferDistance(TestTCbuffer):
@@ -108,7 +108,7 @@ class TestTCbufferDistance(TestTCbuffer):
 
     def test_nearest_approach_distance(self):
         assert isinstance(
-            self.tcs.nearest_approach_distance(CBuffer("Cbuffer(Point(0 0), 0.0)")),
+            self.tcs.nad(CBuffer("Cbuffer(Point(0 0), 0.0)")),
             float,
         )
 
@@ -119,38 +119,42 @@ class TestTCbufferSpatialRelationships(TestTCbuffer):
 
     def test_ever_relationships(self):
         assert isinstance(self.tcs.ever_intersects(self.other), bool)
-        assert isinstance(self.tcs.is_ever_disjoint(self.other), bool)
+        assert isinstance(self.tcs.e_disjoint(self.other), bool)
         assert isinstance(self.tcs.ever_intersects(Point(1, 1)), bool)
-        assert isinstance(self.tcs.is_ever_within_distance(self.other, 1.0), bool)
+        assert isinstance(self.tcs.e_dwithin(self.other, 1.0), bool)
 
     def test_always_relationships(self):
         assert isinstance(self.tcs.always_intersects(self.other), bool)
-        assert isinstance(self.tcs.is_always_disjoint(self.other), bool)
+        assert isinstance(self.tcs.a_disjoint(self.other), bool)
 
     # As #TestTRgeometrySpatialRelationships.test_ever_relationships, values
     # decided by a buffer around the whole motion and a motion far from it.
     def test_containment_and_temporal_arms(self):
         around = CBuffer("Cbuffer(Point(1.5 1.5), 10)")
         far = TCBufferSeq("[Cbuffer(Point(100 100), 0.5)@2019-09-01, Cbuffer(Point(101 101), 0.5)@2019-09-02]")
-        assert self.tcs.is_ever_contained_in(around) is True
-        assert self.tcs.is_always_contained_in(around) is True
-        assert self.tcs.is_ever_contained_in(Point(100, 100)) is False
-        assert self.tcs.is_always_contained_in(Point(100, 100)) is False
-        assert self.tcs.is_ever_coveredby(around) is True
-        assert self.tcs.is_always_coveredby(around) is True
-        assert self.tcs.is_ever_coveredby(Point(100, 100)) is False
-        assert self.tcs.is_always_coveredby(Point(100, 100)) is False
-        assert self.tcs.is_ever_contains(far) is False
-        assert self.tcs.is_always_contains(far) is False
-        assert self.tcs.is_always_covers(far) is False
-        assert self.tcs.is_ever_disjoint(far) is True
+        assert around.e_contains(self.tcs) is True
+        assert around.a_contains(self.tcs) is True
+        assert around.e_covers(self.tcs) is True
+        assert around.a_covers(self.tcs) is True
+        assert self.tcs.e_contains(far) is False
+        assert self.tcs.a_contains(far) is False
+        assert self.tcs.a_covers(far) is False
+        assert self.tcs.e_disjoint(far) is True
+
+    # The arms of #test_containment_and_temporal_arms whose container is a geometry:
+    # econtains_geo_tcbuffer, acontains_geo_tcbuffer, ecovers_geo_tcbuffer, acovers_geo_tcbuffer.
+    def test_containment_by_geometry(self):
+        assert TCBuffer.e_contains(Point(100, 100), self.tcs) is False
+        assert TCBuffer.a_contains(Point(100, 100), self.tcs) is False
+        assert TCBuffer.e_covers(Point(100, 100), self.tcs) is False
+        assert TCBuffer.a_covers(Point(100, 100), self.tcs) is False
 
     def test_temporal_relationships(self):
-        r = self.tcs.intersects(self.other)
+        r = self.tcs.t_intersects(self.other)
         assert r is None or isinstance(r, TBool)
-        r = self.tcs.within_distance(self.other, 1.0)
+        r = self.tcs.t_dwithin(self.other, 1.0)
         assert r is None or isinstance(r, TBool)
-        r = self.tcs.disjoint(Point(1, 1))
+        r = self.tcs.t_disjoint(Point(1, 1))
         assert r is None or isinstance(r, TBool)
 
 
@@ -218,10 +222,16 @@ class TestTCbufferValueFunctions(TestTCbuffer):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_time_constructor(self, base, expected):
-        assert TCBuffer.from_base_time(self.value, base, "Linear") == expected
+        make = {
+            datetime: lambda v, t: TCBufferInst.make(v, t),
+            TsTzSet: lambda v, t: TCBufferSeq.from_base_tstzset(v, t),
+            TsTzSpan: lambda v, t: TCBufferSeq.from_base_tstzspan(v, t, "Linear"),
+            TsTzSpanSet: lambda v, t: TCBufferSeqSet.from_base_tstzspanset(v, t, "Linear"),
+        }[type(base)]
+        assert make(self.value, base) == expected
 
     def test_from_base_temporal_constructor(self):
-        assert TCBuffer.from_base_temporal(self.value, self.tss) == TCBufferSeqSet(
+        assert TCBuffer.from_base_temp(self.value, self.tss) == TCBufferSeqSet(
             "{[Cbuffer(Point(1 1), 0.5)@2019-09-01, Cbuffer(Point(1 1), 0.5)@2019-09-02], [Cbuffer(Point(1 1), 0.5)@2019-09-03, Cbuffer(Point(1 1), 0.5)@2019-09-05]}"
         )
 
@@ -235,8 +245,8 @@ class TestTCbufferValueFunctions(TestTCbuffer):
     def test_end_value(self):
         assert self.tss.end_value() == self.value
 
-    def test_value_set(self):
-        assert self.tss.value_set() == {self.value, self.other}
+    def test_valueset(self):
+        assert self.tss.valueset() == CBufferSet(values=[self.value, self.other])
 
     def test_value_at_timestamp(self):
-        assert self.ts.value_at_timestamp(datetime(2019, 9, 2, tzinfo=timezone.utc)) == self.other
+        assert self.ts.value_at_timestamptz(datetime(2019, 9, 2, tzinfo=timezone.utc)) == self.other

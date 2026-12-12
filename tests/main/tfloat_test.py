@@ -28,6 +28,39 @@ from pymeos import (
 )
 from tests.conftest import TestPyMEOS
 
+_AT_MINUS = [
+    (datetime, "timestamptz"),
+    (TsTzSet, "tstzset"),
+    (TsTzSpan, "tstzspan"),
+    (TsTzSpanSet, "tstzspanset"),
+    ((int, float), "value"),
+    (FloatSet, "values"),
+    (FloatSpan, "span"),
+    (FloatSpanSet, "spanset"),
+    (TBox, "tbox"),
+]
+
+
+def _restrict(temporal, prefix, restrictor):
+    """The typed generated restriction (at_*/minus_*) of the restrictor's type."""
+    for types, suffix in _AT_MINUS:
+        if isinstance(restrictor, types):
+            return getattr(temporal, f"{prefix}_{suffix}")(restrictor)
+    raise TypeError(type(restrictor).__name__)
+
+
+def _at(temporal, restrictor):
+    return _restrict(temporal, "at", restrictor)
+
+
+def _minus(temporal, restrictor):
+    return _restrict(temporal, "minus", restrictor)
+
+
+def _merge(first, second):
+    """MEOS temporal_merge of two values, either of which may be None."""
+    return first.merge(second) if first is not None else second.merge(first)
+
 
 class TestTFloat(TestPyMEOS):
     pass
@@ -60,32 +93,38 @@ class TestTFloatConstructors(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_constructor(self, source, type, interpolation):
-        tf = TFloat.from_base_temporal(1.5, source)
+        tf = TFloat.from_base_temp(1.5, source)
         assert isinstance(tf, type)
-        assert tf.interpolation() == interpolation
+        assert tf.interp() == interpolation
 
     @pytest.mark.parametrize(
-        "source, type, interpolation",
+        "constructor, type, interpolation",
         [
-            (datetime(2000, 1, 1), TFloatInst, "None"),
+            (lambda: TFloatInst.make(1.5, datetime(2000, 1, 1)), TFloatInst, "None"),
             (
-                TsTzSet("{2019-09-01, 2019-09-02}"),
+                lambda: TFloatSeq.from_base_tstzset(1.5, TsTzSet("{2019-09-01, 2019-09-02}")),
                 TFloatSeq,
                 "Discrete",
             ),
-            (TsTzSpan("[2019-09-01, 2019-09-02]"), TFloatSeq, "Linear"),
             (
-                TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}"),
+                lambda: TFloatSeq.from_base_tstzspan(1.5, TsTzSpan("[2019-09-01, 2019-09-02]"), "Linear"),
+                TFloatSeq,
+                "Linear",
+            ),
+            (
+                lambda: TFloatSeqSet.from_base_tstzspanset(
+                    1.5, TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}"), "Linear"
+                ),
                 TFloatSeqSet,
                 "Linear",
             ),
         ],
         ids=["Instant", "Sequence", "Discrete Sequence", "SequenceSet"],
     )
-    def test_from_base_time_constructor(self, source, type, interpolation):
-        tf = TFloat.from_base_time(1.5, source, interpolation)
+    def test_from_base_time_constructor(self, constructor, type, interpolation):
+        tf = constructor()
         assert isinstance(tf, type)
-        assert tf.interpolation() == interpolation
+        assert tf.interp() == interpolation
 
     @pytest.mark.parametrize(
         "source, type, interpolation, expected",
@@ -121,7 +160,7 @@ class TestTFloatConstructors(TestTFloat):
     def test_string_constructor(self, source, type, interpolation, expected):
         tf = type(source)
         assert isinstance(tf, type)
-        assert tf.interpolation() == interpolation
+        assert tf.interp() == interpolation
         assert str(tf) == expected
 
     @pytest.mark.parametrize(
@@ -143,7 +182,7 @@ class TestTFloatConstructors(TestTFloat):
         ids=["Sequence", "SequenceSet"],
     )
     def test_string_constructor_normalization(self, source, type, expected):
-        tf = type(source, normalize=True)
+        tf = type(source)
         assert isinstance(tf, type)
         assert str(tf) == expected
 
@@ -158,7 +197,7 @@ class TestTFloatConstructors(TestTFloat):
         ids=["float-datetime", "string-datetime", "float-string", "string-string"],
     )
     def test_value_timestamp_instant_constructor(self, value, timestamp):
-        tfi = TFloatInst(value=value, timestamp=timestamp)
+        tfi = TFloatInst.make(value, timestamp)
         assert str(tfi) == "1.5@2019-09-01 00:00:00+00"
 
     @pytest.mark.parametrize(
@@ -236,18 +275,10 @@ class TestTFloatConstructors(TestTFloat):
         ],
     )
     def test_instant_list_sequence_constructor(self, list, interpolation, normalize, expected):
-        tfs = TFloatSeq(
-            instant_list=list,
-            interpolation=interpolation,
-            normalize=normalize,
-            upper_inc=True,
-        )
+        instants = [TFloatInst(i) if isinstance(i, str) else i for i in list]
+        tfs = TFloatSeq.make(instants, True, True, interpolation, normalize)
         assert str(tfs) == expected
-        assert tfs.interpolation() == interpolation
-
-        tfs2 = TFloatSeq.from_instants(list, interpolation=interpolation, normalize=normalize, upper_inc=True)
-        assert str(tfs2) == expected
-        assert tfs2.interpolation() == interpolation
+        assert tfs.interp() == interpolation
 
     @pytest.mark.parametrize(
         "params, result",
@@ -365,12 +396,13 @@ class TestTFloatConstructors(TestTFloat):
         ],
     )
     def test_gaps_constructor(self, params, result):
-        assert TFloatSeqSet.from_instants_with_gaps(*params) == result
+        instants, interp, maxt, *maxdist = params
+        assert TFloatSeqSet.make_gaps(instants, interp, maxt, maxdist[0] if maxdist else 0.0) == result
 
     @pytest.mark.parametrize(
         "params",
         [
-            {"interpolation": "Discrete"},
+            {"interp": "Discrete", "maxt": None, "maxdist": 0.0},
         ],
         ids=[
             "Discrete Interpolation",
@@ -378,12 +410,12 @@ class TestTFloatConstructors(TestTFloat):
     )
     def test_gaps_constructor_with_invalid_parameters_raises(self, params):
         instants = [
-            TFloatInst(value=1, timestamp="2000-01-01"),
-            TFloatInst(value=5, timestamp="2000-01-02"),
-            TFloatInst(value=6, timestamp="2000-01-03"),
+            TFloatInst.make(1, "2000-01-01"),
+            TFloatInst.make(5, "2000-01-02"),
+            TFloatInst.make(6, "2000-01-03"),
         ]
         with pytest.raises(MeosException):
-            TFloatSeqSet.from_instants_with_gaps(instants, **params)
+            TFloatSeqSet.make_gaps(instants, **params)
 
     @pytest.mark.parametrize(
         "temporal",
@@ -500,7 +532,7 @@ class TestTFloatOutputs(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_as_wkt(self, temporal, expected):
-        assert temporal.as_wkt() == expected
+        assert temporal.as_text() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -652,7 +684,7 @@ class TestTFloatOutputs(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_as_mfjson(self, temporal, expected):
-        assert temporal.as_mfjson() == expected
+        assert temporal.as_mfjson(1, 3, 6) == expected
 
 
 class TestTFloatConversions(TestTFloat):
@@ -671,7 +703,7 @@ class TestTFloatConversions(TestTFloat):
             (tfsts, TIntSeq("[1@2019-09-01,2@2019-09-02]")),
             (
                 tfstss,
-                TIntSeq("{[1@2019-09-01,2@2019-09-02],[1@2019-09-03,1@2019-09-05]}"),
+                TIntSeqSet("{[1@2019-09-01,2@2019-09-02],[1@2019-09-03,1@2019-09-05]}"),
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Step Sequence", "Step Sequence Set"],
@@ -701,7 +733,7 @@ class TestTFloatAccessors(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_bounding_box(self, temporal, expected):
-        assert temporal.bounding_box() == expected
+        assert temporal.to_tbox() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -714,15 +746,20 @@ class TestTFloatAccessors(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_interpolation(self, temporal, expected):
-        assert temporal.interpolation() == expected
+        assert temporal.interp() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
-        [(tfi, {1.5}), (tfds, {1.5, 2.5}), (tfs, {1.5, 2.5}), (tfss, {1.5, 2.5})],
+        [
+            (tfi, FloatSet("{1.5}")),
+            (tfds, FloatSet("{1.5, 2.5}")),
+            (tfs, FloatSet("{1.5, 2.5}")),
+            (tfss, FloatSet("{1.5, 2.5}")),
+        ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_set(self, temporal, expected):
-        assert temporal.value_set() == expected
+        assert temporal.valueset() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -730,7 +767,7 @@ class TestTFloatAccessors(TestTFloat):
             (tfi, [1.5]),
             (tfds, [1.5, 2.5]),
             (tfs, [1.5, 2.5]),
-            (tfss, [1.5, 2.5, 1.5, 1.5]),
+            (tfss, [1.5, 2.5]),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -748,7 +785,7 @@ class TestTFloatAccessors(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_span(self, temporal, expected):
-        assert temporal.value_span() == expected
+        assert temporal.to_span() == expected
 
     # @pytest.mark.parametrize(
     # 'temporal, expected',
@@ -761,7 +798,7 @@ class TestTFloatAccessors(TestTFloat):
     # ids=['Instant', 'Discrete Sequence', 'Sequence', 'SequenceSet']
     # )
     # def test_value_spans(self, temporal, expected):
-    # assert temporal.value_spans() == expected
+    # assert temporal.valuespans() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -801,7 +838,7 @@ class TestTFloatAccessors(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_at_timestamp(self, temporal, expected):
-        assert temporal.value_at_timestamp(datetime(2019, 9, 1)) == expected
+        assert temporal.value_at_timestamptz(datetime(2019, 9, 1)) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -840,7 +877,7 @@ class TestTFloatAccessors(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_duration_ignoring_gaps(self, temporal, expected):
-        assert temporal.duration(ignore_gaps=True) == expected
+        assert temporal.duration(boundspan=True) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -853,7 +890,7 @@ class TestTFloatAccessors(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_tstzspan(self, temporal, expected):
-        assert temporal.tstzspan() == expected
+        assert temporal.to_tstzspan() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -866,7 +903,7 @@ class TestTFloatAccessors(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_timespan(self, temporal, expected):
-        assert temporal.timespan() == expected
+        assert temporal.to_tstzspan() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -936,10 +973,10 @@ class TestTFloatAccessors(TestTFloat):
     @pytest.mark.parametrize(
         "temporal, n, expected",
         [
-            (tfi, 0, tfi),
-            (tfds, 1, TFloatInst("2.5@2019-09-02")),
-            (tfs, 1, TFloatInst("2.5@2019-09-02")),
-            (tfss, 2, TFloatInst("1.5@2019-09-03")),
+            (tfi, 1, tfi),
+            (tfds, 2, TFloatInst("2.5@2019-09-02")),
+            (tfs, 2, TFloatInst("2.5@2019-09-02")),
+            (tfss, 3, TFloatInst("1.5@2019-09-03")),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -991,7 +1028,7 @@ class TestTFloatAccessors(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_start_timestamp(self, temporal, expected):
-        assert temporal.start_timestamp() == expected
+        assert temporal.start_timestamptz() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1004,20 +1041,20 @@ class TestTFloatAccessors(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_end_timestamp(self, temporal, expected):
-        assert temporal.end_timestamp() == expected
+        assert temporal.end_timestamptz() == expected
 
     @pytest.mark.parametrize(
         "temporal, n, expected",
         [
-            (tfi, 0, datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)),
-            (tfds, 1, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
-            (tfs, 1, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
-            (tfss, 2, datetime(year=2019, month=9, day=3, tzinfo=timezone.utc)),
+            (tfi, 1, datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)),
+            (tfds, 2, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
+            (tfs, 2, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
+            (tfss, 3, datetime(year=2019, month=9, day=3, tzinfo=timezone.utc)),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_timestamp_n(self, temporal, n, expected):
-        assert temporal.timestamp_n(n) == expected
+        assert temporal.timestamptz_n(n) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1115,7 +1152,7 @@ class TestTFloatAccessors(TestTFloat):
 
     def test_value_timestamp(self):
         assert self.tfi.value() == 1.5
-        assert self.tfi.timestamp() == datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)
+        assert self.tfi.timestamptz() == datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1135,7 +1172,7 @@ class TestTFloatAccessors(TestTFloat):
         assert tfss1.num_sequences() == 3
         assert tfss1.start_sequence() == TFloatSeq("[1@2019-09-01, 2@2019-09-02]")
         assert tfss1.end_sequence() == TFloatSeq("[3@2019-09-06]")
-        assert tfss1.sequence_n(1) == TFloatSeq("[1@2019-09-03, 1@2019-09-05]")
+        assert tfss1.sequence_n(2) == TFloatSeq("[1@2019-09-03, 1@2019-09-05]")
         assert tfss1.sequences() == [
             TFloatSeq("[1@2019-09-01, 2@2019-09-02]"),
             TFloatSeq("[1@2019-09-03, 1@2019-09-05]"),
@@ -1166,7 +1203,7 @@ class TestTFloatAccessors(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_time_weighted_average(self, temporal, expected):
-        assert round(temporal.time_weighted_average(), 4) == expected
+        assert round(temporal.tw_avg(), 4) == expected
 
 
 class TestTFloatTransformations(TestTFloat):
@@ -1195,7 +1232,7 @@ class TestTFloatTransformations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_instant(self, temporal, expected):
-        temp = temporal.to_instant()
+        temp = temporal.as_tinstant()
         assert isinstance(temp, TFloatInst)
         assert temp == expected
 
@@ -1226,7 +1263,7 @@ class TestTFloatTransformations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_sequence(self, temporal, interpolation, expected):
-        temp = temporal.to_sequence(interpolation)
+        temp = temporal.as_tsequence(interpolation)
         assert isinstance(temp, TFloatSeq)
         assert temp == expected
 
@@ -1257,7 +1294,7 @@ class TestTFloatTransformations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_sequenceset(self, temporal, interpolation, expected):
-        temp = temporal.to_sequenceset(interpolation)
+        temp = temporal.as_tsequenceset(interpolation)
         assert isinstance(temp, TFloatSeqSet)
         assert temp == expected
 
@@ -1321,7 +1358,7 @@ class TestTFloatTransformations(TestTFloat):
         ],
     )
     def test_set_interpolation(self, temporal, interpolation, expected):
-        assert temporal.set_interpolation(interpolation) == expected
+        assert temporal.set_interp(interpolation) == expected
 
     @pytest.mark.parametrize(
         "tfloat, delta, expected",
@@ -1580,7 +1617,7 @@ class TestTFloatTransformations(TestTFloat):
         ],
     )
     def test_temporal_sample(self, tfloat, delta, expected):
-        assert tfloat.temporal_sample(delta, "2019-09-01") == expected
+        assert tfloat.tsample(delta, "2019-09-01", tfloat.interp()) == expected
 
     @pytest.mark.parametrize(
         "tfloat, delta, expected",
@@ -1593,17 +1630,17 @@ class TestTFloatTransformations(TestTFloat):
                 timedelta(hours=12),
                 TFloatSeq("{1.5@2019-09-01, 2.5@2019-09-02}"),
             ),
-            (tfs, timedelta(days=4), TFloatSeq("{[2@2019-08-31]}")),
+            (tfs, timedelta(days=4), TFloatSeqSet("{[2@2019-08-31]}")),
             (
                 tfs,
                 timedelta(hours=12),
-                TFloatSeq("{[1.75@2019-09-01, 2.25@2019-09-01 12:00:00+00, 2.5@2019-09-02]}"),
+                TFloatSeqSet("{[1.75@2019-09-01, 2.25@2019-09-01 12:00:00+00, 2.5@2019-09-02]}"),
             ),
-            (tfss, timedelta(days=4), TFloatSeq("{[1.75@2019-08-31, 1.5@2019-09-04]}")),
+            (tfss, timedelta(days=4), TFloatSeqSet("{[1.75@2019-08-31, 1.5@2019-09-04]}")),
             (
                 tfss,
                 timedelta(hours=12),
-                TFloatSeq(
+                TFloatSeqSet(
                     "{[1.75@2019-09-01, 2.25@2019-09-01 12:00:00, 2.5@2019-09-02],[1.5@2019-09-03, 1.5@2019-09-05]}"
                 ),
             ),
@@ -1620,7 +1657,7 @@ class TestTFloatTransformations(TestTFloat):
         ],
     )
     def test_temporal_precision(self, tfloat, delta, expected):
-        assert tfloat.temporal_precision(delta) == expected
+        assert tfloat.tprecision(delta) == expected
 
     @pytest.mark.parametrize(
         "tfloat, delta, expected",
@@ -1657,13 +1694,13 @@ class TestTFloatTransformations(TestTFloat):
                     "{[1.123456789@2019-09-01, 2.123456789@2019-09-02],"
                     "[1.123456789@2019-09-03, 1.123456789@2019-09-05]}"
                 ),
-                TFloatSeq("{[1.12@2019-09-01, 2.12@2019-09-02],[1.12@2019-09-03, 1.12@2019-09-05]}"),
+                TFloatSeqSet("{[1.12@2019-09-01, 2.12@2019-09-02],[1.12@2019-09-03, 1.12@2019-09-05]}"),
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_round(self, temporal, expected):
-        assert temporal.round(max_decimals=2)
+        assert temporal.round(2)
 
 
 class TestTFloatModifications(TestTFloat):
@@ -1756,7 +1793,7 @@ class TestTFloatModifications(TestTFloat):
         ],
     )
     def test_delete(self, temporal, time, expected):
-        assert temporal.delete(time) == expected
+        assert temporal.delete_timestamptz(time) == expected
 
     @pytest.mark.parametrize(
         "temporal, instant, expected",
@@ -1785,7 +1822,8 @@ class TestTFloatModifications(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_append_instant(self, temporal, instant, expected):
-        assert temporal.append_instant(instant) == expected
+        interp = "Linear" if temporal.interp() == "None" else temporal.interp()
+        assert temporal.append_tinstant(instant, interp) == expected
 
     @pytest.mark.parametrize(
         "temporal, sequence, expected",
@@ -1809,7 +1847,7 @@ class TestTFloatModifications(TestTFloat):
         ids=["Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_append_sequence(self, temporal, sequence, expected):
-        assert temporal.append_sequence(sequence) == expected
+        assert temporal.append_tsequence(sequence) == expected
 
 
 class TestTFloatMathematicalOperations(TestTFloat):
@@ -1834,7 +1872,7 @@ class TestTFloatMathematicalOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_add_temporal(self, temporal, argument, expected):
-        assert temporal.add(argument) == expected
+        assert temporal.t_add(argument) == expected
         assert temporal + argument == expected
 
     @pytest.mark.parametrize(
@@ -1852,8 +1890,7 @@ class TestTFloatMathematicalOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_add_int_float(self, temporal, argument, expected):
-        assert temporal.add(argument) == expected
-        assert temporal.radd(argument) == expected
+        assert temporal.t_add(argument) == expected
         assert (temporal + argument) == expected
         assert (argument + temporal) == expected
 
@@ -1872,7 +1909,7 @@ class TestTFloatMathematicalOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_sub_temporal(self, temporal, argument, expected):
-        assert temporal.sub(argument) == expected
+        assert temporal.t_sub(argument) == expected
         assert temporal - argument == expected
 
     @pytest.mark.parametrize(
@@ -1890,8 +1927,8 @@ class TestTFloatMathematicalOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_sub_int_float(self, temporal, argument, expected):
-        assert temporal.sub(argument) == expected
-        assert temporal.rsub(argument) == -1 * expected
+        assert temporal.t_sub(argument) == expected
+        assert TFloat.t_sub(argument, temporal) == -1 * expected
         assert (temporal - argument) == expected
         assert (argument - temporal) == -1 * expected
 
@@ -1914,16 +1951,16 @@ class TestTFloatMathematicalOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_mul_temporal(self, temporal, argument, expected):
-        assert temporal.mul(argument) == expected
+        assert temporal.t_mul(argument) == expected
         assert temporal * argument == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
         [
-            (tfi, 0, TFloat.from_base_temporal(0, tfi)),
-            (tfds, 0, TFloat.from_base_temporal(0, tfds)),
-            (tfs, 0, TFloat.from_base_temporal(0, tfs)),
-            (tfss, 0, TFloat.from_base_temporal(0, tfss)),
+            (tfi, 0, TFloat.from_base_temp(0, tfi)),
+            (tfds, 0, TFloat.from_base_temp(0, tfds)),
+            (tfs, 0, TFloat.from_base_temp(0, tfs)),
+            (tfss, 0, TFloat.from_base_temp(0, tfss)),
             (tfi, 1, tfi),
             (tfds, 1, tfds),
             (tfs, 1, tfs),
@@ -1953,8 +1990,7 @@ class TestTFloatMathematicalOperations(TestTFloat):
         ],
     )
     def test_temporal_mul_int_float(self, temporal, argument, expected):
-        assert temporal.mul(argument) == expected
-        assert temporal.rmul(argument) == expected
+        assert temporal.t_mul(argument) == expected
         assert (temporal * argument) == expected
         assert (argument * temporal) == expected
 
@@ -1977,7 +2013,7 @@ class TestTFloatMathematicalOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_div_temporal(self, temporal, argument, expected):
-        assert temporal.div(argument).round(3) == expected
+        assert temporal.t_div(argument).round(3) == expected
         assert (temporal / argument).round(3) == expected
 
     @pytest.mark.parametrize(
@@ -2008,7 +2044,7 @@ class TestTFloatMathematicalOperations(TestTFloat):
         ],
     )
     def test_temporal_div_int_float(self, temporal, argument, expected):
-        assert temporal.div(argument) == expected
+        assert temporal.t_div(argument) == expected
         assert (temporal / argument) == expected
 
     @pytest.mark.parametrize(
@@ -2053,7 +2089,7 @@ class TestTFloatMathematicalOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_radians(self, temporal, expected):
-        assert temporal.to_radians().round(4) == expected
+        assert temporal.radians().round(4) == expected
 
     @pytest.mark.parametrize(
         "temporal",
@@ -2061,7 +2097,7 @@ class TestTFloatMathematicalOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_radians_to_degrees(self, temporal):
-        assert temporal.to_radians().to_degrees() == temporal
+        assert temporal.radians().degrees() == temporal
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -2113,7 +2149,7 @@ class TestTFloatRestrictors(TestTFloat):
             (tfs, timestamp_set, TFloatSeq("{1.5@2019-09-01}")),
             (tfs, tstzspan, TFloatSeq("[1.5@2019-09-01, 2.5@2019-09-02]")),
             (tfs, tstzspan_set, TFloatSeq("[1.5@2019-09-01, 2.5@2019-09-02]")),
-            (tfss, timestamp, TFloatSeqSet("[1.5@2019-09-01]")),
+            (tfss, timestamp, TFloatSeq("[1.5@2019-09-01]")),
             (tfss, timestamp_set, TFloatSeq("{1.5@2019-09-01, 1.5@2019-09-03}")),
             (tfss, tstzspan, TFloatSeqSet("{[1.5@2019-09-01, 2.5@2019-09-02]}")),
             (
@@ -2142,7 +2178,7 @@ class TestTFloatRestrictors(TestTFloat):
         ],
     )
     def test_at_time(self, temporal, restrictor, expected):
-        assert temporal.at(restrictor) == expected
+        assert _at(temporal, restrictor) == expected
 
     @pytest.mark.parametrize(
         "temporal, restrictor, expected",
@@ -2185,14 +2221,14 @@ class TestTFloatRestrictors(TestTFloat):
                         FloatSpan(lower=2.5, upper=2.5, lower_inc=True, upper_inc=True),
                     ]
                 ),
-                TFloatSeqSet("{1.5@2019-09-01 00:00:00+00, 2.5@2019-09-02 00:00:00+00}"),
+                TFloatSeq("{1.5@2019-09-01 00:00:00+00, 2.5@2019-09-02 00:00:00+00}"),
             ),
             (tfs, 1.5, TFloatSeq("[1.5@2019-09-01]")),
             (tfs, 2.5, TFloatSeq("[2.5@2019-09-02]")),
             (
                 tfs,
                 FloatSet(elements=[1.5, 2.5]),
-                TFloatSeqSet("{1.5@2019-09-01, 2.5@2019-09-02}"),
+                TFloatSeq("{1.5@2019-09-01, 2.5@2019-09-02}"),
             ),
             (
                 tfs,
@@ -2207,7 +2243,7 @@ class TestTFloatRestrictors(TestTFloat):
                         FloatSpan(lower=2.5, upper=2.5, lower_inc=True, upper_inc=True),
                     ]
                 ),
-                TFloatSeq("{[1.5@2019-09-01 00:00:00+00], [2.5@2019-09-02 00:00:00+00]}"),
+                TFloatSeqSet("{[1.5@2019-09-01 00:00:00+00], [2.5@2019-09-02 00:00:00+00]}"),
             ),
             (
                 tfss,
@@ -2262,14 +2298,14 @@ class TestTFloatRestrictors(TestTFloat):
         ],
     )
     def test_at_values(self, temporal, restrictor, expected):
-        assert temporal.at(restrictor) == expected
+        assert _at(temporal, restrictor) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
         [
             (tfi, TFloatInst("1.5@2019-09-01")),
             (tfds, TFloatSeq("{1.5@2019-09-01}")),
-            (tfs, TFloatSeq("{[1.5@2019-09-01]}")),
+            (tfs, TFloatSeqSet("{[1.5@2019-09-01]}")),
             (tfss, TFloatSeqSet("{[1.5@2019-09-01],[1.5@2019-09-03, 1.5@2019-09-05]}")),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -2282,7 +2318,7 @@ class TestTFloatRestrictors(TestTFloat):
         [
             (tfi, TFloatInst("1.5@2019-09-01")),
             (tfds, TFloatSeq("{2.5@2019-09-02}")),
-            (tfs, TFloatSeq("{[2.5@2019-09-02]}")),
+            (tfs, TFloatSeqSet("{[2.5@2019-09-02]}")),
             (tfss, TFloatSeqSet("{[2.5@2019-09-02]}")),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -2338,7 +2374,7 @@ class TestTFloatRestrictors(TestTFloat):
         ],
     )
     def test_minus_time(self, temporal, restrictor, expected):
-        assert temporal.minus(restrictor) == expected
+        assert _minus(temporal, restrictor) == expected
 
     @pytest.mark.parametrize(
         "temporal, restrictor, expected",
@@ -2414,16 +2450,16 @@ class TestTFloatRestrictors(TestTFloat):
     )
     def test_minus_values(self, temporal, restrictor, expected):
         if expected is None:
-            assert temporal.minus(restrictor) is None
+            assert _minus(temporal, restrictor) is None
         else:
-            assert temporal.minus(restrictor) == expected
+            assert _minus(temporal, restrictor) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
         [
             (tfi, None),
             (tfds, TFloatSeq("{2.5@2019-09-02}")),
-            (tfs, TFloatSeq("{(1.5@2019-09-01, 2.5@2019-09-02]}")),
+            (tfs, TFloatSeqSet("{(1.5@2019-09-01, 2.5@2019-09-02]}")),
             (tfss, TFloatSeqSet("{(1.5@2019-09-01, 2.5@2019-09-02]}")),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -2436,7 +2472,7 @@ class TestTFloatRestrictors(TestTFloat):
         [
             (tfi, None),
             (tfds, TFloatSeq("{1.5@2019-09-01}")),
-            (tfs, TFloatSeq("{[1.5@2019-09-01, 2.5@2019-09-02)}")),
+            (tfs, TFloatSeqSet("{[1.5@2019-09-01, 2.5@2019-09-02)}")),
             (
                 tfss,
                 TFloatSeqSet("{[1.5@2019-09-01, 2.5@2019-09-02), [1.5@2019-09-03, 1.5@2019-09-05]}"),
@@ -2487,7 +2523,7 @@ class TestTFloatRestrictors(TestTFloat):
         ],
     )
     def test_at_minus_time(self, temporal, restrictor):
-        assert TFloat.merge(temporal.at(restrictor), temporal.minus(restrictor)) == temporal
+        assert _merge(_at(temporal, restrictor), _minus(temporal, restrictor)) == temporal
 
     @pytest.mark.parametrize(
         "temporal, restrictor",
@@ -2569,7 +2605,7 @@ class TestTFloatRestrictors(TestTFloat):
         ],
     )
     def test_at_minus_values(self, temporal, restrictor):
-        assert TFloat.from_merge(temporal.at(restrictor), temporal.minus(restrictor)) == temporal
+        assert _merge(_at(temporal, restrictor), _minus(temporal, restrictor)) == temporal
 
     @pytest.mark.parametrize(
         "temporal",
@@ -2577,8 +2613,8 @@ class TestTFloatRestrictors(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_at_minus_min_max(self, temporal):
-        assert TFloat.from_merge(temporal.at_min(), temporal.minus_min()) == temporal
-        assert TFloat.from_merge(temporal.at_max(), temporal.minus_max()) == temporal
+        assert _merge(temporal.at_min(), temporal.minus_min()) == temporal
+        assert _merge(temporal.at_max(), temporal.minus_max()) == temporal
 
 
 class TestTFloatTopologicalFunctions(TestTFloat):
@@ -2611,7 +2647,7 @@ class TestTFloatTopologicalFunctions(TestTFloat):
         ],
     )
     def test_is_adjacent(self, temporal, argument, expected):
-        assert temporal.is_adjacent(argument) == expected
+        assert temporal.adjacent(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2637,7 +2673,7 @@ class TestTFloatTopologicalFunctions(TestTFloat):
         ],
     )
     def test_is_temporally_adjacent(self, temporal, argument, expected):
-        assert temporal.is_temporally_adjacent(argument) == expected
+        assert temporal.adjacent(argument.to_tstzspan()) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2663,7 +2699,7 @@ class TestTFloatTopologicalFunctions(TestTFloat):
         ],
     )
     def test_is_contained_in_contains(self, temporal, argument, expected):
-        assert temporal.is_contained_in(argument) == expected
+        assert temporal.contained(argument) == expected
         assert argument.contains(temporal) == expected
 
     @pytest.mark.parametrize(
@@ -2690,8 +2726,8 @@ class TestTFloatTopologicalFunctions(TestTFloat):
         ],
     )
     def test_is_temporally_contained_in_contains(self, temporal, argument, expected):
-        assert temporal.is_temporally_contained_in(argument) == expected
-        assert argument.temporally_contains(temporal) == expected
+        assert temporal.contained(argument.to_tstzspan()) == expected
+        assert argument.contains(temporal.to_tstzspan()) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2718,7 +2754,7 @@ class TestTFloatTopologicalFunctions(TestTFloat):
     )
     def test_overlaps_is_same(self, temporal, argument, expected):
         assert temporal.overlaps(argument) == expected
-        assert temporal.is_same(argument) == expected
+        assert temporal.same(argument) == expected
 
 
 class TestTFloatPositionFunctions(TestTFloat):
@@ -2751,8 +2787,8 @@ class TestTFloatPositionFunctions(TestTFloat):
         ],
     )
     def test_is_before_after(self, temporal, argument, expected):
-        assert temporal.is_before(argument) == expected
-        assert argument.is_after(temporal) == expected
+        assert temporal.before(argument) == expected
+        assert argument.after(temporal) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2778,7 +2814,7 @@ class TestTFloatPositionFunctions(TestTFloat):
         ],
     )
     def test_is_over_or_before(self, temporal, argument, expected):
-        assert temporal.is_over_or_before(argument) == expected
+        assert temporal.overbefore(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2804,7 +2840,7 @@ class TestTFloatPositionFunctions(TestTFloat):
         ],
     )
     def test_is_over_or_after(self, temporal, argument, expected):
-        assert temporal.is_over_or_after(argument) == expected
+        assert temporal.overafter(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2830,8 +2866,8 @@ class TestTFloatPositionFunctions(TestTFloat):
         ],
     )
     def test_is_left_right(self, temporal, argument, expected):
-        assert temporal.is_left(argument) == expected
-        assert argument.is_right(temporal) == expected
+        assert temporal.left(argument) == expected
+        assert argument.right(temporal) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2857,7 +2893,7 @@ class TestTFloatPositionFunctions(TestTFloat):
         ],
     )
     def test_is_over_or_left(self, temporal, argument, expected):
-        assert temporal.is_over_or_left(argument) == expected
+        assert temporal.overleft(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2883,7 +2919,7 @@ class TestTFloatPositionFunctions(TestTFloat):
         ],
     )
     def test_is_over_or_right(self, temporal, argument, expected):
-        assert argument.is_over_or_right(temporal) == expected
+        assert argument.overright(temporal) == expected
 
 
 class TestTFloatSimilarityFunctions(TestTFloat):
@@ -2916,7 +2952,7 @@ class TestTFloatSimilarityFunctions(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "Sequence Set"],
     )
     def test_dyntimewarp_distance(self, temporal, argument, expected):
-        assert temporal.dyntimewarp_distance(argument) == expected
+        assert temporal.dyn_time_warp_distance(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2961,7 +2997,7 @@ class TestTFloatSplitOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_split(self, temporal, expected):
-        assert temporal.value_split(2) == expected
+        assert temporal.value_split(2)[0] == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -2981,7 +3017,7 @@ class TestTFloatSplitOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_time_split(self, temporal, expected):
-        assert temporal.time_split(timedelta(days=2), "2019-09-01") == expected
+        assert temporal.time_split(timedelta(days=2), "2019-09-01")[0] == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3008,7 +3044,9 @@ class TestTFloatSplitOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_time_split_n(self, temporal, expected):
-        assert temporal.time_split_n(2) == expected
+        duration = (temporal.end_timestamptz() - temporal.start_timestamptz()) / 2
+        fragments = temporal.time_split(duration, temporal.start_timestamptz())[0] if duration else [temporal]
+        assert fragments == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3035,7 +3073,7 @@ class TestTFloatSplitOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_time_split(self, temporal, expected):
-        assert temporal.value_time_split(2.0, timedelta(days=2), 0.0, "2019-09-01") == expected
+        assert temporal.value_time_split(2.0, timedelta(days=2), 0.0, "2019-09-01")[0] == expected
 
 
 class TestTFloatComparisons(TestTFloat):
@@ -3092,7 +3130,7 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
     )
     def test_always_equal_ever_not_equal(self, temporal, argument, expected):
         assert temporal.a_equal(argument) == expected
-        assert temporal.never_not_equal(argument) == expected
+        assert (not temporal.e_not_equal(argument)) == expected
         assert temporal.e_not_equal(argument) == not_(expected)
 
     @pytest.mark.parametrize(
@@ -3121,7 +3159,7 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
     def test_ever_equal_always_not_equal(self, temporal, argument, expected):
         assert temporal.e_equal(argument) == expected
         assert temporal.a_not_equal(argument) == not_(expected)
-        assert temporal.never_equal(argument) == not_(expected)
+        assert (not temporal.e_equal(argument)) == not_(expected)
 
     @pytest.mark.parametrize(
         "readable, name",
@@ -3135,32 +3173,12 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
         ],
     )
     def test_comparison_readable_names(self, readable, name):
-        # A readable name of pymeos/readable.py answers as the chapter 18 name it
-        # spells out, as #test_comparison_deprecated_aliases reads a former name, and
-        # warns of nothing
+        # A readable name the catalog states (readableName) answers as the chapter 18 name it
+        # spells out, and warns of nothing
         with warnings.catch_warnings():
             warnings.simplefilter("error")
             got = getattr(self.tfs, readable)(1.5)
         assert got == getattr(self.tfs, name)(1.5)
-
-    @pytest.mark.parametrize(
-        "old, new",
-        [
-            ("temporal_less", "t_less_than"),
-            ("temporal_greater", "t_greater_than"),
-            ("temporal_greater_or_equal", "t_greater_equal"),
-            ("ever_less", "e_less_than"),
-            ("ever_less_or_equal", "e_less_equal"),
-            ("always_less_or_equal", "a_less_equal"),
-            ("always_greater", "a_greater_than"),
-        ],
-    )
-    def test_comparison_deprecated_aliases(self, old, new):
-        # A former name answers as the chapter 18 name, as
-        # #test_ever_equal_always_not_equal reads it, and warns
-        with pytest.warns(DeprecationWarning, match=f"{old} is deprecated, use {new}"):
-            got = getattr(self.tfs, old)(1.5)
-        assert got == getattr(self.tfs, new)(1.5)
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -3187,7 +3205,7 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
     )
     def test_always_less_ever_greater_or_equal(self, temporal, argument, expected):
         assert temporal.a_less_than(argument) == expected
-        assert temporal.never_greater_or_equal(argument) == expected
+        assert (not temporal.e_greater_equal(argument)) == expected
         assert temporal.e_greater_equal(argument) == not_(expected)
 
     @pytest.mark.parametrize(
@@ -3216,7 +3234,7 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
     def test_ever_less_always_greater_or_equal(self, temporal, argument, expected):
         assert temporal.e_less_than(argument) == expected
         assert temporal.a_greater_equal(argument) == (not expected)
-        assert temporal.never_less(argument) == (not expected)
+        assert (not temporal.e_less_than(argument)) == (not expected)
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -3243,7 +3261,7 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
     )
     def test_always_less_or_equal_ever_greater(self, temporal, argument, expected):
         assert temporal.a_less_equal(argument) == expected
-        assert temporal.never_greater(argument) == expected
+        assert (not temporal.e_greater_than(argument)) == expected
         assert temporal.e_greater_than(argument) == not_(expected)
 
     @pytest.mark.parametrize(
@@ -3272,7 +3290,7 @@ class TestTFloatEverAlwaysComparisons(TestTFloat):
     def test_ever_less_or_equal_always_greater(self, temporal, argument, expected):
         assert temporal.e_less_equal(argument) == expected
         assert temporal.a_greater_than(argument) == not_(expected)
-        assert temporal.never_less_or_equal(argument) == not_(expected)
+        assert (not temporal.e_less_equal(argument)) == not_(expected)
 
 
 class TestTFloatTemporalComparisons(TestTFloat):
@@ -3330,7 +3348,7 @@ class TestTFloatTemporalComparisons(TestTFloat):
             (tfds, TBoolSeq("{False@2019-09-01, False@2019-09-02}")),
             (
                 tfs,
-                TBoolSeq(
+                TBoolSeqSet(
                     "{[False@2019-09-01, True@2019-09-01 12:00:00], (False@2019-09-01 12:00:00, False@2019-09-02]}"
                 ),
             ),

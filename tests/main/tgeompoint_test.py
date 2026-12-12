@@ -5,7 +5,13 @@ from operator import not_
 
 import numpy as np
 import pytest
-from pymeos_cffi import MeosException, MeosInvalidArgTypeError, MeosInvalidArgValueError
+from pymeos_cffi import (
+    MeosException,
+    MeosInvalidArgTypeError,
+    MeosInvalidArgValueError,
+    geo_as_geojson,
+    geo_to_gserialized,
+)
 from shapely import GeometryCollection, LineString, MultiPoint, Point, Polygon
 
 from pymeos import (
@@ -18,6 +24,7 @@ from pymeos import (
     TFloatInst,
     TFloatSeq,
     TFloatSeqSet,
+    TGeo,
     TGeogPoint,
     TGeogPointInst,
     TGeogPointSeq,
@@ -30,6 +37,7 @@ from pymeos import (
     TsTzSpan,
     TsTzSpanSet,
 )
+from pymeos.io import to_dataframe
 from tests.conftest import TestPyMEOS
 
 
@@ -75,9 +83,9 @@ class TestTGeomPointConstructors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_constructor(self, source, type, interpolation):
-        tp = TGeomPoint.from_base_temporal(Point(1, 1), source)
+        tp = TGeomPoint.from_base_temp(Point(1, 1), source)
         assert isinstance(tp, type)
-        assert tp.interpolation() == interpolation
+        assert tp.interp() == interpolation
 
     @pytest.mark.parametrize(
         "source, type, interpolation",
@@ -102,9 +110,15 @@ class TestTGeomPointConstructors(TestTGeomPoint):
         ids=["Instant", "Sequence", "Discrete Sequence", "SequenceSet"],
     )
     def test_from_base_time_constructor(self, source, type, interpolation):
-        tp = TGeomPoint.from_base_time(Point(1, 1), source, interpolation)
+        make = {
+            datetime: lambda v, t: TGeomPoint.make(v, t),
+            TsTzSet: lambda v, t: TGeomPoint.from_base_tstzset(v, t),
+            TsTzSpan: lambda v, t: TGeomPoint.from_base_tstzspan(v, t, interpolation),
+            TsTzSpanSet: lambda v, t: TGeomPoint.from_base_tstzspanset(v, t, interpolation),
+        }[source.__class__]
+        tp = make(Point(1, 1), source)
         assert isinstance(tp, type)
-        assert tp.interpolation() == interpolation
+        assert tp.interp() == interpolation
 
     @pytest.mark.parametrize(
         "source, type, interpolation, expected",
@@ -140,7 +154,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
     def test_string_constructor(self, source, type, interpolation, expected):
         tp = type(source)
         assert isinstance(tp, type)
-        assert tp.interpolation() == interpolation
+        assert tp.interp() == interpolation
         assert str(tp) == expected
 
     @pytest.mark.parametrize(
@@ -162,7 +176,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
         ids=["Sequence", "SequenceSet"],
     )
     def test_string_constructor_normalization(self, source, type, expected):
-        tp = type(source, normalize=True)
+        tp = type(source)
         assert isinstance(tp, type)
         assert str(tp) == expected
 
@@ -177,7 +191,7 @@ class TestTGeomPointConstructors(TestTGeomPoint):
         ids=["point-datetime", "string-datetime", "point-string", "string-string"],
     )
     def test_value_timestamp_instant_constructor(self, value, timestamp):
-        tpi = TGeomPointInst(point=value, timestamp=timestamp)
+        tpi = TGeomPointInst.make(value, timestamp)
         assert str(tpi) == "POINT(1 1)@2019-09-01 00:00:00+00"
 
     @pytest.mark.parametrize(
@@ -269,18 +283,10 @@ class TestTGeomPointConstructors(TestTGeomPoint):
         ],
     )
     def test_instant_list_sequence_constructor(self, list, interpolation, normalize, expected):
-        tps = TGeomPointSeq(
-            instant_list=list,
-            interpolation=interpolation,
-            normalize=normalize,
-            upper_inc=True,
-        )
+        instants = [TGeomPointInst(x) if isinstance(x, str) else x for x in list]
+        tps = TGeomPointSeq.make(instants, True, True, interpolation, normalize)
         assert str(tps) == expected
-        assert tps.interpolation() == interpolation
-
-        tps2 = TGeomPointSeq.from_instants(list, interpolation=interpolation, normalize=normalize, upper_inc=True)
-        assert str(tps2) == expected
-        assert tps2.interpolation() == interpolation
+        assert tps.interp() == interpolation
 
     @pytest.mark.parametrize(
         "params, result",
@@ -404,12 +410,14 @@ class TestTGeomPointConstructors(TestTGeomPoint):
         ],
     )
     def test_gaps_constructor(self, params, result):
-        assert TGeomPointSeqSet.from_instants_with_gaps(*params) == result
+        if len(params) == 3:
+            params = (*params, 0.0)
+        assert TGeomPointSeqSet.make_gaps(*params) == result
 
     @pytest.mark.parametrize(
         "params",
         [
-            {"interpolation": "Discrete"},
+            {"interp": "Discrete", "maxt": None, "maxdist": 0.0},
         ],
         ids=[
             "Discrete Interpolation",
@@ -417,12 +425,12 @@ class TestTGeomPointConstructors(TestTGeomPoint):
     )
     def test_gaps_constructor_with_invalid_parameters_raises(self, params):
         instants = [
-            TGeomPointInst(point="POINT(1 1)", timestamp="2000-01-01"),
-            TGeomPointInst(point="POINT(5 5)", timestamp="2000-01-02"),
-            TGeomPointInst(point="POINT(6 6)", timestamp="2000-01-03"),
+            TGeomPointInst.make("POINT(1 1)", "2000-01-01"),
+            TGeomPointInst.make("POINT(5 5)", "2000-01-02"),
+            TGeomPointInst.make("POINT(6 6)", "2000-01-03"),
         ]
         with pytest.raises(MeosException):
-            TGeomPointSeqSet.from_instants_with_gaps(instants, **params)
+            TGeomPointSeqSet.make_gaps(instants, **params)
 
     @pytest.mark.parametrize(
         "temporal",
@@ -466,11 +474,21 @@ class TestTGeomPointConstructors(TestTGeomPoint):
     # The from_arrays tests check the constructor against the text form, as
     # #test_from_as_constructor checks the other constructors.
     def test_from_arrays_constructor(self):
-        tp = TGeomPointSeq.from_arrays(
-            t=["2019-09-01 00:00:00+00", "2019-09-02 00:00:00+00", "2019-09-03 00:00:00+00"],
-            x=np.array([0.1, 0.2, 0.3]),
-            y=np.array([1, 2, 3]),
-            upper_inc=True,
+        tp = TGeomPointSeq.make_coords(
+            np.array([0.1, 0.2, 0.3]).tolist(),
+            np.array([1, 2, 3]).tolist(),
+            None,
+            [
+                datetime(2019, 9, 1, tzinfo=timezone.utc),
+                datetime(2019, 9, 2, tzinfo=timezone.utc),
+                datetime(2019, 9, 3, tzinfo=timezone.utc),
+            ],
+            0,
+            False,
+            True,
+            True,
+            "Linear",
+            True,
         )
         assert isinstance(tp, TGeomPointSeq)
         assert tp == TGeomPointSeq(
@@ -479,14 +497,17 @@ class TestTGeomPointConstructors(TestTGeomPoint):
         )
 
     def test_from_arrays_constructor_3d_stepwise(self):
-        tp = TGeomPointSeq.from_arrays(
-            t=[datetime(2019, 9, 1, tzinfo=timezone.utc), datetime(2019, 9, 2, tzinfo=timezone.utc)],
-            x=[1, 2],
-            y=[1, 2],
-            z=[1, 2],
-            srid=5676,
-            upper_inc=True,
-            interpolation="Step",
+        tp = TGeomPointSeq.make_coords(
+            [1, 2],
+            [1, 2],
+            [1, 2],
+            [datetime(2019, 9, 1, tzinfo=timezone.utc), datetime(2019, 9, 2, tzinfo=timezone.utc)],
+            5676,
+            False,
+            True,
+            True,
+            "Step",
+            True,
         )
         assert tp == TGeomPointSeq(
             "SRID=5676;Interp=Step;[POINT Z(1 1 1)@2019-09-01 00:00:00+00, POINT Z(2 2 2)@2019-09-02 00:00:00+00]"
@@ -494,7 +515,9 @@ class TestTGeomPointConstructors(TestTGeomPoint):
 
     def test_from_arrays_constructor_unequal_lengths(self):
         with pytest.raises(ValueError):
-            TGeomPointSeq.from_arrays(t=["2019-09-01 00:00:00+00"], x=[1, 2], y=[1, 2])
+            TGeomPointSeq.make_coords(
+                [1, 2], [1, 2], None, [datetime(2019, 9, 1, tzinfo=timezone.utc)], 0, False, True, False, "Linear", True
+            )
 
 
 class TestTGeomPointOutputs(TestTGeomPoint):
@@ -572,7 +595,7 @@ class TestTGeomPointOutputs(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_as_wkt(self, temporal, expected):
-        assert temporal.as_wkt() == expected
+        assert temporal.as_text() == expected
         assert temporal.as_ewkt() == expected
 
     @pytest.mark.parametrize(
@@ -623,7 +646,7 @@ class TestTGeomPointOutputs(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_as_geojson(self, temporal, expected):
-        assert temporal.as_geojson(precision=2) == expected
+        assert geo_as_geojson(geo_to_gserialized(temporal.trajectory(), False), 1, 2, None) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -803,7 +826,7 @@ class TestTGeomPointOutputs(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_as_mfjson(self, temporal, expected):
-        assert temporal.as_mfjson() == expected
+        assert temporal.as_mfjson(option=1, flags=3, maxdd=6) == expected
 
 
 class TestTGeomPointTemporalAccessors(TestTGeomPoint):
@@ -831,7 +854,7 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_bounding_box(self, temporal, expected):
-        assert temporal.bounding_box() == expected
+        assert temporal.to_stbox() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -844,20 +867,7 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_interpolation(self, temporal, expected):
-        assert temporal.interpolation() == expected
-
-    @pytest.mark.parametrize(
-        "temporal, expected",
-        [
-            (tpi, {Point(1, 1)}),
-            (tpds, {Point(1, 1), Point(2, 2)}),
-            (tps, {Point(1, 1), Point(2, 2)}),
-            (tpss, {Point(1, 1), Point(2, 2)}),
-        ],
-        ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
-    )
-    def test_value_set(self, temporal, expected):
-        assert temporal.value_set() == expected
+        assert temporal.interp() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -865,7 +875,7 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
             (tpi, [Point(1, 1)]),
             (tpds, [Point(1, 1), Point(2, 2)]),
             (tps, [Point(1, 1), Point(2, 2)]),
-            (tpss, [Point(1, 1), Point(2, 2), Point(1, 1), Point(1, 1)]),
+            (tpss, [Point(1, 1), Point(2, 2)]),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -909,7 +919,7 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_at_timestamp(self, temporal, expected):
-        assert temporal.value_at_timestamp(datetime(2019, 9, 1)) == expected
+        assert temporal.value_at_timestamptz(datetime(2019, 9, 1)) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -948,7 +958,7 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_duration_ignoring_gaps(self, temporal, expected):
-        assert temporal.duration(ignore_gaps=True) == expected
+        assert temporal.duration(boundspan=True) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -961,7 +971,7 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_tstzspan(self, temporal, expected):
-        assert temporal.tstzspan() == expected
+        assert temporal.to_tstzspan() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -974,7 +984,7 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_timespan(self, temporal, expected):
-        assert temporal.timespan() == expected
+        assert temporal.to_tstzspan() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1052,7 +1062,7 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_instant_n(self, temporal, n, expected):
-        assert temporal.instant_n(n) == expected
+        assert temporal.instant_n(n + 1) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1099,7 +1109,7 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_start_timestamp(self, temporal, expected):
-        assert temporal.start_timestamp() == expected
+        assert temporal.start_timestamptz() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1112,7 +1122,7 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_end_timestamp(self, temporal, expected):
-        assert temporal.end_timestamp() == expected
+        assert temporal.end_timestamptz() == expected
 
     @pytest.mark.parametrize(
         "temporal, n, expected",
@@ -1125,7 +1135,7 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_timestamp_n(self, temporal, n, expected):
-        assert temporal.timestamp_n(n) == expected
+        assert temporal.timestamptz_n(n + 1) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1199,7 +1209,7 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
 
     def test_value_timestamp(self):
         assert self.tpi.value() == Point(1, 1)
-        assert self.tpi.timestamp() == datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)
+        assert self.tpi.timestamptz() == datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1221,7 +1231,7 @@ class TestTGeomPointTemporalAccessors(TestTGeomPoint):
         assert tpss1.num_sequences() == 3
         assert tpss1.start_sequence() == TGeomPointSeq("[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]")
         assert tpss1.end_sequence() == TGeomPointSeq("[Point(3 3)@2019-09-06]")
-        assert tpss1.sequence_n(1) == TGeomPointSeq("[Point(1 1)@2019-09-03, Point(1 1)@2019-09-05]")
+        assert tpss1.sequence_n(2) == TGeomPointSeq("[Point(1 1)@2019-09-03, Point(1 1)@2019-09-05]")
         assert tpss1.sequences() == [
             TGeomPointSeq("[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]"),
             TGeomPointSeq("[Point(1 1)@2019-09-03, Point(1 1)@2019-09-05]"),
@@ -1281,7 +1291,9 @@ class TestTGeomPointTPointAccessors(TestTGeomPoint):
         [
             (
                 tps,
-                TFloatSeq("Interp=Step;[1.4142135623730951@2019-09-01, 1.4142135623730951@2019-09-02]") / 3600 / 24,
+                TFloatSeq("Interp=Step;[1.4142135623730951@2019-09-01, 1.4142135623730951@2019-09-02]")
+                .t_div(3600)
+                .t_div(24),
             ),
             (
                 tpss,
@@ -1289,8 +1301,8 @@ class TestTGeomPointTPointAccessors(TestTGeomPoint):
                     "Interp=Step;{[1.4142135623730951@2019-09-01, 1.4142135623730951@2019-09-02],"
                     "[0@2019-09-03, 0@2019-09-05]}"
                 )
-                / 3600
-                / 24,
+                .t_div(3600)
+                .t_div(24),
             ),
         ],
         ids=["Sequence", "SequenceSet"],
@@ -1322,8 +1334,8 @@ class TestTGeomPointTPointAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_x_y(self, temporal, expected):
-        assert temporal.x() == expected
-        assert temporal.y() == expected
+        assert temporal.get_x() == expected
+        assert temporal.get_y() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1339,9 +1351,9 @@ class TestTGeomPointTPointAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_x_y_z(self, temporal, expected):
-        assert temporal.x() == expected
-        assert temporal.y() == expected
-        assert temporal.z() == expected
+        assert temporal.get_x() == expected
+        assert temporal.get_y() == expected
+        assert temporal.get_z() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1367,7 +1379,7 @@ class TestTGeomPointTPointAccessors(TestTGeomPoint):
         ],
     )
     def test_has_z(self, temporal, expected):
-        assert temporal.has_z() == expected
+        assert temporal.to_stbox().has_z() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1421,7 +1433,7 @@ class TestTGeomPointTPointAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_bearing(self, temporal, expected):
-        assert temporal.bearing(Point(3, 3)).to_degrees() == expected
+        assert temporal.bearing(Point(3, 3)).degrees() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1450,7 +1462,7 @@ class TestTGeomPointTPointAccessors(TestTGeomPoint):
     )
     def test_azimuth(self, temporal, expected):
         res = temporal.azimuth()
-        result = res.to_degrees() if res is not None else None
+        result = res.degrees() if res is not None else None
         assert result == expected
 
     @pytest.mark.parametrize(
@@ -1459,13 +1471,13 @@ class TestTGeomPointTPointAccessors(TestTGeomPoint):
             (tpi, None),
             (tpds, None),
             (tps, TFloatSeq("{0@2019-09-01,0@2019-09-02}")),
-            (tpss, TFloatSeqSet("{0@2019-09-01,0@2019-09-02}")),
+            (tpss, TFloatSeq("{0@2019-09-01,0@2019-09-02}")),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_angular_difference(self, temporal, expected):
         res = temporal.angular_difference()
-        result = res.to_degrees() if res is not None else None
+        result = res.degrees() if res is not None else None
         assert result == expected
 
     @pytest.mark.parametrize(
@@ -1479,7 +1491,7 @@ class TestTGeomPointTPointAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_time_weighted_centroid(self, temporal, expected):
-        assert temporal.time_weighted_centroid() == expected
+        assert temporal.tw_centroid() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1532,7 +1544,7 @@ class TestTGeomPointConversions(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_geographic(self, temporal, expected):
-        assert temporal.to_geographic() == expected
+        assert temporal.to_tgeogpoint() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected_points",
@@ -1545,7 +1557,7 @@ class TestTGeomPointConversions(TestTGeomPoint):
     )
     def test_to_dataframe(self, temporal, expected_points):
         gpd = pytest.importorskip("geopandas")
-        df = temporal.to_dataframe()
+        df = to_dataframe(temporal)
         assert isinstance(df, gpd.GeoDataFrame)
         assert df.index.name == "time"
         assert list(df.index) == temporal.timestamps()
@@ -1563,7 +1575,7 @@ class TestTGeomPointConversions(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_shapely_geometry(self, temporal, expected):
-        assert temporal.to_shapely_geometry(precision=2) == expected
+        assert temporal.trajectory() == expected
 
 
 class TestTGeomPointTransformations(TestTGeomPoint):
@@ -1596,7 +1608,7 @@ class TestTGeomPointTransformations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_instant(self, temporal, expected):
-        temp = temporal.to_instant()
+        temp = temporal.as_tinstant()
         assert isinstance(temp, TGeomPointInst)
         assert temp == expected
 
@@ -1627,7 +1639,7 @@ class TestTGeomPointTransformations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_sequence(self, temporal, interpolation, expected):
-        temp = temporal.to_sequence(interpolation)
+        temp = temporal.as_tsequence(interpolation)
         assert isinstance(temp, TGeomPointSeq)
         assert temp == expected
 
@@ -1658,7 +1670,7 @@ class TestTGeomPointTransformations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_sequenceset(self, temporal, interpolation, expected):
-        temp = temporal.to_sequenceset(interpolation)
+        temp = temporal.as_tsequenceset(interpolation)
         assert isinstance(temp, TGeomPointSeqSet)
         assert temp == expected
 
@@ -1732,7 +1744,7 @@ class TestTGeomPointTransformations(TestTGeomPoint):
         ],
     )
     def test_set_interpolation(self, temporal, interpolation, expected):
-        assert temporal.set_interpolation(interpolation) == expected
+        assert temporal.set_interp(interpolation) == expected
 
     @pytest.mark.parametrize(
         "tpoint, delta, expected",
@@ -1942,7 +1954,7 @@ class TestTGeomPointTransformations(TestTGeomPoint):
         ],
     )
     def test_temporal_sample(self, tpoint, delta, expected):
-        assert tpoint.temporal_sample(delta, "2019-09-01") == expected
+        assert tpoint.tsample(delta, "2019-09-01", tpoint.interp()) == expected
 
     @pytest.mark.parametrize(
         "tpoint, delta, expected",
@@ -1988,7 +2000,7 @@ class TestTGeomPointTransformations(TestTGeomPoint):
                     "[Point(1.123456789 1.123456789)@2019-09-03,"
                     "Point(1.123456789 1.123456789)@2019-09-05]}"
                 ),
-                TGeomPointSeq(
+                TGeomPointSeqSet(
                     "{[Point(1.12 1.12)@2019-09-01,Point(2.12 2.12)@2019-09-02],"
                     "[Point(1.12 1.12)@2019-09-03,Point(1.12 1.12)@2019-09-05]}"
                 ),
@@ -1997,7 +2009,7 @@ class TestTGeomPointTransformations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_round(self, temporal, expected):
-        assert temporal.round(max_decimals=2)
+        assert temporal.round(maxdd=2)
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -2044,7 +2056,7 @@ class TestTGeomPointTransformations(TestTGeomPoint):
                     "[Point(1.74064 41.48158)@2019-09-03,"
                     "Point(2.54287 41.70331)@2019-09-05]}"
                 ),
-                TGeomPointSeq(
+                TGeomPointSeqSet(
                     "SRID=2062;{[Point(1077794.3091235077 796037.0089003219)@2019-09-01,Point(1044050.9767668848 770349.6009306419)@2019-09-02],"
                     "[Point(1052698.1755408798 778137.4310070301)@2019-09-03,Point(1117783.9536644723 807058.9808454381)@2019-09-05]}"
                 ),
@@ -2160,7 +2172,7 @@ class TestTGeomPointModifications(TestTGeomPoint):
         ],
     )
     def test_delete(self, temporal, time, expected):
-        assert temporal.delete(time) == expected
+        assert temporal.delete_timestamptz(time) == expected
 
     @pytest.mark.parametrize(
         "temporal, instant, expected",
@@ -2191,7 +2203,8 @@ class TestTGeomPointModifications(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_append_instant(self, temporal, instant, expected):
-        assert temporal.append_instant(instant) == expected
+        interp = "Linear" if temporal.interp() == "None" else temporal.interp()
+        assert temporal.append_tinstant(instant, interp) == expected
 
     @pytest.mark.parametrize(
         "temporal, sequence, expected",
@@ -2217,7 +2230,7 @@ class TestTGeomPointModifications(TestTGeomPoint):
         ids=["Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_append_sequence(self, temporal, sequence, expected):
-        assert temporal.append_sequence(sequence) == expected
+        assert temporal.append_tsequence(sequence) == expected
 
 
 class TestTGeomPointRestrictors(TestTGeomPoint):
@@ -2232,6 +2245,26 @@ class TestTGeomPointRestrictors(TestTGeomPoint):
     timestamp_set = TsTzSet("{2019-09-01, 2019-09-03}")
     tstzspan = TsTzSpan("[2019-09-01, 2019-09-02]")
     tstzspan_set = TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}")
+
+    @staticmethod
+    def _at(temporal, restrictor):
+        return {
+            datetime: temporal.at_timestamptz,
+            TsTzSet: temporal.at_tstzset,
+            TsTzSpan: temporal.at_tstzspan,
+            TsTzSpanSet: temporal.at_tstzspanset,
+            Point: temporal.at_value,
+        }[type(restrictor)](restrictor)
+
+    @staticmethod
+    def _minus(temporal, restrictor):
+        return {
+            datetime: temporal.minus_timestamptz,
+            TsTzSet: temporal.minus_tstzset,
+            TsTzSpan: temporal.minus_tstzspan,
+            TsTzSpanSet: temporal.minus_tstzspanset,
+            Point: temporal.minus_value,
+        }[type(restrictor)](restrictor)
 
     @pytest.mark.parametrize(
         "temporal, restrictor, expected",
@@ -2270,7 +2303,7 @@ class TestTGeomPointRestrictors(TestTGeomPoint):
             ),
             (tps, Point(1, 1), TGeomPointSeq("[Point(1 1)@2019-09-01]")),
             (tps, Point(2, 2), TGeomPointSeq("[Point(2 2)@2019-09-02]")),
-            (tpss, timestamp, TGeomPointSeqSet("[Point(1 1)@2019-09-01]")),
+            (tpss, timestamp, TGeomPointSeq("[Point(1 1)@2019-09-01]")),
             (
                 tpss,
                 timestamp_set,
@@ -2323,7 +2356,7 @@ class TestTGeomPointRestrictors(TestTGeomPoint):
         ],
     )
     def test_at(self, temporal, restrictor, expected):
-        assert temporal.at(restrictor) == expected
+        assert self._at(temporal, restrictor) == expected
 
     @pytest.mark.parametrize(
         "temporal, restrictor, expected",
@@ -2423,7 +2456,7 @@ class TestTGeomPointRestrictors(TestTGeomPoint):
         ],
     )
     def test_minus(self, temporal, restrictor, expected):
-        assert temporal.minus(restrictor) == expected
+        assert self._minus(temporal, restrictor) == expected
 
     @pytest.mark.parametrize(
         "temporal, restrictor",
@@ -2481,7 +2514,9 @@ class TestTGeomPointRestrictors(TestTGeomPoint):
         ],
     )
     def test_at_minus(self, temporal, restrictor):
-        assert TGeomPoint.from_merge(temporal.at(restrictor), temporal.minus(restrictor)) == temporal
+        at, minus = self._at(temporal, restrictor), self._minus(temporal, restrictor)
+        merged = at.merge(minus) if at is not None else minus.merge(None)
+        assert merged == temporal
 
     @pytest.mark.parametrize(
         "temporal",
@@ -2530,7 +2565,7 @@ class TestTGeomPointTopologicalFunctions(TestTGeomPoint):
         ],
     )
     def test_is_adjacent(self, temporal, argument, expected):
-        assert temporal.is_adjacent(argument) == expected
+        assert temporal.adjacent(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2572,7 +2607,7 @@ class TestTGeomPointTopologicalFunctions(TestTGeomPoint):
         ],
     )
     def test_is_temporally_adjacent(self, temporal, argument, expected):
-        assert temporal.is_temporally_adjacent(argument) == expected
+        assert temporal.adjacent(argument.to_tstzspan()) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2606,7 +2641,7 @@ class TestTGeomPointTopologicalFunctions(TestTGeomPoint):
         ],
     )
     def test_is_contained_in_contains(self, temporal, argument, expected):
-        assert temporal.is_contained_in(argument) == expected
+        assert temporal.contained(argument) == expected
         assert argument.contains(temporal) == expected
 
     @pytest.mark.parametrize(
@@ -2641,8 +2676,8 @@ class TestTGeomPointTopologicalFunctions(TestTGeomPoint):
         ],
     )
     def test_is_temporally_contained_in_contains(self, temporal, argument, expected):
-        assert temporal.is_temporally_contained_in(argument) == expected
-        assert argument.temporally_contains(temporal) == expected
+        assert temporal.contained(argument.to_tstzspan()) == expected
+        assert argument.contains(temporal.to_tstzspan()) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2677,7 +2712,7 @@ class TestTGeomPointTopologicalFunctions(TestTGeomPoint):
     )
     def test_overlaps_is_same(self, temporal, argument, expected):
         assert temporal.overlaps(argument) == expected
-        assert temporal.is_same(argument) == expected
+        assert temporal.same(argument) == expected
 
 
 class TestTGeomPointPositionFunctions(TestTGeomPoint):
@@ -2719,8 +2754,8 @@ class TestTGeomPointPositionFunctions(TestTGeomPoint):
         ],
     )
     def test_is_before_after(self, temporal, argument, expected):
-        assert temporal.is_before(argument) == expected
-        assert argument.is_after(temporal) == expected
+        assert temporal.before(argument) == expected
+        assert argument.after(temporal) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2746,7 +2781,7 @@ class TestTGeomPointPositionFunctions(TestTGeomPoint):
         ],
     )
     def test_is_over_or_before(self, temporal, argument, expected):
-        assert temporal.is_over_or_before(argument) == expected
+        assert temporal.overbefore(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2772,7 +2807,7 @@ class TestTGeomPointPositionFunctions(TestTGeomPoint):
         ],
     )
     def test_is_over_or_after(self, temporal, argument, expected):
-        assert temporal.is_over_or_after(argument) == expected
+        assert temporal.overafter(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2798,12 +2833,12 @@ class TestTGeomPointPositionFunctions(TestTGeomPoint):
         ],
     )
     def test_is_left_right_below_above_front_behind(self, temporal, argument, expected):
-        assert temporal.is_left(argument) == expected
-        assert argument.is_right(temporal) == expected
-        assert temporal.is_below(argument) == expected
-        assert argument.is_above(temporal) == expected
-        assert temporal.is_front(argument) == expected
-        assert argument.is_behind(temporal) == expected
+        assert temporal.left(argument) == expected
+        assert argument.right(temporal) == expected
+        assert temporal.below(argument) == expected
+        assert argument.above(temporal) == expected
+        assert temporal.front(argument) == expected
+        assert argument.back(temporal) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2829,9 +2864,9 @@ class TestTGeomPointPositionFunctions(TestTGeomPoint):
         ],
     )
     def test_is_over_or_left_below_front(self, temporal, argument, expected):
-        assert temporal.is_over_or_left(argument) == expected
-        assert temporal.is_over_or_below(argument) == expected
-        assert temporal.is_over_or_front(argument) == expected
+        assert temporal.overleft(argument) == expected
+        assert temporal.overbelow(argument) == expected
+        assert temporal.overfront(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2857,9 +2892,9 @@ class TestTGeomPointPositionFunctions(TestTGeomPoint):
         ],
     )
     def test_is_over_or_right_above_behind(self, temporal, argument, expected):
-        assert argument.is_over_or_right(temporal) == expected
-        assert argument.is_over_or_above(temporal) == expected
-        assert argument.is_over_or_behind(temporal) == expected
+        assert argument.overright(temporal) == expected
+        assert argument.overabove(temporal) == expected
+        assert argument.overback(temporal) == expected
 
 
 class TestTGeomPointSimilarityFunctions(TestTGeomPoint):
@@ -2894,7 +2929,7 @@ class TestTGeomPointSimilarityFunctions(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "Sequence Set"],
     )
     def test_dyntimewarp_distance(self, temporal, argument, expected):
-        assert temporal.dyntimewarp_distance(argument) == expected
+        assert temporal.dyn_time_warp_distance(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2933,7 +2968,7 @@ class TestTGeomPointSimilarityFunctions(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "Sequence Set"],
     )
     def test_dyntimewarp_distance_round(self, temporal, argument, expected):
-        assert round(temporal.dyntimewarp_distance(argument), 2) == expected
+        assert round(temporal.dyn_time_warp_distance(argument), 2) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -2968,10 +3003,10 @@ class TestTGeomPointEverSpatialOperations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_ever_contained_withindist_intersects(self, temporal, expected):
-        assert temporal.is_ever_contained_in(Polygon([(0, 0), (0, 2), (2, 2), (2, 0), (0, 0)])) == expected
-        assert temporal.is_ever_contained_in(STBox("STBOX X((0,0),(2,2))")) == expected
-        assert temporal.is_ever_within_distance(Point(1, 1), 1) == expected
-        assert temporal.is_ever_within_distance(TGeomPointInst("Point(1 1)@2019-09-01"), 1) == expected
+        assert TGeo.e_contains(Polygon([(0, 0), (0, 2), (2, 2), (2, 0), (0, 0)]), temporal) == expected
+        assert TGeo.e_contains(STBox("STBOX X((0,0),(2,2))").to_geo(), temporal) == expected
+        assert temporal.e_dwithin(Point(1, 1), 1) == expected
+        assert temporal.e_dwithin(TGeomPointInst("Point(1 1)@2019-09-01"), 1) == expected
         assert temporal.ever_intersects(Point(1, 1)) == expected
         assert temporal.ever_intersects(TGeomPointInst("Point(1 1)@2019-09-01")) == expected
 
@@ -3005,8 +3040,8 @@ class TestTGeomPointEverSpatialOperations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_ever_disjoint(self, temporal, expected):
-        assert temporal.is_ever_disjoint(Point(3, 3)) == expected
-        assert temporal.is_ever_disjoint(TGeomPointInst("Point(3 3)@2019-09-01")) == expected
+        assert temporal.e_disjoint(Point(3, 3)) == expected
+        assert temporal.e_disjoint(TGeomPointInst("Point(3 3)@2019-09-01")) == expected
 
 
 class TestTGeomPointTemporalSpatialOperations(TestTGeomPoint):
@@ -3036,8 +3071,8 @@ class TestTGeomPointTemporalSpatialOperations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_intersects_disjoint(self, temporal, expected):
-        assert temporal.intersects(Point(1, 1)) == expected
-        assert temporal.disjoint(Point(1, 1)) == ~expected
+        assert temporal.t_intersects(Point(1, 1)) == expected
+        assert temporal.t_disjoint(Point(1, 1)) == expected.t_not()
 
     # Verify that these results are correct wrt lifting the 9DEM definition of touches
     @pytest.mark.parametrize(
@@ -3045,7 +3080,7 @@ class TestTGeomPointTemporalSpatialOperations(TestTGeomPoint):
         [
             (tpi, TBoolInst("False@2019-09-01")),
             (tpds, TBoolSeq("{False@2019-09-01, False@2019-09-02}")),
-            (tps, TBoolSeqSet("[False@2019-09-01, False@2019-09-02]")),
+            (tps, TBoolSeq("[False@2019-09-01, False@2019-09-02]")),
             (
                 tpss,
                 TBoolSeqSet("{[False@2019-09-01, False@2019-09-02],[False@2019-09-03, False@2019-09-05]}"),
@@ -3054,7 +3089,7 @@ class TestTGeomPointTemporalSpatialOperations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_touches(self, temporal, expected):
-        assert temporal.touches(Point(1, 1)) == expected
+        assert temporal.t_touches(Point(1, 1)) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -3102,7 +3137,7 @@ class TestTGeomPointTemporalSpatialOperations(TestTGeomPoint):
         ],
     )
     def test_temporal_withindist(self, temporal, argument, expected):
-        assert temporal.within_distance(argument, 2) == expected
+        assert temporal.t_dwithin(argument, 2) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3118,8 +3153,8 @@ class TestTGeomPointTemporalSpatialOperations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_contained(self, temporal, expected):
-        assert temporal.is_spatially_contained_in(Polygon([(0, 0), (0, 3), (3, 3), (3, 0), (0, 0)])) == expected
-        assert temporal.is_spatially_contained_in(STBox("STBOX X((0,0),(3,3))")) == expected
+        assert TGeo.t_contains(Polygon([(0, 0), (0, 3), (3, 3), (3, 0), (0, 0)]), temporal) == expected
+        assert TGeo.t_contains(STBox("STBOX X((0,0),(3,3))").to_geo(), temporal) == expected
 
 
 class TestTGeomPointDistanceOperations(TestTGeomPoint):
@@ -3192,8 +3227,8 @@ class TestTGeomPointDistanceOperations(TestTGeomPoint):
         ],
     )
     def test_distance(self, temporal, argument, expected):
-        assert temporal.distance(argument).round(3) == expected
-        assert temporal.nearest_approach_distance(argument) == 0.0
+        assert temporal.t_distance(argument).round(3) == expected
+        assert temporal.nad(argument) == 0.0
 
     @pytest.mark.parametrize(
         "temporal, argument",
@@ -3224,7 +3259,7 @@ class TestTGeomPointDistanceOperations(TestTGeomPoint):
         ],
     )
     def test_nearest_approach_instant(self, temporal, argument):
-        assert temporal.nearest_approach_instant(argument) == TGeomPointInst("Point(1 1)@2019-09-01")
+        assert temporal.nai(argument) == TGeomPointInst("Point(1 1)@2019-09-01")
 
     @pytest.mark.parametrize(
         "temporal, argument",
@@ -3284,7 +3319,8 @@ class TestTGeomPointSplitOperations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_time_split(self, temporal, expected):
-        assert temporal.time_split(timedelta(days=2), "2019-09-01") == expected
+        fragments, _ = temporal.time_split(timedelta(days=2), "2019-09-01")
+        assert fragments == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3317,7 +3353,9 @@ class TestTGeomPointSplitOperations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_time_split_n(self, temporal, expected):
-        assert temporal.time_split_n(2) == expected
+        start, end = temporal.start_timestamptz(), temporal.end_timestamptz()
+        fragments = [temporal] if start == end else temporal.time_split((end - start) / 2, start)[0]
+        assert fragments == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3351,7 +3389,8 @@ class TestTGeomPointSplitOperations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_space_split(self, temporal, expected):
-        assert temporal.space_split(1.0) == expected
+        fragments, _ = temporal.space_split(1.0, 1.0, 1.0)
+        assert fragments == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3374,17 +3413,18 @@ class TestTGeomPointSplitOperations(TestTGeomPoint):
             (
                 tpss,
                 [
-                    TGeomPointSeq("{[POINT(1 1)@2019-09-01, POINT(2 2)@2019-09-02)}"),
-                    TGeomPointSeq("{[POINT(2 2)@2019-09-02]}"),
-                    TGeomPointSeq("{[POINT(1 1)@2019-09-03, POINT(1 1)@2019-09-05)}"),
-                    TGeomPointSeq("{[POINT(1 1)@2019-09-05]}"),
+                    TGeomPointSeqSet("{[POINT(1 1)@2019-09-01, POINT(2 2)@2019-09-02)}"),
+                    TGeomPointSeqSet("{[POINT(2 2)@2019-09-02]}"),
+                    TGeomPointSeqSet("{[POINT(1 1)@2019-09-03, POINT(1 1)@2019-09-05)}"),
+                    TGeomPointSeqSet("{[POINT(1 1)@2019-09-05]}"),
                 ],
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_space_time_split(self, temporal, expected):
-        assert temporal.space_time_split(1.0, timedelta(days=2), time_start="2019-09-01") == expected
+        fragments, _, _ = temporal.space_time_split(1.0, 1.0, 1.0, timedelta(days=2), torigin="2019-09-01")
+        assert fragments == expected
 
 
 class TestTGeomPointComparisons(TestTGeomPoint):
@@ -3445,7 +3485,6 @@ class TestTGeomPointEverAlwaysComparisons(TestTGeomPoint):
     )
     def test_always_equal_ever_not_equal(self, temporal, argument, expected):
         assert temporal.a_equal(argument) == expected
-        assert temporal.never_not_equal(argument) == expected
         assert temporal.e_not_equal(argument) == not_(expected)
 
     @pytest.mark.parametrize(
@@ -3474,7 +3513,6 @@ class TestTGeomPointEverAlwaysComparisons(TestTGeomPoint):
     def test_ever_equal_always_not_equal(self, temporal, argument, expected):
         assert temporal.e_equal(argument) == expected
         assert temporal.a_not_equal(argument) == not_(expected)
-        assert temporal.never_equal(argument) == not_(expected)
 
 
 class TestTGeomPointTemporalComparisons(TestTGeomPoint):
@@ -3509,7 +3547,7 @@ class TestTGeomPointTemporalComparisons(TestTGeomPoint):
     )
     def test_temporal_equal_temporal(self, temporal, expected):
         assert temporal.t_equal(self.argument) == expected
-        assert temporal.t_not_equal(self.argument) == expected.temporal_not()
+        assert temporal.t_not_equal(self.argument) == expected.t_not()
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -3550,24 +3588,24 @@ class TestTGeomPointTemporalComparisons(TestTGeomPoint):
     )
     def test_temporal_equal_point(self, temporal, argument, expected):
         assert temporal.t_equal(argument) == expected
-        assert temporal.t_not_equal(argument) == expected.temporal_not()
+        assert temporal.t_not_equal(argument) == expected.t_not()
 
 
 class TestTGeomPointGeneratedSurface(TestTGeomPoint):
     tps3d = TGeomPointSeq("[Point(1 1 1)@2019-09-01, Point(1 1 3)@2019-09-03]")
 
     def test_at_minus_elevation(self):
-        assert self.tps3d.at(FloatSpan("[1.5, 2]")) == TGeomPointSeqSet(
+        assert self.tps3d.at_elevation(FloatSpan("[1.5, 2]")) == TGeomPointSeqSet(
             "{[Point(1 1 1.5)@2019-09-01 12:00:00+00, Point(1 1 2)@2019-09-02]}"
         )
-        assert self.tps3d.minus(FloatSpan("[1.5, 2]")) == TGeomPointSeqSet(
+        assert self.tps3d.minus_elevation(FloatSpan("[1.5, 2]")) == TGeomPointSeqSet(
             "{[Point(1 1 1)@2019-09-01, Point(1 1 1.5)@2019-09-01 12:00:00+00),"
             "(Point(1 1 2)@2019-09-02, Point(1 1 3)@2019-09-03]}"
         )
 
     def test_at_minus_geometry_set(self):
-        assert self.tps3d.at(GeometrySet("{Point(1 1 2)}")) == TGeomPointSeqSet("{[Point(1 1 2)@2019-09-02]}")
-        assert self.tps3d.minus(GeometrySet("{Point(1 1 2)}")) == TGeomPointSeqSet(
+        assert self.tps3d.at_values(GeometrySet("{Point(1 1 2)}")) == TGeomPointSeqSet("{[Point(1 1 2)@2019-09-02]}")
+        assert self.tps3d.minus_values(GeometrySet("{Point(1 1 2)}")) == TGeomPointSeqSet(
             "{[Point(1 1 1)@2019-09-01, Point(1 1 2)@2019-09-02), (Point(1 1 2)@2019-09-02, Point(1 1 3)@2019-09-03]}"
         )
 
@@ -3582,6 +3620,6 @@ class TestTGeomPointGeneratedSurface(TestTGeomPoint):
     def test_geography_point_has_touches(self):
         # The members the catalog admits for a temporal geography point, as
         # #test_no_containment_or_covering_on_points reads the ones it does not
-        assert hasattr(TGeogPoint, "touches")
+        assert hasattr(TGeogPoint, "t_touches")
         assert hasattr(TGeogPoint, "ever_touches")
         assert hasattr(TGeogPoint, "always_touches")

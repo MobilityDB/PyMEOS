@@ -59,12 +59,12 @@ print(f"{len(trip_instants)} trips read.")
 # Construct the trips
 trips = {}
 for mmsi, instants in trip_instants.items():
-    trip = TGeogPointSeq(instant_list=instants, lower_inc=True, upper_inc=True, interpolation="Linear")
-    sog = TFloatSeq(instant_list=sog_instants[mmsi], lower_inc=True, upper_inc=True, interpolation="Linear")
+    trip = TGeogPointSeq.make(instants, True, True, "Linear", True)
+    sog = TFloatSeq.make(sog_instants[mmsi], True, True, "Linear", True)
     trips[mmsi] = (trip, sog)
     print(f"MMSI: {mmsi}, Number of input instants: {len(instants)}")
     print(f"  Trip -> Number of instants: {trip.num_instants()}, Distance travelled {trip.length():f}")
-    print(f"  SOG -> Number of instants: {sog.num_instants()}, Time-weighted average {sog.time_weighted_average():f}")
+    print(f"  SOG -> Number of instants: {sog.num_instants()}, Time-weighted average {sog.tw_avg():f}")
 
 # Write the trips
 with open("data/ais_trips_new.csv", "w") as file:

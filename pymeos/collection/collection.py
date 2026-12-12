@@ -46,11 +46,11 @@ def _wrap(cls, inner):
 
 
 def _temporal(inner):
-    """The temporal value of a MEOS pointer, by the factory of the PyMEOS core, reached
-    when called since the core imports this module while it loads."""
-    from ..factory import _TemporalFactory
+    """The temporal value of a MEOS pointer, by the table of the generated temporal classes,
+    reached when called since those classes import this module while they load."""
+    from ..temporal.temporal import _temporal
 
-    return _TemporalFactory.create_temporal(inner)
+    return _temporal(inner)
 
 
 def _collection(inner):
@@ -1183,10 +1183,19 @@ class BigIntSet(Set):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -1481,10 +1490,19 @@ class BigIntSpan(Span):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -1798,10 +1816,19 @@ class BigIntSpanSet(SpanSet):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -2075,10 +2102,19 @@ class DateSet(Set):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -2363,10 +2399,19 @@ class DateSpan(Span):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -2676,10 +2721,19 @@ class DateSpanSet(SpanSet):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -2991,10 +3045,19 @@ class FloatSet(Set):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -3286,10 +3349,19 @@ class FloatSpan(Span):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -3628,10 +3700,19 @@ class FloatSpanSet(SpanSet):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -3935,10 +4016,19 @@ class IntSet(Set):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -4210,10 +4300,19 @@ class IntSpan(Span):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -4527,10 +4626,19 @@ class IntSpanSet(SpanSet):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -4871,14 +4979,25 @@ class TextSet(Set):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return type(self).union(other, self)
+
     def __sub__(self, other):
         return self.minus(other)
+
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
 
     def __mul__(self, other):
         return self.intersection(other)
 
+    def __rmul__(self, other):
+        return type(self).intersection(other, self)
+
     def __contains__(self, item):
         return self.contains(item)
+
+    is_contained_in = deprecated_alias("contained")
 
     is_left = deprecated_alias("left")
 
@@ -4900,10 +5019,27 @@ class TextSet(Set):
 
     uppercase = deprecated_alias("upper")
 
-    def concat(self, txt: str) -> Set | None:
-        """MEOS function: textcat_textset_text"""
-        _r = textcat_textset_text(self._inner, txt)
+    def concat(self, txt: str | Set) -> Set | None:
+        """MEOS functions: textcat_textset_text, textcat_text_textset"""
+        if isinstance(self, TextSet):
+            _r = textcat_textset_text(self._inner, txt)
+            return _collection(_r)
+        if not isinstance(txt, Set):
+            raise TypeError(f"concat of TextSet takes no {type(txt).__name__}")
+        _r = textcat_text_textset(self, txt._inner)
         return _collection(_r)
+
+    def contained(self, s2: Set) -> bool:
+        """MEOS functions: contained_text_set, contained_set_set"""
+        if isinstance(self, TextSet):
+            if not isinstance(s2, Set):
+                raise TypeError(f"contained of TextSet takes no {type(s2).__name__}")
+            _r = contained_set_set(self._inner, s2._inner)
+            return _r
+        if not isinstance(s2, Set):
+            raise TypeError(f"contained of TextSet takes no {type(s2).__name__}")
+        _r = contained_text_set(self, s2._inner)
+        return _r
 
     def contains(self, t: str | Set) -> bool:
         """MEOS functions: contains_set_text, contains_set_set"""
@@ -4932,30 +5068,40 @@ class TextSet(Set):
         return _collection(_r)
 
     def intersection(self, txt: str | Set | Span | SpanSet) -> Set | SpanSet | None:
-        """MEOS functions: intersection_set_text, intersection_set_set, intersection_set_span, intersection_set_spanset"""
-        if isinstance(txt, str):
-            _r = intersection_set_text(self._inner, txt)
-            return _collection(_r)
-        if isinstance(txt, Set):
-            _r = intersection_set_set(self._inner, txt._inner)
-            return _collection(_r)
-        if isinstance(txt, Span):
-            _r = intersection_set_span(self._inner, txt._inner)
-            return _collection(_r)
-        if isinstance(txt, SpanSet):
-            _r = intersection_set_spanset(self._inner, txt._inner)
-            return _collection(_r)
-        raise TypeError(f"intersection of TextSet takes no {type(txt).__name__}")
+        """MEOS functions: intersection_set_text, intersection_text_set, intersection_set_set, intersection_set_span, intersection_set_spanset"""
+        if isinstance(self, TextSet):
+            if isinstance(txt, str):
+                _r = intersection_set_text(self._inner, txt)
+                return _collection(_r)
+            if isinstance(txt, Set):
+                _r = intersection_set_set(self._inner, txt._inner)
+                return _collection(_r)
+            if isinstance(txt, Span):
+                _r = intersection_set_span(self._inner, txt._inner)
+                return _collection(_r)
+            if isinstance(txt, SpanSet):
+                _r = intersection_set_spanset(self._inner, txt._inner)
+                return _collection(_r)
+            raise TypeError(f"intersection of TextSet takes no {type(txt).__name__}")
+        if not isinstance(txt, Set):
+            raise TypeError(f"intersection of TextSet takes no {type(txt).__name__}")
+        _r = intersection_text_set(self, txt._inner)
+        return _collection(_r)
 
     def left(self, txt: str | Set) -> bool:
-        """MEOS functions: left_set_text, left_set_set"""
-        if isinstance(txt, str):
-            _r = left_set_text(self._inner, txt)
-            return _r
-        if isinstance(txt, Set):
-            _r = left_set_set(self._inner, txt._inner)
-            return _r
-        raise TypeError(f"left of TextSet takes no {type(txt).__name__}")
+        """MEOS functions: left_set_text, left_text_set, left_set_set"""
+        if isinstance(self, TextSet):
+            if isinstance(txt, str):
+                _r = left_set_text(self._inner, txt)
+                return _r
+            if isinstance(txt, Set):
+                _r = left_set_set(self._inner, txt._inner)
+                return _r
+            raise TypeError(f"left of TextSet takes no {type(txt).__name__}")
+        if not isinstance(txt, Set):
+            raise TypeError(f"left of TextSet takes no {type(txt).__name__}")
+        _r = left_text_set(self, txt._inner)
+        return _r
 
     def lower(self) -> Set | None:
         """MEOS function: textset_lower"""
@@ -4969,50 +5115,70 @@ class TextSet(Set):
         return _collection(_r)
 
     def minus(self, txt: str | Set | Span | SpanSet) -> Set | SpanSet | None:
-        """MEOS functions: minus_set_text, minus_set_set, minus_set_span, minus_set_spanset"""
-        if isinstance(txt, str):
-            _r = minus_set_text(self._inner, txt)
-            return _collection(_r)
-        if isinstance(txt, Set):
-            _r = minus_set_set(self._inner, txt._inner)
-            return _collection(_r)
-        if isinstance(txt, Span):
-            _r = minus_set_span(self._inner, txt._inner)
-            return _collection(_r)
-        if isinstance(txt, SpanSet):
-            _r = minus_set_spanset(self._inner, txt._inner)
-            return _collection(_r)
-        raise TypeError(f"minus of TextSet takes no {type(txt).__name__}")
+        """MEOS functions: minus_set_text, minus_text_set, minus_set_set, minus_set_span, minus_set_spanset"""
+        if isinstance(self, TextSet):
+            if isinstance(txt, str):
+                _r = minus_set_text(self._inner, txt)
+                return _collection(_r)
+            if isinstance(txt, Set):
+                _r = minus_set_set(self._inner, txt._inner)
+                return _collection(_r)
+            if isinstance(txt, Span):
+                _r = minus_set_span(self._inner, txt._inner)
+                return _collection(_r)
+            if isinstance(txt, SpanSet):
+                _r = minus_set_spanset(self._inner, txt._inner)
+                return _collection(_r)
+            raise TypeError(f"minus of TextSet takes no {type(txt).__name__}")
+        if not isinstance(txt, Set):
+            raise TypeError(f"minus of TextSet takes no {type(txt).__name__}")
+        _r = minus_text_set(self, txt._inner)
+        return _collection(_r)
 
     def overleft(self, txt: str | Set) -> bool:
-        """MEOS functions: overleft_set_text, overleft_set_set"""
-        if isinstance(txt, str):
-            _r = overleft_set_text(self._inner, txt)
-            return _r
-        if isinstance(txt, Set):
-            _r = overleft_set_set(self._inner, txt._inner)
-            return _r
-        raise TypeError(f"overleft of TextSet takes no {type(txt).__name__}")
+        """MEOS functions: overleft_set_text, overleft_text_set, overleft_set_set"""
+        if isinstance(self, TextSet):
+            if isinstance(txt, str):
+                _r = overleft_set_text(self._inner, txt)
+                return _r
+            if isinstance(txt, Set):
+                _r = overleft_set_set(self._inner, txt._inner)
+                return _r
+            raise TypeError(f"overleft of TextSet takes no {type(txt).__name__}")
+        if not isinstance(txt, Set):
+            raise TypeError(f"overleft of TextSet takes no {type(txt).__name__}")
+        _r = overleft_text_set(self, txt._inner)
+        return _r
 
     def overright(self, txt: str | Set) -> bool:
-        """MEOS functions: overright_set_text, overright_set_set"""
-        if isinstance(txt, str):
-            _r = overright_set_text(self._inner, txt)
-            return _r
-        if isinstance(txt, Set):
-            _r = overright_set_set(self._inner, txt._inner)
-            return _r
-        raise TypeError(f"overright of TextSet takes no {type(txt).__name__}")
+        """MEOS functions: overright_set_text, overright_text_set, overright_set_set"""
+        if isinstance(self, TextSet):
+            if isinstance(txt, str):
+                _r = overright_set_text(self._inner, txt)
+                return _r
+            if isinstance(txt, Set):
+                _r = overright_set_set(self._inner, txt._inner)
+                return _r
+            raise TypeError(f"overright of TextSet takes no {type(txt).__name__}")
+        if not isinstance(txt, Set):
+            raise TypeError(f"overright of TextSet takes no {type(txt).__name__}")
+        _r = overright_text_set(self, txt._inner)
+        return _r
 
     def right(self, txt: str | Set) -> bool:
-        """MEOS functions: right_set_text, right_set_set"""
-        if isinstance(txt, str):
-            _r = right_set_text(self._inner, txt)
-            return _r
-        if isinstance(txt, Set):
-            _r = right_set_set(self._inner, txt._inner)
-            return _r
-        raise TypeError(f"right of TextSet takes no {type(txt).__name__}")
+        """MEOS functions: right_set_text, right_text_set, right_set_set"""
+        if isinstance(self, TextSet):
+            if isinstance(txt, str):
+                _r = right_set_text(self._inner, txt)
+                return _r
+            if isinstance(txt, Set):
+                _r = right_set_set(self._inner, txt._inner)
+                return _r
+            raise TypeError(f"right of TextSet takes no {type(txt).__name__}")
+        if not isinstance(txt, Set):
+            raise TypeError(f"right of TextSet takes no {type(txt).__name__}")
+        _r = right_text_set(self, txt._inner)
+        return _r
 
     def start_value(self) -> str:
         """MEOS function: textset_start_value"""
@@ -5025,20 +5191,25 @@ class TextSet(Set):
         return _collection(_r)
 
     def union(self, txt: str | Set | Span | SpanSet) -> Set | SpanSet | None:
-        """MEOS functions: union_set_text, union_set_set, union_set_span, union_set_spanset"""
-        if isinstance(txt, str):
-            _r = union_set_text(self._inner, txt)
-            return _collection(_r)
-        if isinstance(txt, Set):
-            _r = union_set_set(self._inner, txt._inner)
-            return _collection(_r)
-        if isinstance(txt, Span):
-            _r = union_set_span(self._inner, txt._inner)
-            return _collection(_r)
-        if isinstance(txt, SpanSet):
-            _r = union_set_spanset(self._inner, txt._inner)
-            return _collection(_r)
-        raise TypeError(f"union of TextSet takes no {type(txt).__name__}")
+        """MEOS functions: union_set_text, union_text_set, union_set_set, union_set_span, union_set_spanset"""
+        if isinstance(self, TextSet):
+            if isinstance(txt, str):
+                _r = union_set_text(self._inner, txt)
+                return _collection(_r)
+            if isinstance(txt, Set):
+                _r = union_set_set(self._inner, txt._inner)
+                return _collection(_r)
+            if isinstance(txt, Span):
+                _r = union_set_span(self._inner, txt._inner)
+                return _collection(_r)
+            if isinstance(txt, SpanSet):
+                _r = union_set_spanset(self._inner, txt._inner)
+                return _collection(_r)
+            raise TypeError(f"union of TextSet takes no {type(txt).__name__}")
+        if not isinstance(txt, Set):
+            raise TypeError(f"union of TextSet takes no {type(txt).__name__}")
+        _r = union_text_set(self, txt._inner)
+        return _collection(_r)
 
     def upper(self) -> Set | None:
         """MEOS function: textset_upper"""
@@ -5103,10 +5274,19 @@ class TsTzSet(Set):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -5420,10 +5600,19 @@ class TsTzSpan(Span):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -5918,10 +6107,19 @@ class TsTzSpanSet(SpanSet):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return self.union(other)
+
     def __sub__(self, other):
         return self.minus(other)
 
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
+
     def __mul__(self, other):
+        return self.intersection(other)
+
+    def __rmul__(self, other):
         return self.intersection(other)
 
     def __contains__(self, item):
@@ -6387,14 +6585,25 @@ class GeoSet(SpatialSet):
     def __add__(self, other):
         return self.union(other)
 
+    def __radd__(self, other):
+        return type(self).union(other, self)
+
     def __sub__(self, other):
         return self.minus(other)
+
+    def __rsub__(self, other):
+        return type(self).minus(other, self)
 
     def __mul__(self, other):
         return self.intersection(other)
 
+    def __rmul__(self, other):
+        return type(self).intersection(other, self)
+
     def __contains__(self, item):
         return self.contains(item)
+
+    is_contained_in = deprecated_alias("contained")
 
     element_n = deprecated_alias("value_n")
 
@@ -6403,6 +6612,20 @@ class GeoSet(SpatialSet):
     end_element = deprecated_alias("end_value")
 
     start_element = deprecated_alias("start_value")
+
+    def contained(self, s2: Set) -> bool:
+        """MEOS functions: contained_geo_set, contained_set_set"""
+        if isinstance(self, GeoSet):
+            if not isinstance(s2, Set):
+                raise TypeError(f"contained of GeoSet takes no {type(s2).__name__}")
+            _r = contained_set_set(self._inner, s2._inner)
+            return _r
+        if not isinstance(s2, Set):
+            raise TypeError(f"contained of GeoSet takes no {type(s2).__name__}")
+        _r = contained_geo_set(
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), s2._inner
+        )
+        return _r
 
     def contains(self, gs: shpb.BaseGeometry | Set) -> bool:
         """MEOS functions: contains_set_geo, contains_set_set"""
@@ -6438,22 +6661,29 @@ class GeoSet(SpatialSet):
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
     def intersection(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:
-        """MEOS functions: intersection_set_geo, intersection_set_set, intersection_set_span, intersection_set_spanset"""
-        if isinstance(gs, shpb.BaseGeometry):
-            _r = intersection_set_geo(
-                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
-            )
-            return _collection(_r)
-        if isinstance(gs, Set):
-            _r = intersection_set_set(self._inner, gs._inner)
-            return _collection(_r)
-        if isinstance(gs, Span):
-            _r = intersection_set_span(self._inner, gs._inner)
-            return _collection(_r)
-        if isinstance(gs, SpanSet):
-            _r = intersection_set_spanset(self._inner, gs._inner)
-            return _collection(_r)
-        raise TypeError(f"intersection of GeoSet takes no {type(gs).__name__}")
+        """MEOS functions: intersection_set_geo, intersection_geo_set, intersection_set_set, intersection_set_span, intersection_set_spanset"""
+        if isinstance(self, GeoSet):
+            if isinstance(gs, shpb.BaseGeometry):
+                _r = intersection_set_geo(
+                    self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                )
+                return _collection(_r)
+            if isinstance(gs, Set):
+                _r = intersection_set_set(self._inner, gs._inner)
+                return _collection(_r)
+            if isinstance(gs, Span):
+                _r = intersection_set_span(self._inner, gs._inner)
+                return _collection(_r)
+            if isinstance(gs, SpanSet):
+                _r = intersection_set_spanset(self._inner, gs._inner)
+                return _collection(_r)
+            raise TypeError(f"intersection of GeoSet takes no {type(gs).__name__}")
+        if not isinstance(gs, Set):
+            raise TypeError(f"intersection of GeoSet takes no {type(gs).__name__}")
+        _r = intersection_geo_set(
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+        )
+        return _collection(_r)
 
     @staticmethod
     def make(values: list[shpb.BaseGeometry]) -> Set | None:
@@ -6462,22 +6692,29 @@ class GeoSet(SpatialSet):
         return _collection(_r)
 
     def minus(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:
-        """MEOS functions: minus_set_geo, minus_set_set, minus_set_span, minus_set_spanset"""
-        if isinstance(gs, shpb.BaseGeometry):
-            _r = minus_set_geo(
-                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
-            )
-            return _collection(_r)
-        if isinstance(gs, Set):
-            _r = minus_set_set(self._inner, gs._inner)
-            return _collection(_r)
-        if isinstance(gs, Span):
-            _r = minus_set_span(self._inner, gs._inner)
-            return _collection(_r)
-        if isinstance(gs, SpanSet):
-            _r = minus_set_spanset(self._inner, gs._inner)
-            return _collection(_r)
-        raise TypeError(f"minus of GeoSet takes no {type(gs).__name__}")
+        """MEOS functions: minus_set_geo, minus_geo_set, minus_set_set, minus_set_span, minus_set_spanset"""
+        if isinstance(self, GeoSet):
+            if isinstance(gs, shpb.BaseGeometry):
+                _r = minus_set_geo(
+                    self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                )
+                return _collection(_r)
+            if isinstance(gs, Set):
+                _r = minus_set_set(self._inner, gs._inner)
+                return _collection(_r)
+            if isinstance(gs, Span):
+                _r = minus_set_span(self._inner, gs._inner)
+                return _collection(_r)
+            if isinstance(gs, SpanSet):
+                _r = minus_set_spanset(self._inner, gs._inner)
+                return _collection(_r)
+            raise TypeError(f"minus of GeoSet takes no {type(gs).__name__}")
+        if not isinstance(gs, Set):
+            raise TypeError(f"minus of GeoSet takes no {type(gs).__name__}")
+        _r = minus_geo_set(
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+        )
+        return _collection(_r)
 
     def start_value(self) -> shpb.BaseGeometry | None:
         """MEOS function: geoset_start_value"""
@@ -6500,22 +6737,29 @@ class GeoSet(SpatialSet):
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
     def union(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:
-        """MEOS functions: union_set_geo, union_set_set, union_set_span, union_set_spanset"""
-        if isinstance(gs, shpb.BaseGeometry):
-            _r = union_set_geo(
-                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
-            )
-            return _collection(_r)
-        if isinstance(gs, Set):
-            _r = union_set_set(self._inner, gs._inner)
-            return _collection(_r)
-        if isinstance(gs, Span):
-            _r = union_set_span(self._inner, gs._inner)
-            return _collection(_r)
-        if isinstance(gs, SpanSet):
-            _r = union_set_spanset(self._inner, gs._inner)
-            return _collection(_r)
-        raise TypeError(f"union of GeoSet takes no {type(gs).__name__}")
+        """MEOS functions: union_set_geo, union_geo_set, union_set_set, union_set_span, union_set_spanset"""
+        if isinstance(self, GeoSet):
+            if isinstance(gs, shpb.BaseGeometry):
+                _r = union_set_geo(
+                    self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                )
+                return _collection(_r)
+            if isinstance(gs, Set):
+                _r = union_set_set(self._inner, gs._inner)
+                return _collection(_r)
+            if isinstance(gs, Span):
+                _r = union_set_span(self._inner, gs._inner)
+                return _collection(_r)
+            if isinstance(gs, SpanSet):
+                _r = union_set_spanset(self._inner, gs._inner)
+                return _collection(_r)
+            raise TypeError(f"union of GeoSet takes no {type(gs).__name__}")
+        if not isinstance(gs, Set):
+            raise TypeError(f"union of GeoSet takes no {type(gs).__name__}")
+        _r = union_geo_set(
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+        )
+        return _collection(_r)
 
     def value_n(self, n: int) -> shpb.BaseGeometry | None:
         """MEOS function: geoset_value_n"""

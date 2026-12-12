@@ -20,11 +20,11 @@ def _wrap(cls, inner):
 
 
 def _temporal(inner):
-    """The temporal value of a MEOS pointer, by the factory of the PyMEOS core, reached
-    when called since the core imports this module while it loads."""
-    from ..factory import _TemporalFactory
+    """The temporal value of a MEOS pointer, by the table of the generated temporal classes,
+    reached when called since those classes import this module while they load."""
+    from ..temporal.temporal import _temporal
 
-    return _TemporalFactory.create_temporal(inner)
+    return _temporal(inner)
 
 
 def _collection(inner):

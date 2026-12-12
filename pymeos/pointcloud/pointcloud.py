@@ -23,11 +23,11 @@ def _wrap(cls, inner):
 
 
 def _temporal(inner):
-    """The temporal value of a MEOS pointer, by the factory of the PyMEOS core, reached
-    when called since the core imports this module while it loads."""
-    from ..factory import _TemporalFactory
+    """The temporal value of a MEOS pointer, by the table of the generated temporal classes,
+    reached when called since those classes import this module while they load."""
+    from ..temporal.temporal import _temporal
 
-    return _TemporalFactory.create_temporal(inner)
+    return _temporal(inner)
 
 
 def _collection(inner):
@@ -1082,6 +1082,16 @@ class TPCBox:
 
     from_wkb = deprecated_alias("from_binary")
 
+    def a_overlaps(self, temp: Temporal) -> bool | None:
+        """MEOS functions: always_overlaps_tpcbox_tpcpoint, always_overlaps_tpcbox_tpcpatch"""
+        if isinstance(temp, (pymeos.TPCPoint,)):
+            _r = always_overlaps_tpcbox_tpcpoint(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        if isinstance(temp, pymeos.Temporal):
+            _r = always_overlaps_tpcbox_tpcpatch(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        raise TypeError(f"a_overlaps of TPCBox takes no {type(temp).__name__}")
+
     def above(self, box2: TPCBox | Temporal) -> bool:
         """MEOS functions: above_tpcbox_tpcbox, above_tpcbox_tpointcloud"""
         if isinstance(box2, TPCBox):
@@ -1111,6 +1121,16 @@ class TPCBox:
             _r = after_tpcbox_tpointcloud(self._inner, box2._inner)
             return _r
         raise TypeError(f"after of TPCBox takes no {type(box2).__name__}")
+
+    def always_overlaps(self, temp: Temporal) -> bool | None:
+        """MEOS functions: always_overlaps_tpcbox_tpcpoint, always_overlaps_tpcbox_tpcpatch"""
+        if isinstance(temp, (pymeos.TPCPoint,)):
+            _r = always_overlaps_tpcbox_tpcpoint(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        if isinstance(temp, pymeos.Temporal):
+            _r = always_overlaps_tpcbox_tpcpatch(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        raise TypeError(f"always_overlaps of TPCBox takes no {type(temp).__name__}")
 
     def as_binary(self, endian: str = "") -> bytes:
         """MEOS function: tpcbox_as_wkb"""
@@ -1204,12 +1224,32 @@ class TPCBox:
         _r = tpcbox_copy(self._inner)
         return _wrap(TPCBox, _r)
 
+    def e_overlaps(self, temp: Temporal) -> bool | None:
+        """MEOS functions: ever_overlaps_tpcbox_tpcpoint, ever_overlaps_tpcbox_tpcpatch"""
+        if isinstance(temp, (pymeos.TPCPoint,)):
+            _r = ever_overlaps_tpcbox_tpcpoint(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        if isinstance(temp, pymeos.Temporal):
+            _r = ever_overlaps_tpcbox_tpcpatch(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        raise TypeError(f"e_overlaps of TPCBox takes no {type(temp).__name__}")
+
     def eq(self, other: TPCBox) -> bool:
         """MEOS function: tpcbox_eq"""
         if not isinstance(other, TPCBox):
             raise TypeError(f"eq of TPCBox takes no {type(other).__name__}")
         _r = tpcbox_eq(self._inner, other._inner)
         return _r
+
+    def ever_overlaps(self, temp: Temporal) -> bool | None:
+        """MEOS functions: ever_overlaps_tpcbox_tpcpoint, ever_overlaps_tpcbox_tpcpatch"""
+        if isinstance(temp, (pymeos.TPCPoint,)):
+            _r = ever_overlaps_tpcbox_tpcpoint(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        if isinstance(temp, pymeos.Temporal):
+            _r = ever_overlaps_tpcbox_tpcpatch(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        raise TypeError(f"ever_overlaps of TPCBox takes no {type(temp).__name__}")
 
     @staticmethod
     def from_binary(wkb: bytes) -> TPCBox | None:

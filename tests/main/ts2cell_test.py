@@ -162,8 +162,8 @@ class TestTS2CellConstructors(TestTS2Cell):
         assert temporal is not other
 
     def test_instant_value_constructor(self):
-        assert TS2CellInst(value=S2Cell("47c3c3"), timestamp="2001-01-01") == self.tci
-        assert TS2CellInst(value="47c3c3", timestamp="2001-01-01") == self.tci
+        assert TS2CellInst.make(S2Cell("47c3c3"), "2001-01-01") == self.tci
+        assert TS2CellInst.make(S2Cell("47c3c3"), datetime(2001, 1, 1, tzinfo=timezone.utc)) == self.tci
 
 
 class TestTS2CellOutputs(TestTS2Cell):
@@ -184,7 +184,7 @@ class TestTS2CellOutputs(TestTS2Cell):
     def test_str(self, temporal, expected):
         assert str(temporal) == expected
         assert temporal.as_text() == expected
-        assert temporal.as_wkt() == expected
+        assert temporal.as_text() == expected
         assert TS2Cell.from_text(expected) == temporal
 
     # As #TestIOForms.test_as_ewkt and #TestTCbufferAccessors.test_srid.
@@ -214,10 +214,10 @@ class TestTS2CellAccessors(TestTS2Cell):
     tcs = TS2CellSeq(TS)
 
     def test_interpolation(self):
-        assert self.tcs.interpolation() == "Step"
+        assert self.tcs.interp() == "Step"
 
     def test_bounding_box(self):
-        assert isinstance(self.tcs.bounding_box(), STBox)
+        assert isinstance(self.tcs.to_stbox(), STBox)
 
     def test_get_resolution(self):
         resolution = self.tcs.get_resolution()
@@ -265,20 +265,26 @@ class TestTS2CellValueFunctions(TestTS2Cell):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_time_constructor(self, base, expected):
-        assert TS2Cell.from_base_time(self.value, base) == expected
+        make = {
+            datetime: TS2CellInst.make,
+            TsTzSet: TS2CellSeq.from_base_tstzset,
+            TsTzSpan: TS2CellSeq.from_base_tstzspan,
+            TsTzSpanSet: TS2CellSeqSet.from_base_tstzspanset,
+        }[type(base)]
+        assert make(self.value, base) == expected
 
     def test_from_base_temporal_constructor(self):
-        assert TS2Cell.from_base_temporal(self.value, self.ts) == TS2CellSeq("[47c3c3@2001-01-01, 47c3c3@2001-01-02]")
+        assert TS2Cell.from_base_temp(self.value, self.ts) == TS2CellSeq("[47c3c3@2001-01-01, 47c3c3@2001-01-02]")
 
     def test_start_end_value(self):
         assert self.tss.start_value() == self.value
         assert self.tss.end_value() == S2Cell("47c3c3")
 
-    def test_value_set(self):
-        assert self.ts.value_set() == {self.value, self.other}
+    def test_valueset(self):
+        assert self.ts.valueset() == S2CellSet(values=[self.value, self.other])
 
     def test_value_at_timestamp(self):
-        assert self.ts.value_at_timestamp(datetime(2001, 1, 2, tzinfo=timezone.utc)) == self.other
+        assert self.ts.value_at_timestamptz(datetime(2001, 1, 2, tzinfo=timezone.utc)) == self.other
 
 
 class TestTS2CellGeneratedFamilies(TestTS2Cell):
@@ -290,7 +296,6 @@ class TestTS2CellGeneratedFamilies(TestTS2Cell):
         assert self.ts.a_equal(self.value) is False
         assert self.ts.e_not_equal(self.value) is True
         assert self.ts.a_not_equal(self.value) is False
-        assert self.ts.never_equal(self.value) is False
         assert self.ts.e_equal(S2CellSet("{54b5c9}")) is True
         assert self.ts.e_equal(self.ts) is True
 
@@ -300,6 +305,6 @@ class TestTS2CellGeneratedFamilies(TestTS2Cell):
         assert self.ts.t_equal(self.ts) == TBoolSeq("[t@2001-01-01, t@2001-01-02]")
 
     def test_restriction(self):
-        assert self.ts.at(self.value) == TS2CellSeqSet("{[47c3c3@2001-01-01, 47c3c3@2001-01-02)}")
-        assert self.ts.minus(self.value) == TS2CellSeqSet("{[54b5c9@2001-01-02]}")
-        assert self.ts.at(TsTzSpan("[2001-01-02, 2001-01-03]")) == TS2CellSeq("[54b5c9@2001-01-02]")
+        assert self.ts.at_value(self.value) == TS2CellSeqSet("{[47c3c3@2001-01-01, 47c3c3@2001-01-02)}")
+        assert self.ts.minus_value(self.value) == TS2CellSeqSet("{[54b5c9@2001-01-02]}")
+        assert self.ts.at_tstzspan(TsTzSpan("[2001-01-02, 2001-01-03]")) == TS2CellSeq("[54b5c9@2001-01-02]")

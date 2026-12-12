@@ -20,11 +20,11 @@ def _wrap(cls, inner):
 
 
 def _temporal(inner):
-    """The temporal value of a MEOS pointer, by the factory of the PyMEOS core, reached
-    when called since the core imports this module while it loads."""
-    from ..factory import _TemporalFactory
+    """The temporal value of a MEOS pointer, by the table of the generated temporal classes,
+    reached when called since those classes import this module while they load."""
+    from ..temporal.temporal import _temporal
 
-    return _TemporalFactory.create_temporal(inner)
+    return _temporal(inner)
 
 
 def _collection(inner):
@@ -248,12 +248,12 @@ class RaQuet:
 
     @staticmethod
     def make(
-        quadbin: Quadbin, width: int, height: int, pixtype: typing.Any, nodata: float, has_nodata: bool, pixels: bytes
+        quadbin: Quadbin, width: int, height: int, pixtype: str, nodata: float, has_nodata: bool, pixels: bytes
     ) -> RaQuet | None:
         """MEOS function: raquet_make"""
         if not isinstance(quadbin, pymeos.Quadbin):
             raise TypeError(f"make of RaQuet takes no {type(quadbin).__name__}")
-        _r = raquet_make(quadbin._inner, width, height, pixtype, nodata, has_nodata, pixels)
+        _r = raquet_make(quadbin._inner, width, height, meospixtype_from_string(pixtype), nodata, has_nodata, pixels)
         return _wrap(RaQuet, _r)
 
     def mem_size(self) -> int:
@@ -279,9 +279,9 @@ class RaQuet:
         return _r
 
     @staticmethod
-    def pixtype_size(pixtype: typing.Any) -> int:
+    def pixtype_size(pixtype: str) -> int:
         """MEOS function: raquet_pixtype_size"""
-        _r = raquet_pixtype_size(pixtype)
+        _r = raquet_pixtype_size(meospixtype_from_string(pixtype))
         return _r
 
     def quadbin(self) -> pymeos.Quadbin | None:
@@ -332,11 +332,26 @@ class Raster:
     def __add__(self, other):
         return self.add(other)
 
+    def __radd__(self, other):
+        return self.add(other)
+
     def __sub__(self, other):
         return self.sub(other)
 
+    def __rsub__(self, other):
+        return type(self).sub(other, self)
+
     def __mul__(self, other):
         return self.mul(other)
+
+    def __rmul__(self, other):
+        return self.mul(other)
+
+    def __truediv__(self, other):
+        return self.div(other)
+
+    def __rtruediv__(self, other):
+        return type(self).div(other, self)
 
     def __hash__(self):
         return self.hash()
@@ -1196,7 +1211,7 @@ class Raster:
         width: int,
         height: int,
         quadbin: Quadbin,
-        pixtype: typing.Any,
+        pixtype: str,
         nodata: float,
         has_nodata: bool,
     ) -> pymeos.Temporal | None:
@@ -1211,7 +1226,7 @@ class Raster:
             (int32_in(width) if isinstance(width, str) else width),
             (int32_in(height) if isinstance(height, str) else height),
             quadbin._inner,
-            pixtype,
+            meospixtype_from_string(pixtype),
             (float8_in(nodata) if isinstance(nodata, str) else nodata),
             (bool_in(has_nodata) if isinstance(has_nodata, str) else has_nodata),
         )

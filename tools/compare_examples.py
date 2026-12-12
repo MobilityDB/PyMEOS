@@ -7,7 +7,7 @@ it), runs it and the port in UTC from one copy of meos/examples (the directory w
 both read and write), and fails when the two print anything different, the C program's
 elapsed-time line aside, since no two runs share it.
 
-Its driver is laid out as tools/oo_codegen/codegen.py's #main, and it runs a program as that
+Its driver is laid out as tools/oo_codegen/classgen.py's #main, and it runs a program as that
 file's #format_mixin runs ruff. It is the twin of GoMEOS's tools/compare-examples.sh, which
 holds the Go ports to the same C programs.
 
@@ -30,7 +30,7 @@ ELAPSED = re.compile(r"^The program took .* seconds to execute$")
 
 def printed(cmd: list[str], cwd: Path) -> list[str] | None:
     """The lines a program prints in UTC from cwd, its elapsed-time line aside, or None when
-    it fails, its error output then printed, a program run as codegen.py's #format_mixin
+    it fails, its error output then printed, a program run as classgen.py's #format_mixin
     runs ruff. A port imports the pymeos of this checkout, as pytest tests it."""
     pythonpath = os.pathsep.join(filter(None, [str(ROOT), os.environ.get("PYTHONPATH")]))
     env = dict(os.environ, TZ="UTC", PYTHONPATH=pythonpath)

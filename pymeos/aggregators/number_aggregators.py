@@ -1,7 +1,7 @@
 from pymeos_cffi import *
 
 from ..boxes import TBox
-from ..main import TFloat, TInt, TNumber
+from ..temporal import TFloat, TInt, TNumber
 from .aggregator import BaseAggregator
 
 
