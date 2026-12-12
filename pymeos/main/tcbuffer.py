@@ -301,8 +301,8 @@ class TCBuffer(
         MEOS Functions:
             tcbuffer_value_at_timestamptz
         """
-        _, value = tcbuffer_value_at_timestamptz(self._inner, datetime_to_timestamptz(timestamp), True)
-        return CBuffer(_inner=value)
+        value = tcbuffer_value_at_timestamptz(self._inner, datetime_to_timestamptz(timestamp), True)
+        return None if value is None else CBuffer(_inner=value[0])
 
     # ------------------------- Constructors ----------------------------------
     @staticmethod

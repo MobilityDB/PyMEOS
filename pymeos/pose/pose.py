@@ -272,7 +272,7 @@ class Pose:
         _r = pose_copy(self._inner)
         return _wrap(Pose, _r)
 
-    def distance(self, gs: shpb.BaseGeometry | Pose | STBox) -> float:
+    def distance(self, gs: shpb.BaseGeometry | Pose | STBox) -> float | None:
         """MEOS functions: distance_pose_geo, distance_pose_pose, distance_pose_stbox"""
         if isinstance(gs, shpb.BaseGeometry):
             _r = distance_pose_geo(
@@ -826,7 +826,7 @@ class PoseChain:
         _r = posechain_copy(self._inner)
         return _wrap(PoseChain, _r)
 
-    def distance(self, gs: shpb.BaseGeometry | PoseChain | STBox) -> float:
+    def distance(self, gs: shpb.BaseGeometry | PoseChain | STBox) -> float | None:
         """MEOS functions: distance_posechain_geo, distance_posechain_posechain, distance_posechain_stbox"""
         if isinstance(gs, shpb.BaseGeometry):
             _r = distance_posechain_geo(

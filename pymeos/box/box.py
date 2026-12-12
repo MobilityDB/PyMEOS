@@ -186,7 +186,7 @@ class STBox:
             return None if _r < 0 else _r > 0
         raise TypeError(f"always_overlaps of STBox takes no {type(temp).__name__}")
 
-    def area(self, spheroid: bool = True) -> float:
+    def area(self, spheroid: bool = True) -> float | None:
         """MEOS function: stbox_area"""
         _r = stbox_area(self._inner, (bool_in(spheroid) if isinstance(spheroid, str) else spheroid))
         return _r
@@ -762,7 +762,7 @@ class STBox:
         )
         return _wrap(STBox, _r)
 
-    def nad(self, gs: shpb.BaseGeometry | STBox | Temporal, spheroid: bool = True) -> float:
+    def nad(self, gs: shpb.BaseGeometry | STBox | Temporal, spheroid: bool = True) -> float | None:
         """MEOS functions: nad_stbox_geo, nad_stbox_stbox, nad_stbox_trgeometry"""
         if isinstance(gs, shpb.BaseGeometry):
             _r = nad_stbox_geo(
@@ -896,7 +896,7 @@ class STBox:
             return _r
         raise TypeError(f"overright of STBox takes no {type(box2).__name__}")
 
-    def perimeter(self, spheroid: bool = True) -> float:
+    def perimeter(self, spheroid: bool = True) -> float | None:
         """MEOS function: stbox_perimeter"""
         _r = stbox_perimeter(self._inner, (bool_in(spheroid) if isinstance(spheroid, str) else spheroid))
         return _r
@@ -1098,7 +1098,7 @@ class STBox:
         _r = union_stbox_stbox(self._inner, box2._inner, strict)
         return _wrap(STBox, _r)
 
-    def volume(self) -> float:
+    def volume(self) -> float | None:
         """MEOS function: stbox_volume"""
         _r = stbox_volume(self._inner)
         return _r
@@ -1628,7 +1628,7 @@ class TBox:
         _r = tbox_make(s._inner if s is not None else None, p._inner if p is not None else None)
         return _wrap(TBox, _r)
 
-    def nad(self, box2: TBox) -> float:
+    def nad(self, box2: TBox) -> float | None:
         """MEOS function: nad_tbox_tbox"""
         if not isinstance(box2, TBox):
             raise TypeError(f"nad of TBox takes no {type(box2).__name__}")

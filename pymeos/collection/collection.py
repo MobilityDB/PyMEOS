@@ -5045,7 +5045,7 @@ class TextSet(Set):
         _r = textset_upper(self._inner)
         return _collection(_r)
 
-    def value_n(self, n: int) -> typing.Any:
+    def value_n(self, n: int) -> typing.Any | None:
         """MEOS function: textset_value_n"""
         _r = textset_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return (lambda _v: text_to_cstring(_v))(_r[0]) if _r is not None else None
@@ -6416,7 +6416,7 @@ class GeoSet(SpatialSet):
             return _r
         raise TypeError(f"contains of GeoSet takes no {type(gs).__name__}")
 
-    def distance(self, s2: Set | shpb.BaseGeometry, spheroid: bool = True) -> float:
+    def distance(self, s2: Set | shpb.BaseGeometry, spheroid: bool = True) -> float | None:
         """MEOS functions: distance_geoset_geoset, distance_set_geo"""
         if isinstance(s2, Set):
             _r = distance_geoset_geoset(

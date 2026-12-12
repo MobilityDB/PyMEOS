@@ -211,8 +211,8 @@ class TNPoint(
         MEOS Functions:
             tnpoint_value_at_timestamptz
         """
-        _, value = tnpoint_value_at_timestamptz(self._inner, datetime_to_timestamptz(timestamp), True)
-        return NPoint(_inner=value)
+        value = tnpoint_value_at_timestamptz(self._inner, datetime_to_timestamptz(timestamp), True)
+        return None if value is None else NPoint(_inner=value[0])
 
     # ------------------------- Conversions -----------------------------------
     def to_tgeompoint(self) -> TGeomPoint:

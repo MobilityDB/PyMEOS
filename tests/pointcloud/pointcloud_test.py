@@ -41,17 +41,17 @@ class TestPointCloud(TestPyMEOS):
     def test_point(self):
         point = PCPoint.from_hexwkb(PCPOINT_HEX)
         assert point.get_pcid() == 1
-        assert point.get_x() == (True, 1.0)
-        assert point.get_y() == (True, 2.0)
-        assert point.get_z() == (True, 3.0)
-        assert point.get_dim("Y") == (True, 2.0)
+        assert point.get_x() == 1.0
+        assert point.get_y() == 2.0
+        assert point.get_z() == 3.0
+        assert point.get_dim("Y") == 2.0
         assert point.as_hexwkb() == PCPOINT_HEX
 
     def test_patch(self):
         patch = PCPatch.from_hexwkb(PCPATCH_HEX)
         assert patch.num_points() == 2
-        assert patch.point_n(1).get_x() == (True, 1.0)
-        assert patch.point_n(2).get_z() == (True, 2.0)
+        assert patch.point_n(1).get_x() == 1.0
+        assert patch.point_n(2).get_z() == 2.0
         assert [p.get_x() for p in patch.points()] == [patch.point_n(1).get_x(), patch.point_n(2).get_x()]
         assert patch.as_hexwkb() == PCPATCH_HEX
 

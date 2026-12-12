@@ -529,30 +529,30 @@ class PCPoint:
         _r = pcpoint_ge(self._inner, other._inner)
         return _r
 
-    def get_dim(self, name: str) -> tuple:
+    def get_dim(self, name: str) -> float | None:
         """MEOS function: pcpoint_get_dim"""
         _r = pcpoint_get_dim(self._inner, name)
-        return (_r[0], _r[1])
+        return _r
 
     def get_pcid(self) -> int:
         """MEOS function: pcpoint_get_pcid"""
         _r = pcpoint_get_pcid(self._inner)
         return _r
 
-    def get_x(self) -> tuple:
+    def get_x(self) -> float | None:
         """MEOS function: pcpoint_get_x"""
         _r = pcpoint_get_x(self._inner)
-        return (_r[0], _r[1])
+        return _r
 
-    def get_y(self) -> tuple:
+    def get_y(self) -> float | None:
         """MEOS function: pcpoint_get_y"""
         _r = pcpoint_get_y(self._inner)
-        return (_r[0], _r[1])
+        return _r
 
-    def get_z(self) -> tuple:
+    def get_z(self) -> float | None:
         """MEOS function: pcpoint_get_z"""
         _r = pcpoint_get_z(self._inner)
-        return (_r[0], _r[1])
+        return _r
 
     def gt(self, other: PCPoint) -> bool:
         """MEOS function: pcpoint_gt"""
@@ -721,7 +721,7 @@ class PCSchema:
         return _wrap(PCSchema, _r)
 
     @staticmethod
-    def n_dims(pcid: int) -> int:
+    def n_dims(pcid: int) -> int | None:
         """MEOS function: meos_pc_schema_ndims"""
         _r = meos_pc_schema_ndims(int32_in(pcid) if isinstance(pcid, str) else pcid)
         return _r
@@ -749,7 +749,7 @@ class PCSchema:
         return None
 
     @staticmethod
-    def srid(pcid: int) -> int:
+    def srid(pcid: int) -> int | None:
         """MEOS function: meos_pc_schema_srid"""
         _r = meos_pc_schema_srid(int32_in(pcid) if isinstance(pcid, str) else pcid)
         return _r
@@ -1378,7 +1378,7 @@ class TPCBox:
         )
         return _wrap(TPCBox, _r)
 
-    def nad(self, box2: TPCBox) -> float:
+    def nad(self, box2: TPCBox) -> float | None:
         """MEOS function: nad_tpcbox_tpcbox"""
         if not isinstance(box2, TPCBox):
             raise TypeError(f"nad of TPCBox takes no {type(box2).__name__}")
