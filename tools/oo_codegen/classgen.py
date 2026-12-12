@@ -470,8 +470,22 @@ class Model:
 
     def is_temporal(self, cls: str) -> bool:
         """Whether a class is of the temporal lattice, as #_family_of reads a
-        temporal function's family."""
-        return cls in self.om["lattice"]
+        temporal function's family: a node of the lattice, a template subtype or
+        a concrete class (#temporal_classes)."""
+        return cls in self.om["lattice"] or cls in self.temporal_classes()[1]
+
+    def temporal_types(self) -> list[tuple[str, int, str]]:
+        """(temptype, subtype, class) of each concrete temporal class, as the
+        MeosType of MEOS.NET's Model reads a leaf's one temptype: the leaf's
+        temptype, the value of its template subtype on the subtype axis, and the
+        class #temporal_classes names for the pair."""
+        lattice = self.om["lattice"]
+        values = {v["class"]: v["value"] for v in self.om["axes"]["subtype"]["values"] if v.get("class")}
+        out = []
+        for cls, bases in self.temporal_classes()[1].items():
+            if len(bases) == 2 and len(lattice[bases[0]].get("temptypes") or []) == 1:
+                out.append((lattice[bases[0]]["temptypes"][0], values[bases[1]], cls))
+        return out
 
     def is_collection(self, cls: str) -> bool:
         """Whether a class is of the Collection companion, a set, span or span set."""
@@ -743,6 +757,10 @@ class Generator:
             # A set, span or span set of a class with subclasses is the class of the
             # type its header carries, as MEOS.NET's MEOSFactory answers it
             return f"_collection({expr})"
+        if cls and self.family == "TEMPORAL" and self.m.is_temporal(cls):
+            # A temporal value is the class of its type and subtype, as the
+            # module's table (#emit) reads them
+            return f"_temporal({expr})"
         if cls in self.classes:
             return f"_wrap({cls}, {expr})"
         if cls and self.m.is_temporal(cls):
@@ -1685,6 +1703,19 @@ class Generator:
             "    return _CollectionFactory.create_collection(inner)",
             "",
         ]
+        if self.family == "TEMPORAL":
+            # The temporal value of a pointer is the class of its type and subtype,
+            # read off the table the module ends with, as _TemporalFactory of the core
+            # maps them by hand
+            at = out.index("def _temporal(inner):")
+            out[at : at + 6] = [
+                "def _temporal(inner):",
+                '    """The temporal value of a MEOS pointer: the class of its type and subtype."""',
+                "    if inner is None or inner == _ffi.NULL:",
+                "        return None",
+                "    return _TEMPORAL[(inner.temptype, inner.subtype)](_inner=inner)",
+                "",
+            ]
         # A parent of the COLLECTION family is imported from its module
         core = [] if self.family == "COLLECTION" else self.m.family_classes("COLLECTION")
         imported = sorted({p for p in map(self.m.parent, self.classes) if p in core})
@@ -1710,6 +1741,11 @@ class Generator:
                         out += lines + [""]
                     continue
                 out += self.emit_member(overloads[0], cls) + [""]
+        if self.family == "TEMPORAL":
+            out += ["", "# The class of each MEOS temporal type and subtype, read by _temporal", "_TEMPORAL = {"]
+            out += [f"    (_lib.{t}, {sub}): {cls}," for t, sub, cls in self.m.temporal_types()]
+            out.insert(out.index("from pymeos_cffi.functions import _ffi") + 1, "from _meos_cffi import lib as _lib")
+            out += ["}"]
         text = "\n".join(out)
         times = [t for t in ("date", "datetime", "timedelta") if re.search(rf"\b{t}\b", text)]
         if times:
