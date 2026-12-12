@@ -247,6 +247,24 @@ class Jsonb:
         _r = ever_ne_jsonb_tjsonb(self._inner, temp._inner)
         return None if _r < 0 else _r > 0
 
+    def each(self) -> tuple[list[str], list[Jsonb]] | None:
+        """MEOS function: jsonb_each"""
+        _r = jsonb_each(self._inner)
+        return (
+            ([text_to_cstring(_r[0][i]) for i in range(_r[-1])], [_wrap(Jsonb, _r[1][i]) for i in range(_r[-1])])
+            if _r[0] is not None
+            else None
+        )
+
+    def each_text(self) -> tuple[list[str], list[str]] | None:
+        """MEOS function: jsonb_each_text"""
+        _r = jsonb_each_text(self._inner)
+        return (
+            ([text_to_cstring(_r[0][i]) for i in range(_r[-1])], [text_to_cstring(_r[1][i]) for i in range(_r[-1])])
+            if _r[0] is not None
+            else None
+        )
+
     def eq(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_eq"""
         if not isinstance(other, Jsonb):

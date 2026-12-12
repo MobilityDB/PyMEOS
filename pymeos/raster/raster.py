@@ -647,6 +647,15 @@ class Raster:
         _r = div_float_raster((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _wrap(Raster, _r)
 
+    def dump_values(self, band: int, exclude_nodata: bool = True) -> tuple[list[float], list[bool]] | None:
+        """MEOS function: raster_dump_values"""
+        _r = raster_dump_values(
+            self._inner,
+            (int32_in(band) if isinstance(band, str) else band),
+            (bool_in(exclude_nodata) if isinstance(exclude_nodata, str) else exclude_nodata),
+        )
+        return ([_r[0][i] for i in range(_r[-1])], [_r[1][i] for i in range(_r[-1])]) if _r[0] is not None else None
+
     @staticmethod
     def e_tile_value(traj: Temporal, rq: RaQuet, vspan: Span) -> bool | None:
         """MEOS function: eraster_tile_value"""

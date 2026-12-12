@@ -839,6 +839,64 @@ class Generator:
             annotation = "list"
         return f"[{one} for i in range(_r[1])] if _r[0] is not None else None", f"{annotation} | None"
 
+    def arrays(self, hints: tuple, entry: dict) -> tuple[str, str] | None:
+        """(expression over ``_r``, annotation) of an array answer beside the parallel
+        arrays it fills (shape.outputArrays: the bins of tfloat_value_split), as
+        #map_tuple_return of MEOS.NET's tools/objectgen.py reads them: a tuple of
+        the answered array, then each filled one in the catalog's order, each a list
+        read as #array reads one over the one count."""
+        shape = entry.get("shape") or {}
+        outputs = shape.get("outputArrays") or []
+        if not (shape.get("arrayReturn") and outputs) or len(hints) != len(outputs) + 2:
+            return None
+        if Slot(hints[-1]).ctype != "int":
+            return None
+        parts, annotations = [], []
+        # A filled array `TYPE **bins` is read off the catalog's parameter, one star off
+        # for the handle MEOS writes through, as #map_tuple_return takes two off for
+        # TYPE (pymeos_cffi annotates bins `double *` but values of jsonb_each `Jsonb ***`)
+        params = {q["name"]: q for q in entry.get("params") or []}
+        filled = [clean(params.get(a["param"], {}).get("canonical") or "")[:-1] for a in outputs]
+        for k, hint in enumerate(hints[:-1]):
+            slot = Slot(hint)
+            if k > 0:
+                param = params.get(outputs[k - 1]["param"])
+                held = self.by_value(param)
+                if held:
+                    # A filled array of by-value elements (th3index_unnest's H3Index values)
+                    # is a list of each held in its class, as #returned reads h3indexset_values
+                    parts.append(f"[{self.answer(None, f'_r[{k}][i]', param)} for i in range(_r[-1])]")
+                    annotations.append(f"list[{held}]" if held in self.classes else f"list[pymeos.{held}]")
+                    continue
+                slot = copy.copy(slot)
+                slot.ctype, slot.is_list, slot.boxed = filled[k - 1] or None, False, False
+            if not (slot.ctype and slot.ctype.endswith("*")):
+                return None
+            one = self.element(slot, f"_r[{k}][i]")
+            if one is None:
+                return None
+            ctype = slot.ctype[:-1]
+            cls = self.m.class_of_ctype.get(ctype)
+            if ctype in SCALAR_ELEMENTS:
+                annotations.append(f"list[{SCALAR_ELEMENTS[ctype]}]")
+            elif ctype == "text*":
+                annotations.append("list[str]")
+            elif ctype in TIME_ANSWERS:
+                annotations.append(f"list[{TIME_ANSWERS[ctype][0]}]")
+            elif ctype == GEOMETRY:
+                annotations.append("list[shpb.BaseGeometry]")
+            elif cls in self.classes:
+                annotations.append(f"list[{cls}]")
+            elif cls:
+                annotations.append(f"list[pymeos.{cls}]")
+            else:
+                annotations.append("list")
+            parts.append(f"[{one} for i in range(_r[-1])]")
+        return (
+            f"({', '.join(parts)}) if _r[0] is not None else None",
+            f"tuple[{', '.join(annotations)}] | None",
+        )
+
     def returned(self, hints, fname: str | None = None) -> tuple[str, str] | None:
         """(expression over ``_r``, annotation) of a function's answer."""
         catalog = (self.m.functions.get(fname) or {}).get("returnType") if fname else None
@@ -871,6 +929,8 @@ class Generator:
             return "None", "None"
         if typing.get_origin(ret) is tuple and self.array(typing.get_args(ret)):
             return self.array(typing.get_args(ret))
+        if typing.get_origin(ret) is tuple and self.arrays(typing.get_args(ret), entry):
+            return self.arrays(typing.get_args(ret), entry)
         if typing.get_origin(ret) is tuple:
             parts = [self.answer(h, f"_r[{i}]") for i, h in enumerate(typing.get_args(ret))]
             if any(p is None for p in parts):
