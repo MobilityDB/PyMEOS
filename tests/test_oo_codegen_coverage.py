@@ -70,6 +70,38 @@ class GeneratedClasses(unittest.TestCase):
                     f"{path.name} is not the generator's output: run classgen.py --family {family}",
                 )
 
+    def test_committed_factory_matches_generator(self):
+        """pymeos/factory.py is #factory_module's output, as #test_committed_matches_generator
+        reads each family module."""
+        import pymeos_cffi
+
+        import pymeos
+
+        path = clg.ROOT / "pymeos" / "factory.py"
+        model = clg.Model(_idl(), pymeos_cffi, pymeos)
+        self.assertEqual(
+            path.read_text(),
+            clg.format_mixin(clg.factory_module(model), path),
+            "factory.py is not the generator's output: run classgen.py --factory",
+        )
+
+    def test_every_collection_has_its_class(self):
+        """Every concrete set, span and span set of the catalog is wrapped in its class, a
+        name of pymeos, as #test_every_generated_class_is_a_name_of_pymeos reads the classes
+        of the family modules."""
+        import pymeos
+        from pymeos.factory import _COLLECTION
+
+        leaves = {
+            cls
+            for cls, node in _idl()["objectModel"]["companions"]["Collection"]["nodes"].items()
+            if isinstance(node, dict) and node.get("kind") == "leaf"
+        }
+        self.assertEqual({cls.__name__ for cls in _COLLECTION.values()}, leaves)
+        for cls in _COLLECTION.values():
+            with self.subTest(name=cls.__name__):
+                self.assertIs(getattr(pymeos, cls.__name__), cls)
+
     def test_every_generated_class_is_a_name_of_pymeos(self):
         """A class a family module exports is reached as ``pymeos.<name>``, as the
         generated modules call one another's classes (``pymeos.BigIntSpan``). It reads
