@@ -28,10 +28,11 @@ def _temporal(inner):
 
 
 def _collection(inner):
-    """The set, span or span set of a MEOS pointer, by the factory of the PyMEOS core."""
-    from ..factory import _CollectionFactory
+    """The set, span or span set of a MEOS pointer, by the table of the factory module,
+    reached when called since the classes of that table import this module while they load."""
+    from ..factory import _collection
 
-    return _CollectionFactory.create_collection(inner)
+    return _collection(inner)
 
 
 class BandStats:
