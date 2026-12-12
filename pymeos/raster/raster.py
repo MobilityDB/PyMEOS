@@ -537,12 +537,12 @@ class Raster:
         _r = raster_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_jpeg(self, options: list[str]) -> bytes:
+    def as_jpeg(self, options: list[str] = None) -> bytes:
         """MEOS function: raster_as_jpeg"""
         _r = raster_as_jpeg(self._inner, options)
         return _r
 
-    def as_png(self, options: list[str]) -> bytes:
+    def as_png(self, options: list[str] = None) -> bytes:
         """MEOS function: raster_as_png"""
         _r = raster_as_png(self._inner, options)
         return _r
@@ -609,7 +609,12 @@ class Raster:
         return _r
 
     def clip(
-        self, bands: list[int], gs: shpb.BaseGeometry, nodata: list[float], crop: bool = True, touched: bool = False
+        self,
+        bands: list[int],
+        gs: shpb.BaseGeometry,
+        nodata: list[float] = None,
+        crop: bool = True,
+        touched: bool = False,
     ) -> Raster | None:
         """MEOS function: raster_clip"""
         _r = raster_clip(
@@ -881,7 +886,7 @@ class Raster:
         stat: str,
         pixeltype: typing.Any,
         extenttype: typing.Any,
-        customextent: Raster,
+        customextent: Raster = None,
         distancex: int = 0,
         distancey: int = 0,
     ) -> Raster | None:

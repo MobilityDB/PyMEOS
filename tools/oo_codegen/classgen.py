@@ -389,7 +389,15 @@ class Model:
         # A parameter every SQL wrapper binds (shape.boundArgs: union_stbox_stbox's strict
         # is true in stboxUnion) takes the literal bound as its default, the others the
         # SQL signature without it, as #sql_literal reads a SQL default
-        bound = (f.get("shape") or {}).get("boundArgs") or {}
+        bound = dict((f.get("shape") or {}).get("boundArgs") or {})
+        # A parameter every SQL signature binds to one literal (temporal_as_mfjson's srs,
+        # NULL in each asMFJSON) is bound as shape.boundArgs states it; one the signatures
+        # bind apart (REST_AT in atValues, REST_MINUS in minusValues) is no default
+        sigs = f.get("sqlSignatures") or []
+        if sigs and all(sig.get("boundArgs") for sig in sigs):
+            for name, value in sigs[0]["boundArgs"].items():
+                if name not in bound and all((sig.get("boundArgs") or {}).get(name) == value for sig in sigs):
+                    bound[name] = value
         params = self.slots(fname, count) if bound else None
         if params:
             for sig in f.get("sqlSignatures") or []:
@@ -937,6 +945,11 @@ class Generator:
                 return None
             # An argument crossing as another value takes the name of that value
             default = sql_literal(sql_default)
+            # A NULL a SQL signature binds to a parameter the catalog states nullable
+            # (shape.nullable: temporal_as_mfjson's srs) is None
+            nullable = ((self.m.functions.get(fname) or {}).get("shape") or {}).get("nullable") or []
+            if default is None and sql_default == "NULL" and name in nullable:
+                default = "None"
             # A quoted SQL default (the origin timeTiles defaults to) is the text the
             # argument's own reader takes, where the argument reads one (#read_text)
             if (
