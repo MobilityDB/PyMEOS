@@ -103,7 +103,7 @@ def _parse_footer(blob: bytes | None) -> dict:
 # Type/bbox introspection
 # --------------------------------------------------------------------------- #
 def _base_type_name(obj: Any) -> str:
-    from ..main import TBool, TFloat, TGeogPoint, TGeomPoint, TInt, TText
+    from ..temporal import TBool, TFloat, TGeogPoint, TGeomPoint, TInt, TText
 
     if isinstance(obj, TGeomPoint):
         return "tgeompoint"
@@ -122,10 +122,10 @@ def _base_type_name(obj: Any) -> str:
 
 def _sidecar_values(obj: Any) -> dict[str, Any]:
     """Native-scalar bounds extracted O(1) from the value's inline bbox."""
-    from ..main import TNumber, TPoint
+    from ..temporal import TNumber, TPoint
 
     if isinstance(obj, TPoint):
-        box = obj.bounding_box()
+        box = obj.to_stbox()
         out = {
             "ts_min": box.t_min(),
             "ts_max": box.t_max(),
@@ -139,14 +139,14 @@ def _sidecar_values(obj: Any) -> dict[str, Any]:
             out["z_max"] = box.z_max()
         return out
     if isinstance(obj, TNumber):
-        box = obj.bounding_box()
+        box = obj.to_tbox()
         return {
             "ts_min": box.t_min(),
             "ts_max": box.t_max(),
             "v_min": box.x_min(),
             "v_max": box.x_max(),
         }
-    span = obj.bounding_box()  # TsTzSpan for tbool / ttext
+    span = obj.to_tstzspan()  # tbool / ttext
     return {"ts_min": span.lower(), "ts_max": span.upper()}
 
 

@@ -74,7 +74,7 @@ class TestTPoseOutputs(TestTPose):
         assert isinstance(repr(self.tpi), str)
 
     def test_as_wkt(self):
-        assert isinstance(self.tps.as_wkt(), str)
+        assert isinstance(self.tps.as_text(), str)
 
 
 class TestTPoseAccessors(TestTPose):
@@ -82,7 +82,7 @@ class TestTPoseAccessors(TestTPose):
     tps = TPoseSeq("[Pose(Point(1 1), 0.5)@2019-09-01, Pose(Point(2 2), 0.3)@2019-09-02]")
 
     def test_interpolation(self):
-        assert self.tps.interpolation() == "Linear"
+        assert self.tps.interp() == "Linear"
 
     def test_start_value(self):
         assert isinstance(self.tps.start_value(), Pose)
@@ -95,7 +95,7 @@ class TestTPoseAccessors(TestTPose):
         assert all(isinstance(v, Pose) for v in values)
 
     def test_value_at_timestamp(self):
-        value = self.tps.value_at_timestamp(datetime(2019, 9, 1, tzinfo=timezone.utc))
+        value = self.tps.value_at_timestamptz(datetime(2019, 9, 1, tzinfo=timezone.utc))
         assert isinstance(value, Pose)
 
     def test_srid(self):
@@ -111,8 +111,8 @@ class TestTPoseEverAlways(TestTPose):
     def test_ever_equal(self):
         assert self.tps.e_equal(Pose("Pose(Point(1 1), 0.5)"))
 
-    def test_never_not_equal(self):
-        assert isinstance(self.tps.never_not_equal(Pose("Pose(Point(1 1), 0.5)")), bool)
+    def test_always_equal(self):
+        assert isinstance(self.tps.a_equal(Pose("Pose(Point(1 1), 0.5)")), bool)
 
 
 class TestTPoseRestrictions(TestTPose):
@@ -120,13 +120,13 @@ class TestTPoseRestrictions(TestTPose):
     tps3d = TPoseSeq("[Pose(Point(1 1 1),0.0,0.0,0.0,1.0)@2001-01-01, Pose(Point(1 1 3),0.0,0.0,0.0,1.0)@2001-01-03]")
 
     def test_at_elevation(self):
-        assert str(self.tps3d.at(FloatSpan("[1.5, 2]"))) == (
+        assert str(self.tps3d.at_elevation(FloatSpan("[1.5, 2]"))) == (
             "{[Pose(POINT Z (1 1 1.5),0,0,0,1)@2001-01-01 12:00:00+00, "
             "Pose(POINT Z (1 1 2),0,0,0,1)@2001-01-02 00:00:00+00]}"
         )
 
     def test_minus_elevation(self):
-        assert str(self.tps3d.minus(FloatSpan("[1.5, 2]"))) == (
+        assert str(self.tps3d.minus_elevation(FloatSpan("[1.5, 2]"))) == (
             "{[Pose(POINT Z (1 1 1),0,0,0,1)@2001-01-01 00:00:00+00, "
             "Pose(POINT Z (1 1 1.5),0,0,0,1)@2001-01-01 12:00:00+00), "
             "(Pose(POINT Z (1 1 2),0,0,0,1)@2001-01-02 00:00:00+00, "
@@ -134,11 +134,11 @@ class TestTPoseRestrictions(TestTPose):
         )
 
     def test_at_pose(self):
-        result = self.tps.at(Pose("Pose(Point(1 1), 0.5)"))
+        result = self.tps.at_pose(Pose("Pose(Point(1 1), 0.5)"))
         assert result is None or isinstance(result, TPose)
 
     def test_minus_pose(self):
-        result = self.tps.minus(Pose("Pose(Point(1 1), 0.5)"))
+        result = self.tps.minus_pose(Pose("Pose(Point(1 1), 0.5)"))
         assert result is None or isinstance(result, TPose)
 
 
@@ -147,7 +147,7 @@ class TestTPoseDistance(TestTPose):
 
     def test_nearest_approach_distance(self):
         assert isinstance(
-            self.tps.nearest_approach_distance(Pose("Pose(Point(0 0), 0.0)")),
+            self.tps.nad(Pose("Pose(Point(0 0), 0.0)")),
             float,
         )
 
@@ -216,10 +216,16 @@ class TestTPoseValueFunctions(TestTPose):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_time_constructor(self, base, expected):
-        assert TPose.from_base_time(self.value, base, "Linear") == expected
+        make = {
+            datetime: lambda v, t: TPoseInst.make(v, t),
+            TsTzSet: lambda v, t: TPoseSeq.from_base_tstzset(v, t),
+            TsTzSpan: lambda v, t: TPoseSeq.from_base_tstzspan(v, t, "Linear"),
+            TsTzSpanSet: lambda v, t: TPoseSeqSet.from_base_tstzspanset(v, t, "Linear"),
+        }[type(base)]
+        assert make(self.value, base) == expected
 
     def test_from_base_temporal_constructor(self):
-        assert TPose.from_base_temporal(self.value, self.tss) == TPoseSeqSet(
+        assert TPose.from_base_temp(self.value, self.tss) == TPoseSeqSet(
             "{[Pose(Point(1 1), 0.5)@2019-09-01, Pose(Point(1 1), 0.5)@2019-09-02], [Pose(Point(1 1), 0.5)@2019-09-03, Pose(Point(1 1), 0.5)@2019-09-05]}"
         )
 
@@ -233,11 +239,11 @@ class TestTPoseValueFunctions(TestTPose):
     def test_end_value(self):
         assert self.tss.end_value() == self.value
 
-    def test_value_set(self):
-        assert self.tss.value_set() == {self.value, self.other}
+    def test_valueset(self):
+        assert self.tss.valueset() == PoseSet(values=[self.value, self.other])
 
     def test_value_at_timestamp(self):
-        assert self.ts.value_at_timestamp(datetime(2019, 9, 2, tzinfo=timezone.utc)) == self.other
+        assert self.ts.value_at_timestamptz(datetime(2019, 9, 2, tzinfo=timezone.utc)) == self.other
 
 
 class TestPoseSet(TestPyMEOS):

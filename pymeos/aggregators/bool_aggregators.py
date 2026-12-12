@@ -1,6 +1,6 @@
 from pymeos_cffi import *
 
-from ..main import TBool
+from ..temporal import TBool
 from .aggregator import BaseAggregator
 
 

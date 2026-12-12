@@ -1,6 +1,6 @@
 from pymeos_cffi import *
 
-from ..main import TText
+from ..temporal import TText
 from .aggregator import BaseAggregator
 
 

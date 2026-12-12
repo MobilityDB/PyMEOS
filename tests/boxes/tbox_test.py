@@ -254,7 +254,7 @@ class TestTBoxConstructors(TestTBox):
         ],
     )
     def test_from_tnumber_constructor(self, tnumber, expected):
-        tb = tnumber.bounding_box()
+        tb = tnumber.to_tbox()
         assert isinstance(tb, TBox)
         assert str(tb) == expected
 
@@ -926,9 +926,7 @@ class TestTBoxPositionFunctions(TestTBox):
     )
     def test_is_left_right(self, tbox, argument, expected):
         assert tbox.left(argument) == expected
-        # The temporal numbers name it is_right, the boxes right
-        right = argument.right if isinstance(argument, TBox) else argument.is_right
-        assert right(tbox) == expected
+        assert argument.right(tbox) == expected
 
     @pytest.mark.parametrize(
         "tbox, argument, expected",

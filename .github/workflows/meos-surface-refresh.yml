@@ -1,6 +1,6 @@
 #
-# Keeps the committed generated surface of PyMEOS (the mixins of pymeos/main/_generated and the
-# classes classgen.py writes for each family it models, pymeos/<family>/<family>.py) tracking MobilityDB master, the MEOS line this
+# Keeps the committed generated surface of PyMEOS (the classes classgen.py writes for each family
+# it models, pymeos/<family>/<family>.py) tracking MobilityDB master, the MEOS line this
 # package's version maps to while no stable-X.Y branch exists, as test.yml derives it.
 #
 # On a schedule (and on demand) MEOS-API's refresh-binding action derives the catalog at master,

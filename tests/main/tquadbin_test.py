@@ -164,8 +164,8 @@ class TestTQuadbinConstructors(TestTQuadbin):
         assert temporal is not other
 
     def test_instant_value_constructor(self):
-        assert TQuadbinInst(value=Quadbin("480fffffffffffff"), timestamp="2001-01-01") == self.tci
-        assert TQuadbinInst(value="480fffffffffffff", timestamp="2001-01-01") == self.tci
+        assert TQuadbinInst.make(Quadbin("480fffffffffffff"), "2001-01-01") == self.tci
+        assert TQuadbinInst.make(Quadbin("480fffffffffffff"), datetime(2001, 1, 1, tzinfo=timezone.utc)) == self.tci
 
 
 class TestTQuadbinOutputs(TestTQuadbin):
@@ -186,7 +186,7 @@ class TestTQuadbinOutputs(TestTQuadbin):
     def test_str(self, temporal, expected):
         assert str(temporal) == expected
         assert temporal.as_text() == expected
-        assert temporal.as_wkt() == expected
+        assert temporal.as_text() == expected
         assert TQuadbin.from_text(expected) == temporal
 
     # As #TestIOForms.test_as_ewkt and #TestTCbufferAccessors.test_srid.
@@ -216,10 +216,10 @@ class TestTQuadbinAccessors(TestTQuadbin):
     tcs = TQuadbinSeq(TS)
 
     def test_interpolation(self):
-        assert self.tcs.interpolation() == "Step"
+        assert self.tcs.interp() == "Step"
 
     def test_bounding_box(self):
-        assert isinstance(self.tcs.bounding_box(), STBox)
+        assert isinstance(self.tcs.to_stbox(), STBox)
 
     def test_get_resolution(self):
         resolution = self.tcs.get_resolution()
@@ -269,10 +269,16 @@ class TestTQuadbinValueFunctions(TestTQuadbin):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_time_constructor(self, base, expected):
-        assert TQuadbin.from_base_time(self.value, base) == expected
+        make = {
+            datetime: TQuadbinInst.make,
+            TsTzSet: TQuadbinSeq.from_base_tstzset,
+            TsTzSpan: TQuadbinSeq.from_base_tstzspan,
+            TsTzSpanSet: TQuadbinSeqSet.from_base_tstzspanset,
+        }[type(base)]
+        assert make(self.value, base) == expected
 
     def test_from_base_temporal_constructor(self):
-        assert TQuadbin.from_base_temporal(self.value, self.ts) == TQuadbinSeq(
+        assert TQuadbin.from_base_temp(self.value, self.ts) == TQuadbinSeq(
             "[480fffffffffffff@2001-01-01, 480fffffffffffff@2001-01-02]"
         )
 
@@ -280,11 +286,11 @@ class TestTQuadbinValueFunctions(TestTQuadbin):
         assert self.tss.start_value() == self.value
         assert self.tss.end_value() == Quadbin("48a6227affffffff")
 
-    def test_value_set(self):
-        assert self.ts.value_set() == {self.value, self.other}
+    def test_valueset(self):
+        assert self.ts.valueset() == QuadbinSet(values=[self.value, self.other])
 
     def test_value_at_timestamp(self):
-        assert self.ts.value_at_timestamp(datetime(2001, 1, 2, tzinfo=timezone.utc)) == self.other
+        assert self.ts.value_at_timestamptz(datetime(2001, 1, 2, tzinfo=timezone.utc)) == self.other
 
 
 class TestTQuadbinGeneratedFamilies(TestTQuadbin):
@@ -296,7 +302,6 @@ class TestTQuadbinGeneratedFamilies(TestTQuadbin):
         assert self.ts.a_equal(self.value) is False
         assert self.ts.e_not_equal(self.value) is True
         assert self.ts.a_not_equal(self.value) is False
-        assert self.ts.never_equal(self.value) is False
         assert self.ts.e_equal(QuadbinSet("{48427fffffffffff}")) is True
         assert self.ts.e_equal(self.ts) is True
 
@@ -306,6 +311,8 @@ class TestTQuadbinGeneratedFamilies(TestTQuadbin):
         assert self.ts.t_equal(self.ts) == TBoolSeq("[t@2001-01-01, t@2001-01-02]")
 
     def test_restriction(self):
-        assert self.ts.at(self.value) == TQuadbinSeqSet("{[480fffffffffffff@2001-01-01, 480fffffffffffff@2001-01-02)}")
-        assert self.ts.minus(self.value) == TQuadbinSeqSet("{[48427fffffffffff@2001-01-02]}")
-        assert self.ts.at(TsTzSpan("[2001-01-02, 2001-01-03]")) == TQuadbinSeq("[48427fffffffffff@2001-01-02]")
+        assert self.ts.at_value(self.value) == TQuadbinSeqSet(
+            "{[480fffffffffffff@2001-01-01, 480fffffffffffff@2001-01-02)}"
+        )
+        assert self.ts.minus_value(self.value) == TQuadbinSeqSet("{[48427fffffffffff@2001-01-02]}")
+        assert self.ts.at_tstzspan(TsTzSpan("[2001-01-02, 2001-01-03]")) == TQuadbinSeq("[48427fffffffffff@2001-01-02]")

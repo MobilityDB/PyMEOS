@@ -1,4 +1,4 @@
-from pymeos_cffi import MeosTemporalSubtype, MeosType
+from pymeos_cffi import MeosType
 
 from .collections import (
     CBufferSet,
@@ -22,47 +22,6 @@ from .collections import (
     TsTzSet,
     TsTzSpan,
     TsTzSpanSet,
-)
-from .main import (
-    TBoolInst,
-    TBoolSeq,
-    TBoolSeqSet,
-    TCBufferInst,
-    TCBufferSeq,
-    TCBufferSeqSet,
-    TFloatInst,
-    TFloatSeq,
-    TFloatSeqSet,
-    TGeogPointInst,
-    TGeogPointSeq,
-    TGeogPointSeqSet,
-    TGeomPointInst,
-    TGeomPointSeq,
-    TGeomPointSeqSet,
-    TH3IndexInst,
-    TH3IndexSeq,
-    TH3IndexSeqSet,
-    TIntInst,
-    TIntSeq,
-    TIntSeqSet,
-    TNPointInst,
-    TNPointSeq,
-    TNPointSeqSet,
-    TPoseInst,
-    TPoseSeq,
-    TPoseSeqSet,
-    TQuadbinInst,
-    TQuadbinSeq,
-    TQuadbinSeqSet,
-    TRgeometryInst,
-    TRgeometrySeq,
-    TRgeometrySeqSet,
-    TS2CellInst,
-    TS2CellSeq,
-    TS2CellSeqSet,
-    TTextInst,
-    TTextSeq,
-    TTextSeqSet,
 )
 
 try:  # the compiled binding (same source pymeos_cffi's own enums use)
@@ -88,53 +47,6 @@ def _meos_type(name: str):
     if _meos_lib is not None and hasattr(_meos_lib, name):
         return int(getattr(_meos_lib, name))
     return None
-
-
-class _TemporalFactory:
-    """
-    Factory class to create the proper PyMEOS class from a MEOS object.
-
-    This class is used internally by PyMEOS classes and there shouldn't be any need to
-    be used outside of them.
-    """
-
-    _mapper = {
-        (MeosType.T_TBOOL, MeosTemporalSubtype.INSTANT): TBoolInst,
-        (MeosType.T_TBOOL, MeosTemporalSubtype.SEQUENCE): TBoolSeq,
-        (MeosType.T_TBOOL, MeosTemporalSubtype.SEQUENCE_SET): TBoolSeqSet,
-        (MeosType.T_TINT, MeosTemporalSubtype.INSTANT): TIntInst,
-        (MeosType.T_TINT, MeosTemporalSubtype.SEQUENCE): TIntSeq,
-        (MeosType.T_TINT, MeosTemporalSubtype.SEQUENCE_SET): TIntSeqSet,
-        (MeosType.T_TFLOAT, MeosTemporalSubtype.INSTANT): TFloatInst,
-        (MeosType.T_TFLOAT, MeosTemporalSubtype.SEQUENCE): TFloatSeq,
-        (MeosType.T_TFLOAT, MeosTemporalSubtype.SEQUENCE_SET): TFloatSeqSet,
-        (MeosType.T_TTEXT, MeosTemporalSubtype.INSTANT): TTextInst,
-        (MeosType.T_TTEXT, MeosTemporalSubtype.SEQUENCE): TTextSeq,
-        (MeosType.T_TTEXT, MeosTemporalSubtype.SEQUENCE_SET): TTextSeqSet,
-        (MeosType.T_TGEOMPOINT, MeosTemporalSubtype.INSTANT): TGeomPointInst,
-        (MeosType.T_TGEOMPOINT, MeosTemporalSubtype.SEQUENCE): TGeomPointSeq,
-        (MeosType.T_TGEOMPOINT, MeosTemporalSubtype.SEQUENCE_SET): TGeomPointSeqSet,
-        (MeosType.T_TGEOGPOINT, MeosTemporalSubtype.INSTANT): TGeogPointInst,
-        (MeosType.T_TGEOGPOINT, MeosTemporalSubtype.SEQUENCE): TGeogPointSeq,
-        (MeosType.T_TGEOGPOINT, MeosTemporalSubtype.SEQUENCE_SET): TGeogPointSeqSet,
-    }
-
-    @staticmethod
-    def create_temporal(inner):
-        """
-        Creates the appropriate PyMEOS Temporal class from a meos object.
-
-        Args:
-            inner: MEOS object.
-
-        Returns:
-            An instance of the appropriate subclass of :class:`Temporal` wrapping
-            `inner`.
-        """
-        if inner is None:
-            return None
-        temp_type = (inner.temptype, inner.subtype)
-        return _TemporalFactory._mapper[temp_type](_inner=inner)
 
 
 class _CollectionFactory:
@@ -183,26 +95,8 @@ class _CollectionFactory:
         return _CollectionFactory._mapper[collection_type](_inner=inner)
 
 
-# Extended temporal type families (cbuffer, npoint, pose, rgeo, cells) are full
-# user-facing temporal types and are wired exactly like every other type.
-# Registered post-hoc through `_meos_type` so a build whose `pymeos_cffi`
-# does not yet wrap these (valid, compiled) tags in its `MeosType` enum
-# still imports cleanly and activates them automatically.
-for _tag, _inst, _seq, _seqset in (
-    ("T_TNPOINT", TNPointInst, TNPointSeq, TNPointSeqSet),
-    ("T_TCBUFFER", TCBufferInst, TCBufferSeq, TCBufferSeqSet),
-    ("T_TPOSE", TPoseInst, TPoseSeq, TPoseSeqSet),
-    ("T_TRGEOMETRY", TRgeometryInst, TRgeometrySeq, TRgeometrySeqSet),
-    ("T_TH3INDEX", TH3IndexInst, TH3IndexSeq, TH3IndexSeqSet),
-    ("T_TQUADBIN", TQuadbinInst, TQuadbinSeq, TQuadbinSeqSet),
-    ("T_TS2CELL", TS2CellInst, TS2CellSeq, TS2CellSeqSet),
-):
-    _k = _meos_type(_tag)
-    if _k is not None:
-        _TemporalFactory._mapper[(_k, MeosTemporalSubtype.INSTANT)] = _inst
-        _TemporalFactory._mapper[(_k, MeosTemporalSubtype.SEQUENCE)] = _seq
-        _TemporalFactory._mapper[(_k, MeosTemporalSubtype.SEQUENCE_SET)] = _seqset
-
+# The collections of the families after 1.3, registered through `_meos_type` so a build whose
+# `pymeos_cffi` does not wrap their tags in `MeosType` still imports.
 for _tag, _cls in (
     ("T_NPOINTSET", NPointSet),
     ("T_CBUFFERSET", CBufferSet),

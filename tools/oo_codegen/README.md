@@ -1,38 +1,37 @@
-# PyMEOS OO method-family generator
+# PyMEOS class generator
 
-`codegen.py` reads the `meos-idl.json` catalog of the MEOS the package builds
+`classgen.py` reads the `meos-idl.json` catalog of the MEOS the package builds
 against, the catalog the [MEOS-API](https://github.com/MobilityDB/MEOS-API)
-parser derives from the installed MEOS headers, and writes the *regular*
-method families of the temporal classes as mixins of the package:
-comparison, spatial relationship (ever, always, temporal), distance and
-restriction.
+parser derives from the installed MEOS headers, and writes the classes of each
+MEOS family as one module of the package, `pymeos/<family>/<family>.py`:
 
-Each family `FAMILY_MODEL` describes gets one mixin,
-`pymeos/main/_generated/<module>_methods.py`, which its temporal class takes
-as its first base. Every generated method dispatches by the argument's type
-to the `pymeos_cffi` function of that overload; nothing is reimplemented.
-The irregular core (constructors, conversions, accessors, transforms, input
-and output) stays hand-written in `pymeos/main/<module>.py`.
+- `TEMPORAL`: the temporal lattice (Temporal, TInstant, TSequence,
+  TSequenceSet, TNumber, TInt, TFloat, TBool, TText, TPoint, TGeomPoint, ...)
+  and its concrete classes, each the class of a temporal type in a subtype
+  (TIntSeq is TInt in a TSequence), with the table answering the class of a
+  MEOS temporal value by its type and subtype;
+- `COLLECTION`: the sets, spans and span sets;
+- `BOX`: TBox and STBox;
+- the families after 1.3: `JSON`, `POINTCLOUD`, `RASTER`, `CBUFFER`, `H3`,
+  `NPOINT`, `POSE`, `QUADBIN`, `S2CELL`.
+
+Each class gets every method and operator the catalog's object model assigns
+it, named in snake case after the object model's name, and every aggregate of
+the catalog over its values. How each argument and answer crosses is read off
+the signature `pymeos_cffi` exports for the function. A member no rule reads is
+reported and left out, never hand-written.
 
 ## Running
 
 ```
-python3 tools/oo_codegen/codegen.py --check            # accounting gate
-python3 tools/oo_codegen/codegen.py --mixin cbuffer --mixin-out pymeos/main/_generated/tcbuffer_methods.py
-python3 tools/oo_codegen/codegen.py --all              # rewrite every mixin at its path
+python3 tools/oo_codegen/classgen.py --idl tools/meos-idl.json --family TEMPORAL
 ```
 
-`--check` fails when a catalogued function is neither emitted nor counted
-under a named exclusion (Datum-bearing internals, the hand-written core,
-functions outside the temporal families). `--mixin` writes the mixin of one
-family through `ruff check --fix` and `ruff format`, so the committed file
-is the generator's output and passes the repository's ruff workflow. A
-catalog argument token the family model does not map stops the generator
-with its name, so a new MEOS overload is never dropped silently.
+writes one family through `ruff check --fix` and `ruff format`, so the
+committed file is the generator's output and passes the repository's ruff
+workflow. `tools/refresh.conf` lists the families in the order the package
+regenerates them.
 
 The test workflow derives the catalog from the MobilityDB branch the package
-version names and stages it at `tools/meos-idl.json`, which the generators and
-pytest read (`--idl` names another);
-`tests/test_oo_codegen_coverage.py` checks the accounting, that every
-committed mixin is the generator's output on that catalog, and that every
-function a mixin calls is a function of the catalog.
+version names and stages it at `tools/meos-idl.json`, which the generator and
+pytest read.

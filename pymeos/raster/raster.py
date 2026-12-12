@@ -20,11 +20,11 @@ def _wrap(cls, inner):
 
 
 def _temporal(inner):
-    """The temporal value of a MEOS pointer, by the factory of the PyMEOS core, reached
-    when called since the core imports this module while it loads."""
-    from ..factory import _TemporalFactory
+    """The temporal value of a MEOS pointer, by the table of the generated temporal classes,
+    reached when called since those classes import this module while they load."""
+    from ..temporal.temporal import _temporal
 
-    return _TemporalFactory.create_temporal(inner)
+    return _temporal(inner)
 
 
 def _collection(inner):
@@ -248,12 +248,12 @@ class RaQuet:
 
     @staticmethod
     def make(
-        quadbin: Quadbin, width: int, height: int, pixtype: typing.Any, nodata: float, has_nodata: bool, pixels: bytes
+        quadbin: Quadbin, width: int, height: int, pixtype: str, nodata: float, has_nodata: bool, pixels: bytes
     ) -> RaQuet | None:
         """MEOS function: raquet_make"""
         if not isinstance(quadbin, pymeos.Quadbin):
             raise TypeError(f"make of RaQuet takes no {type(quadbin).__name__}")
-        _r = raquet_make(quadbin._inner, width, height, pixtype, nodata, has_nodata, pixels)
+        _r = raquet_make(quadbin._inner, width, height, meospixtype_from_string(pixtype), nodata, has_nodata, pixels)
         return _wrap(RaQuet, _r)
 
     def mem_size(self) -> int:
@@ -279,9 +279,9 @@ class RaQuet:
         return _r
 
     @staticmethod
-    def pixtype_size(pixtype: typing.Any) -> int:
+    def pixtype_size(pixtype: str) -> int:
         """MEOS function: raquet_pixtype_size"""
-        _r = raquet_pixtype_size(pixtype)
+        _r = raquet_pixtype_size(meospixtype_from_string(pixtype))
         return _r
 
     def quadbin(self) -> pymeos.Quadbin | None:
@@ -332,11 +332,26 @@ class Raster:
     def __add__(self, other):
         return self.add(other)
 
+    def __radd__(self, other):
+        return self.add(other)
+
     def __sub__(self, other):
         return self.sub(other)
 
+    def __rsub__(self, other):
+        return type(self).sub(other, self)
+
     def __mul__(self, other):
         return self.mul(other)
+
+    def __rmul__(self, other):
+        return self.mul(other)
+
+    def __truediv__(self, other):
+        return self.div(other)
+
+    def __rtruediv__(self, other):
+        return type(self).div(other, self)
 
     def __hash__(self):
         return self.hash()
@@ -537,12 +552,12 @@ class Raster:
         _r = raster_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_jpeg(self, options: list[str]) -> bytes:
+    def as_jpeg(self, options: list[str] = None) -> bytes:
         """MEOS function: raster_as_jpeg"""
         _r = raster_as_jpeg(self._inner, options)
         return _r
 
-    def as_png(self, options: list[str]) -> bytes:
+    def as_png(self, options: list[str] = None) -> bytes:
         """MEOS function: raster_as_png"""
         _r = raster_as_png(self._inner, options)
         return _r
@@ -609,7 +624,12 @@ class Raster:
         return _r
 
     def clip(
-        self, bands: list[int], gs: shpb.BaseGeometry, nodata: list[float], crop: bool = True, touched: bool = False
+        self,
+        bands: list[int],
+        gs: shpb.BaseGeometry,
+        nodata: list[float] = None,
+        crop: bool = True,
+        touched: bool = False,
     ) -> Raster | None:
         """MEOS function: raster_clip"""
         _r = raster_clip(
@@ -641,6 +661,15 @@ class Raster:
             raise TypeError(f"div of Raster takes no {type(d).__name__}")
         _r = div_float_raster((float8_in(self) if isinstance(self, str) else self), d._inner)
         return _wrap(Raster, _r)
+
+    def dump_values(self, band: int, exclude_nodata: bool = True) -> tuple[list[float], list[bool]] | None:
+        """MEOS function: raster_dump_values"""
+        _r = raster_dump_values(
+            self._inner,
+            (int32_in(band) if isinstance(band, str) else band),
+            (bool_in(exclude_nodata) if isinstance(exclude_nodata, str) else exclude_nodata),
+        )
+        return ([_r[0][i] for i in range(_r[-1])], [_r[1][i] for i in range(_r[-1])]) if _r[0] is not None else None
 
     @staticmethod
     def e_tile_value(traj: Temporal, rq: RaQuet, vspan: Span) -> bool | None:
@@ -881,7 +910,7 @@ class Raster:
         stat: str,
         pixeltype: typing.Any,
         extenttype: typing.Any,
-        customextent: Raster,
+        customextent: Raster = None,
         distancex: int = 0,
         distancey: int = 0,
     ) -> Raster | None:
@@ -1182,7 +1211,7 @@ class Raster:
         width: int,
         height: int,
         quadbin: Quadbin,
-        pixtype: typing.Any,
+        pixtype: str,
         nodata: float,
         has_nodata: bool,
     ) -> pymeos.Temporal | None:
@@ -1197,7 +1226,7 @@ class Raster:
             (int32_in(width) if isinstance(width, str) else width),
             (int32_in(height) if isinstance(height, str) else height),
             quadbin._inner,
-            pixtype,
+            meospixtype_from_string(pixtype),
             (float8_in(nodata) if isinstance(nodata, str) else nodata),
             (bool_in(has_nodata) if isinstance(has_nodata, str) else has_nodata),
         )

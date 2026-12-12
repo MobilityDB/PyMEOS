@@ -8,6 +8,7 @@ from pymeos import (
     TBoolInst,
     TBoolSeq,
     TBoolSeqSet,
+    TextSet,
     TIntInst,
     TIntSeq,
     TIntSeqSet,
@@ -20,6 +21,28 @@ from pymeos import (
     TTextSeqSet,
 )
 from tests.conftest import TestPyMEOS
+
+# The typed restriction member of each restrictor class: at_<kind> / minus_<kind>.
+RESTRICTOR_KIND = {
+    datetime: "timestamptz",
+    TsTzSet: "tstzset",
+    TsTzSpan: "tstzspan",
+    TsTzSpanSet: "tstzspanset",
+    str: "value",
+    TextSet: "values",
+}
+
+
+def at(temporal, restrictor):
+    return getattr(temporal, f"at_{RESTRICTOR_KIND[type(restrictor)]}")(restrictor)
+
+
+def minus(temporal, restrictor):
+    return getattr(temporal, f"minus_{RESTRICTOR_KIND[type(restrictor)]}")(restrictor)
+
+
+def merge(temp1, temp2):
+    return temp2 if temp1 is None else temp1.merge(temp2)
 
 
 class TestTText(TestPyMEOS):
@@ -55,32 +78,34 @@ class TestTTextConstructors(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_temporal_constructor(self, source, type, interpolation):
-        tt = TText.from_base_temporal("AAA", source)
+        tt = TText.from_base_temp("AAA", source)
         assert isinstance(tt, type)
-        assert tt.interpolation() == interpolation
+        assert tt.interp() == interpolation
 
     @pytest.mark.parametrize(
-        "source, type, interpolation",
+        "source, constructor, type, interpolation",
         [
-            (datetime(2000, 1, 1), TTextInst, "None"),
+            (datetime(2000, 1, 1), TTextInst.make, TTextInst, "None"),
             (
                 TsTzSet("{2019-09-01, 2019-09-02}"),
+                TTextSeq.from_base_tstzset,
                 TTextSeq,
                 "Discrete",
             ),
-            (TsTzSpan("[2019-09-01, 2019-09-02]"), TTextSeq, "Step"),
+            (TsTzSpan("[2019-09-01, 2019-09-02]"), TTextSeq.from_base_tstzspan, TTextSeq, "Step"),
             (
                 TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}"),
+                TTextSeqSet.from_base_tstzspanset,
                 TTextSeqSet,
                 "Step",
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
-    def test_from_base_time_constructor(self, source, type, interpolation):
-        tt = TText.from_base_time("AAA", source)
+    def test_from_base_time_constructor(self, source, constructor, type, interpolation):
+        tt = constructor("AAA", source)
         assert isinstance(tt, type)
-        assert tt.interpolation() == interpolation
+        assert tt.interp() == interpolation
 
     @pytest.mark.parametrize(
         "source, type, interpolation, expected",
@@ -116,7 +141,7 @@ class TestTTextConstructors(TestTText):
     def test_string_constructor(self, source, type, interpolation, expected):
         tt = type(source)
         assert isinstance(tt, type)
-        assert tt.interpolation() == interpolation
+        assert tt.interp() == interpolation
         assert str(tt) == expected
 
     @pytest.mark.parametrize(
@@ -138,7 +163,7 @@ class TestTTextConstructors(TestTText):
         ids=["Sequence", "SequenceSet"],
     )
     def test_string_constructor_normalization(self, source, type, expected):
-        tt = type(source, normalize=True)
+        tt = type(source)
         assert isinstance(tt, type)
         assert str(tt) == expected
 
@@ -151,7 +176,7 @@ class TestTTextConstructors(TestTText):
         ids=["string", "datetime"],
     )
     def test_value_timestamp_instant_constructor(self, value, timestamp):
-        tti = TTextInst(value=value, timestamp=timestamp)
+        tti = TTextInst.make(value, timestamp)
         assert str(tti) == '"AAA"@2019-09-01 00:00:00+00'
 
     @pytest.mark.parametrize(
@@ -229,18 +254,10 @@ class TestTTextConstructors(TestTText):
         ],
     )
     def test_instant_list_sequence_constructor(self, list, interpolation, normalize, expected):
-        tts = TTextSeq(
-            instant_list=list,
-            interpolation=interpolation,
-            normalize=normalize,
-            upper_inc=True,
-        )
+        instants = [TTextInst(x) if isinstance(x, str) else x for x in list]
+        tts = TTextSeq.make(instants, True, True, interpolation, normalize)
         assert str(tts) == expected
-        assert tts.interpolation() == interpolation
-
-        tts2 = TTextSeq.from_instants(list, interpolation=interpolation, normalize=normalize, upper_inc=True)
-        assert str(tts2) == expected
-        assert tts2.interpolation() == interpolation
+        assert tts.interp() == interpolation
 
     @pytest.mark.parametrize(
         "params, result",
@@ -254,6 +271,7 @@ class TestTTextConstructors(TestTText):
                     ],
                     "Step",
                     None,
+                    0.0,
                 ),
                 TTextSeqSet("{[A@2000-01-01, B@2000-01-02, C@2000-01-05]}"),
             ),
@@ -266,6 +284,7 @@ class TestTTextConstructors(TestTText):
                     ],
                     "Step",
                     timedelta(days=2),
+                    0.0,
                 ),
                 TTextSeqSet("{[A@2000-01-01, B@2000-01-02], [C@2000-01-05]}"),
             ),
@@ -273,25 +292,25 @@ class TestTTextConstructors(TestTText):
         ids=["No Gaps", "With Gaps"],
     )
     def test_gaps_constructor(self, params, result):
-        assert TTextSeqSet.from_instants_with_gaps(*params) == result
+        assert TTextSeqSet.make_gaps(*params) == result
 
     @pytest.mark.parametrize(
         "params",
         [
-            {"interpolation": "Step", "max_distance": 2},
-            {"interpolation": "Linear"},
-            {"interpolation": "Discrete"},
+            {"interp": "Step", "maxt": None, "maxdist": 2},
+            {"interp": "Linear", "maxt": None, "maxdist": 0.0},
+            {"interp": "Discrete", "maxt": None, "maxdist": 0.0},
         ],
         ids=["Max Distance", "Linear Interpolation", "Discrete Interpolation"],
     )
     def test_gaps_constructor_with_invalid_parameters_raises(self, params):
         instants = [
-            TTextInst(value="A", timestamp="2000-01-01"),
-            TTextInst(value="B", timestamp="2000-01-02"),
-            TTextInst(value="C", timestamp="2000-01-03"),
+            TTextInst.make("A", "2000-01-01"),
+            TTextInst.make("B", "2000-01-02"),
+            TTextInst.make("C", "2000-01-03"),
         ]
         with pytest.raises(MeosException):
-            TTextSeqSet.from_instants_with_gaps(instants, **params)
+            TTextSeqSet.make_gaps(instants, **params)
 
     @pytest.mark.parametrize(
         "temporal",
@@ -376,7 +395,7 @@ class TestTTextOutputs(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_as_wkt(self, temporal, expected):
-        assert temporal.as_wkt() == expected
+        assert temporal.as_text() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -512,7 +531,7 @@ class TestTTextOutputs(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_as_mfjson(self, temporal, expected):
-        assert temporal.as_mfjson() == expected
+        assert temporal.as_mfjson(option=1, flags=3, maxdd=6) == expected
 
 
 class TestTTextAccessors(TestTText):
@@ -532,7 +551,7 @@ class TestTTextAccessors(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_bounding_box(self, temporal, expected):
-        assert temporal.bounding_box() == expected
+        assert temporal.to_tstzspan() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -545,7 +564,7 @@ class TestTTextAccessors(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_interpolation(self, temporal, expected):
-        assert temporal.interpolation() == expected
+        assert temporal.interp() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -558,7 +577,7 @@ class TestTTextAccessors(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_set(self, temporal, expected):
-        assert temporal.value_set() == expected
+        assert temporal.values() == sorted(expected)
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -571,7 +590,7 @@ class TestTTextAccessors(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_values(self, temporal, expected):
-        assert temporal.values() == expected
+        assert [instant.value() for instant in temporal.instants()] == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -611,7 +630,7 @@ class TestTTextAccessors(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_at_timestamp(self, temporal, expected):
-        assert temporal.value_at_timestamp(datetime(2019, 9, 1)) == expected
+        assert temporal.value_at_timestamptz(datetime(2019, 9, 1)) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -650,7 +669,7 @@ class TestTTextAccessors(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_duration_ignoring_gaps(self, temporal, expected):
-        assert temporal.duration(ignore_gaps=True) == expected
+        assert temporal.duration(boundspan=True) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -663,7 +682,7 @@ class TestTTextAccessors(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_tstzspan(self, temporal, expected):
-        assert temporal.tstzspan() == expected
+        assert temporal.to_tstzspan() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -676,7 +695,7 @@ class TestTTextAccessors(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_timespan(self, temporal, expected):
-        assert temporal.timespan() == expected
+        assert temporal.to_tstzspan() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -746,10 +765,10 @@ class TestTTextAccessors(TestTText):
     @pytest.mark.parametrize(
         "temporal, n, expected",
         [
-            (tti, 0, tti),
-            (ttds, 1, TTextInst("BBB@2019-09-02")),
-            (tts, 1, TTextInst("BBB@2019-09-02")),
-            (ttss, 2, TTextInst("AAA@2019-09-03")),
+            (tti, 1, tti),
+            (ttds, 2, TTextInst("BBB@2019-09-02")),
+            (tts, 2, TTextInst("BBB@2019-09-02")),
+            (ttss, 3, TTextInst("AAA@2019-09-03")),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -801,7 +820,7 @@ class TestTTextAccessors(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_start_timestamp(self, temporal, expected):
-        assert temporal.start_timestamp() == expected
+        assert temporal.start_timestamptz() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -814,20 +833,20 @@ class TestTTextAccessors(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_end_timestamp(self, temporal, expected):
-        assert temporal.end_timestamp() == expected
+        assert temporal.end_timestamptz() == expected
 
     @pytest.mark.parametrize(
         "temporal, n, expected",
         [
-            (tti, 0, datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)),
-            (ttds, 1, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
-            (tts, 1, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
-            (ttss, 2, datetime(year=2019, month=9, day=3, tzinfo=timezone.utc)),
+            (tti, 1, datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)),
+            (ttds, 2, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
+            (tts, 2, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
+            (ttss, 3, datetime(year=2019, month=9, day=3, tzinfo=timezone.utc)),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_timestamp_n(self, temporal, n, expected):
-        assert temporal.timestamp_n(n) == expected
+        assert temporal.timestamptz_n(n) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -897,7 +916,7 @@ class TestTTextAccessors(TestTText):
 
     def test_value_timestamp(self):
         assert self.tti.value() == "AAA"
-        assert self.tti.timestamp() == datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)
+        assert self.tti.timestamptz() == datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -916,7 +935,7 @@ class TestTTextAccessors(TestTText):
         assert ttss1.num_sequences() == 3
         assert ttss1.start_sequence() == TTextSeq("[AAA@2019-09-01, BBB@2019-09-02]")
         assert ttss1.end_sequence() == TTextSeq("[CCC@2019-09-06]")
-        assert ttss1.sequence_n(1) == TTextSeq("[AAA@2019-09-03, AAA@2019-09-05]")
+        assert ttss1.sequence_n(2) == TTextSeq("[AAA@2019-09-03, AAA@2019-09-05]")
         assert ttss1.sequences() == [
             TTextSeq("[AAA@2019-09-01, BBB@2019-09-02]"),
             TTextSeq("[AAA@2019-09-03, AAA@2019-09-05]"),
@@ -941,7 +960,7 @@ class TestTTextTransformations(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_instant(self, temporal, expected):
-        temp = temporal.to_instant()
+        temp = temporal.as_tinstant()
         assert isinstance(temp, TTextInst)
         assert temp == expected
 
@@ -972,7 +991,7 @@ class TestTTextTransformations(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_sequence(self, temporal, interpolation, expected):
-        temp = temporal.to_sequence(interpolation)
+        temp = temporal.as_tsequence(interpolation)
         assert isinstance(temp, TTextSeq)
         assert temp == expected
 
@@ -1003,7 +1022,7 @@ class TestTTextTransformations(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_sequenceset(self, temporal, interpolation, expected):
-        temp = temporal.to_sequenceset(interpolation)
+        temp = temporal.as_tsequenceset(interpolation)
         assert isinstance(temp, TTextSeqSet)
         assert temp == expected
 
@@ -1154,7 +1173,7 @@ class TestTTextTransformations(TestTText):
             (
                 ttss,
                 timedelta(hours=12),
-                TTextSeq(
+                TTextSeqSet(
                     "{[AAA@2019-09-01 00:00:00+00, BBB@2019-09-02 00:00:00+00], "
                     "[AAA@2019-09-03 00:00:00+00, AAA@2019-09-05 00:00:00+00]}"
                 ),
@@ -1172,7 +1191,7 @@ class TestTTextTransformations(TestTText):
         ],
     )
     def test_temporal_sample(self, tint, delta, expected):
-        assert tint.temporal_sample(delta, "2019-09-01") == expected
+        assert tint.tsample(delta, "2019-09-01", tint.interp()) == expected
 
 
 class TestTTextModifications(TestTText):
@@ -1265,36 +1284,40 @@ class TestTTextModifications(TestTText):
         ],
     )
     def test_delete(self, temporal, time, expected):
-        assert temporal.delete(time) == expected
+        assert temporal.delete_timestamptz(time) == expected
 
     @pytest.mark.parametrize(
-        "temporal, instant, expected",
+        "temporal, instant, interp, expected",
         [
             (
                 tti,
                 TTextInst("AAA@2019-09-02"),
+                "Step",
                 TTextSeq("[AAA@2019-09-01, AAA@2019-09-02]"),
             ),
             (
                 ttds,
                 TTextInst("AAA@2019-09-03"),
+                "Discrete",
                 TTextSeq("{AAA@2019-09-01, BBB@2019-09-02, AAA@2019-09-03}"),
             ),
             (
                 tts,
                 TTextInst("AAA@2019-09-03"),
+                "Step",
                 TTextSeq("[AAA@2019-09-01, BBB@2019-09-02, AAA@2019-09-03]"),
             ),
             (
                 ttss,
                 TTextInst("AAA@2019-09-06"),
+                "Step",
                 TTextSeqSet("{[AAA@2019-09-01, BBB@2019-09-02],[AAA@2019-09-03, AAA@2019-09-06]}"),
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
-    def test_append_instant(self, temporal, instant, expected):
-        assert temporal.append_instant(instant) == expected
+    def test_append_instant(self, temporal, instant, interp, expected):
+        assert temporal.append_tinstant(instant, interp) == expected
 
     @pytest.mark.parametrize(
         "temporal, sequence, expected",
@@ -1318,7 +1341,7 @@ class TestTTextModifications(TestTText):
         ids=["Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_append_sequence(self, temporal, sequence, expected):
-        assert temporal.append_sequence(sequence) == expected
+        assert temporal.append_tsequence(sequence) == expected
 
 
 class TestTTextTextOperations(TestTText):
@@ -1342,7 +1365,7 @@ class TestTTextTextOperations(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_concat_temporal(self, temporal, expected):
-        assert temporal.concatenate(self.argument) == expected
+        assert temporal.t_concat(self.argument) == expected
         assert temporal + self.argument == expected
 
     @pytest.mark.parametrize(
@@ -1359,7 +1382,7 @@ class TestTTextTextOperations(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_concat_text(self, temporal, expected):
-        assert temporal.concatenate("BBB") == expected
+        assert temporal.t_concat("BBB") == expected
         assert (temporal + "BBB") == expected
 
     @pytest.mark.parametrize(
@@ -1423,22 +1446,22 @@ class TestTTextRestrictors(TestTText):
             (tti, tstzspan_set, TTextInst("AAA@2019-09-01")),
             (tti, "AAA", TTextInst("AAA@2019-09-01")),
             (tti, "BBB", None),
-            (tti, ["AAA", "BBB"], tti),
+            (tti, TextSet("{AAA, BBB}"), tti),
             (ttds, timestamp, TTextSeq("{AAA@2019-09-01}")),
             (ttds, timestamp_set, TTextSeq("{AAA@2019-09-01}")),
             (ttds, tstzspan, TTextSeq("{AAA@2019-09-01, BBB@2019-09-02}")),
             (ttds, tstzspan_set, TTextSeq("{AAA@2019-09-01, BBB@2019-09-02}")),
             (ttds, "AAA", TTextSeq("{AAA@2019-09-01}")),
             (ttds, "BBB", TTextSeq("{BBB@2019-09-02}")),
-            (ttds, ["AAA", "BBB"], ttds),
+            (ttds, TextSet("{AAA, BBB}"), ttds),
             (tts, timestamp, TTextSeq("[AAA@2019-09-01]")),
             (tts, timestamp_set, TTextSeq("{AAA@2019-09-01}")),
             (tts, tstzspan, TTextSeq("[AAA@2019-09-01, BBB@2019-09-02]")),
             (tts, tstzspan_set, TTextSeq("[AAA@2019-09-01, BBB@2019-09-02]")),
             (tts, "AAA", TTextSeq("[AAA@2019-09-01, AAA@2019-09-02)")),
             (tts, "BBB", TTextSeq("[BBB@2019-09-02]")),
-            (tts, ["AAA", "BBB"], tts),
-            (ttss, timestamp, TTextSeqSet("[AAA@2019-09-01]")),
+            (tts, TextSet("{AAA, BBB}"), tts),
+            (ttss, timestamp, TTextSeq("[AAA@2019-09-01]")),
             (ttss, timestamp_set, TTextSeq("{AAA@2019-09-01, AAA@2019-09-03}")),
             (ttss, tstzspan, TTextSeqSet("{[AAA@2019-09-01, BBB@2019-09-02]}")),
             (
@@ -1452,7 +1475,7 @@ class TestTTextRestrictors(TestTText):
                 TTextSeqSet("{[AAA@2019-09-01, AAA@2019-09-02),[AAA@2019-09-03, AAA@2019-09-05]}"),
             ),
             (ttss, "BBB", TTextSeqSet("{[BBB@2019-09-02]}")),
-            (ttss, ["AAA", "BBB"], ttss),
+            (ttss, TextSet("{AAA, BBB}"), ttss),
         ],
         ids=[
             "Instant-Timestamp",
@@ -1486,14 +1509,14 @@ class TestTTextRestrictors(TestTText):
         ],
     )
     def test_at(self, temporal, restrictor, expected):
-        assert temporal.at(restrictor) == expected
+        assert at(temporal, restrictor) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
         [
             (tti, TTextInst("AAA@2019-09-01")),
             (ttds, TTextSeq("{BBB@2019-09-02}")),
-            (tts, TTextSeq("{[BBB@2019-09-02]}")),
+            (tts, TTextSeqSet("{[BBB@2019-09-02]}")),
             (ttss, TTextSeqSet("{[BBB@2019-09-02]}")),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -1506,7 +1529,7 @@ class TestTTextRestrictors(TestTText):
         [
             (tti, TTextInst("AAA@2019-09-01")),
             (ttds, TTextSeq("{AAA@2019-09-01}")),
-            (tts, TTextSeq("{[AAA@2019-09-01, AAA@2019-09-02)}")),
+            (tts, TTextSeqSet("{[AAA@2019-09-01, AAA@2019-09-02)}")),
             (
                 ttss,
                 TTextSeqSet("{[AAA@2019-09-01, AAA@2019-09-02), [AAA@2019-09-03, AAA@2019-09-05]}"),
@@ -1526,21 +1549,21 @@ class TestTTextRestrictors(TestTText):
             (tti, tstzspan_set, None),
             (tti, "AAA", None),
             (tti, "BBB", TTextInst("AAA@2019-09-01")),
-            (tti, ["AAA", "BBB"], None),
+            (tti, TextSet("{AAA, BBB}"), None),
             (ttds, timestamp, TTextSeq("{BBB@2019-09-02}")),
             (ttds, timestamp_set, TTextSeq("{BBB@2019-09-02}")),
             (ttds, tstzspan, None),
             (ttds, tstzspan_set, None),
             (ttds, "AAA", TTextSeq("{BBB@2019-09-02}")),
             (ttds, "BBB", TTextSeq("{AAA@2019-09-01}")),
-            (ttds, ["AAA", "BBB"], None),
+            (ttds, TextSet("{AAA, BBB}"), None),
             (tts, timestamp, TTextSeqSet("{(AAA@2019-09-01, BBB@2019-09-02]}")),
             (tts, timestamp_set, TTextSeqSet("{(AAA@2019-09-01, BBB@2019-09-02]}")),
             (tts, tstzspan, None),
             (tts, tstzspan_set, None),
             (tts, "AAA", TTextSeqSet("{[BBB@2019-09-02]}")),
             (tts, "BBB", TTextSeqSet("{[AAA@2019-09-01, AAA@2019-09-02)}")),
-            (tts, ["AAA", "BBB"], None),
+            (tts, TextSet("{AAA, BBB}"), None),
             (
                 ttss,
                 timestamp,
@@ -1559,7 +1582,7 @@ class TestTTextRestrictors(TestTText):
                 "BBB",
                 TTextSeqSet("{[AAA@2019-09-01, AAA@2019-09-02),[AAA@2019-09-03, AAA@2019-09-05]}"),
             ),
-            (ttss, ["AAA", "BBB"], None),
+            (ttss, TextSet("{AAA, BBB}"), None),
         ],
         ids=[
             "Instant-Timestamp",
@@ -1594,16 +1617,16 @@ class TestTTextRestrictors(TestTText):
     )
     def test_minus(self, temporal, restrictor, expected):
         if expected is None:
-            assert temporal.minus(restrictor) is None
+            assert minus(temporal, restrictor) is None
         else:
-            assert temporal.minus(restrictor) == expected
+            assert minus(temporal, restrictor) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
         [
             (tti, None),
             (ttds, TTextSeq("{BBB@2019-09-02}")),
-            (tts, TTextSeq("{[BBB@2019-09-02]}")),
+            (tts, TTextSeqSet("{[BBB@2019-09-02]}")),
             (ttss, TTextSeqSet("{[BBB@2019-09-02]}")),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
@@ -1616,7 +1639,7 @@ class TestTTextRestrictors(TestTText):
         [
             (tti, None),
             (ttds, TTextSeq("{AAA@2019-09-01}")),
-            (tts, TTextSeq("{[AAA@2019-09-01, AAA@2019-09-02)}")),
+            (tts, TTextSeqSet("{[AAA@2019-09-01, AAA@2019-09-02)}")),
             (
                 ttss,
                 TTextSeqSet("{[AAA@2019-09-01, AAA@2019-09-02), [AAA@2019-09-03, AAA@2019-09-05]}"),
@@ -1636,28 +1659,28 @@ class TestTTextRestrictors(TestTText):
             (tti, tstzspan_set),
             (tti, "AAA"),
             (tti, "BBB"),
-            (tti, ["AAA", "BBB"]),
+            (tti, TextSet("{AAA, BBB}")),
             (ttds, timestamp),
             (ttds, timestamp_set),
             (ttds, tstzspan),
             (ttds, tstzspan_set),
             (ttds, "AAA"),
             (ttds, "BBB"),
-            (ttds, ["AAA", "BBB"]),
+            (ttds, TextSet("{AAA, BBB}")),
             (tts, timestamp),
             (tts, timestamp_set),
             (tts, tstzspan),
             (tts, tstzspan_set),
             (tts, "AAA"),
             (tts, "BBB"),
-            (tts, ["AAA", "BBB"]),
+            (tts, TextSet("{AAA, BBB}")),
             (ttss, timestamp),
             (ttss, timestamp_set),
             (ttss, tstzspan),
             (ttss, tstzspan_set),
             (ttss, "AAA"),
             (ttss, "BBB"),
-            (ttss, ["AAA", "BBB"]),
+            (ttss, TextSet("{AAA, BBB}")),
         ],
         ids=[
             "Instant-Timestamp",
@@ -1691,7 +1714,7 @@ class TestTTextRestrictors(TestTText):
         ],
     )
     def test_at_minus(self, temporal, restrictor):
-        assert TText.from_merge(temporal.at(restrictor), temporal.minus(restrictor)) == temporal
+        assert merge(at(temporal, restrictor), minus(temporal, restrictor)) == temporal
 
     @pytest.mark.parametrize(
         "temporal",
@@ -1699,8 +1722,8 @@ class TestTTextRestrictors(TestTText):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_at_minus_min_max(self, temporal):
-        assert TText.from_merge(temporal.at_min(), temporal.minus_min()) == temporal
-        assert TText.from_merge(temporal.at_max(), temporal.minus_max()) == temporal
+        assert merge(temporal.at_min(), temporal.minus_min()) == temporal
+        assert merge(temporal.at_max(), temporal.minus_max()) == temporal
 
 
 class TestTTextTopologicalFunctions(TestTText):
@@ -1733,8 +1756,8 @@ class TestTTextTopologicalFunctions(TestTText):
         ],
     )
     def test_is_temporally_adjacent(self, temporal, argument, expected):
-        assert temporal.is_adjacent(argument) == expected
-        assert temporal.is_temporally_adjacent(argument) == expected
+        assert temporal.adjacent(argument) == expected
+        assert temporal.adjacent(argument.to_tstzspan()) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -1760,10 +1783,10 @@ class TestTTextTopologicalFunctions(TestTText):
         ],
     )
     def test_is_temporally_contained_in_contains(self, temporal, argument, expected):
-        assert temporal.is_contained_in(argument) == expected
+        assert temporal.contained(argument) == expected
         assert argument.contains(temporal) == expected
-        assert temporal.is_temporally_contained_in(argument) == expected
-        assert argument.temporally_contains(temporal) == expected
+        assert temporal.contained(argument.to_tstzspan()) == expected
+        assert argument.contains(temporal.to_tstzspan()) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -1790,7 +1813,7 @@ class TestTTextTopologicalFunctions(TestTText):
     )
     def test_overlaps_is_same(self, temporal, argument, expected):
         assert temporal.overlaps(argument) == expected
-        assert temporal.is_same(argument) == expected
+        assert temporal.same(argument) == expected
 
 
 class TestTTextPositionFunctions(TestTText):
@@ -1823,8 +1846,8 @@ class TestTTextPositionFunctions(TestTText):
         ],
     )
     def test_is_before_after(self, temporal, argument, expected):
-        assert temporal.is_before(argument) == expected
-        assert argument.is_after(temporal) == expected
+        assert temporal.before(argument) == expected
+        assert argument.after(temporal) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -1850,7 +1873,7 @@ class TestTTextPositionFunctions(TestTText):
         ],
     )
     def test_is_over_or_before(self, temporal, argument, expected):
-        assert temporal.is_over_or_before(argument) == expected
+        assert temporal.overbefore(argument) == expected
 
     @pytest.mark.parametrize(
         "temporal, argument, expected",
@@ -1876,7 +1899,7 @@ class TestTTextPositionFunctions(TestTText):
         ],
     )
     def test_is_over_or_after(self, temporal, argument, expected):
-        assert temporal.is_over_or_after(argument) == expected
+        assert temporal.overafter(argument) == expected
 
 
 class TestTTextComparisons(TestTText):
@@ -1940,22 +1963,6 @@ class TestTTextEverAlwaysComparisons(TestTText):
     def test_ever_BBB(self, temporal, expected):
         assert temporal.e_equal("BBB") == expected
 
-    @pytest.mark.parametrize(
-        "temporal, expected",
-        [(tti, False), (ttds, False), (tts, False), (ttss, False)],
-        ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
-    )
-    def test_never_AAA(self, temporal, expected):
-        assert temporal.never_equal("AAA") == expected
-
-    @pytest.mark.parametrize(
-        "temporal, expected",
-        [(tti, True), (ttds, False), (tts, False), (ttss, False)],
-        ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
-    )
-    def test_never_BBB(self, temporal, expected):
-        assert temporal.never_equal("BBB") == expected
-
 
 class TestTTextTemporalComparisons(TestTText):
     tti = TTextInst("AAA@2019-09-01")
@@ -1996,7 +2003,7 @@ class TestTTextTemporalComparisons(TestTText):
     def test_temporal_equal_int(self, temporal, expected):
         assert temporal.t_equal("AAA") == expected
 
-        assert temporal.t_equal("BBB") == ~expected
+        assert temporal.t_equal("BBB") == expected.t_not()
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -2029,4 +2036,4 @@ class TestTTextTemporalComparisons(TestTText):
     )
     def test_temporal_not_equal_int(self, temporal, expected):
         assert temporal.t_not_equal("AAA") == expected
-        assert temporal.t_not_equal("BBB") == ~expected
+        assert temporal.t_not_equal("BBB") == expected.t_not()

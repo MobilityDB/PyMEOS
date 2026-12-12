@@ -20,18 +20,18 @@ class TestInterpolationText(TestPyMEOS):
         ids=["linear", "step", "discrete", "int step"],
     )
     def test_interpolation_is_the_text_meos_writes(self, temporal, text):
-        assert temporal.interpolation() == text
+        assert temporal.interp() == text
 
     @pytest.mark.parametrize("text", ["Linear", "linear", "LINEAR"], ids=["Linear", "linear", "LINEAR"])
     def test_an_interpolation_is_read_without_regard_to_case(self, text):
         seq = TFloatSeq("Interp=Step;[1@2019-09-01, 2@2019-09-02]")
-        assert seq.set_interpolation(text).interpolation() == "Linear"
+        assert seq.set_interp(text).interp() == "Linear"
 
     @pytest.mark.parametrize("text", ["Step", "Linear"], ids=["step", "linear"])
     def test_a_constructor_takes_the_text(self, text):
-        seq = TFloatSeq.from_base_time(1.5, TsTzSpan("[2019-09-01, 2019-09-02]"), text)
-        assert seq.interpolation() == text
+        seq = TFloatSeq.from_base_tstzspan(1.5, TsTzSpan("[2019-09-01, 2019-09-02]"), text)
+        assert seq.interp() == text
 
     def test_an_unknown_text_is_refused(self):
         with pytest.raises(MeosException):
-            TFloatSeq("[1@2019-09-01, 2@2019-09-02]").set_interpolation("Spline")
+            TFloatSeq("[1@2019-09-01, 2@2019-09-02]").set_interp("Spline")

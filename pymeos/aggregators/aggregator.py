@@ -9,8 +9,8 @@ from pymeos_cffi import *
 
 from ..boxes import Box
 from ..collections import Time
-from ..factory import _TemporalFactory
 from ..temporal import Temporal
+from ..temporal.temporal import _temporal
 
 ResultType = TypeVar("ResultType", bound=Temporal | Time | Box)
 SourceType = TypeVar("SourceType", bound=Temporal | Time | Box)
@@ -86,7 +86,7 @@ class BaseAggregator(Generic[SourceType, ResultType], abc.ABC):
 
         """
         result = cls._final_function(state)
-        return _TemporalFactory.create_temporal(result)
+        return _temporal(result)
 
     @classmethod
     def aggregate(cls, temporals: list[SourceType]) -> ResultType:
@@ -264,7 +264,7 @@ class BaseGranularAggregator(Generic[SourceType, ResultType, IntervalType, Origi
 
         """
         result = cls._final_function(state)
-        return _TemporalFactory.create_temporal(result)
+        return _temporal(result)
 
     @classmethod
     def aggregate(cls, temporals: list[SourceType], interval: IntervalType, origin: OriginType) -> ResultType:

@@ -1,16 +1,16 @@
 import matplotlib.pyplot as plt
 
-from ..main import TPointInst, TPointSeq
+from ..temporal import TPoint, TSequence
 
 
 class TemporalPointSequencePlotter:
     """
-    Plotter for :class:`TPointSeq` and lists of :class:`TPointInst`.
+    Plotter for temporal point sequence and lists of temporal point instant.
     """
 
     @staticmethod
     def plot_xy(
-        sequence: TPointSeq | list[TPointInst],
+        sequence: TPoint | list[TPoint],
         *args,
         axes=None,
         show_markers=True,
@@ -18,11 +18,11 @@ class TemporalPointSequencePlotter:
         **kwargs,
     ):
         """
-        Plot a TPointSeq or a list of TPointInst on the given axes. The actual plot function is chosen
+        Plot a temporal point sequence or a list of temporal point instants on the given axes. The actual plot function is chosen
         based on the interpolation of the sequence.
 
         Params:
-            sequence: The :class:`TPointSeq` or list of :class:`TPointInst` to plot.
+            sequence: The temporal point sequence or list of temporal point instant to plot.
             axes: The axes to plot on. If None, the current axes are used.
             show_markers: Whether to show markers at the start and end of the sequence. The marker will be filled if the
             sequence is inclusive at that end, and empty otherwise.
@@ -37,15 +37,15 @@ class TemporalPointSequencePlotter:
         linear = False
         if isinstance(sequence, list):
             plot_func = base.scatter
-        elif sequence.interpolation() == "Linear":
+        elif sequence.interp() == "Linear":
             plot_func = base.plot
             linear = True
         else:
             plot_func = base.scatter
 
-        ins: list[TPointInst] = sequence.instants() if isinstance(sequence, TPointSeq) else sequence
-        x = [i.x().value() for i in ins]
-        y = [i.y().value() for i in ins]
+        ins: list[TPoint] = sequence.instants() if isinstance(sequence, TSequence) else sequence
+        x = [i.get_x().value() for i in ins]
+        y = [i.get_y().value() for i in ins]
 
         base.set_axisbelow(True)
 
@@ -83,12 +83,12 @@ class TemporalPointSequencePlotter:
         return plots
 
     @staticmethod
-    def plot_sequences_xy(sequences: list[TPointSeq], *args, **kwargs):
+    def plot_sequences_xy(sequences: list[TPoint], *args, **kwargs):
         """
-        Plot a list of TPointSeq on the given axes. Every sequence will be plotted in a different color.
+        Plot a list of temporal point sequences on the given axes. Every sequence will be plotted in a different color.
 
         Params:
-            sequences: The list of :class:`TPointSeq` to plot.
+            sequences: The list of temporal point sequence to plot.
             *args: Additional arguments to pass to the plot function.
             **kwargs: Additional keyword arguments to pass to the plot function.
 

@@ -18,6 +18,27 @@ from pymeos import (
 )
 from tests.conftest import TestPyMEOS
 
+# The typed restriction member of each restrictor class: at_<kind> / minus_<kind>.
+RESTRICTOR_KIND = {
+    datetime: "timestamptz",
+    TsTzSet: "tstzset",
+    TsTzSpan: "tstzspan",
+    TsTzSpanSet: "tstzspanset",
+    bool: "value",
+}
+
+
+def at(temporal, restrictor):
+    return getattr(temporal, f"at_{RESTRICTOR_KIND[type(restrictor)]}")(restrictor)
+
+
+def minus(temporal, restrictor):
+    return getattr(temporal, f"minus_{RESTRICTOR_KIND[type(restrictor)]}")(restrictor)
+
+
+def merge(temp1, temp2):
+    return temp2 if temp1 is None else temp1.merge(temp2)
+
 
 class TestTBool(TestPyMEOS):
     pass
@@ -52,32 +73,34 @@ class TestTBoolConstructors(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_from_base_constructor(self, source, type, interpolation):
-        tb = TBool.from_base_temporal(True, source)
+        tb = TBool.from_base_temp(True, source)
         assert isinstance(tb, type)
-        assert tb.interpolation() == interpolation
+        assert tb.interp() == interpolation
 
     @pytest.mark.parametrize(
-        "source, type, interpolation",
+        "source, constructor, type, interpolation",
         [
-            (datetime(2000, 1, 1), TBoolInst, "None"),
+            (datetime(2000, 1, 1), TBoolInst.make, TBoolInst, "None"),
             (
                 TsTzSet("{2019-09-01, 2019-09-02}"),
+                TBoolSeq.from_base_tstzset,
                 TBoolSeq,
                 "Discrete",
             ),
-            (TsTzSpan("[2019-09-01, 2019-09-02]"), TBoolSeq, "Step"),
+            (TsTzSpan("[2019-09-01, 2019-09-02]"), TBoolSeq.from_base_tstzspan, TBoolSeq, "Step"),
             (
                 TsTzSpanSet("{[2019-09-01, 2019-09-02],[2019-09-03, 2019-09-05]}"),
+                TBoolSeqSet.from_base_tstzspanset,
                 TBoolSeqSet,
                 "Step",
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
-    def test_from_base_time_constructor(self, source, type, interpolation):
-        tb = TBool.from_base_time(True, source)
+    def test_from_base_time_constructor(self, source, constructor, type, interpolation):
+        tb = constructor(True, source)
         assert isinstance(tb, type)
-        assert tb.interpolation() == interpolation
+        assert tb.interp() == interpolation
 
     @pytest.mark.parametrize(
         "source, type, interpolation, expected",
@@ -113,7 +136,7 @@ class TestTBoolConstructors(TestTBool):
     def test_string_constructor(self, source, type, interpolation, expected):
         tb = type(source)
         assert isinstance(tb, type)
-        assert tb.interpolation() == interpolation
+        assert tb.interp() == interpolation
         assert str(tb) == expected
 
     @pytest.mark.parametrize(
@@ -135,7 +158,7 @@ class TestTBoolConstructors(TestTBool):
         ids=["Sequence", "SequenceSet"],
     )
     def test_string_constructor_normalization(self, source, type, expected):
-        tb = type(source, normalize=True)
+        tb = type(source)
         assert isinstance(tb, type)
         assert str(tb) == expected
 
@@ -150,7 +173,7 @@ class TestTBoolConstructors(TestTBool):
         ids=["bool-datetime", "string-datetime", "bool-string", "string-string"],
     )
     def test_value_timestamp_instant_constructor(self, value, timestamp):
-        tbi = TBoolInst(value=value, timestamp=timestamp)
+        tbi = TBoolInst.make(value, timestamp)
         assert str(tbi) == "t@2019-09-01 00:00:00+00"
 
     @pytest.mark.parametrize(
@@ -228,18 +251,10 @@ class TestTBoolConstructors(TestTBool):
         ],
     )
     def test_instant_list_sequence_constructor(self, list, interpolation, normalize, expected):
-        tbs = TBoolSeq(
-            instant_list=list,
-            interpolation=interpolation,
-            normalize=normalize,
-            upper_inc=True,
-        )
+        instants = [TBoolInst(x) if isinstance(x, str) else x for x in list]
+        tbs = TBoolSeq.make(instants, True, True, interpolation, normalize)
         assert str(tbs) == expected
-        assert tbs.interpolation() == interpolation
-
-        tbs2 = TBoolSeq.from_instants(list, interpolation=interpolation, normalize=normalize, upper_inc=True)
-        assert str(tbs2) == expected
-        assert tbs2.interpolation() == interpolation
+        assert tbs.interp() == interpolation
 
     @pytest.mark.parametrize(
         "params, result",
@@ -253,6 +268,7 @@ class TestTBoolConstructors(TestTBool):
                     ],
                     "Step",
                     None,
+                    0.0,
                 ),
                 TBoolSeqSet("{[True@2000-01-01, False@2000-01-02, False@2000-01-05]}"),
             ),
@@ -265,6 +281,7 @@ class TestTBoolConstructors(TestTBool):
                     ],
                     "Step",
                     timedelta(days=2),
+                    0.0,
                 ),
                 TBoolSeqSet("{[True@2000-01-01, False@2000-01-02], [False@2000-01-05]}"),
             ),
@@ -272,14 +289,14 @@ class TestTBoolConstructors(TestTBool):
         ids=["No Gaps", "With Gaps"],
     )
     def test_gaps_constructor(self, params, result):
-        assert TBoolSeqSet.from_instants_with_gaps(*params) == result
+        assert TBoolSeqSet.make_gaps(*params) == result
 
     @pytest.mark.parametrize(
         "params",
         [
-            {"interpolation": "Step", "max_distance": 2},
-            {"interpolation": "Linear"},
-            {"interpolation": "Discrete"},
+            {"interp": "Step", "maxt": None, "maxdist": 2},
+            {"interp": "Linear", "maxt": None, "maxdist": 0.0},
+            {"interp": "Discrete", "maxt": None, "maxdist": 0.0},
         ],
         ids=[
             "Max Distance",
@@ -289,12 +306,12 @@ class TestTBoolConstructors(TestTBool):
     )
     def test_gaps_constructor_with_invalid_parameters_raises(self, params):
         instants = [
-            TBoolInst(value=True, timestamp="2000-01-01"),
-            TBoolInst(value=False, timestamp="2000-01-02"),
-            TBoolInst(value=False, timestamp="2000-01-03"),
+            TBoolInst.make(True, "2000-01-01"),
+            TBoolInst.make(False, "2000-01-02"),
+            TBoolInst.make(False, "2000-01-03"),
         ]
         with pytest.raises(MeosException):
-            TBoolSeqSet.from_instants_with_gaps(instants, **params)
+            TBoolSeqSet.make_gaps(instants, **params)
 
     @pytest.mark.parametrize(
         "temporal",
@@ -373,7 +390,7 @@ class TestTBoolOutputs(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_as_wkt(self, temporal, expected):
-        assert temporal.as_wkt() == expected
+        assert temporal.as_text() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -503,7 +520,7 @@ class TestTBoolOutputs(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_as_mfjson(self, temporal, expected):
-        assert temporal.as_mfjson() == expected
+        assert temporal.as_mfjson(option=1, flags=3, maxdd=6) == expected
 
 
 class TestTBoolAccessors(TestTBool):
@@ -523,7 +540,7 @@ class TestTBoolAccessors(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_bounding_box(self, temporal, expected):
-        assert temporal.bounding_box() == expected
+        assert temporal.to_tstzspan() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -536,7 +553,7 @@ class TestTBoolAccessors(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_interpolation(self, temporal, expected):
-        assert temporal.interpolation() == expected
+        assert temporal.interp() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -549,7 +566,7 @@ class TestTBoolAccessors(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_set(self, temporal, expected):
-        assert temporal.value_set() == expected
+        assert temporal.values() == sorted(expected)
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -562,7 +579,7 @@ class TestTBoolAccessors(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_values(self, temporal, expected):
-        assert temporal.values() == expected
+        assert [instant.value() for instant in temporal.instants()] == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -586,7 +603,7 @@ class TestTBoolAccessors(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_min_value(self, temporal, expected):
-        assert temporal.min_value() == expected
+        assert min(temporal.values()) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -594,7 +611,7 @@ class TestTBoolAccessors(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_max_value(self, temporal, expected):
-        assert temporal.max_value() == expected
+        assert max(temporal.values()) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -602,7 +619,7 @@ class TestTBoolAccessors(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_at_timestamp(self, temporal, expected):
-        assert temporal.value_at_timestamp(datetime(2019, 9, 1)) == expected
+        assert temporal.value_at_timestamptz(datetime(2019, 9, 1)) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -641,7 +658,7 @@ class TestTBoolAccessors(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_duration_ignoring_gaps(self, temporal, expected):
-        assert temporal.duration(ignore_gaps=True) == expected
+        assert temporal.duration(boundspan=True) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -654,7 +671,7 @@ class TestTBoolAccessors(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_tstzspan(self, temporal, expected):
-        assert temporal.tstzspan() == expected
+        assert temporal.to_tstzspan() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -667,7 +684,7 @@ class TestTBoolAccessors(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_timespan(self, temporal, expected):
-        assert temporal.timespan() == expected
+        assert temporal.to_tstzspan() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -737,10 +754,10 @@ class TestTBoolAccessors(TestTBool):
     @pytest.mark.parametrize(
         "temporal, n, expected",
         [
-            (tbi, 0, tbi),
-            (tbds, 1, TBoolInst("False@2019-09-02")),
-            (tbs, 1, TBoolInst("False@2019-09-02")),
-            (tbss, 2, TBoolInst("True@2019-09-03")),
+            (tbi, 1, tbi),
+            (tbds, 2, TBoolInst("False@2019-09-02")),
+            (tbs, 2, TBoolInst("False@2019-09-02")),
+            (tbss, 3, TBoolInst("True@2019-09-03")),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
@@ -792,7 +809,7 @@ class TestTBoolAccessors(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_start_timestamp(self, temporal, expected):
-        assert temporal.start_timestamp() == expected
+        assert temporal.start_timestamptz() == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -805,20 +822,20 @@ class TestTBoolAccessors(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_end_timestamp(self, temporal, expected):
-        assert temporal.end_timestamp() == expected
+        assert temporal.end_timestamptz() == expected
 
     @pytest.mark.parametrize(
         "temporal, n, expected",
         [
-            (tbi, 0, datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)),
-            (tbds, 1, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
-            (tbs, 1, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
-            (tbss, 2, datetime(year=2019, month=9, day=3, tzinfo=timezone.utc)),
+            (tbi, 1, datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)),
+            (tbds, 2, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
+            (tbs, 2, datetime(year=2019, month=9, day=2, tzinfo=timezone.utc)),
+            (tbss, 3, datetime(year=2019, month=9, day=3, tzinfo=timezone.utc)),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_timestamp_n(self, temporal, n, expected):
-        assert temporal.timestamp_n(n) == expected
+        assert temporal.timestamptz_n(n) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -885,7 +902,7 @@ class TestTBoolAccessors(TestTBool):
 
     def test_value_timestamp(self):
         assert self.tbi.value()
-        assert self.tbi.timestamp() == datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)
+        assert self.tbi.timestamptz() == datetime(year=2019, month=9, day=1, tzinfo=timezone.utc)
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -906,7 +923,7 @@ class TestTBoolAccessors(TestTBool):
         assert tbss1.num_sequences() == 3
         assert tbss1.start_sequence() == TBoolSeq("[True@2019-09-01, False@2019-09-02]")
         assert tbss1.end_sequence() == TBoolSeq("[True@2019-09-06]")
-        assert tbss1.sequence_n(1) == TBoolSeq("[True@2019-09-03, True@2019-09-05]")
+        assert tbss1.sequence_n(2) == TBoolSeq("[True@2019-09-03, True@2019-09-05]")
         assert tbss1.sequences() == [
             TBoolSeq("[True@2019-09-01, False@2019-09-02]"),
             TBoolSeq("[True@2019-09-03, True@2019-09-05]"),
@@ -931,7 +948,7 @@ class TestTBoolTransformations(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_instant(self, temporal, expected):
-        temp = temporal.to_instant()
+        temp = temporal.as_tinstant()
         assert isinstance(temp, TBoolInst)
         assert temp == expected
 
@@ -962,7 +979,7 @@ class TestTBoolTransformations(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_sequence(self, temporal, interpolation, expected):
-        temp = temporal.to_sequence(interpolation)
+        temp = temporal.as_tsequence(interpolation)
         assert isinstance(temp, TBoolSeq)
         assert temp == expected
 
@@ -993,7 +1010,7 @@ class TestTBoolTransformations(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_to_sequenceset(self, temporal, interpolation, expected):
-        temp = temporal.to_sequenceset(interpolation)
+        temp = temporal.as_tsequenceset(interpolation)
         assert isinstance(temp, TBoolSeqSet)
         assert temp == expected
 
@@ -1167,7 +1184,7 @@ class TestTBoolTransformations(TestTBool):
         ],
     )
     def test_temporal_sample(self, original, delta, expected):
-        assert original.temporal_sample(delta, "2019-09-01") == expected
+        assert original.tsample(delta, "2019-09-01", original.interp()) == expected
 
 
 class TestTBoolModifications(TestTBool):
@@ -1262,36 +1279,40 @@ class TestTBoolModifications(TestTBool):
         ],
     )
     def test_delete(self, temporal, time, expected):
-        assert temporal.delete(time) == expected
+        assert temporal.delete_timestamptz(time) == expected
 
     @pytest.mark.parametrize(
-        "temporal, instant, expected",
+        "temporal, instant, interp, expected",
         [
             (
                 tbi,
                 TBoolInst("True@2019-09-02"),
+                "Step",
                 TBoolSeq("[True@2019-09-01, True@2019-09-02]"),
             ),
             (
                 tbds,
                 TBoolInst("True@2019-09-03"),
+                "Discrete",
                 TBoolSeq("{True@2019-09-01, False@2019-09-02, True@2019-09-03}"),
             ),
             (
                 tbs,
                 TBoolInst("True@2019-09-03"),
+                "Step",
                 TBoolSeq("[True@2019-09-01, False@2019-09-02, True@2019-09-03]"),
             ),
             (
                 tbss,
                 TBoolInst("True@2019-09-06"),
+                "Step",
                 TBoolSeqSet("{[True@2019-09-01, False@2019-09-02],[True@2019-09-03, True@2019-09-06]}"),
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
-    def test_append_instant(self, temporal, instant, expected):
-        assert temporal.append_instant(instant) == expected
+    def test_append_instant(self, temporal, instant, interp, expected):
+        assert temporal.append_tinstant(instant, interp) == expected
 
     @pytest.mark.parametrize(
         "temporal, sequence, expected",
@@ -1317,7 +1338,7 @@ class TestTBoolModifications(TestTBool):
         ids=["Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_append_sequence(self, temporal, sequence, expected):
-        assert temporal.append_sequence(sequence) == expected
+        assert temporal.append_tsequence(sequence) == expected
 
 
 class TestTBoolManipulationFunctions(TestTBool):
@@ -1465,19 +1486,6 @@ class TestTBoolRestrictors(TestTBool):
         assert temporal.when_true() == expected
 
     @pytest.mark.parametrize(
-        "temporal, expected",
-        [
-            (tbi, None),
-            (tbds, TsTzSpanSet("{[2019-09-02, 2019-09-02]}")),
-            (tbs, TsTzSpanSet("{[2019-09-02, 2019-09-02]}")),
-            (tbss, TsTzSpanSet("{[2019-09-02, 2019-09-02]}")),
-        ],
-        ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
-    )
-    def test_when_false(self, temporal, expected):
-        assert temporal.when_false() == expected
-
-    @pytest.mark.parametrize(
         "temporal, restrictor, expected",
         [
             (tbi, timestamp, TBoolInst("True@2019-09-01")),
@@ -1498,7 +1506,7 @@ class TestTBoolRestrictors(TestTBool):
             (tbs, tstzspan_set, TBoolSeq("[True@2019-09-01, False@2019-09-02]")),
             (tbs, True, TBoolSeq("[True@2019-09-01, True@2019-09-02)")),
             (tbs, False, TBoolSeq("[False@2019-09-02]")),
-            (tbss, timestamp, TBoolSeqSet("[True@2019-09-01]")),
+            (tbss, timestamp, TBoolSeq("[True@2019-09-01]")),
             (tbss, timestamp_set, TBoolSeq("{True@2019-09-01, True@2019-09-03}")),
             (tbss, tstzspan, TBoolSeqSet("{[True@2019-09-01, False@2019-09-02]}")),
             (
@@ -1541,7 +1549,7 @@ class TestTBoolRestrictors(TestTBool):
         ],
     )
     def test_at(self, temporal, restrictor, expected):
-        assert temporal.at(restrictor) == expected
+        assert at(temporal, restrictor) == expected
 
     @pytest.mark.parametrize(
         "temporal, restrictor, expected",
@@ -1611,7 +1619,7 @@ class TestTBoolRestrictors(TestTBool):
         ],
     )
     def test_minus(self, temporal, restrictor, expected):
-        assert temporal.minus(restrictor) == expected
+        assert minus(temporal, restrictor) == expected
 
     @pytest.mark.parametrize(
         "temporal, restrictor",
@@ -1669,7 +1677,7 @@ class TestTBoolRestrictors(TestTBool):
         ],
     )
     def test_at_minus(self, temporal, restrictor):
-        assert TBool.from_merge(temporal.at(restrictor), temporal.minus(restrictor)) == temporal
+        assert merge(at(temporal, restrictor), minus(temporal, restrictor)) == temporal
 
     @pytest.mark.parametrize(
         "temporal",
@@ -1717,7 +1725,7 @@ class TestTBoolEverAlwaysComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_always_true(self, temporal, expected):
-        assert temporal.always_eq(True) == expected
+        assert temporal.a_equal(True) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1725,7 +1733,7 @@ class TestTBoolEverAlwaysComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_always_false(self, temporal, expected):
-        assert temporal.always_eq(False) == expected
+        assert temporal.a_equal(False) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1733,7 +1741,7 @@ class TestTBoolEverAlwaysComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_ever_true(self, temporal, expected):
-        assert temporal.ever_eq(True) == expected
+        assert temporal.e_equal(True) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1741,23 +1749,7 @@ class TestTBoolEverAlwaysComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_ever_false(self, temporal, expected):
-        assert temporal.ever_eq(False) == expected
-
-    @pytest.mark.parametrize(
-        "temporal, expected",
-        [(tbi, False), (tbds, False), (tbs, False), (tbss, False)],
-        ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
-    )
-    def test_never_true(self, temporal, expected):
-        assert temporal.never_eq(True) == expected
-
-    @pytest.mark.parametrize(
-        "temporal, expected",
-        [(tbi, True), (tbds, False), (tbs, False), (tbss, False)],
-        ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
-    )
-    def test_never_false(self, temporal, expected):
-        assert temporal.never_eq(False) == expected
+        assert temporal.e_equal(False) == expected
 
 
 class TestTBoolTemporalComparisons(TestTBool):
@@ -1781,8 +1773,7 @@ class TestTBoolTemporalComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_not(self, temporal, expected):
-        assert temporal.temporal_not() == expected
-        assert -temporal == expected
+        assert temporal.t_not() == expected
         assert ~temporal == expected
 
     @pytest.mark.parametrize(
@@ -1799,7 +1790,7 @@ class TestTBoolTemporalComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_and_temporal(self, temporal, expected):
-        assert temporal.temporal_and(self.compared) == expected
+        assert temporal.t_and(self.compared) == expected
         assert temporal & self.compared == expected
 
     @pytest.mark.parametrize(
@@ -1808,11 +1799,11 @@ class TestTBoolTemporalComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_and_bool(self, temporal):
-        assert temporal.temporal_and(True) == temporal
+        assert temporal.t_and(True) == temporal
         assert (temporal & True) == temporal
 
-        assert temporal.temporal_and(False) == TBool.from_base_temporal(False, temporal)
-        assert (temporal & False) == TBool.from_base_temporal(False, temporal)
+        assert temporal.t_and(False) == TBool.from_base_temp(False, temporal)
+        assert (temporal & False) == TBool.from_base_temp(False, temporal)
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1828,7 +1819,7 @@ class TestTBoolTemporalComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_or_temporal(self, temporal, expected):
-        assert temporal.temporal_or(self.compared) == expected
+        assert temporal.t_or(self.compared) == expected
         assert temporal | self.compared == expected
 
     @pytest.mark.parametrize(
@@ -1837,10 +1828,10 @@ class TestTBoolTemporalComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_or_bool(self, temporal):
-        assert temporal.temporal_or(True) == TBool.from_base_temporal(True, temporal)
-        assert (temporal | True) == TBool.from_base_temporal(True, temporal)
+        assert temporal.t_or(True) == TBool.from_base_temp(True, temporal)
+        assert (temporal | True) == TBool.from_base_temp(True, temporal)
 
-        assert temporal.temporal_or(False) == temporal
+        assert temporal.t_or(False) == temporal
         assert (temporal | False) == temporal
 
     @pytest.mark.parametrize(
@@ -1867,7 +1858,7 @@ class TestTBoolTemporalComparisons(TestTBool):
     def test_temporal_equal_bool(self, temporal):
         assert temporal.t_equal(True) == temporal
 
-        assert temporal.t_equal(False) == ~temporal
+        assert temporal.t_equal(False) == temporal.t_not()
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -1891,6 +1882,6 @@ class TestTBoolTemporalComparisons(TestTBool):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_temporal_not_equal_bool(self, temporal):
-        assert temporal.t_not_equal(True) == ~temporal
+        assert temporal.t_not_equal(True) == temporal.t_not()
 
         assert temporal.t_not_equal(False) == temporal

@@ -39,16 +39,16 @@ class TemporalSequencePlotter:
         if isinstance(sequence, list):
             plot_func = base.scatter
             show_markers = False
-        elif sequence.interpolation() == "Linear":
+        elif sequence.interp() == "Linear":
             plot_func = base.plot
-        elif sequence.interpolation() == "Step":
+        elif sequence.interp() == "Step":
             plot_func = partial(base.step, where="post")
         else:
             plot_func = base.scatter
             show_markers = False
 
         ins = sequence.instants() if isinstance(sequence, TSequence) else sequence
-        x = [i.timestamp() for i in ins]
+        x = [i.timestamptz() for i in ins]
         y = [i.value() for i in ins]
 
         base.set_axisbelow(True)
