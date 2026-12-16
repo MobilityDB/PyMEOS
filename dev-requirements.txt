@@ -4,3 +4,4 @@ geopandas
 pytest
 ruff
 pyarrow
+matplotlib
