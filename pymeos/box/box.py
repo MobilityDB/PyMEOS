@@ -402,6 +402,15 @@ class STBox:
         return _wrap(STBox, _r)
 
     @staticmethod
+    def extent(values: list[STBox]) -> STBox | None:
+        """Aggregate extent: MEOS stbox_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = stbox_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(STBox, _r)
+
+    @staticmethod
     def from_binary(wkb: bytes) -> STBox | None:
         """MEOS function: stbox_from_wkb"""
         _r = stbox_from_wkb(wkb)
@@ -1416,6 +1425,15 @@ class TBox:
     def expand_time(self, interv: timedelta) -> TBox | None:
         """MEOS function: tbox_expand_time"""
         _r = tbox_expand_time(self._inner, timedelta_to_interval(interv))
+        return _wrap(TBox, _r)
+
+    @staticmethod
+    def extent(values: list[TBox]) -> TBox | None:
+        """Aggregate extent: MEOS tbox_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tbox_extent_transfn(_state, _v._inner)
+        _r = _state
         return _wrap(TBox, _r)
 
     @staticmethod

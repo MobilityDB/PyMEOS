@@ -179,6 +179,15 @@ class Set:
         return _r
 
     @staticmethod
+    def extent(values: list[Set]) -> Span | None:
+        """Aggregate extent: MEOS set_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = set_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _collection(_r)
+
+    @staticmethod
     def from_binary(wkb: bytes) -> Set | None:
         """MEOS function: set_from_wkb"""
         _r = set_from_wkb(wkb)
@@ -544,6 +553,15 @@ class Span:
         return _r
 
     @staticmethod
+    def extent(values: list[Span]) -> Span | None:
+        """Aggregate extent: MEOS span_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = span_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _collection(_r)
+
+    @staticmethod
     def from_binary(wkb: bytes) -> Span | None:
         """MEOS function: span_from_wkb"""
         _r = span_from_wkb(wkb)
@@ -879,6 +897,15 @@ class SpanSet:
             raise TypeError(f"eq of SpanSet takes no {type(other).__name__}")
         _r = spanset_eq(self._inner, other._inner)
         return _r
+
+    @staticmethod
+    def extent(values: list[SpanSet]) -> Span | None:
+        """Aggregate extent: MEOS spanset_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = spanset_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _collection(_r)
 
     @staticmethod
     def from_binary(wkb: bytes) -> SpanSet | None:
