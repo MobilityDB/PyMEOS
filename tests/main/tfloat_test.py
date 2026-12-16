@@ -713,6 +713,27 @@ class TestTFloatConversions(TestTFloat):
         assert isinstance(temp, TInt)
         assert temp == expected
 
+    @pytest.mark.parametrize(
+        "temporal, index, values",
+        [
+            (tfi, ["time"], [1.5]),
+            (tfds, ["time"], [1.5, 2.5]),
+            (tfs, ["time"], [1.5, 2.5]),
+            (tfss, ["sequence", "time"], [1.5, 2.5, 1.5, 1.5]),
+        ],
+        ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
+    )
+    def test_to_dataframe(self, temporal, index, values):
+        """The DataFrame of a temporal float, as #test_to_dataframe of tgeompoint_test.py
+        reads the GeoDataFrame of a temporal point."""
+        pd = pytest.importorskip("pandas")
+        df = temporal.to_dataframe()
+        assert type(df) is pd.DataFrame
+        assert list(df.index.names) == index
+        assert list(df.columns) == ["value"]
+        assert list(df["value"]) == values
+        assert list(df.index.get_level_values("time")) == temporal.timestamps()
+
 
 class TestTFloatAccessors(TestTFloat):
     tfi = TFloatInst("1.5@2019-09-01")

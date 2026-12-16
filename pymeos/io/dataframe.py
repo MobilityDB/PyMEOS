@@ -1,33 +1,35 @@
 """
-A temporal value as a pandas DataFrame, or a temporal point as a GeoPandas
-GeoDataFrame, read through the generated members of its class, as
+A temporal value as a pandas DataFrame, or a temporal geometry or geography as a
+GeoPandas GeoDataFrame, read through the generated members of its class, as
 #to_arrow of :mod:`pymeos.io.parquet` reads a column of them for Arrow.
 
+Each temporal class answers ``to_dataframe()``, which tools/oo_codegen/classgen.py
+generates from the catalog's ``temporalTypes`` and which calls :func:`frame`.
+
 Importing this module does not require pandas or geopandas; only calling
-:func:`to_dataframe` does.
+:func:`frame` or :func:`to_dataframe` does.
 """
 
 from __future__ import annotations
 
-from ..temporal import TPoint, TSequenceSet
+from ..temporal import TSequenceSet
 
 
-def to_dataframe(temporal):
+def frame(temporal, column: str, geographic: bool):
     """
-    Returns ``temporal`` as a DataFrame indexed by time, with the column ``value``
-    (``geometry`` for a temporal point, as a GeoDataFrame in the point's SRID). A
-    sequence set is indexed by the sequence, counted from 1 as MEOS counts it, and
+    Returns the instants of ``temporal`` as a DataFrame indexed by time, its values
+    in ``column``, as a GeoDataFrame in the SRID of ``temporal`` when ``geographic``.
+    A sequence set is indexed by the sequence, counted from 1 as MEOS counts it, and
     the time. The thin-layer twin of #to_arrow: it calls only generated members.
 
     Args:
         temporal: A :class:`~pymeos.Temporal`.
+        column: The name of the column of the values.
+        geographic: Whether the values are geometries or geographies.
 
     Returns:
-        A :class:`pandas.DataFrame`, or a :class:`geopandas.GeoDataFrame` for a
-        :class:`~pymeos.TPoint`.
+        A :class:`pandas.DataFrame`, or a :class:`geopandas.GeoDataFrame`.
     """
-    point = isinstance(temporal, TPoint)
-    column = "geometry" if point else "value"
     if isinstance(temporal, TSequenceSet):
         sequences = temporal.sequences()
         data = {
@@ -39,10 +41,25 @@ def to_dataframe(temporal):
     else:
         data = {"time": temporal.timestamps(), column: [i.value() for i in temporal.instants()]}
         index = ["time"]
-    if point:
+    if geographic:
         import geopandas
 
         return geopandas.GeoDataFrame(data, crs=temporal.srid()).set_index(keys=index)
     import pandas
 
     return pandas.DataFrame(data).set_index(keys=index)
+
+
+def to_dataframe(temporal):
+    """
+    Returns ``temporal.to_dataframe()``: the DataFrame of ``temporal`` with the
+    column ``value``, or the GeoDataFrame of a temporal geometry or geography with
+    the column ``geometry``.
+
+    Args:
+        temporal: A :class:`~pymeos.Temporal`.
+
+    Returns:
+        A :class:`pandas.DataFrame`, or a :class:`geopandas.GeoDataFrame`.
+    """
+    return temporal.to_dataframe()

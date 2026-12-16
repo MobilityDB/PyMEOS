@@ -1563,6 +1563,20 @@ class TestTGeomPointConversions(TestTGeomPoint):
         assert list(df.index) == temporal.timestamps()
         assert [(p.x, p.y) for p in df.geometry] == expected_points
         assert df.crs.to_epsg() == 4326
+        assert temporal.to_dataframe().equals(df)
+
+    def test_to_dataframe_sequence_set(self):
+        """A sequence set, which #test_to_dataframe leaves out, indexed by its sequence and the time."""
+        gpd = pytest.importorskip("geopandas")
+        temporal = TGeomPointSeqSet(
+            "SRID=4326;{[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02],[Point(1 1)@2019-09-03, Point(1 1)@2019-09-05]}"
+        )
+        df = temporal.to_dataframe()
+        assert isinstance(df, gpd.GeoDataFrame)
+        assert list(df.index.names) == ["sequence", "time"]
+        assert list(df.index.get_level_values("sequence")) == [1, 1, 2, 2]
+        assert [(p.x, p.y) for p in df.geometry] == [(1, 1), (2, 2), (1, 1), (1, 1)]
+        assert df.crs.to_epsg() == 4326
 
     @pytest.mark.parametrize(
         "temporal, expected",
