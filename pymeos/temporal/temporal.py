@@ -2427,6 +2427,13 @@ class TBigInt(TNumber):
     def __rtruediv__(self, other):
         return type(self).t_div(other, self)
 
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
+
     def a_equal(self, i: int | Temporal) -> bool | None:
         """MEOS functions: always_eq_tbigint_bigint, always_eq_temporal_temporal"""
         if isinstance(i, (int, float)):
@@ -3212,6 +3219,13 @@ class TBool(TAlpha):
     def __invert__(self):
         return self.t_not()
 
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
+
     def a_equal(self, b: bool | Temporal) -> bool | None:
         """MEOS functions: always_eq_tbool_bool, always_eq_temporal_temporal"""
         if isinstance(b, bool):
@@ -3499,6 +3513,13 @@ class TCBuffer(TSpatial):
     """A MEOS TCBuffer."""
 
     __slots__ = ()
+
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
 
     def a_contains(self, cb: CBuffer | shpb.BaseGeometry | Temporal) -> bool | None:
         """MEOS functions: acontains_tcbuffer_cbuffer, acontains_tcbuffer_geo, acontains_tcbuffer_tcbuffer, acontains_geo_tcbuffer"""
@@ -4961,6 +4982,13 @@ class TFloat(TNumber):
 
     def __rtruediv__(self, other):
         return type(self).t_div(other, self)
+
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
 
     def a_equal(self, d: float | Temporal) -> bool | None:
         """MEOS functions: always_eq_tfloat_float, always_eq_temporal_temporal"""
@@ -7729,6 +7757,13 @@ class TInt(TNumber):
     def __rtruediv__(self, other):
         return type(self).t_div(other, self)
 
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
+
     def a_equal(self, i: int | Temporal) -> bool | None:
         """MEOS functions: always_eq_tint_int, always_eq_temporal_temporal"""
         if isinstance(i, (int, float)):
@@ -8495,6 +8530,13 @@ class TJsonb(TAlpha):
     def __add__(self, other):
         return self.t_concat(other)
 
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
+
     def a_equal(self, jb: Jsonb | Temporal) -> bool | None:
         """MEOS functions: always_eq_tjsonb_jsonb, always_eq_tjsonb_tjsonb, always_eq_temporal_temporal"""
         if isinstance(jb, pymeos.Jsonb):
@@ -9008,6 +9050,13 @@ class TNPoint(TSpatial):
     """A MEOS TNPoint."""
 
     __slots__ = ()
+
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
 
     def a_equal(self, np: NPoint | Temporal) -> bool | None:
         """MEOS functions: always_eq_tnpoint_npoint, always_eq_tnpoint_tnpoint, always_eq_temporal_temporal"""
@@ -9563,6 +9612,13 @@ class TPCPatch(TSpatial):
 
     __slots__ = ()
 
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
+
     def a_equal(self, pa: PCPatch | Temporal) -> bool | None:
         """MEOS functions: always_eq_tpcpatch_pcpatch, always_eq_tpcpatch_tpcpatch, always_eq_temporal_temporal"""
         if isinstance(pa, pymeos.PCPatch):
@@ -9973,6 +10029,13 @@ class TPCPoint(TSpatial):
     """A MEOS TPCPoint."""
 
     __slots__ = ()
+
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
 
     def a_equal(self, pt: PCPoint | Temporal) -> bool | None:
         """MEOS functions: always_eq_tpcpoint_pcpoint, always_eq_tpcpoint_tpcpoint, always_eq_temporal_temporal"""
@@ -10393,6 +10456,13 @@ class TPose(TSpatial):
     """A MEOS TPose."""
 
     __slots__ = ()
+
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
 
     def a_equal(self, pose: Pose | Temporal) -> bool | None:
         """MEOS functions: always_eq_tpose_pose, always_eq_tpose_tpose, always_eq_temporal_temporal"""
@@ -11018,6 +11088,13 @@ class TPoseChain(TSpatial):
 
     __slots__ = ()
 
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
+
     def a_equal(self, posechain: PoseChain | Temporal) -> bool | None:
         """MEOS functions: always_eq_tposechain_posechain, always_eq_tposechain_tposechain, always_eq_temporal_temporal"""
         if isinstance(posechain, pymeos.PoseChain):
@@ -11512,6 +11589,13 @@ class TRGeometry(TSpatial):
 
     def __repr__(self):
         return f"{self.__class__.__name__}({self})"
+
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
 
     @staticmethod
     def a_contains(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
@@ -12794,6 +12878,13 @@ class TText(TAlpha):
     def __radd__(self, other):
         return type(self).t_concat(other, self)
 
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
+
     def a_equal(self, txt: str | Temporal) -> bool | None:
         """MEOS functions: always_eq_ttext_text, always_eq_text_ttext, always_eq_temporal_temporal"""
         if isinstance(self, TText):
@@ -13512,6 +13603,13 @@ class TGeography(TGeo):
 
     __slots__ = ()
 
+    def to_dataframe(self):
+        """The instants of the value as a GeoDataFrame indexed by time, the values in the column
+        ``geometry`` in the SRID of the value; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "geometry", True)
+
     @staticmethod
     def append_instant_agg(
         values: list[TGeography], interp: typing.Any, maxdist: float, maxt: timedelta
@@ -13594,6 +13692,13 @@ class TGeometry(TGeo):
     """A MEOS TGeometry."""
 
     __slots__ = ()
+
+    def to_dataframe(self):
+        """The instants of the value as a GeoDataFrame indexed by time, the values in the column
+        ``geometry`` in the SRID of the value; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "geometry", True)
 
     def a_contains(self, gs: shpb.BaseGeometry | Temporal) -> bool | None:
         """MEOS functions: acontains_tgeo_geo, acontains_tgeo_tgeo, acontains_geo_tgeo"""
@@ -14104,6 +14209,13 @@ class TH3Index(TCellIndex):
     """A MEOS TH3Index."""
 
     __slots__ = ()
+
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
 
     def a_equal(self, cell: H3Index | Temporal | Set) -> bool | None:
         """MEOS functions: always_eq_th3index_h3index, always_eq_th3index_th3index, always_eq_th3index_h3indexset, always_eq_temporal_temporal"""
@@ -14934,6 +15046,13 @@ class TQuadbin(TCellIndex):
 
     __slots__ = ()
 
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
+
     def a_equal(self, cells: Set | Quadbin | Temporal) -> bool | None:
         """MEOS functions: always_eq_tquadbin_quadbinset, always_eq_tquadbin_quadbin, always_eq_tquadbin_tquadbin, always_eq_temporal_temporal"""
         if isinstance(cells, pymeos.Set):
@@ -15302,6 +15421,13 @@ class TS2Cell(TCellIndex):
 
     __slots__ = ()
 
+    def to_dataframe(self):
+        """The instants of the value as a DataFrame indexed by time, the values in the column
+        ``value``; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "value", False)
+
     def a_equal(self, cells: Set | S2Cell | Temporal) -> bool | None:
         """MEOS functions: always_eq_ts2cell_s2cellset, always_eq_ts2cell_s2cell, always_eq_ts2cell_ts2cell, always_eq_temporal_temporal"""
         if isinstance(cells, pymeos.Set):
@@ -15630,6 +15756,13 @@ class TGeogPoint(TPoint):
 
     __slots__ = ()
 
+    def to_dataframe(self):
+        """The instants of the value as a GeoDataFrame indexed by time, the values in the column
+        ``geometry`` in the SRID of the value; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "geometry", True)
+
     @staticmethod
     def append_instant_agg(
         values: list[TGeogPoint], interp: typing.Any, maxdist: float, maxt: timedelta
@@ -15800,6 +15933,13 @@ class TGeomPoint(TPoint):
     """A MEOS TGeomPoint."""
 
     __slots__ = ()
+
+    def to_dataframe(self):
+        """The instants of the value as a GeoDataFrame indexed by time, the values in the column
+        ``geometry`` in the SRID of the value; a sequence set is also indexed by its sequence."""
+        from ..io.dataframe import frame
+
+        return frame(self, "geometry", True)
 
     @staticmethod
     def append_instant_agg(

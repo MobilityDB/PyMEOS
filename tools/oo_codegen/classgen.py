@@ -1667,6 +1667,7 @@ class Generator:
         if duplicate and not duplicate["static"] and not duplicate["params"]:
             # copy.copy(value) is its copy, as the hand classes' __copy__ answers pose_copy
             lines += ["    def __copy__(self):", "        return self.copy()", ""]
+        lines += self.dataframe(cls)
         renamed = {**RENAMED, **RENAMED_COLLECTION} if self.family == "COLLECTION" else RENAMED
         # A pair of the class named by its own operation (#with_pair_names: a time span's
         # left is its before) answers the former name of the operation it pairs
@@ -1684,6 +1685,29 @@ class Generator:
             if ancestor in self.every and old not in members:
                 lines += [f"    {old} = deprecated_alias({new!r})", ""]
         return lines
+
+    def dataframe(self, cls: str) -> list[str]:
+        """``to_dataframe`` of a leaf of the temporal lattice, read off the catalog's
+        ``temporalTypes`` entry of its one temptype as #temporal_types reads that
+        temptype: the instants indexed by time, through the thin layer's
+        pymeos.io.dataframe.frame, a GeoDataFrame in the value's SRID with the column
+        ``geometry`` where the base type is a geometry or a geography, whose values are
+        shapely geometries, else a DataFrame with the column ``value``."""
+        node = self.m.om["lattice"].get(cls) or {}
+        if self.family != "TEMPORAL" or node.get("kind") != "leaf" or len(node.get("temptypes") or []) != 1:
+            return []
+        entry = self.m.idl["temporalTypes"][node["temptypes"][0].removeprefix("T_").lower()]
+        geographic = entry["base"] in ("geometry", "geography")
+        column, what = ("geometry", "GeoDataFrame") if geographic else ("value", "DataFrame")
+        return [
+            "    def to_dataframe(self):",
+            f'        """The instants of the value as a {what} indexed by time, the values in the column',
+            f'        ``{column}``{" in the SRID of the value" if geographic else ""}; a sequence set is also indexed by its sequence."""',
+            "        from ..io.dataframe import frame",
+            "",
+            f"        return frame(self, {column!r}, {geographic})",
+            "",
+        ]
 
     def guards(self, cls: str, name: str, params: list, args: list[str], indent: str) -> list[str]:
         """The test of each argument a call reads through its ``_inner``: an object of
