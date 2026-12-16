@@ -1,26 +1,15 @@
-from pymeos_cffi import *
-
-from ..temporal import TBool
 from .aggregator import BaseAggregator
 
 
-class TemporalAndAggregator(BaseAggregator[TBool, TBool]):
-    """
-    Temporal "and" of aggregated temporal booleans.
+class TemporalAndAggregator(BaseAggregator):
+    """Temporal "and" of temporal booleans: deprecated alias of ``TBool.t_and_agg`` (#BaseAggregator)."""
 
-    MEOS Functions:
-        tbool_tand_transfn, temporal_tagg_finalfn
-    """
-
-    _add_function = tbool_tand_transfn
+    _successor = "TBool.t_and_agg"
+    _member = "t_and_agg"
 
 
-class TemporalOrAggregator(BaseAggregator[TBool, TBool]):
-    """
-    Temporal "or" of aggregated temporal booleans.
+class TemporalOrAggregator(BaseAggregator):
+    """Temporal "or" of temporal booleans: deprecated alias of ``TBool.t_or_agg`` (#BaseAggregator)."""
 
-    MEOS Functions:
-        tbool_tor_transfn, temporal_tagg_finalfn
-    """
-
-    _add_function = tbool_tor_transfn
+    _successor = "TBool.t_or_agg"
+    _member = "t_or_agg"

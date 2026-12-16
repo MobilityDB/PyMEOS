@@ -6,7 +6,7 @@ Base Aggregation Classes
 
 .. automodule:: pymeos.aggregators.aggregator
    :members:
-   :private-members: _add, _finish, _add_function, _final_function
+   :private-members: _answer, _check
    :undoc-members:
    :show-inheritance:
 

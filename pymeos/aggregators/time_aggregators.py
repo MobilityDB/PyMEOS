@@ -1,67 +1,56 @@
 from datetime import datetime
 
-from pymeos_cffi import (
-    datetime_to_timestamptz,
-    set_union_finalfn,
-    set_union_transfn,
-    span_union_transfn,
-    spanset_union_finalfn,
-    spanset_union_transfn,
-    timestamptz_union_transfn,
-)
-
-from ..collections import TsTzSet, TsTzSpan, TsTzSpanSet
+from ..collections import Span, SpanSet, TsTzSet, TsTzSpan, TsTzSpanSet
 from .aggregator import BaseAggregator
 
 
-class TimeInstantaneousUnionAggregator(BaseAggregator[datetime | TsTzSet, TsTzSet]):
+class TimeInstantaneousUnionAggregator(BaseAggregator):
     """
-    Temporal union of instantaneous time objects (:class:'~datetime.datetime' and
-    :class:`~pymeos.time.tstzset.TsTzSet`).
-
-    MEOS Functions:
-        timestamp_union_transfn, set_union_transfn, set_union_finalfn
+    Union of :class:`~datetime.datetime` and :class:`TsTzSet` values, a :class:`TsTzSet`:
+    deprecated alias of ``TsTzSet.set_union_agg`` (#BaseAggregator).
     """
 
-    @classmethod
-    def _add(cls, state, temporal):
-        if isinstance(temporal, datetime):
-            state = timestamptz_union_transfn(state, datetime_to_timestamptz(temporal))
-        elif isinstance(temporal, TsTzSet):
-            state = set_union_transfn(state, temporal._inner)
-        else:
-            cls._error(temporal)
-        return state
+    _successor = "TsTzSet.set_union_agg"
 
     @classmethod
-    def _finish(cls, state) -> TsTzSet:
-        result = set_union_finalfn(state)
-        return TsTzSet(_inner=result)
+    def _check(cls, value) -> None:
+        if not isinstance(value, (datetime, TsTzSet)):
+            cls._error(value)
+
+    @classmethod
+    def _answer(cls, values: list):
+        instants = [v for v in values if isinstance(v, datetime)]
+        sets = [v for v in values if isinstance(v, TsTzSet)]
+        partials = [TsTzSet.set_union_agg(group) for group in (instants, sets) if group]
+        if not partials:
+            return None
+        return partials[0] if len(partials) == 1 else TsTzSet.set_union_agg(partials)
 
 
-class TimeContinuousUnionAggregator(BaseAggregator[TsTzSpan | TsTzSpanSet, TsTzSpanSet]):
+class TimeContinuousUnionAggregator(BaseAggregator):
     """
-    Temporal union of continuous time objects (:class:`~pymeos.time.tstzspan.TsTzSpan` and
-    :class:`~pymeos.time.tstzspanset.TsTzSpanSet`).
-
-    Aggregates as #TimeInstantaneousUnionAggregator does, through the transition and final
-    functions MEOS provides for the union of spans.
-
-    MEOS Functions:
-        span_union_transfn, spanset_union_transfn, spanset_union_finalfn
+    Union of :class:`TsTzSpan` and :class:`TsTzSpanSet` values, a :class:`TsTzSpanSet`:
+    deprecated alias of ``TsTzSpan.span_union_agg`` and ``TsTzSpanSet.spanset_union_agg``
+    (#BaseAggregator).
     """
 
-    @classmethod
-    def _add(cls, state, temporal):
-        if isinstance(temporal, TsTzSpan):
-            state = span_union_transfn(state, temporal._inner)
-        elif isinstance(temporal, TsTzSpanSet):
-            state = spanset_union_transfn(state, temporal._inner)
-        else:
-            cls._error(temporal)
-        return state
+    _successor = "TsTzSpanSet.spanset_union_agg"
 
     @classmethod
-    def _finish(cls, state) -> TsTzSpanSet:
-        result = spanset_union_finalfn(state)
-        return TsTzSpanSet(_inner=result)
+    def _check(cls, value) -> None:
+        if not isinstance(value, (TsTzSpan, TsTzSpanSet)):
+            cls._error(value)
+
+    @classmethod
+    def _answer(cls, values: list):
+        spans = [v for v in values if isinstance(v, TsTzSpan)]
+        spansets = [v for v in values if isinstance(v, TsTzSpanSet)]
+        partials = ([Span.span_union_agg(spans)] if spans else []) + (
+            [SpanSet.spanset_union_agg(spansets)] if spansets else []
+        )
+        if not partials:
+            return None
+        return partials[0] if len(partials) == 1 else SpanSet.spanset_union_agg(partials)
+
+
+__all__ = ["TimeInstantaneousUnionAggregator", "TimeContinuousUnionAggregator"]
