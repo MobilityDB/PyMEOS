@@ -98,7 +98,7 @@ class TimePlotter:
         See also:
             :func:`~pymeos.plotters.time_plotter.TimePlotter.plot_tstzspan`
         """
-        tstzspans = tstzspanset.tstzspans()
+        tstzspans = tstzspanset.spans()
         line = TimePlotter.plot_tstzspan(tstzspans[0], *args, axes=axes, **kwargs)
         kwargs.pop("label", None)
         lines = [line]

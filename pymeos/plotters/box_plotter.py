@@ -27,9 +27,9 @@ class BoxPlotter:
             :func:`~pymeos.plotters.range_plotter.RangePlotter.plot_range`,
             :func:`~pymeos.plotters.time_plotter.TimePlotter.plot_tstzspan`
         """
-        if not tbox.has_t:
+        if not tbox.has_t():
             return SpanPlotter.plot_span(tbox.to_floatspan(), *args, axes=axes, **kwargs)
-        if not tbox.has_x:
+        if not tbox.has_x():
             return TimePlotter.plot_tstzspan(tbox.to_tstzspan(), *args, axes=axes, **kwargs)
         return BoxPlotter._plot_box(
             tbox.t_min(),
