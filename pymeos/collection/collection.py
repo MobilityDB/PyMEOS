@@ -1291,6 +1291,23 @@ class BigIntSet(Set):
         return _r
 
     @staticmethod
+    def extent(values: list[int] | list[Set]) -> Span | None:
+        """MEOS functions: bigint_extent_transfn, set_extent_transfn"""
+        if all(isinstance(_v, (int, float)) for _v in values):
+            _state = None
+            for _v in values:
+                _state = bigint_extent_transfn(_state, _v)
+            _r = _state
+            return _collection(_r)
+        if all(isinstance(_v, Set) for _v in values):
+            _state = None
+            for _v in values:
+                _state = set_extent_transfn(_state, _v._inner)
+            _r = _state
+            return _collection(_r)
+        raise TypeError(f"extent of BigIntSet takes no {type(values).__name__}")
+
+    @staticmethod
     def from_bigint(i: int) -> Set | None:
         """MEOS function: bigint_to_set"""
         _r = bigint_to_set(int64_in(i) if isinstance(i, str) else i)
@@ -1413,6 +1430,23 @@ class BigIntSet(Set):
         """MEOS function: bigintset_scale"""
         _r = bigintset_scale(self._inner, (int64_in(width) if isinstance(width, str) else width))
         return _collection(_r)
+
+    @staticmethod
+    def set_union_agg(values: list[int] | list[Set]) -> Set | None:
+        """MEOS functions: bigint_union_transfn, set_union_transfn"""
+        if all(isinstance(_v, (int, float)) for _v in values):
+            _state = None
+            for _v in values:
+                _state = bigint_union_transfn(_state, _v)
+            _r = set_union_finalfn(_state)
+            return _collection(_r)
+        if all(isinstance(_v, Set) for _v in values):
+            _state = None
+            for _v in values:
+                _state = set_union_transfn(_state, _v._inner)
+            _r = set_union_finalfn(_state)
+            return _collection(_r)
+        raise TypeError(f"set_union_agg of BigIntSet takes no {type(values).__name__}")
 
     def shift(self, shift: int) -> Set | None:
         """MEOS function: bigintset_shift"""
@@ -2224,6 +2258,23 @@ class DateSet(Set):
         return date_adt_to_date(_r) if _r is not None else None
 
     @staticmethod
+    def extent(values: list[date] | list[Set]) -> Span | None:
+        """MEOS functions: date_extent_transfn, set_extent_transfn"""
+        if all(isinstance(_v, date) for _v in values):
+            _state = None
+            for _v in values:
+                _state = date_extent_transfn(_state, (date_in(_v) if isinstance(_v, str) else date_to_date_adt(_v)))
+            _r = _state
+            return _collection(_r)
+        if all(isinstance(_v, Set) for _v in values):
+            _state = None
+            for _v in values:
+                _state = set_extent_transfn(_state, _v._inner)
+            _r = _state
+            return _collection(_r)
+        raise TypeError(f"extent of DateSet takes no {type(values).__name__}")
+
+    @staticmethod
     def from_date(d: date) -> Set | None:
         """MEOS function: date_to_set"""
         _r = date_to_set(date_in(d) if isinstance(d, str) else date_to_date_adt(d))
@@ -2317,6 +2368,23 @@ class DateSet(Set):
         """MEOS function: dateset_scale"""
         _r = dateset_scale(self._inner, (int32_in(width) if isinstance(width, str) else width))
         return _collection(_r)
+
+    @staticmethod
+    def set_union_agg(values: list[date] | list[Set]) -> Set | None:
+        """MEOS functions: date_union_transfn, set_union_transfn"""
+        if all(isinstance(_v, date) for _v in values):
+            _state = None
+            for _v in values:
+                _state = date_union_transfn(_state, (date_in(_v) if isinstance(_v, str) else date_to_date_adt(_v)))
+            _r = set_union_finalfn(_state)
+            return _collection(_r)
+        if all(isinstance(_v, Set) for _v in values):
+            _state = None
+            for _v in values:
+                _state = set_union_transfn(_state, _v._inner)
+            _r = set_union_finalfn(_state)
+            return _collection(_r)
+        raise TypeError(f"set_union_agg of DateSet takes no {type(values).__name__}")
 
     def shift(self, shift: int) -> Set | None:
         """MEOS function: dateset_shift"""
@@ -3148,6 +3216,23 @@ class FloatSet(Set):
         _r = floatset_end_value(self._inner)
         return _r
 
+    @staticmethod
+    def extent(values: list[float] | list[Set]) -> Span | None:
+        """MEOS functions: float_extent_transfn, set_extent_transfn"""
+        if all(isinstance(_v, (int, float)) for _v in values):
+            _state = None
+            for _v in values:
+                _state = float_extent_transfn(_state, _v)
+            _r = _state
+            return _collection(_r)
+        if all(isinstance(_v, Set) for _v in values):
+            _state = None
+            for _v in values:
+                _state = set_extent_transfn(_state, _v._inner)
+            _r = _state
+            return _collection(_r)
+        raise TypeError(f"extent of FloatSet takes no {type(values).__name__}")
+
     def floor(self) -> Set | None:
         """MEOS function: floatset_floor"""
         _r = floatset_floor(self._inner)
@@ -3267,6 +3352,23 @@ class FloatSet(Set):
         """MEOS function: floatset_scale"""
         _r = floatset_scale(self._inner, (float8_in(width) if isinstance(width, str) else width))
         return _collection(_r)
+
+    @staticmethod
+    def set_union_agg(values: list[float] | list[Set]) -> Set | None:
+        """MEOS functions: float_union_transfn, set_union_transfn"""
+        if all(isinstance(_v, (int, float)) for _v in values):
+            _state = None
+            for _v in values:
+                _state = float_union_transfn(_state, _v)
+            _r = set_union_finalfn(_state)
+            return _collection(_r)
+        if all(isinstance(_v, Set) for _v in values):
+            _state = None
+            for _v in values:
+                _state = set_union_transfn(_state, _v._inner)
+            _r = set_union_finalfn(_state)
+            return _collection(_r)
+        raise TypeError(f"set_union_agg of FloatSet takes no {type(values).__name__}")
 
     def shift(self, shift: float) -> Set | None:
         """MEOS function: floatset_shift"""
@@ -4108,6 +4210,23 @@ class IntSet(Set):
         """MEOS function: intset_end_value"""
         _r = intset_end_value(self._inner)
         return _r
+
+    @staticmethod
+    def extent(values: list[int] | list[Set]) -> Span | None:
+        """MEOS functions: int_extent_transfn, set_extent_transfn"""
+        if all(isinstance(_v, (int, float)) for _v in values):
+            _state = None
+            for _v in values:
+                _state = int_extent_transfn(_state, _v)
+            _r = _state
+            return _collection(_r)
+        if all(isinstance(_v, Set) for _v in values):
+            _state = None
+            for _v in values:
+                _state = set_extent_transfn(_state, _v._inner)
+            _r = _state
+            return _collection(_r)
+        raise TypeError(f"extent of IntSet takes no {type(values).__name__}")
 
     @staticmethod
     def from_int(i: int) -> Set | None:
@@ -5404,6 +5523,25 @@ class TsTzSet(Set):
         return timestamptz_to_datetime(_r) if _r is not None else None
 
     @staticmethod
+    def extent(values: list[datetime] | list[Set]) -> Span | None:
+        """MEOS functions: timestamptz_extent_transfn, set_extent_transfn"""
+        if all(isinstance(_v, datetime) for _v in values):
+            _state = None
+            for _v in values:
+                _state = timestamptz_extent_transfn(
+                    _state, (timestamptz_in(_v, -1) if isinstance(_v, str) else datetime_to_timestamptz(_v))
+                )
+            _r = _state
+            return _collection(_r)
+        if all(isinstance(_v, Set) for _v in values):
+            _state = None
+            for _v in values:
+                _state = set_extent_transfn(_state, _v._inner)
+            _r = _state
+            return _collection(_r)
+        raise TypeError(f"extent of TsTzSet takes no {type(values).__name__}")
+
+    @staticmethod
     def from_text(string: str) -> Set | None:
         """MEOS function: tstzset_in"""
         _r = tstzset_in(string)
@@ -5507,6 +5645,25 @@ class TsTzSet(Set):
         _r = tstzset_scale(self._inner, timedelta_to_interval(duration))
         return _collection(_r)
 
+    @staticmethod
+    def set_union_agg(values: list[datetime] | list[Set]) -> Set | None:
+        """MEOS functions: timestamptz_union_transfn, set_union_transfn"""
+        if all(isinstance(_v, datetime) for _v in values):
+            _state = None
+            for _v in values:
+                _state = timestamptz_union_transfn(
+                    _state, (timestamptz_in(_v, -1) if isinstance(_v, str) else datetime_to_timestamptz(_v))
+                )
+            _r = set_union_finalfn(_state)
+            return _collection(_r)
+        if all(isinstance(_v, Set) for _v in values):
+            _state = None
+            for _v in values:
+                _state = set_union_transfn(_state, _v._inner)
+            _r = set_union_finalfn(_state)
+            return _collection(_r)
+        raise TypeError(f"set_union_agg of TsTzSet takes no {type(values).__name__}")
+
     def shift(self, shift: timedelta) -> Set | None:
         """MEOS function: tstzset_shift"""
         _r = tstzset_shift(self._inner, timedelta_to_interval(shift))
@@ -5521,6 +5678,25 @@ class TsTzSet(Set):
         """MEOS function: tstzset_start_value"""
         _r = tstzset_start_value(self._inner)
         return timestamptz_to_datetime(_r) if _r is not None else None
+
+    @staticmethod
+    def t_count(values: list[datetime] | list[Set]) -> pymeos.Temporal | None:
+        """MEOS functions: timestamptz_tcount_transfn, tstzset_tcount_transfn"""
+        if all(isinstance(_v, datetime) for _v in values):
+            _state = None
+            for _v in values:
+                _state = timestamptz_tcount_transfn(
+                    _state, (timestamptz_in(_v, -1) if isinstance(_v, str) else datetime_to_timestamptz(_v))
+                )
+            _r = temporal_tagg_finalfn(_state)
+            return _temporal(_r)
+        if all(isinstance(_v, Set) for _v in values):
+            _state = None
+            for _v in values:
+                _state = tstzset_tcount_transfn(_state, _v._inner)
+            _r = temporal_tagg_finalfn(_state)
+            return _temporal(_r)
+        raise TypeError(f"t_count of TsTzSet takes no {type(values).__name__}")
 
     def to_dateset(self) -> Set | None:
         """MEOS function: tstzset_to_dateset"""
