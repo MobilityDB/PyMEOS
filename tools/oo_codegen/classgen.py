@@ -1163,13 +1163,16 @@ class Generator:
     def aggregates(self, cls: str) -> list[dict]:
         """Every aggregate of the catalog over the values of a class, a static
         method threading the transition from a NULL state into the final
-        function, which frees the state, as #emit_faithful_mixin writes a member."""
+        function, which frees the state, as #emit_faithful_mixin writes a member.
+        An aggregate the catalog states without a final function (``extent``)
+        answers its state, as PostgreSQL answers an aggregate with no FINALFUNC:
+        the value the transition returns."""
         out, seen = [], set()
         for agg in self.m.idl.get("aggregates") or []:
             transition = (agg.get("transition") or {}).get("meos")
             final = (agg.get("final") or {}).get("meos")
             f = self.m.functions.get(transition or "")
-            if not f or not final or len(f.get("params", [])) < 2:
+            if not f or len(f.get("params", [])) < 2:
                 continue
             if self.m.aggregate_class(agg, f["params"][1]["canonical"]) != cls:
                 continue
@@ -1177,7 +1180,8 @@ class Generator:
             if name in seen:
                 continue
             seen.add(name)
-            tsig, fsig = self.m.signature(transition), self.m.signature(final)
+            tsig = self.m.signature(transition)
+            fsig = self.m.signature(final) if final else tsig
             if tsig is None or fsig is None:
                 self.defer(cls, name, f"{transition} or {final} is not in pymeos_cffi")
                 continue
@@ -1190,7 +1194,7 @@ class Generator:
                     break
                 params.append((pname, arg[0], None))
                 args.append(arg[1])
-            ret = self.returned(fsig[0])
+            ret = self.returned(fsig[0]) if final else self.returned(tsig[0], transition)
             if params is None or ret is None:
                 self.defer(cls, name, f"{transition} / {final}")
                 continue
@@ -1202,7 +1206,9 @@ class Generator:
                     "aggregate": (transition, ", ".join(args), final),
                     "answer": ret[0],
                     "returns": ret[1],
-                    "doc": f"Aggregate {agg['sqlName']}: MEOS {transition} over the values, then {final}",
+                    "doc": f"Aggregate {agg['sqlName']}: MEOS {transition} over the values, then {final}"
+                    if final
+                    else f"Aggregate {agg['sqlName']}: MEOS {transition} over the values, its state the answer",
                 }
             )
         return out
@@ -1746,7 +1752,7 @@ class Generator:
                 "        _state = None",
                 "        for _v in values:",
                 f"            _state = {transition}({args})",
-                f"        _r = {final}(_state)",
+                f"        _r = {final}(_state)" if final else "        _r = _state",
             ]
         else:
             lines += self.guards(cls, m["name"], m["params"], m["args"], "        ")

@@ -1,18 +1,25 @@
 import pytest
 
 from pymeos import (
+    Set,
+    Span,
     STBox,
+    TBool,
     TBoolSeq,
     TBoolSeqSet,
     TBox,
+    TFloat,
     TFloatSeq,
     TFloatSeqSet,
+    TGeomPoint,
     TGeomPointSeq,
+    TInt,
     TIntSeq,
     TIntSeqSet,
     TsTzSet,
     TsTzSpan,
     TsTzSpanSet,
+    TText,
     TTextSeq,
     TTextSeqSet,
 )
@@ -170,6 +177,33 @@ class TestAggregators(TestPyMEOS):
     )
     def test_extent(self, aggregator, inputs, expected):
         assert aggregator.aggregate(inputs) == expected
+
+    @pytest.mark.parametrize(
+        "extent, inputs, expected",
+        [
+            (TFloat.extent, floats, TBox("TBOXFLOAT XT([1, 3],[2000-01-01, 2000-01-04])")),
+            (TInt.extent, ints, TBox("TBOXINT XT([1, 4),[2000-01-01, 2000-01-04])")),
+            (TGeomPoint.extent, points, STBox("STBOX XT(((0,0),(2,3)),[2000-01-01, 2000-01-04])")),
+            (TBool.extent, bools, TsTzSpan("[2000-01-01, 2000-01-04]")),
+            (TText.extent, texts, TsTzSpan("[2000-01-01, 2000-01-04]")),
+            (Span.extent, spans, TsTzSpan("[2000-01-01, 2000-01-04]")),
+            (Set.extent, sets, TsTzSpan("[2000-01-01, 2000-01-03]")),
+        ],
+        ids=["TFloat", "TInt", "TGeomPoint", "TBool", "TText", "Span", "Set"],
+    )
+    def test_generated_extent(self, extent, inputs, expected):
+        """The generated extent on the inputs and answers of #test_extent: the catalog states
+        no final function for it, so the answer is the state."""
+        assert extent(inputs) == expected
+
+    @pytest.mark.parametrize(
+        "extent",
+        [TFloat.extent, TGeomPoint.extent, TBool.extent, Span.extent],
+        ids=["TFloat", "TGeomPoint", "TBool", "Span"],
+    )
+    def test_generated_extent_of_no_values(self, extent):
+        """No values answer None, as #test_generated_extent's aggregate of none."""
+        assert extent([]) is None
 
     def test_incremental_aggregation(self):
         aggregation = TemporalIntSumAggregator.start_aggregation()

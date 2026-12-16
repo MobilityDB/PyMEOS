@@ -2707,6 +2707,15 @@ class TBigInt(TNumber):
         raise TypeError(f"ever_not_equal of TBigInt takes no {type(i).__name__}")
 
     @staticmethod
+    def extent(values: list[TBigInt]) -> pymeos.TBox | None:
+        """Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tnumber_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.TBox, _r)
+
+    @staticmethod
     def from_base_temp(i: int, temp: Temporal) -> Temporal | None:
         """MEOS function: tbigint_from_base_temp"""
         if not isinstance(temp, Temporal):
@@ -3335,6 +3344,15 @@ class TBool(TAlpha):
             _r = ever_ne_temporal_temporal(self._inner, b._inner)
             return None if _r < 0 else _r > 0
         raise TypeError(f"ever_not_equal of TBool takes no {type(b).__name__}")
+
+    @staticmethod
+    def extent(values: list[TBool]) -> pymeos.Span | None:
+        """Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = temporal_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _collection(_r)
 
     @staticmethod
     def from_base_temp(b: bool, temp: Temporal) -> Temporal | None:
@@ -4318,6 +4336,15 @@ class TCBuffer(TSpatial):
         return _temporal(_r)
 
     @staticmethod
+    def extent(values: list[TCBuffer]) -> pymeos.STBox | None:
+        """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tspatial_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.STBox, _r)
+
+    @staticmethod
     def from_base_temp(cb: CBuffer, temp: Temporal) -> Temporal | None:
         """MEOS function: tcbuffer_from_base_temp"""
         if not isinstance(cb, pymeos.CBuffer):
@@ -5288,6 +5315,15 @@ class TFloat(TNumber):
         """MEOS function: tfloat_exp"""
         _r = tfloat_exp(self._inner)
         return _temporal(_r)
+
+    @staticmethod
+    def extent(values: list[TFloat]) -> pymeos.TBox | None:
+        """Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tnumber_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.TBox, _r)
 
     def floor(self) -> Temporal | None:
         """MEOS function: tfloat_floor"""
@@ -8035,6 +8071,15 @@ class TInt(TNumber):
         raise TypeError(f"ever_not_equal of TInt takes no {type(i).__name__}")
 
     @staticmethod
+    def extent(values: list[TInt]) -> pymeos.TBox | None:
+        """Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tnumber_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.TBox, _r)
+
+    @staticmethod
     def from_base_temp(i: int, temp: Temporal) -> Temporal | None:
         """MEOS function: tint_from_base_temp"""
         if not isinstance(temp, Temporal):
@@ -8734,6 +8779,15 @@ class TJsonb(TAlpha):
         _r = tjsonb_exists_array(self._inner, keys, any)
         return _temporal(_r)
 
+    @staticmethod
+    def extent(values: list[TJsonb]) -> pymeos.Span | None:
+        """Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = temporal_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _collection(_r)
+
     def extract_path(self, path_elems: list[str], null_handle: str) -> Temporal | None:
         """MEOS function: tjsonb_extract_path"""
         _r = tjsonb_extract_path(self._inner, path_elems, nullhandletype_from_string(null_handle))
@@ -9303,6 +9357,15 @@ class TNPoint(TSpatial):
         raise TypeError(f"ever_overlaps of TNPoint takes no {type(bbox).__name__}")
 
     @staticmethod
+    def extent(values: list[TNPoint]) -> pymeos.STBox | None:
+        """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tspatial_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.STBox, _r)
+
+    @staticmethod
     def from_base_temp(np: NPoint, temp: Temporal) -> Temporal | None:
         """MEOS function: tnpoint_from_base_temp"""
         if not isinstance(np, pymeos.NPoint):
@@ -9821,6 +9884,15 @@ class TPCPatch(TSpatial):
         raise TypeError(f"ever_overlaps of TPCPatch takes no {type(bbox).__name__}")
 
     @staticmethod
+    def extent(values: list[TPCPatch]) -> pymeos.TPCBox | None:
+        """Aggregate extent: MEOS tpc_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tpc_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.TPCBox, _r)
+
+    @staticmethod
     def from_base_temp(pa: PCPatch, temp: Temporal) -> Temporal | None:
         """MEOS function: tpcpatch_from_base_temp"""
         if not isinstance(pa, pymeos.PCPatch):
@@ -10261,6 +10333,15 @@ class TPCPoint(TSpatial):
             _r = ever_overlaps_temporal_temporal(self._inner, bbox._inner)
             return None if _r < 0 else _r > 0
         raise TypeError(f"ever_overlaps of TPCPoint takes no {type(bbox).__name__}")
+
+    @staticmethod
+    def extent(values: list[TPCPoint]) -> pymeos.TPCBox | None:
+        """Aggregate extent: MEOS tpc_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tpc_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.TPCBox, _r)
 
     @staticmethod
     def from_base_temp(pt: PCPoint, temp: Temporal) -> Temporal | None:
@@ -10726,6 +10807,15 @@ class TPose(TSpatial):
             _r = ever_overlaps_temporal_temporal(self._inner, bbox._inner)
             return None if _r < 0 else _r > 0
         raise TypeError(f"ever_overlaps of TPose takes no {type(bbox).__name__}")
+
+    @staticmethod
+    def extent(values: list[TPose]) -> pymeos.STBox | None:
+        """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tspatial_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.STBox, _r)
 
     def force2_d(self) -> Temporal | None:
         """MEOS function: tpose_force2d"""
@@ -11286,6 +11376,15 @@ class TPoseChain(TSpatial):
             _r = ever_overlaps_temporal_temporal(self._inner, bbox._inner)
             return None if _r < 0 else _r > 0
         raise TypeError(f"ever_overlaps of TPoseChain takes no {type(bbox).__name__}")
+
+    @staticmethod
+    def extent(values: list[TPoseChain]) -> pymeos.STBox | None:
+        """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tspatial_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.STBox, _r)
 
     @staticmethod
     def from_base_temp(pc: PoseChain, temp: Temporal) -> Temporal | None:
@@ -12258,6 +12357,15 @@ class TRGeometry(TSpatial):
             self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
         )
         return None if _r < 0 else _r > 0
+
+    @staticmethod
+    def extent(values: list[TRGeometry]) -> pymeos.STBox | None:
+        """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tspatial_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.STBox, _r)
 
     def force2_d(self) -> Temporal | None:
         """MEOS function: trgeometry_force2d"""
@@ -13276,6 +13384,15 @@ class TText(TAlpha):
         return None if _r < 0 else _r > 0
 
     @staticmethod
+    def extent(values: list[TText]) -> pymeos.Span | None:
+        """Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = temporal_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _collection(_r)
+
+    @staticmethod
     def from_base_temp(txt: str, temp: Temporal) -> Temporal | None:
         """MEOS function: ttext_from_base_temp"""
         if not isinstance(temp, Temporal):
@@ -13631,6 +13748,15 @@ class TGeography(TGeo):
             _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
+
+    @staticmethod
+    def extent(values: list[TGeography]) -> pymeos.STBox | None:
+        """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tspatial_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.STBox, _r)
 
     @staticmethod
     def from_ewkt(string: str) -> Temporal | None:
@@ -13989,6 +14115,15 @@ class TGeometry(TGeo):
             (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
         )
         return None if _r < 0 else _r > 0
+
+    @staticmethod
+    def extent(values: list[TGeometry]) -> pymeos.STBox | None:
+        """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tspatial_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.STBox, _r)
 
     @staticmethod
     def from_ewkt(string: str) -> Temporal | None:
@@ -14435,6 +14570,15 @@ class TH3Index(TCellIndex):
             _r = ever_ne_temporal_temporal(self._inner, cell._inner)
             return None if _r < 0 else _r > 0
         raise TypeError(f"ever_not_equal of TH3Index takes no {type(cell).__name__}")
+
+    @staticmethod
+    def extent(values: list[TH3Index]) -> pymeos.STBox | None:
+        """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tspatial_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.STBox, _r)
 
     @staticmethod
     def from_base_temp(value: H3Index, temp: Temporal) -> Temporal | None:
@@ -15249,6 +15393,15 @@ class TQuadbin(TCellIndex):
         raise TypeError(f"ever_overlaps of TQuadbin takes no {type(bbox).__name__}")
 
     @staticmethod
+    def extent(values: list[TQuadbin]) -> pymeos.STBox | None:
+        """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tspatial_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.STBox, _r)
+
+    @staticmethod
     def from_base_temp(value: Quadbin, temp: Temporal) -> Temporal | None:
         """MEOS function: tquadbin_from_base_temp"""
         if not isinstance(value, pymeos.Quadbin):
@@ -15584,6 +15737,15 @@ class TS2Cell(TCellIndex):
         raise TypeError(f"ever_not_equal of TS2Cell takes no {type(cell).__name__}")
 
     @staticmethod
+    def extent(values: list[TS2Cell]) -> pymeos.STBox | None:
+        """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tspatial_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.STBox, _r)
+
+    @staticmethod
     def from_base_temp(value: S2Cell, temp: Temporal) -> Temporal | None:
         """MEOS function: ts2cell_from_base_temp"""
         if not isinstance(value, pymeos.S2Cell):
@@ -15784,6 +15946,15 @@ class TGeogPoint(TPoint):
             _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
+
+    @staticmethod
+    def extent(values: list[TGeogPoint]) -> pymeos.STBox | None:
+        """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tspatial_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.STBox, _r)
 
     @staticmethod
     def from_ewkt(string: str) -> Temporal | None:
@@ -15991,6 +16162,15 @@ class TGeomPoint(TPoint):
             temp2._inner,
         )
         return _temporal(_r)
+
+    @staticmethod
+    def extent(values: list[TGeomPoint]) -> pymeos.STBox | None:
+        """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tspatial_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(pymeos.STBox, _r)
 
     @staticmethod
     def from_ewkt(string: str) -> Temporal | None:

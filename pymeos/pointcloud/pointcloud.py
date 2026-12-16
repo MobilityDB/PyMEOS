@@ -1253,6 +1253,15 @@ class TPCBox:
         raise TypeError(f"ever_overlaps of TPCBox takes no {type(temp).__name__}")
 
     @staticmethod
+    def extent(values: list[TPCBox]) -> TPCBox | None:
+        """Aggregate extent: MEOS tpcbox_extent_transfn over the values, its state the answer"""
+        _state = None
+        for _v in values:
+            _state = tpcbox_extent_transfn(_state, _v._inner)
+        _r = _state
+        return _wrap(TPCBox, _r)
+
+    @staticmethod
     def from_binary(wkb: bytes) -> TPCBox | None:
         """MEOS function: tpcbox_from_wkb"""
         _r = tpcbox_from_wkb(wkb)
