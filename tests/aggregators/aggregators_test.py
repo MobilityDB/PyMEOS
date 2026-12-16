@@ -1,6 +1,14 @@
+from datetime import date, datetime, timezone
+
 import pytest
 
 from pymeos import (
+    DateSet,
+    DateSpan,
+    FloatSet,
+    FloatSpan,
+    IntSet,
+    IntSpan,
     Set,
     Span,
     STBox,
@@ -204,6 +212,62 @@ class TestAggregators(TestPyMEOS):
     def test_generated_extent_of_no_values(self, extent):
         """No values answer None, as #test_generated_extent's aggregate of none."""
         assert extent([]) is None
+
+    times = [
+        datetime(2000, 1, 1, tzinfo=timezone.utc),
+        datetime(2000, 1, 3, tzinfo=timezone.utc),
+        datetime(2000, 1, 3, tzinfo=timezone.utc),
+        datetime(2000, 1, 2, tzinfo=timezone.utc),
+    ]
+
+    @pytest.mark.parametrize(
+        "generated, aggregator",
+        [
+            (TsTzSet.t_count, TemporalInstantCountAggregator),
+            (TsTzSet.set_union_agg, TimeInstantaneousUnionAggregator),
+        ],
+        ids=["TCount", "SetUnion"],
+    )
+    def test_generated_aggregate_of_timestamps(self, generated, aggregator):
+        """The aggregates over timestamps, held by TsTzSet, answer as the aggregators of
+        #test_aggregate do on the same timestamps, and on sets as on their elements."""
+        assert generated(self.times) == aggregator.aggregate(self.times)
+        assert generated(self.sets) == aggregator.aggregate(self.sets)
+
+    @pytest.mark.parametrize(
+        "extent, values, expected",
+        [
+            (TsTzSet.extent, times, TsTzSpan("[2000-01-01, 2000-01-03]")),
+            (IntSet.extent, [3, 1, 2], IntSpan("[1, 4)")),
+            (FloatSet.extent, [3.5, 1.5], FloatSpan("[1.5, 3.5]")),
+            (DateSet.extent, [date(2000, 1, 3), date(2000, 1, 1)], DateSpan("[2000-01-01, 2000-01-04)")),
+        ],
+        ids=["TsTzSet", "IntSet", "FloatSet", "DateSet"],
+    )
+    def test_generated_extent_of_base_values(self, extent, values, expected):
+        """The extent of base values, as #test_generated_extent's of temporal values."""
+        assert extent(values) == expected
+
+    @pytest.mark.parametrize(
+        "union, values, expected",
+        [
+            (FloatSet.set_union_agg, [3.5, 1.5, 3.5], FloatSet("{1.5, 3.5}")),
+            (DateSet.set_union_agg, [date(2000, 1, 3), date(2000, 1, 1)], DateSet("{2000-01-01, 2000-01-03}")),
+        ],
+        ids=["FloatSet", "DateSet"],
+    )
+    def test_generated_set_union_of_base_values(self, union, values, expected):
+        """The union of base values in their set, as #test_generated_aggregate_of_timestamps's."""
+        assert union(values) == expected
+
+    def test_generated_aggregate_of_base_values_refuses_a_mixed_list(self):
+        """A list no overload of #test_generated_aggregate_of_timestamps takes whole is refused."""
+        with pytest.raises(TypeError):
+            TsTzSet.t_count([self.times[0], self.sets[0]])
+
+    def test_generated_aggregate_of_no_base_values(self):
+        """No values answer None, as #test_generated_extent_of_no_values."""
+        assert TsTzSet.set_union_agg([]) is None
 
     def test_incremental_aggregation(self):
         aggregation = TemporalIntSumAggregator.start_aggregation()

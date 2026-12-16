@@ -303,6 +303,19 @@ class Model:
         # typedef a slot states, as the catalog marks the class byValue
         self.by_value = {spec["cType"]: cls for cls, spec in self.om["classes"].items() if spec.get("byValue")}
 
+        # A base C type (TimestampTz) names the set class the catalog builds from a
+        # value of it (timestamptz_to_set, a fromBase constructor of TsTzSet), built
+        # beside #class_of_ctype and #by_value, which name the class of a pointer
+        # type and of a by-value typedef
+        self.set_of_base = {}
+        for cls, spec in self.om["classes"].items():
+            for m in spec.get("methods") or []:
+                backing = m.get("backing") or ""
+                via = (self.om["functionToClass"].get(backing) or {}).get("via")
+                params = (self.functions.get(backing) or {}).get("params") or []
+                if backing.endswith("_to_set") and via == "fromBase" and len(params) == 1:
+                    self.set_of_base[clean(params[0]["canonical"])] = cls
+
     def slots(self, fname: str, count: int) -> list[dict] | None:
         """The catalog's parameters of a function, those pymeos_cffi takes: all but its
         out parameters and the length of an array it takes as a list (the count of
@@ -580,12 +593,15 @@ class Model:
     def aggregate_class(self, agg: dict, value_ctype: str) -> str | None:
         """The class of an aggregate, as #_family_of reads a function's family
         off its prefix: the leaf whose prefix is the SQL type of its values, else
-        the class of the C type its transition takes them as."""
+        the class of the C type its transition takes them as, else, for the values
+        of a base type (TimestampTz), the set class the catalog builds from one
+        (``set_of_base``, TsTzSet)."""
         sql = (agg.get("args") or [None])[0]
         for name, node in self.om["lattice"].items():
             if node.get("kind") == "leaf" and sql in (node.get("prefixes") or []):
                 return name
-        return self.class_of_ctype.get(clean(value_ctype))
+        ctype = clean(value_ctype)
+        return self.class_of_ctype.get(ctype) or self.set_of_base.get(ctype)
 
 
 class Generator:
@@ -1186,7 +1202,17 @@ class Generator:
                 self.defer(cls, name, f"{transition} or {final} is not in pymeos_cffi")
                 continue
             hints, names = tsig
-            params, args = [], ["_state", "_v._inner"]
+            # The values are of the class, read by their _inner, or, for a base type
+            # (a datetime, #set_of_base), of the Python type #argument reads one as
+            value_ctype = clean(f["params"][1]["canonical"])
+            element, value = cls, "_v._inner"
+            if value_ctype not in self.m.class_of_ctype and value_ctype in self.m.set_of_base:
+                arg = self.argument("_v", Slot(hints.get(names[1])), f["params"][1])
+                if arg is None:
+                    self.defer(cls, name, f"{transition}: no Python type reads its values")
+                    continue
+                element, value = arg[0], arg[1]
+            params, args = [], ["_state", value]
             for pname in names[2:]:
                 arg = self.argument(pname, Slot(hints.get(pname)))
                 if arg is None:
@@ -1202,7 +1228,7 @@ class Generator:
                 {
                     "name": name,
                     "static": True,
-                    "params": [("values", f"list[{cls}]", None), *params],
+                    "params": [("values", f"list[{element}]", None), *params],
                     "aggregate": (transition, ", ".join(args), final),
                     "answer": ret[0],
                     "returns": ret[1],
@@ -1275,7 +1301,7 @@ class Generator:
                 + default(i)
                 for i, n in enumerate(names)
             )
-            doc = "MEOS functions: " + ", ".join(o["fname"] for o in overloads)
+            doc = "MEOS functions: " + ", ".join(o.get("fname") or o["aggregate"][0] for o in overloads)
             # A lone static overload is called as it is, so nothing follows it
             close = (
                 [f"        raise TypeError(f'{name} of {cls} takes no {{type(self).__name__}}')"]
@@ -1318,7 +1344,7 @@ class Generator:
         )
         head = f"def {name}({params})" if first["static"] else f"def {name}(self{', ' if params else ''}{params})"
         lines = ["    @staticmethod"] if first["static"] else []
-        doc = "MEOS functions: " + ", ".join(o["fname"] for o in overloads)
+        doc = "MEOS functions: " + ", ".join(o.get("fname") or o["aggregate"][0] for o in overloads)
         lines += [f"    {head} -> {self.union([o['returns'] for o in overloads])}:", f'        """{doc}"""', *body]
         if first_differ is not None:
             lines.append(
@@ -1369,6 +1395,25 @@ class Generator:
         passed = [j for j, a in enumerate(o["args"]) if a != "self._inner"]
         return names[passed[i]] if len(o["args"]) == len(names) and i < len(passed) else None
 
+    def type_test(self, ann, var: str) -> str | None:
+        """The test #ladder reads an argument's annotation by: an isinstance of the class
+        or Python type it names, or, for a list (the values of an aggregate, ``list[Set]``
+        against ``list[datetime]``), the test of its element on every item, which an
+        empty list passes. None when no test tells the annotation apart."""
+        if isinstance(ann, tuple):
+            held = ", ".join(c if c in self.classes else f"pymeos.{c}" for c in ann)
+            return f"isinstance({var}, ({held},))"
+        if ann.startswith("list[") and ann.endswith("]"):
+            item = self.type_test(ann[5:-1], "_v")
+            return f"all({item} for _v in {var})" if item else None
+        if ann in ("int", "float"):
+            return f"isinstance({var}, (int, float))"
+        if ann in ("bool", "str", "bytes", "date", "datetime", "timedelta", "shpb.BaseGeometry") or ann in self.classes:
+            return f"isinstance({var}, {ann})"
+        if ann != "typing.Any" and hasattr(self.m.pymeos, ann):
+            return f"isinstance({var}, pymeos.{ann})"
+        return None
+
     def ladder(
         self, cls: str, name: str, overloads: list[dict], names: list[str], indent: str
     ) -> tuple[list[str], int | None] | None:
@@ -1410,22 +1455,11 @@ class Generator:
                 break
             parts = []
             for i in differ:
-                ann = k[i]
-                if isinstance(ann, tuple):
-                    held = ", ".join(c if c in self.classes else f"pymeos.{c}" for c in ann)
-                    parts.append(f"isinstance({names[i]}, ({held},))")
-                elif ann in ("int", "float"):
-                    parts.append(f"isinstance({names[i]}, (int, float))")
-                elif (
-                    ann in ("bool", "str", "bytes", "date", "datetime", "timedelta", "shpb.BaseGeometry")
-                    or ann in self.classes
-                ):
-                    parts.append(f"isinstance({names[i]}, {ann})")
-                elif ann != "typing.Any" and hasattr(self.m.pymeos, ann):
-                    parts.append(f"isinstance({names[i]}, pymeos.{ann})")
-                else:
+                part = self.type_test(k[i], names[i])
+                if part is None:
                     parts = None
                     break
+                parts.append(part)
             key = " and ".join(parts) if parts else None
             if not key or key in seen:
                 self.defer(cls, name, "overloads no argument type tells apart")
@@ -1435,6 +1469,14 @@ class Generator:
         lines = []
         for test, o in zip(tests, overloads, strict=True):
             mapping = {old: new for (old, *_), new in zip(o["params"], names, strict=True)}
+            if "aggregate" in o:
+                # An aggregate's overload threads its own values, as #emit_member does
+                call = [*self.aggregate_body(o, mapping[o["params"][0][0]]), f"return {o['answer']}"]
+                if test is None:
+                    lines += [indent + c for c in call]
+                else:
+                    lines += [f"{indent}if {test}:", *(indent + "    " + c for c in call)]
+                continue
             args = [re.sub(r"\b\w+\b", lambda w, mp=mapping: mp.get(w.group(0), w.group(0)), a) for a in o["args"]]
             # An argument no isinstance test of the ladder reads is tested by #guards
             absent = {n for n, _ in o.get("absent") or []}
@@ -1739,6 +1781,19 @@ class Generator:
             ]
         return out
 
+    @staticmethod
+    def aggregate_body(m: dict, values: str) -> list[str]:
+        """The lines of an aggregate member before its return, which #emit_member and
+        #ladder indent: the transition threaded from a NULL state over ``values``,
+        then the final function, or the state itself when the catalog states none."""
+        transition, args, final = m["aggregate"]
+        return [
+            "_state = None",
+            f"for _v in {values}:",
+            f"    _state = {transition}({args})",
+            f"_r = {final}(_state)" if final else "_r = _state",
+        ]
+
     def emit_member(self, m: dict, cls: str) -> list[str]:
         """The lines of one member, as #emit_faithful_mixin lays out one, each argument
         read through its ``_inner`` tested first (#guards)."""
@@ -1747,13 +1802,7 @@ class Generator:
         lines = ["    @staticmethod"] if m["static"] else []
         lines += [f"    {head} -> {m['returns']}:", f'        """{m["doc"]}"""']
         if "aggregate" in m:
-            transition, args, final = m["aggregate"]
-            lines += [
-                "        _state = None",
-                "        for _v in values:",
-                f"            _state = {transition}({args})",
-                f"        _r = {final}(_state)" if final else "        _r = _state",
-            ]
+            lines += ["        " + line for line in self.aggregate_body(m, "values")]
         else:
             lines += self.guards(cls, m["name"], m["params"], m["args"], "        ")
             lines.append(f"        _r = {m['call']}")
