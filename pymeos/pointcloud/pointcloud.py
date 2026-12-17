@@ -64,6 +64,8 @@ class PCPatch:
 
     __slots__ = ["_inner"]
 
+    _mobilitydb_name = "pcpatch"
+
     def __init__(self, *, _inner):
         self._inner = _inner
 
@@ -399,6 +401,8 @@ class PCPoint:
     """A MEOS PCPoint."""
 
     __slots__ = ["_inner"]
+
+    _mobilitydb_name = "pcpoint"
 
     def __init__(self, *, _inner):
         self._inner = _inner
@@ -788,6 +792,8 @@ class PCPatchSet(SpatialSet):
 
     __slots__ = ()
 
+    _mobilitydb_name = "pcpatchset"
+
     def __init__(self, string: str | None = None, *, values: list[PCPatch] | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
@@ -892,6 +898,8 @@ class PCPointSet(SpatialSet):
 
     __slots__ = ()
 
+    _mobilitydb_name = "pcpointset"
+
     def __init__(self, string: str | None = None, *, values: list[PCPoint] | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
@@ -995,6 +1003,8 @@ class TPCBox:
     """A MEOS TPCBox."""
 
     __slots__ = ["_inner"]
+
+    _mobilitydb_name = "tpcbox"
 
     def __init__(
         self,

@@ -61,6 +61,8 @@ class NPoint:
 
     __slots__ = ["_inner"]
 
+    _mobilitydb_name = "npoint"
+
     def __init__(
         self,
         string: str | None = None,
@@ -479,6 +481,8 @@ class NSegment:
 
     __slots__ = ["_inner"]
 
+    _mobilitydb_name = "nsegment"
+
     def __init__(
         self,
         string: str | None = None,
@@ -765,6 +769,8 @@ class NPointSet(SpatialSet):
     """A MEOS NPointSet."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "npointset"
 
     def __init__(self, string: str | None = None, *, values: list[NPoint] | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords

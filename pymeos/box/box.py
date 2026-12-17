@@ -62,6 +62,8 @@ class STBox:
 
     __slots__ = ["_inner"]
 
+    _mobilitydb_name = "stbox"
+
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
         if (string is None) == (_inner is None):
@@ -1277,6 +1279,8 @@ class TBox:
     """A MEOS TBox."""
 
     __slots__ = ["_inner"]
+
+    _mobilitydb_name = "tbox"
 
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""

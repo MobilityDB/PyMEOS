@@ -61,6 +61,8 @@ class H3Index:
 
     __slots__ = ["_inner"]
 
+    _mobilitydb_name = "h3index"
+
     def __init__(self, string: str | None = None, *, wkb: bytes | None = None, hexwkb: str | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
@@ -251,6 +253,8 @@ class H3IndexSet(SpatialSet):
     """A MEOS H3IndexSet."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "h3indexset"
 
     def __init__(self, string: str | None = None, *, values: list[H3Index] | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords

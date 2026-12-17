@@ -58,6 +58,8 @@ class JsonPath:
 
     __slots__ = ["_inner"]
 
+    _mobilitydb_name = "jsonpath"
+
     def __init__(self, string: str | None = None, *, _inner=None):
         """The value a text writes, or the value around a MEOS one."""
         if (string is None) == (_inner is None):
@@ -104,6 +106,8 @@ class Jsonb:
     """PostgreSQL jsonb, the base type of TJsonb and JsonbSet."""
 
     __slots__ = ["_inner"]
+
+    _mobilitydb_name = "jsonb"
 
     def __init__(self, *, _inner):
         self._inner = _inner
@@ -640,6 +644,8 @@ class JsonbSet(Set):
     """A MEOS JsonbSet."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "jsonbset"
 
     def __init__(self, string: str | None = None, *, values: list[Jsonb] | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords

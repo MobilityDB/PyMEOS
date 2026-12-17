@@ -61,6 +61,8 @@ class CBuffer:
 
     __slots__ = ["_inner"]
 
+    _mobilitydb_name = "cbuffer"
+
     def __init__(
         self,
         string: str | None = None,
@@ -814,6 +816,8 @@ class CBufferSet(SpatialSet):
     """A MEOS CBufferSet."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "cbufferset"
 
     def __init__(self, string: str | None = None, *, values: list[CBuffer] | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords

@@ -119,6 +119,8 @@ class RaQuet:
 
     __slots__ = ["_inner"]
 
+    _mobilitydb_name = "raquet"
+
     def __init__(self, *, _inner):
         self._inner = _inner
 
