@@ -274,3 +274,96 @@ class TestAggregators(TestPyMEOS):
         for temporal in self.ints:
             aggregation.add(temporal)
         assert aggregation.aggregation() == TemporalIntSumAggregator.aggregate(self.ints)
+
+    aggregators = [
+        TemporalAndAggregator,
+        TemporalOrAggregator,
+        TemporalAverageAggregator,
+        TemporalNumberExtentAggregator,
+        TemporalIntMaxAggregator,
+        TemporalIntMinAggregator,
+        TemporalIntSumAggregator,
+        TemporalFloatMaxAggregator,
+        TemporalFloatMinAggregator,
+        TemporalFloatSumAggregator,
+        TemporalTextMaxAggregator,
+        TemporalTextMinAggregator,
+        TemporalPointExtentAggregator,
+        TemporalInstantCountAggregator,
+        TemporalPeriodCountAggregator,
+        TemporalExtentAggregator,
+        TimeInstantaneousUnionAggregator,
+        TimeContinuousUnionAggregator,
+    ]
+
+    @pytest.mark.parametrize("aggregator", aggregators, ids=lambda a: a.__name__)
+    def test_aggregator_is_deprecated(self, aggregator):
+        """Each aggregator of PyMEOS 1.3.0 warns, naming the generated member it answers through,
+        as #test_incremental_aggregation's calls do."""
+        with pytest.warns(DeprecationWarning, match=aggregator._successor.replace(".", r"\.")):
+            aggregator.aggregate([])
+        with pytest.warns(DeprecationWarning, match=aggregator._successor.replace(".", r"\.")):
+            aggregator.start_aggregation()
+
+    @pytest.mark.parametrize("aggregator", aggregators, ids=lambda a: a.__name__)
+    def test_aggregator_of_no_values(self, aggregator):
+        """No values answer None, as #test_generated_extent_of_no_values, at once and incrementally."""
+        assert aggregator.aggregate([]) is None
+        assert aggregator.start_aggregation().aggregation() is None
+
+    @pytest.mark.parametrize(
+        "aggregator, inputs, expected",
+        [
+            (
+                TemporalInstantCountAggregator,
+                [times[0], sets[1], TIntSeq("{1@2000-01-01, 2@2000-01-03}")],
+                TIntSeq("{2@2000-01-01, 1@2000-01-02, 2@2000-01-03}"),
+            ),
+            (
+                TemporalPeriodCountAggregator,
+                [spans[0], TFloatSeq("[2@2000-01-02, 2@2000-01-04]")],
+                TIntSeqSet("{[1@2000-01-01, 2@2000-01-02, 2@2000-01-03], (1@2000-01-03, 1@2000-01-04]}"),
+            ),
+            (
+                TemporalExtentAggregator,
+                [datetime(2000, 1, 9, tzinfo=timezone.utc), sets[1], TFloatSeq("[1@2000-01-03, 3@2000-01-05]")],
+                TsTzSpan("[2000-01-02, 2000-01-09]"),
+            ),
+            (
+                TimeInstantaneousUnionAggregator,
+                [times[0], sets[1]],
+                TsTzSet("{2000-01-01, 2000-01-02, 2000-01-03}"),
+            ),
+            (
+                TimeContinuousUnionAggregator,
+                [spans[0], TsTzSpanSet("{[2000-01-02, 2000-01-04], [2000-01-06, 2000-01-07]}")],
+                TsTzSpanSet("{[2000-01-01, 2000-01-04], [2000-01-06, 2000-01-07]}"),
+            ),
+        ],
+        ids=["InstantCount", "PeriodCount", "TimeExtent", "InstantaneousUnion", "ContinuousUnion"],
+    )
+    def test_aggregator_of_operands_of_several_classes(self, aggregator, inputs, expected):
+        """An aggregator over operands of several classes answers as on each class alone
+        (#test_aggregate), the classes' answers combined, at once and incrementally."""
+        assert aggregator.aggregate(inputs) == expected
+        aggregation = aggregator.start_aggregation()
+        for value in inputs:
+            aggregation.add(value)
+        assert aggregation.aggregation() == expected
+
+    @pytest.mark.parametrize(
+        "aggregator, value",
+        [
+            (TemporalInstantCountAggregator, floats[0]),
+            (TemporalPeriodCountAggregator, TIntSeq("{1@2000-01-01, 2@2000-01-03}")),
+            (TimeInstantaneousUnionAggregator, spans[0]),
+            (TimeContinuousUnionAggregator, times[0]),
+        ],
+        ids=["InstantCount", "PeriodCount", "InstantaneousUnion", "ContinuousUnion"],
+    )
+    def test_aggregator_refuses_an_operand_it_does_not_take(self, aggregator, value):
+        """A value the aggregator does not take is refused when added, as PyMEOS 1.3.0 refuses it."""
+        with pytest.raises(TypeError, match="Cannot perform aggregation"):
+            aggregator.aggregate([value])
+        with pytest.raises(TypeError, match="Cannot perform aggregation"):
+            aggregator.start_aggregation().add(value)

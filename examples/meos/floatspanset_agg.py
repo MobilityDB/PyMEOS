@@ -2,7 +2,7 @@
 MEOS example meos/examples/floatspanset_agg.c in PyMEOS: the float span sets of
 data/floatspanset.csv are read and their union is aggregated in 10 groups, with
 the MEOS aggregate functions spanset_union_transfn and spanset_union_finalfn as
-pymeos.aggregators.TimeContinuousUnionAggregator calls them.
+the generated SpanSet.spanset_union_agg calls them.
 
 Run from MobilityDB's meos/examples directory::
 

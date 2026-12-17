@@ -1,26 +1,15 @@
-from pymeos_cffi import *
-
-from ..temporal import TText
 from .aggregator import BaseAggregator
 
 
-class TemporalTextMaxAggregator(BaseAggregator[TText, TText]):
-    """
-    Temporal maximum of all aggregated temporal texts.
+class TemporalTextMaxAggregator(BaseAggregator):
+    """Temporal maximum of temporal texts: deprecated alias of ``TText.t_max_agg`` (#BaseAggregator)."""
 
-    MEOS Functions:
-        ttext_tmax_transfn, temporal_tagg_finalfn
-    """
-
-    _add_function = ttext_tmax_transfn
+    _successor = "TText.t_max_agg"
+    _member = "t_max_agg"
 
 
-class TemporalTextMinAggregator(BaseAggregator[TText, TText]):
-    """
-    Temporal minimum of all aggregated temporal texts.
+class TemporalTextMinAggregator(BaseAggregator):
+    """Temporal minimum of temporal texts: deprecated alias of ``TText.t_min_agg`` (#BaseAggregator)."""
 
-    MEOS Functions:
-        ttext_tmin_transfn, temporal_tagg_finalfn
-    """
-
-    _add_function = ttext_tmin_transfn
+    _successor = "TText.t_min_agg"
+    _member = "t_min_agg"
