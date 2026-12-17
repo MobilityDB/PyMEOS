@@ -4359,6 +4359,23 @@ class IntSet(Set):
         _r = intset_scale(self._inner, (int32_in(width) if isinstance(width, str) else width))
         return _collection(_r)
 
+    @staticmethod
+    def set_union_agg(values: list[int] | list[Set]) -> Set | None:
+        """MEOS functions: int_union_transfn, set_union_transfn"""
+        if all(isinstance(_v, (int, float)) for _v in values):
+            _state = None
+            for _v in values:
+                _state = int_union_transfn(_state, _v)
+            _r = set_union_finalfn(_state)
+            return _collection(_r)
+        if all(isinstance(_v, Set) for _v in values):
+            _state = None
+            for _v in values:
+                _state = set_union_transfn(_state, _v._inner)
+            _r = set_union_finalfn(_state)
+            return _collection(_r)
+        raise TypeError(f"set_union_agg of IntSet takes no {type(values).__name__}")
+
     def shift(self, shift: int) -> Set | None:
         """MEOS function: intset_shift"""
         _r = intset_shift(self._inner, (int32_in(shift) if isinstance(shift, str) else shift))
