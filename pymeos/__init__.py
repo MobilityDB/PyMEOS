@@ -177,11 +177,13 @@ from . import _released  # noqa: E402
 
 
 def __getattr__(name: str):
-    """TInterpolation of PyMEOS 1.3.0, kept one release and warning, as the members of
+    """The classes of PyMEOS 1.3.0 that no generated class answers (TInterpolation,
+    TPointInst, TPointSeq, TPointSeqSet), kept one release and warning, as the members of
     pymeos/_released.py warn."""
-    if name == "TInterpolation":
+    if name in _released.RELEASED_CLASSES:
         from ._deprecated import warn_deprecated
 
-        warn_deprecated("TInterpolation", "the text of the interpolation")
-        return _released.TInterpolation
+        cls, new = _released.RELEASED_CLASSES[name]
+        warn_deprecated(name, new)
+        return cls
     raise AttributeError(f"module 'pymeos' has no attribute {name!r}")

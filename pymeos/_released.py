@@ -21,7 +21,8 @@
 
 """The names of PyMEOS 1.3.0 that no MEOS function answers as it stands, kept one release as
 deprecated members of the generated classes: a member answering through other generated
-members, a constructor keyword, and :class:`TInterpolation`. Each warns as
+members, a constructor keyword, :class:`TInterpolation` and the abstract temporal points
+(:class:`TPointInst`, :class:`TPointSeq`, :class:`TPointSeqSet`). Each warns as
 #deprecated_alias warns, naming the member to call instead.
 
 A released name whose member now answers the same call is a deprecated alias written by
@@ -115,6 +116,47 @@ class TInterpolation(IntEnum):
 def _interp(interpolation: TInterpolation | str) -> str:
     """The text of an interpolation, given as 1.3.0's enumeration or as its text."""
     return interpolation.to_string() if isinstance(interpolation, TInterpolation) else interpolation
+
+
+class _ReleasedPointClass(type):
+    """The type of TPointInst, TPointSeq and TPointSeqSet of PyMEOS 1.3.0, the abstract
+    temporal points of one subtype, kept as #TInterpolation is kept: a class is one when it
+    is a TPoint of that subtype, as the generated classes state by their bases
+    (TGeogPointInst is a TPoint and a TInstant)."""
+
+    def __instancecheck__(cls, value) -> bool:
+        return isinstance(value, TPoint) and isinstance(value, cls.subtype)
+
+    def __subclasscheck__(cls, subclass) -> bool:
+        return issubclass(subclass, TPoint) and issubclass(subclass, cls.subtype)
+
+
+class TPointInst(metaclass=_ReleasedPointClass):
+    """The temporal point instants, TGeomPointInst and TGeogPointInst."""
+
+    subtype = TInstant
+
+
+class TPointSeq(metaclass=_ReleasedPointClass):
+    """The temporal point sequences, TGeomPointSeq and TGeogPointSeq."""
+
+    subtype = TSequence
+
+
+class TPointSeqSet(metaclass=_ReleasedPointClass):
+    """The temporal point sequence sets, TGeomPointSeqSet and TGeogPointSeqSet."""
+
+    subtype = TSequenceSet
+
+
+# The classes of PyMEOS 1.3.0 that no generated class answers, with the names to use
+# instead, which pymeos.__getattr__ answers warning as #_ReleasedAttribute warns
+RELEASED_CLASSES = {
+    "TInterpolation": (TInterpolation, "the text of the interpolation"),
+    "TPointInst": (TPointInst, "TPoint and TInstant"),
+    "TPointSeq": (TPointSeq, "TPoint and TSequence"),
+    "TPointSeqSet": (TPointSeqSet, "TPoint and TSequenceSet"),
+}
 
 
 def _released(cls: type, name: str, new: str, kind=None):
