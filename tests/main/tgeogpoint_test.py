@@ -219,8 +219,28 @@ class TestTGeogPointConstructors(TestTGeogPoint):
         ids=["point-datetime", "string-datetime", "point-string", "string-string"],
     )
     def test_value_timestamp_instant_constructor(self, value, timestamp):
+        # The class makes a geography, the instant its text reads, as PyMEOS 1.3.0's
+        # TGeogPointInst(point=..., timestamp=...) made it; tgeompoint_test.py's
+        # #test_value_timestamp_instant_constructor checks the geometry of TGeomPointInst
         tpi = TGeogPointInst.make(value, timestamp)
         assert str(tpi) == "POINT(1 1)@2019-09-01 00:00:00+00"
+        assert isinstance(tpi, TGeogPointInst)
+        assert tpi.srid() == 4326
+        assert tpi == TGeogPointInst("POINT(1 1)@2019-09-01")
+
+    def test_instant_constructor_geodetic_flag(self):
+        # A flag the caller states overrides the class's, as in
+        # #test_value_timestamp_instant_constructor the class's answer holds
+        tpi = TGeogPointInst.make(Point(1, 1), "2019-09-01", False)
+        assert isinstance(tpi, TGeomPointInst)
+        assert tpi.srid() == 0
+
+    def test_base_time_constructor_geodetic_class(self):
+        # A constructor from a base value and a time answers the class's kind, as
+        # #test_value_timestamp_instant_constructor checks for make
+        tps = TGeogPointSeq.from_base_tstzset(Point(1, 1), TsTzSet("{2019-09-01, 2019-09-02}"))
+        assert isinstance(tps, TGeogPointSeq)
+        assert tps.srid() == 4326
 
     @pytest.mark.parametrize(
         "list, interpolation, normalize, expected",

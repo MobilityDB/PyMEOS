@@ -141,6 +141,14 @@ def _temporal(inner):
     return _TEMPORAL[(inner.temptype, inner.subtype)](_inner=inner)
 
 
+def _geodetic_class(cls) -> bool:
+    """Whether every value of a temporal class is geodetic, as tgeodetic_type answers
+    for the type of each class of the table under it: the geodetic flag a constructor of
+    the class defaults to (TGeogPointInst.make makes a geography, TPoint.make a geometry)."""
+    types = [t for (t, _), c in _TEMPORAL.items() if issubclass(c, cls)]
+    return bool(types) and all(tgeodetic_type(t) for t in types)
+
+
 def _collection(inner):
     """The set, span or span set of a MEOS pointer, by the table of the factory module,
     reached when called since the classes of that table import this module while they load."""
@@ -7339,9 +7347,11 @@ class TGeo(TSpatial):
         _r = tgeo_force3d(self._inner, (float8_in(zvalue) if isinstance(zvalue, str) else zvalue))
         return _temporal(_r)
 
-    @staticmethod
-    def from_base_temp(gs: shpb.BaseGeometry, temp: Temporal, geodetic: bool = False) -> Temporal | None:
+    @classmethod
+    def from_base_temp(cls, gs: shpb.BaseGeometry, temp: Temporal, geodetic: bool | None = None) -> Temporal | None:
         """MEOS function: tgeo_from_base_temp"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         if not isinstance(temp, Temporal):
             raise TypeError(f"from_base_temp of TGeo takes no {type(temp).__name__}")
         _r = tgeo_from_base_temp(
@@ -7354,9 +7364,11 @@ class TGeo(TSpatial):
         )
         return _temporal(_r)
 
-    @staticmethod
-    def from_base_tstzset(gs: shpb.BaseGeometry, s: Set, geodetic: bool = False) -> TSequence | None:
+    @classmethod
+    def from_base_tstzset(cls, gs: shpb.BaseGeometry, s: Set, geodetic: bool | None = None) -> TSequence | None:
         """MEOS function: tgeoseq_from_base_tstzset"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         if not isinstance(s, pymeos.Set):
             raise TypeError(f"from_base_tstzset of TGeo takes no {type(s).__name__}")
         _r = tgeoseq_from_base_tstzset(
@@ -7369,9 +7381,13 @@ class TGeo(TSpatial):
         )
         return _temporal(_r)
 
-    @staticmethod
-    def from_base_tstzspan(gs: shpb.BaseGeometry, s: Span, interp: str, geodetic: bool = False) -> TSequence | None:
+    @classmethod
+    def from_base_tstzspan(
+        cls, gs: shpb.BaseGeometry, s: Span, interp: str, geodetic: bool | None = None
+    ) -> TSequence | None:
         """MEOS function: tgeoseq_from_base_tstzspan"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         if not isinstance(s, pymeos.Span):
             raise TypeError(f"from_base_tstzspan of TGeo takes no {type(s).__name__}")
         _r = tgeoseq_from_base_tstzspan(
@@ -7385,11 +7401,13 @@ class TGeo(TSpatial):
         )
         return _temporal(_r)
 
-    @staticmethod
+    @classmethod
     def from_base_tstzspanset(
-        gs: shpb.BaseGeometry, ss: SpanSet, interp: str, geodetic: bool = False
+        cls, gs: shpb.BaseGeometry, ss: SpanSet, interp: str, geodetic: bool | None = None
     ) -> TSequenceSet | None:
         """MEOS function: tgeoseqset_from_base_tstzspanset"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         if not isinstance(ss, pymeos.SpanSet):
             raise TypeError(f"from_base_tstzspanset of TGeo takes no {type(ss).__name__}")
         _r = tgeoseqset_from_base_tstzspanset(
@@ -7403,9 +7421,11 @@ class TGeo(TSpatial):
         )
         return _temporal(_r)
 
-    @staticmethod
-    def make(gs: shpb.BaseGeometry, t: datetime, geodetic: bool = False) -> TInstant | None:
+    @classmethod
+    def make(cls, gs: shpb.BaseGeometry, t: datetime, geodetic: bool | None = None) -> TInstant | None:
         """MEOS function: tgeoinst_make"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         _r = tgeoinst_make(
             (
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
@@ -15798,9 +15818,11 @@ class TPoint(TGeo):
         )
         return None if _r < 0 else _r > 0
 
-    @staticmethod
-    def from_base_temp(gs: shpb.BaseGeometry, temp: Temporal, geodetic: bool = False) -> Temporal | None:
+    @classmethod
+    def from_base_temp(cls, gs: shpb.BaseGeometry, temp: Temporal, geodetic: bool | None = None) -> Temporal | None:
         """MEOS function: tpoint_from_base_temp"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         if not isinstance(temp, Temporal):
             raise TypeError(f"from_base_temp of TPoint takes no {type(temp).__name__}")
         _r = tpoint_from_base_temp(
@@ -15813,9 +15835,11 @@ class TPoint(TGeo):
         )
         return _temporal(_r)
 
-    @staticmethod
-    def from_base_tstzset(gs: shpb.BaseGeometry, s: Set, geodetic: bool = False) -> TSequence | None:
+    @classmethod
+    def from_base_tstzset(cls, gs: shpb.BaseGeometry, s: Set, geodetic: bool | None = None) -> TSequence | None:
         """MEOS function: tpointseq_from_base_tstzset"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         if not isinstance(s, pymeos.Set):
             raise TypeError(f"from_base_tstzset of TPoint takes no {type(s).__name__}")
         _r = tpointseq_from_base_tstzset(
@@ -15828,9 +15852,13 @@ class TPoint(TGeo):
         )
         return _temporal(_r)
 
-    @staticmethod
-    def from_base_tstzspan(gs: shpb.BaseGeometry, s: Span, interp: str, geodetic: bool = False) -> TSequence | None:
+    @classmethod
+    def from_base_tstzspan(
+        cls, gs: shpb.BaseGeometry, s: Span, interp: str, geodetic: bool | None = None
+    ) -> TSequence | None:
         """MEOS function: tpointseq_from_base_tstzspan"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         if not isinstance(s, pymeos.Span):
             raise TypeError(f"from_base_tstzspan of TPoint takes no {type(s).__name__}")
         _r = tpointseq_from_base_tstzspan(
@@ -15844,11 +15872,13 @@ class TPoint(TGeo):
         )
         return _temporal(_r)
 
-    @staticmethod
+    @classmethod
     def from_base_tstzspanset(
-        gs: shpb.BaseGeometry, ss: SpanSet, interp: str, geodetic: bool = False
+        cls, gs: shpb.BaseGeometry, ss: SpanSet, interp: str, geodetic: bool | None = None
     ) -> TSequenceSet | None:
         """MEOS function: tpointseqset_from_base_tstzspanset"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         if not isinstance(ss, pymeos.SpanSet):
             raise TypeError(f"from_base_tstzspanset of TPoint takes no {type(ss).__name__}")
         _r = tpointseqset_from_base_tstzspanset(
@@ -15862,9 +15892,11 @@ class TPoint(TGeo):
         )
         return _temporal(_r)
 
-    @staticmethod
-    def from_geography(gs: shpb.BaseGeometry, geodetic: bool = False) -> Temporal | None:
+    @classmethod
+    def from_geography(cls, gs: shpb.BaseGeometry, geodetic: bool | None = None) -> Temporal | None:
         """MEOS function: geomeas_to_tpoint"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         _r = geomeas_to_tpoint(
             (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
             if isinstance(gs, str)
@@ -15872,9 +15904,11 @@ class TPoint(TGeo):
         )
         return _temporal(_r)
 
-    @staticmethod
-    def from_geomeas(gs: shpb.BaseGeometry, geodetic: bool = False) -> Temporal | None:
+    @classmethod
+    def from_geomeas(cls, gs: shpb.BaseGeometry, geodetic: bool | None = None) -> Temporal | None:
         """MEOS function: geomeas_to_tpoint"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         _r = geomeas_to_tpoint(
             (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
             if isinstance(gs, str)
@@ -15882,9 +15916,11 @@ class TPoint(TGeo):
         )
         return _temporal(_r)
 
-    @staticmethod
-    def from_geometry(gs: shpb.BaseGeometry, geodetic: bool = False) -> Temporal | None:
+    @classmethod
+    def from_geometry(cls, gs: shpb.BaseGeometry, geodetic: bool | None = None) -> Temporal | None:
         """MEOS function: geomeas_to_tpoint"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         _r = geomeas_to_tpoint(
             (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
             if isinstance(gs, str)
@@ -15917,9 +15953,11 @@ class TPoint(TGeo):
         _r = tpoint_length(self._inner, (bool_in(spheroid) if isinstance(spheroid, str) else spheroid))
         return _r
 
-    @staticmethod
-    def make(gs: shpb.BaseGeometry, t: datetime, geodetic: bool = False) -> TInstant | None:
+    @classmethod
+    def make(cls, gs: shpb.BaseGeometry, t: datetime, geodetic: bool | None = None) -> TInstant | None:
         """MEOS function: tpointinst_make"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         _r = tpointinst_make(
             (
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
@@ -18021,9 +18059,11 @@ class TRGeometryInst(TRGeometry, TInstant):
 
     __slots__ = ()
 
-    @staticmethod
-    def make(geom: shpb.BaseGeometry, pose: Pose, t: datetime, geodetic: bool = False) -> TInstant | None:
+    @classmethod
+    def make(cls, geom: shpb.BaseGeometry, pose: Pose, t: datetime, geodetic: bool | None = None) -> TInstant | None:
         """MEOS function: trgeometryinst_make"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         if not isinstance(pose, pymeos.Pose):
             raise TypeError(f"make of TRGeometryInst takes no {type(pose).__name__}")
         _r = trgeometryinst_make(
@@ -18043,17 +18083,20 @@ class TRGeometrySeq(TRGeometry, TSequence):
 
     __slots__ = ()
 
-    @staticmethod
+    @classmethod
     def make(
+        cls,
         geom: shpb.BaseGeometry,
         instants: list[TInstant],
         lower_inc: bool,
         upper_inc: bool,
         interp: str,
         normalize: bool,
-        geodetic: bool = False,
+        geodetic: bool | None = None,
     ) -> TSequence | None:
         """MEOS function: trgeometryseq_make"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         _r = trgeometryseq_make(
             (
                 (geog_from_ewkt(geom) if geodetic else geom_from_ewkt(geom))
@@ -18074,11 +18117,13 @@ class TRGeometrySeqSet(TRGeometry, TSequenceSet):
 
     __slots__ = ()
 
-    @staticmethod
+    @classmethod
     def make(
-        geom: shpb.BaseGeometry, sequences: list[TSequence], normalize: bool, geodetic: bool = False
+        cls, geom: shpb.BaseGeometry, sequences: list[TSequence], normalize: bool, geodetic: bool | None = None
     ) -> TSequenceSet | None:
         """MEOS function: trgeometryseqset_make"""
+        if geodetic is None:
+            geodetic = _geodetic_class(cls)
         _r = trgeometryseqset_make(
             (
                 (geog_from_ewkt(geom) if geodetic else geom_from_ewkt(geom))
