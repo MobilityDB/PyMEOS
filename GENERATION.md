@@ -12,9 +12,11 @@ writes it, and how PyMEOS meets each part of it.
   module of the package, `pymeos/<family>/<family>.py`: the temporal lattice (`TEMPORAL`), the sets,
   spans and span sets (`COLLECTION`), `TBox` and `STBox` (`BOX`), and the families after 1.3 (`JSON`,
   `POINTCLOUD`, `RASTER`, `CBUFFER`, `H3`, `NPOINT`, `POSE`, `QUADBIN`, `S2CELL`); with `--factory` it
-  writes `pymeos/factory.py`. `tools/oo_codegen/README.md` describes it and its options.
+  writes `pymeos/factory.py`. Beside each module it writes the `__init__.py` of its package, which
+  exports what the module exports and answers the 1.3.0 names of the package through
+  `pymeos/_released.py`. `tools/oo_codegen/README.md` describes it and its options.
 - `tools/refresh.conf` lists the families in the order the package regenerates them (`GEN_CMD`) and
-  the 13 modules they write (`GEN_PATHS`). The test workflow derives the catalog from the MobilityDB
+  the 25 files they write (`GEN_PATHS`). The test workflow derives the catalog from the MobilityDB
   branch the package version names, as PyMEOS-CFFI does, and stages it at `tools/meos-idl.json`
   (`CATALOG_DEST`), where the generator and pytest read it.
   `.github/workflows/meos-surface-refresh.yml` runs `GEN_CMD` daily against the catalog of MobilityDB
@@ -32,7 +34,7 @@ writes it, and how PyMEOS meets each part of it.
 4. **A binding generates from the catalog of the MEOS it builds against.** The same derivation as
    PyMEOS-CFFI's, from the branch the package version names.
 5. **A binding's object layer is generated from the catalog's object model.** `classgen.py` writes
-   the 13 modules of `GEN_PATHS` from `objectModel`: each class gets every method and operator the
+   the modules of `GEN_PATHS` from `objectModel`: each class gets every method and operator the
    object model assigns it, named in snake case after the object model's name, and every aggregate
    of the catalog over its values. `tests/test_oo_codegen_coverage.py` checks that every committed
    module is the generator's output on the derived catalog.
@@ -43,4 +45,5 @@ writes it, and how PyMEOS meets each part of it.
 writers of `pymeos/io/`, the plotters of `pymeos/plotters/`, the aggregators of
 `pymeos/aggregators/`, the unions of `pymeos/boxes/box.py` and `pymeos/collections/time/time.py`,
 the 1.3.0 names `pymeos/_released.py` and `pymeos/_deprecated.py` keep one release, and the
-`__init__.py` of each package.
+`__init__.py` of `pymeos`, of the 1.3.0 packages (`pymeos/main`, `pymeos/boxes`,
+`pymeos/collections`, `pymeos/mixins`) and of the packages of the hand-written parts above.
