@@ -61,6 +61,8 @@ class Pose:
 
     __slots__ = ["_inner"]
 
+    _mobilitydb_name = "pose"
+
     def __init__(
         self,
         string: str | None = None,
@@ -689,6 +691,8 @@ class PoseChain:
 
     __slots__ = ["_inner"]
 
+    _mobilitydb_name = "posechain"
+
     def __init__(
         self,
         string: str | None = None,
@@ -1154,6 +1158,8 @@ class PoseChainSet(SpatialSet):
 
     __slots__ = ()
 
+    _mobilitydb_name = "posechainset"
+
     def __init__(self, string: str | None = None, *, values: list[PoseChain] | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
@@ -1264,6 +1270,8 @@ class PoseSet(SpatialSet):
     """A MEOS PoseSet."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "poseset"
 
     def __init__(self, string: str | None = None, *, values: list[Pose] | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords

@@ -61,6 +61,8 @@ class Quadbin:
 
     __slots__ = ["_inner"]
 
+    _mobilitydb_name = "quadbin"
+
     def __init__(self, string: str | None = None, *, wkb: bytes | None = None, hexwkb: str | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
@@ -325,6 +327,8 @@ class QuadbinSet(SpatialSet):
     """A MEOS QuadbinSet."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "quadbinset"
 
     def __init__(self, string: str | None = None, *, values: list[Quadbin] | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords

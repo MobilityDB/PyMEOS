@@ -61,6 +61,8 @@ class S2Cell:
 
     __slots__ = ["_inner"]
 
+    _mobilitydb_name = "s2cell"
+
     def __init__(self, string: str | None = None, *, wkb: bytes | None = None, hexwkb: str | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords
         given, or the value around a MEOS one."""
@@ -338,6 +340,8 @@ class S2CellSet(SpatialSet):
     """A MEOS S2CellSet."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "s2cellset"
 
     def __init__(self, string: str | None = None, *, values: list[S2Cell] | None = None, _inner=None):
         """The value a text writes, the value a constructor makes of the keywords

@@ -765,6 +765,12 @@ class Model:
                         out.setdefault(t[2:].lower(), cls)
         return out
 
+    def sql_name(self, cls: str) -> str | None:
+        """The SQL type of a class, the one type #sql_class reads as of the class, by
+        which a database driver registers it; None for a class of no type or of several."""
+        names = [name for name, c in self.sql_class.items() if c == cls]
+        return names[0] if len(names) == 1 else None
+
     def is_temporal(self, cls: str) -> bool:
         """Whether a class is of the temporal lattice, as #_family_of reads a
         temporal function's family: a node of the lattice, a template subtype or
@@ -2487,6 +2493,10 @@ class Generator:
                 out += ["", f"class {cls}({', '.join(bases)}):", f'    """{doc}"""', "", "    __slots__ = ()", ""]
             else:
                 out += ["", f"class {cls}:", f'    """{doc}"""', "", '    __slots__ = ["_inner"]', ""]
+            sql = self.m.sql_name(cls)
+            if sql:
+                # The SQL type the database drivers of pymeos.db register the class under
+                out += [f"    _mobilitydb_name = {sql!r}", ""]
             out += self.protocol(cls, members)
             for name in sorted(members):
                 overloads = members[name]

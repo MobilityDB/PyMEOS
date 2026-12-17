@@ -1190,6 +1190,8 @@ class BigIntSet(Set):
 
     __slots__ = ()
 
+    _mobilitydb_name = "bigintset"
+
     def __init__(
         self,
         string: str | None = None,
@@ -1519,6 +1521,8 @@ class BigIntSpan(Span):
     """A MEOS BigIntSpan."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "bigintspan"
 
     def __init__(
         self,
@@ -1857,6 +1861,8 @@ class BigIntSpanSet(SpanSet):
 
     __slots__ = ()
 
+    _mobilitydb_name = "bigintspanset"
+
     def __init__(
         self,
         string: str | None = None,
@@ -2142,6 +2148,8 @@ class DateSet(Set):
     """A MEOS DateSet."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "dateset"
 
     def __init__(
         self,
@@ -2462,6 +2470,8 @@ class DateSpan(Span):
     """A MEOS DateSpan."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "datespan"
 
     def __init__(
         self,
@@ -2796,6 +2806,8 @@ class DateSpanSet(SpanSet):
 
     __slots__ = ()
 
+    _mobilitydb_name = "datespanset"
+
     def __init__(
         self,
         string: str | None = None,
@@ -3119,6 +3131,8 @@ class FloatSet(Set):
     """A MEOS FloatSet."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "floatset"
 
     def __init__(
         self,
@@ -3446,6 +3460,8 @@ class FloatSpan(Span):
     """A MEOS FloatSpan."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "floatspan"
 
     def __init__(
         self,
@@ -3809,6 +3825,8 @@ class FloatSpanSet(SpanSet):
 
     __slots__ = ()
 
+    _mobilitydb_name = "floatspanset"
+
     def __init__(
         self,
         string: str | None = None,
@@ -4125,6 +4143,8 @@ class IntSet(Set):
 
     __slots__ = ()
 
+    _mobilitydb_name = "intset"
+
     def __init__(
         self,
         string: str | None = None,
@@ -4431,6 +4451,8 @@ class IntSpan(Span):
     """A MEOS IntSpan."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "intspan"
 
     def __init__(
         self,
@@ -4768,6 +4790,8 @@ class IntSpanSet(SpanSet):
     """A MEOS IntSpanSet."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "intspanset"
 
     def __init__(
         self,
@@ -5125,6 +5149,8 @@ class TextSet(Set):
 
     __slots__ = ()
 
+    _mobilitydb_name = "textset"
+
     def __init__(
         self,
         string: str | None = None,
@@ -5416,6 +5442,8 @@ class TsTzSet(Set):
     """A MEOS TsTzSet."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "tstzset"
 
     def __init__(
         self,
@@ -5798,6 +5826,8 @@ class TsTzSpan(Span):
     """A MEOS TsTzSpan."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "tstzspan"
 
     def __init__(
         self,
@@ -6326,6 +6356,8 @@ class TsTzSpanSet(SpanSet):
     """A MEOS TsTzSpanSet."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "tstzspanset"
 
     def __init__(
         self,
@@ -7051,6 +7083,8 @@ class GeogSet(GeoSet):
 
     __slots__ = ()
 
+    _mobilitydb_name = "geogset"
+
     def __init__(
         self,
         string: str | None = None,
@@ -7109,6 +7143,8 @@ class GeomSet(GeoSet):
     """A MEOS GeomSet."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "geomset"
 
     def __init__(
         self,

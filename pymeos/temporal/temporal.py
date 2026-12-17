@@ -2673,6 +2673,8 @@ class TBigInt(TNumber):
 
     __slots__ = ()
 
+    _mobilitydb_name = "tbigint"
+
     def __add__(self, other):
         return self.t_add(other)
 
@@ -3509,6 +3511,8 @@ class TBool(TAlpha):
 
     __slots__ = ()
 
+    _mobilitydb_name = "tbool"
+
     def __and__(self, other):
         return self.t_and(other)
 
@@ -3898,6 +3902,8 @@ class TCBuffer(TSpatial):
     """A MEOS TCBuffer."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "tcbuffer"
 
     def to_dataframe(self):
         """The instants of the value as a DataFrame indexed by time, the values in the column
@@ -5362,6 +5368,8 @@ class TFloat(TNumber):
     """A MEOS TFloat."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "tfloat"
 
     def __add__(self, other):
         return self.t_add(other)
@@ -8272,6 +8280,8 @@ class TInt(TNumber):
 
     __slots__ = ()
 
+    _mobilitydb_name = "tint"
+
     def __add__(self, other):
         return self.t_add(other)
 
@@ -9185,6 +9195,8 @@ class TJsonb(TAlpha):
 
     __slots__ = ()
 
+    _mobilitydb_name = "tjsonb"
+
     def __add__(self, other):
         return self.t_concat(other)
 
@@ -9727,6 +9739,8 @@ class TNPoint(TSpatial):
     """A MEOS TNPoint."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "tnpoint"
 
     def to_dataframe(self):
         """The instants of the value as a DataFrame indexed by time, the values in the column
@@ -10308,6 +10322,8 @@ class TPCPatch(TSpatial):
 
     __slots__ = ()
 
+    _mobilitydb_name = "tpcpatch"
+
     def to_dataframe(self):
         """The instants of the value as a DataFrame indexed by time, the values in the column
         ``value``; a sequence set is also indexed by its sequence."""
@@ -10749,6 +10765,8 @@ class TPCPoint(TSpatial):
     """A MEOS TPCPoint."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "tpcpoint"
 
     def to_dataframe(self):
         """The instants of the value as a DataFrame indexed by time, the values in the column
@@ -11195,6 +11213,8 @@ class TPose(TSpatial):
     """A MEOS TPose."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "tpose"
 
     def to_dataframe(self):
         """The instants of the value as a DataFrame indexed by time, the values in the column
@@ -11846,6 +11866,8 @@ class TPoseChain(TSpatial):
 
     __slots__ = ()
 
+    _mobilitydb_name = "tposechain"
+
     def to_dataframe(self):
         """The instants of the value as a DataFrame indexed by time, the values in the column
         ``value``; a sequence set is also indexed by its sequence."""
@@ -12360,6 +12382,8 @@ class TRGeometry(TSpatial):
     """A MEOS TRGeometry."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "trgeometry"
 
     def __str__(self):
         return self.as_text()
@@ -13668,6 +13692,8 @@ class TText(TAlpha):
 
     __slots__ = ()
 
+    _mobilitydb_name = "ttext"
+
     def __add__(self, other):
         return self.t_concat(other)
 
@@ -14493,6 +14519,8 @@ class TGeography(TGeo):
 
     __slots__ = ()
 
+    _mobilitydb_name = "tgeography"
+
     def to_dataframe(self):
         """The instants of the value as a GeoDataFrame indexed by time, the values in the column
         ``geometry`` in the SRID of the value; a sequence set is also indexed by its sequence."""
@@ -14601,6 +14629,8 @@ class TGeometry(TGeo):
     """A MEOS TGeometry."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "tgeometry"
 
     def to_dataframe(self):
         """The instants of the value as a GeoDataFrame indexed by time, the values in the column
@@ -15137,6 +15167,8 @@ class TH3Index(TCellIndex):
     """A MEOS TH3Index."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "th3index"
 
     def to_dataframe(self):
         """The instants of the value as a DataFrame indexed by time, the values in the column
@@ -16154,6 +16186,8 @@ class TQuadbin(TCellIndex):
 
     __slots__ = ()
 
+    _mobilitydb_name = "tquadbin"
+
     def to_dataframe(self):
         """The instants of the value as a DataFrame indexed by time, the values in the column
         ``value``; a sequence set is also indexed by its sequence."""
@@ -16548,6 +16582,8 @@ class TS2Cell(TCellIndex):
 
     __slots__ = ()
 
+    _mobilitydb_name = "ts2cell"
+
     def to_dataframe(self):
         """The instants of the value as a DataFrame indexed by time, the values in the column
         ``value``; a sequence set is also indexed by its sequence."""
@@ -16902,6 +16938,8 @@ class TGeogPoint(TPoint):
 
     __slots__ = ()
 
+    _mobilitydb_name = "tgeogpoint"
+
     def to_dataframe(self):
         """The instants of the value as a GeoDataFrame indexed by time, the values in the column
         ``geometry`` in the SRID of the value; a sequence set is also indexed by its sequence."""
@@ -17207,6 +17245,8 @@ class TGeomPoint(TPoint):
     """A MEOS TGeomPoint."""
 
     __slots__ = ()
+
+    _mobilitydb_name = "tgeompoint"
 
     def to_dataframe(self):
         """The instants of the value as a GeoDataFrame indexed by time, the values in the column
