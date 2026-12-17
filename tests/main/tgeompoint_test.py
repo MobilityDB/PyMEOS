@@ -212,8 +212,12 @@ class TestTGeomPointConstructors(TestTGeomPoint):
         ids=["point-datetime", "string-datetime", "point-string", "string-string"],
     )
     def test_value_timestamp_instant_constructor(self, value, timestamp):
+        # The class makes a geometry, as tgeogpoint_test.py's
+        # #test_value_timestamp_instant_constructor checks the geography of TGeogPointInst
         tpi = TGeomPointInst.make(value, timestamp)
         assert str(tpi) == "POINT(1 1)@2019-09-01 00:00:00+00"
+        assert isinstance(tpi, TGeomPointInst)
+        assert tpi.srid() == 0
 
     @pytest.mark.parametrize(
         "list, interpolation, normalize, expected",

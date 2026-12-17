@@ -1392,8 +1392,13 @@ class Generator:
                 default = repr(sql_default[1:-1])
             params.append((arg[2] if len(arg) > 2 else name, arg[0], default))
             args.append(arg[1])
+        # The flag of a temporal class defaults to the class's own answer, geodetic where every
+        # value of the class is (#_geodetic_class: TGeogPointInst.make makes a geography, as
+        # the receiver of a member decides above), so the member reads its class; a value of
+        # another family (a box, a pose) is a geometry unless the caller states otherwise
+        classflag = flag if flag and self.family == "TEMPORAL" and self.m.is_temporal(cls) else None
         if flag:
-            params.append((flag, "bool", "False"))
+            params.append((flag, "bool | None", "None") if classflag else (flag, "bool", "False"))
         # A default holds only where every later argument has one, as Python requires
         for i in range(len(params) - 1, -1, -1):
             if params[i][2] is None:
@@ -1416,6 +1421,7 @@ class Generator:
             "returns": ret[1],
             "doc": f"MEOS function: {fname}",
             "pairOf": entry.get("pairOf"),  # the operation a pair of #with_pair_names is named after
+            "classflag": classflag,  # the geodetic flag the class answers when not given
         }
 
     def name(self, entry: dict) -> str:
@@ -1676,10 +1682,19 @@ class Generator:
             + (f" = {defaults[i]}" if defaults[i] is not None else "")
             for i, n in enumerate(names)
         )
-        head = f"def {name}({params})" if first["static"] else f"def {name}(self{', ' if params else ''}{params})"
-        lines = ["    @staticmethod"] if first["static"] else []
+        flags = {o.get("classflag") for o in overloads}
+        if len(flags) > 1:
+            self.defer(cls, name, "overloads of which only some read the geodetic flag off the class")
+            return None
+        flag = flags.pop()
+        head, lines = self.head(name, params, first["static"], flag)
         doc = "MEOS functions: " + ", ".join(o.get("fname") or o["aggregate"][0] for o in overloads)
-        lines += [f"    {head} -> {self.union([o['returns'] for o in overloads])}:", f'        """{doc}"""', *body]
+        lines += [
+            f"    {head} -> {self.union([o['returns'] for o in overloads])}:",
+            f'        """{doc}"""',
+            *self.class_answer(flag),
+            *body,
+        ]
         if first_differ is not None:
             lines.append(
                 f"        raise TypeError(f'{name} of {cls} takes no {{type({names[first_differ]}).__name__}}')"
@@ -2178,13 +2193,31 @@ class Generator:
             out += lines + [""]
         return out
 
+    @staticmethod
+    def head(name: str, params: str, static: bool, classflag: str | None) -> tuple[str, list[str]]:
+        """The signature of a member and its decorator, as #emit_member and #dispatcher lay
+        them out: a static member reading a flag off its class (#class_answer) takes it as a
+        class method does."""
+        if classflag:
+            return f"def {name}(cls{', ' if params else ''}{params})", ["    @classmethod"]
+        if static:
+            return f"def {name}({params})", ["    @staticmethod"]
+        return f"def {name}(self{', ' if params else ''}{params})", []
+
+    @staticmethod
+    def class_answer(classflag: str | None) -> list[str]:
+        """The line giving a geodetic flag the caller leaves out the answer of the class the
+        member is called on (_geodetic_class of the temporal module, #emit)."""
+        if not classflag:
+            return []
+        return [f"        if {classflag} is None:", f"            {classflag} = _geodetic_class(cls)"]
+
     def emit_member(self, m: dict, cls: str) -> list[str]:
         """The lines of one member, as #emit_faithful_mixin lays out one, each argument
         read through its ``_inner`` tested first (#guards)."""
         params = ", ".join(f"{n}: {t}" + (f" = {d}" if d is not None else "") for n, t, d in m["params"])
-        head = f"def {m['name']}({params})" if m["static"] else f"def {m['name']}(self{', ' if params else ''}{params})"
-        lines = ["    @staticmethod"] if m["static"] else []
-        lines += [f"    {head} -> {m['returns']}:", f'        """{m["doc"]}"""']
+        head, lines = self.head(m["name"], params, m["static"], m.get("classflag"))
+        lines += [f"    {head} -> {m['returns']}:", f'        """{m["doc"]}"""', *self.class_answer(m.get("classflag"))]
         if "aggregate" in m:
             lines += ["        " + line for line in self.aggregate_body(m, "values")]
         else:
@@ -2428,6 +2461,14 @@ class Generator:
                 "    if inner is None or inner == _ffi.NULL:",
                 "        return None",
                 "    return _TEMPORAL[(inner.temptype, inner.subtype)](_inner=inner)",
+                "",
+                "",
+                "def _geodetic_class(cls) -> bool:",
+                '    """Whether every value of a temporal class is geodetic, as tgeodetic_type answers',
+                "    for the type of each class of the table under it: the geodetic flag a constructor of",
+                '    the class defaults to (TGeogPointInst.make makes a geography, TPoint.make a geometry)."""',
+                "    types = [t for (t, _), c in _TEMPORAL.items() if issubclass(c, cls)]",
+                "    return bool(types) and all(tgeodetic_type(t) for t in types)",
                 "",
             ]
         # A parent of the COLLECTION family is imported from its module
