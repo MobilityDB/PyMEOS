@@ -979,25 +979,23 @@ class Generator:
             if sql_type is None:
                 # A function no SQL signature states reads a text by the text decoder the
                 # catalog states for the C type (typeEncodings: timestamptz_in for TimestampTz)
-                enc = (self.m.idl.get("typeEncodings") or {}).get(base) or {}
-                decoder = (enc.get("decoders") or {}).get("text")
-                if decoder and hasattr(self.m.cffi, decoder):
-                    aux = "".join(f", {a['default']}" for a in (enc.get("decoderAux") or {}).get("text") or [])
-                    return python, f"({decoder}({name}{aux}) if isinstance({name}, str) else {convert}({name}))"
+                return python, self.text_or(base, name, f"{convert}({name})")
             return self.read_text(sql_type, name, python, f"{convert}({name})")
         if slot.is_list and base.endswith("*") and base[:-1] in TIME_ARGUMENTS:
             # An array of time values (dateset_make's const DateADT *) takes each element
-            # as a time argument is taken, as #element reads each element of a time array
+            # as a time argument is taken, its text included, as #element reads each element
+            # of a time array
             python, convert = TIME_ARGUMENTS[base[:-1]]
-            return f"list[{python}]", f"[{convert}(x) for x in {name}]"
+            return f"list[{python}]", f"[{self.text_or(base[:-1], 'x', f'{convert}(x)')} for x in {name}]"
         element = self.m.class_of_ctype.get(f"{slot.ctype}*") if slot.is_list and slot.raw else None
         if element and not slot.ctype.endswith("*") and (element in self.classes or hasattr(self.m.pymeos, element)):
             # An array of values one after another (spanset_make's Span *) takes the value
             # each element holds, as #element reads such an array by the address of one
             return f"list[{element}]", f"[x._inner[0] for x in {name}]"
         if slot.is_list and slot.raw and slot.ctype == GEOMETRY:
-            # An array of geometries (geoset_make) takes each as a geometry argument is taken
-            return "list[shpb.BaseGeometry]", f"[geo_to_gserialized(x, {geodetic}) for x in {name}]"
+            # An array of geometries (geoset_make) takes each as a geometry argument is taken,
+            # its text included
+            return "list[shpb.BaseGeometry]", f"[{self.geometry('x', geodetic)} for x in {name}]"
         if (param or {}).get("name") == "variant" and sql_type == "text":
             # The SQL function takes the byte order, named as the hand classes name it
             # in as_hexwkb(endian), read through wkb_variant_from_endian(endian)
@@ -1009,25 +1007,12 @@ class Generator:
         if cls:
             return cls, (f"{name}._inner if {name} is not None else None" if slot.optional else f"{name}._inner")
         if slot.raw and slot.ctype == "Interval*" and not slot.is_list:
-            # An interval crosses as a timedelta, as the hand classes pass timedelta_to_interval(delta).
-            expr = f"timedelta_to_interval({name})"
+            # An interval crosses as a timedelta, as the hand classes pass timedelta_to_interval(delta),
+            # or as its text, read by the text decoder the catalog states (interval_in)
+            expr = self.text_or("Interval", name, f"timedelta_to_interval({name})")
             return "timedelta", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if slot.raw and slot.ctype == GEOMETRY and not slot.is_list:
-            # A geometry crosses as a shapely geometry, as the hand classes pass
-            # geo_to_gserialized(geom, geodetic); geodetic is the flag #member decides.
-            expr = f"geo_to_gserialized({name}, {geodetic})"
-            # A text is read by the text reader the catalog states for a geometry and for a
-            # geography (typeEncodings readers.text: geom_from_ewkt, geog_from_ewkt), the
-            # one the same geodetic decision picks, as #read_text reads a base value's text
-            readers = (
-                ((self.m.idl.get("typeEncodings") or {}).get(clean(GEOMETRY).rstrip("*")) or {}).get("readers") or {}
-            ).get("text") or {}
-            geom, geog = readers.get("geometry"), readers.get("geography")
-            if geom and geog and hasattr(self.m.cffi, geom) and hasattr(self.m.cffi, geog):
-                text = {"False": f"{geom}({name})", "True": f"{geog}({name})"}.get(
-                    geodetic, f"({geog}({name}) if {geodetic} else {geom}({name}))"
-                )
-                expr = f"({text} if isinstance({name}, str) else {expr})"
+            expr = self.geometry(name, geodetic)
             return "shpb.BaseGeometry", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if slot.raw and slot.ctype and slot.ctype.endswith("*"):
             return None
@@ -1039,6 +1024,36 @@ class Generator:
             expr = f"{text['fromString']}({name})"
             return "str", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         return self.read_text(sql_type, name, slot.python, name)
+
+    def geometry(self, name: str, geodetic: str) -> str:
+        """The expression reading the geometry ``name``: a shapely geometry, as the hand
+        classes pass geo_to_gserialized(geom, geodetic), geodetic the flag #member decides,
+        or its text, read by the text reader the catalog states for a geometry and for a
+        geography (typeEncodings readers.text: geom_from_ewkt, geog_from_ewkt), the one the
+        same geodetic decision picks, as #read_text reads a base value's text."""
+        expr = f"geo_to_gserialized({name}, {geodetic})"
+        readers = (
+            ((self.m.idl.get("typeEncodings") or {}).get(clean(GEOMETRY).rstrip("*")) or {}).get("readers") or {}
+        ).get("text") or {}
+        geom, geog = readers.get("geometry"), readers.get("geography")
+        if geom and geog and hasattr(self.m.cffi, geom) and hasattr(self.m.cffi, geog):
+            text = {"False": f"{geom}({name})", "True": f"{geog}({name})"}.get(
+                geodetic, f"({geog}({name}) if {geodetic} else {geom}({name}))"
+            )
+            expr = f"({text} if isinstance({name}, str) else {expr})"
+        return expr
+
+    def text_or(self, ctype: str, name: str, expr: str) -> str:
+        """The expression reading ``name`` by the text decoder the catalog states for
+        ``ctype`` (typeEncodings decoders.text and decoderAux: interval_in(name, -1) for
+        an Interval) when it is a text, by ``expr`` otherwise; ``expr`` alone when the
+        catalog states no decoder pymeos_cffi exports."""
+        enc = (self.m.idl.get("typeEncodings") or {}).get(ctype) or {}
+        decoder = (enc.get("decoders") or {}).get("text")
+        if not decoder or not hasattr(self.m.cffi, decoder):
+            return expr
+        aux = "".join(f", {a['default']}" for a in (enc.get("decoderAux") or {}).get("text") or [])
+        return f"({decoder}({name}{aux}) if isinstance({name}, str) else {expr})"
 
     def enum_text(self, ctype: str) -> dict | None:
         """The text pair (name, fromString) the catalog states for an enumeration, when
