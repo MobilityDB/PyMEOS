@@ -148,7 +148,23 @@ def with_pair_names(om: dict) -> dict:
 
 # The C types of an array element read as the Python value CFFI gives on
 # indexing, as the hand classes read `values[i]` of tint_values.
-SCALAR_ELEMENTS = {"int": "int", "int64_t": "int", "double": "float", "bool": "bool"}
+SCALAR_ELEMENTS = {"int32_t": "int", "int64_t": "int", "double": "float", "bool": "bool"}
+
+# The fixed-width type each spelling of an integer C type names, the one key
+# #clean reads a slot's width by: C's int is the int32 of PostgreSQL's c.h, which
+# MEOS builds on, and a PostgreSQL name (int32, uint8) is the stdint type its
+# typedef states. The catalog and pymeos_cffi spell one slot int, int32 or int32_t
+INTEGER_WIDTHS = {
+    "int": "int32_t",
+    "int8": "int8_t",
+    "int16": "int16_t",
+    "int32": "int32_t",
+    "int64": "int64_t",
+    "uint8": "uint8_t",
+    "uint16": "uint16_t",
+    "uint32": "uint32_t",
+    "uint64": "uint64_t",
+}
 
 # The C types of an array element a pymeos function converts, as the hand
 # classes read text_to_cstring(values[i]) and a geometry through shapely.
@@ -533,8 +549,11 @@ def sql_literal(sql: str | None) -> str | None:
 
 
 def clean(ctype: str) -> str:
-    """A C type without its qualifiers and spaces, the key #collect matches on."""
-    return re.sub(r"\b(const|struct)\b", "", ctype).replace(" ", "")
+    """A C type without its qualifiers and spaces, an integer read as the
+    fixed-width type of its width (INTEGER_WIDTHS), the key #collect matches on."""
+    bare = re.sub(r"\b(const|struct)\b", "", ctype).replace(" ", "")
+    stem = bare.rstrip("*")
+    return INTEGER_WIDTHS.get(stem, stem) + bare[len(stem) :]
 
 
 class Slot:
@@ -1125,7 +1144,7 @@ class Generator:
         """(expression over ``_r``, annotation) of an answer that is an array
         and its count, as the hand classes read ``elems, count = f(...)`` into
         ``[... elems[i] ... for i in range(count)]``."""
-        if len(hints) != 2 or Slot(hints[1]).ctype != "int":
+        if len(hints) != 2 or Slot(hints[1]).ctype != "int32_t":
             return None
         slot = Slot(hints[0])
         if not (slot.raw and slot.ctype and slot.ctype.endswith("*")):
@@ -1157,7 +1176,7 @@ class Generator:
         outputs = shape.get("outputArrays") or []
         if not (shape.get("arrayReturn") and outputs) or len(hints) != len(outputs) + 2:
             return None
-        if Slot(hints[-1]).ctype != "int":
+        if Slot(hints[-1]).ctype != "int32_t":
             return None
         parts, annotations = [], []
         # A filled array `TYPE **bins` is read off the catalog's parameter, one star off
@@ -1211,7 +1230,7 @@ class Generator:
         # A predicate MEOS answers as an int of three values, its SQL function a boolean,
         # is a bool or None, as the PostgreSQL wrapper writes NULL for a negative answer
         rets = {s.get("ret") for s in (self.m.functions.get(fname) or {}).get("sqlSignatures") or []}
-        if clean((catalog or {}).get("c") or "") == "int" and rets == {"boolean"}:
+        if clean((catalog or {}).get("c") or "") == "int32_t" and rets == {"boolean"}:
             return "None if _r < 0 else _r > 0", "bool | None"
         entry = self.m.functions.get(fname) or {}
         shape = entry.get("shape") or {}

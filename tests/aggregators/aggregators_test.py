@@ -272,10 +272,11 @@ class TestAggregators(TestPyMEOS):
     @pytest.mark.parametrize(
         "union, values, expected",
         [
+            (IntSet.set_union_agg, [3, 1, 3], IntSet("{1, 3}")),
             (FloatSet.set_union_agg, [3.5, 1.5, 3.5], FloatSet("{1.5, 3.5}")),
             (DateSet.set_union_agg, [date(2000, 1, 3), date(2000, 1, 1)], DateSet("{2000-01-01, 2000-01-03}")),
         ],
-        ids=["FloatSet", "DateSet"],
+        ids=["IntSet", "FloatSet", "DateSet"],
     )
     def test_generated_set_union_of_base_values(self, union, values, expected):
         """The union of base values in their set, as #test_generated_aggregate_of_timestamps's."""
