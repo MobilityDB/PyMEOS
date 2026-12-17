@@ -21,3 +21,11 @@
 
 from .temporal import *
 from .temporal import __all__ as __all__
+
+
+def __getattr__(name: str):
+    """The classes of PyMEOS 1.3.0 this package exported, kept one release and warning, as
+    #__getattr__ of the pymeos package answers its own (#released_class)."""
+    from .._released import released_class
+
+    return released_class(__name__, name)

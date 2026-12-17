@@ -30,6 +30,9 @@ import matplotlib  # noqa: E402
 matplotlib.use("Agg")
 
 from pymeos import (  # noqa: E402
+    DateSet,
+    DateSpan,
+    DateSpanSet,
     FloatSpan,
     IntSpan,
     STBox,
@@ -95,4 +98,22 @@ class TestPlotters(TestPyMEOS):
         import matplotlib.pyplot as plt
 
         assert method(value) is not None
+        plt.close("all")
+
+    @pytest.mark.parametrize(
+        "value, method",
+        [
+            (DateSet("{2019-09-01, 2019-09-03}"), "plot_tstzspanset"),
+            (DateSpan("[2019-09-01, 2019-09-03]"), "plot_tstzspan"),
+            (DateSpanSet("{[2019-09-01, 2019-09-02], [2019-09-04, 2019-09-05]}"), "plot_tstzspanset"),
+        ],
+        ids=lambda v: type(v).__name__ if not isinstance(v, str) else v,
+    )
+    def test_released_date_plot(self, value, method):
+        # The plot of the dates of PyMEOS 1.3.0 draws the times they span, as #test_plot draws
+        # the times
+        import matplotlib.pyplot as plt
+
+        with pytest.warns(DeprecationWarning, match=f"plot is deprecated, use TimePlotter.{method}"):
+            assert value.plot() is not None
         plt.close("all")
