@@ -23,13 +23,18 @@ from datetime import datetime, timezone
 
 import pytest
 
+import pymeos
 from pymeos import (
     STBox,
     TBoolSeq,
     TBox,
+    TFloatInst,
     TFloatSeq,
+    TGeogPointInst,
     TGeogPointSeq,
+    TGeomPointInst,
     TGeomPointSeq,
+    TGeomPointSeqSet,
     TIntSeq,
     TsTzSpan,
 )
@@ -133,3 +138,30 @@ class TestReleasedNames(TestPyMEOS):
         assert answer == getattr(value, new)()
         if released is not None:
             assert answer == released
+
+    # The abstract temporal points of 1.3.0, a value each admits and a class it does not
+    POINTS = [
+        ("TPointInst", "TInstant", TGeomPointInst("POINT(1 1)@2019-09-01"), TGeogPointSeq),
+        ("TPointInst", "TInstant", TGeogPointInst("POINT(1 1)@2019-09-01"), TFloatInst),
+        ("TPointSeq", "TSequence", TGeomPointSeq("[POINT(1 1)@2019-09-01, POINT(2 2)@2019-09-02]"), TFloatSeq),
+        ("TPointSeq", "TSequence", TGeogPointSeq("[POINT(1 1)@2019-09-01, POINT(2 2)@2019-09-02]"), TGeomPointInst),
+        (
+            "TPointSeqSet",
+            "TSequenceSet",
+            TGeomPointSeqSet("{[POINT(1 1)@2019-09-01, POINT(2 2)@2019-09-02]}"),
+            TGeomPointSeq,
+        ),
+    ]
+
+    @pytest.mark.parametrize(
+        "old, subtype, value, other", POINTS, ids=[f"{p[0]}-{type(p[2]).__name__}" for p in POINTS]
+    )
+    def test_released_point_class(self, old, subtype, value, other):
+        # The class admits the points of its subtype, of either kind, and no other value,
+        # and warns naming the classes that state it now, as #test_released_name reads a
+        # released member
+        with pytest.warns(DeprecationWarning, match=f"{old} is deprecated, use TPoint and {subtype}"):
+            cls = getattr(pymeos, old)
+        assert isinstance(value, cls)
+        assert issubclass(type(value), cls)
+        assert not issubclass(other, cls)
