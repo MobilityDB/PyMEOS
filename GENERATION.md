@@ -41,9 +41,11 @@ writes it, and how PyMEOS meets each part of it.
 
 ## What is written by hand
 
-`pymeos/meos_init.py`, `pymeos/geometry.py`, the database adapters of `pymeos/db/`, the readers and
-writers of `pymeos/io/`, the plotters of `pymeos/plotters/`, the aggregators of
-`pymeos/aggregators/`, the unions of `pymeos/boxes/box.py` and `pymeos/collections/time/time.py`,
-the 1.3.0 names `pymeos/_released.py` and `pymeos/_deprecated.py` keep one release, and the
-`__init__.py` of `pymeos`, of the 1.3.0 packages (`pymeos/main`, `pymeos/boxes`,
-`pymeos/collections`, `pymeos/mixins`) and of the packages of the hand-written parts above.
+`pymeos/meos_init.py`, `pymeos/geometry.py`, the database adapters of `pymeos/db/` (they register
+each generated class that names its SQL type and reads it from text, for the types an extension of
+MobilityDB created in the database), the readers and writers of `pymeos/io/`, the plotters of
+`pymeos/plotters/`, the aggregators of `pymeos/aggregators/`, the unions of `pymeos/boxes/box.py`
+and `pymeos/collections/time/time.py`, the 1.3.0 names `pymeos/_released.py` and
+`pymeos/_deprecated.py` keep one release, and the `__init__.py` of `pymeos`, of the 1.3.0 packages
+(`pymeos/main`, `pymeos/boxes`, `pymeos/collections`, `pymeos/mixins`) and of the packages of the
+hand-written parts above.

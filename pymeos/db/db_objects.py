@@ -19,51 +19,37 @@
 # AN "AS IS" BASIS, AND UNIVERSITE LIBRE DE BRUXELLES HAS NO OBLIGATIONS TO
 # PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
-from pymeos import (
-    FloatSet,
-    FloatSpan,
-    FloatSpanSet,
-    GeographySet,
-    GeometrySet,
-    IntSet,
-    IntSpan,
-    IntSpanSet,
-    STBox,
-    TBool,
-    TBox,
-    TextSet,
-    TFloat,
-    TGeogPoint,
-    TGeomPoint,
-    TInt,
-    TsTzSet,
-    TsTzSpan,
-    TsTzSpanSet,
-    TText,
-)
+import pymeos
 
-db_objects = [
-    # Temporal
-    TBool,
-    TInt,
-    TFloat,
-    TText,
-    TGeomPoint,
-    TGeogPoint,
-    # Boxes
-    TBox,
-    STBox,
-    # Collections
-    TsTzSet,
-    TsTzSpan,
-    TsTzSpanSet,
-    GeometrySet,
-    GeographySet,
-    TextSet,
-    IntSet,
-    IntSpan,
-    IntSpanSet,
-    FloatSet,
-    FloatSpan,
-    FloatSpanSet,
-]
+
+def _named_classes() -> list[type]:
+    """The classes of pymeos that name the SQL type their values cross as and read a value
+    from its text, each once: those whose own _mobilitydb_name classgen.py writes from the
+    catalog, and whose read_from_cursor it writes from the text reader the object model gives
+    the class, as #register of a driver registers them."""
+    named: dict[str, type] = {}
+    for name in pymeos.__all__:
+        cls = getattr(pymeos, name, None)
+        if isinstance(cls, type) and "_mobilitydb_name" in vars(cls) and hasattr(cls, "read_from_cursor"):
+            named.setdefault(cls._mobilitydb_name, cls)
+    return list(named.values())
+
+
+# The classes a driver registers, by the SQL type each names
+db_objects = _named_classes()
+db_classes = {cls._mobilitydb_name: cls for cls in db_objects}
+
+
+def mobilitydb_types_query(parameter: str) -> str:
+    """The query of the types among the names of ``parameter``, a text array, that an extension
+    of MobilityDB created in the database (mobilitydb, mobilitydb_datagen, mobilitydb_mest,
+    mobilitydb_pcl), with the oid and the schema of each: a driver registers those classes of
+    #db_classes, and leaves the types of PostgreSQL (jsonb) and of other extensions (h3index,
+    pcpatch) to the decoding the connection already has."""
+    return (
+        "SELECT t.typname, t.oid, n.nspname FROM pg_type t "
+        "JOIN pg_namespace n ON n.oid = t.typnamespace "
+        "JOIN pg_depend d ON d.classid = 'pg_type'::regclass AND d.objid = t.oid AND d.deptype = 'e' "
+        "JOIN pg_extension e ON e.oid = d.refobjid "
+        f"WHERE starts_with(e.extname, 'mobilitydb') AND t.typname = ANY({parameter})"
+    )

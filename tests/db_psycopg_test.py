@@ -21,8 +21,9 @@
 
 import pytest
 
-from pymeos import STBox, TFloat, TGeomPoint, TsTzSpan
-from pymeos.db.psycopg import _pymeos_loader_factory, _PymeosDumper
+from pymeos import Pose, STBox, TFloat, TGeomPoint, TsTzSpan
+from pymeos.db.db_objects import db_classes, mobilitydb_types_query
+from pymeos.db.psycopg import MobilityDB, _pymeos_loader_factory, _PymeosDumper
 from tests.conftest import TestPyMEOS
 
 # A value of each kind the drivers register and its text, as PostgreSQL sends it
@@ -44,3 +45,54 @@ class TestPsycopgLoader(TestPyMEOS):
         value = loader.load(buffer(text.encode()))
         assert value == cls.read_from_cursor(text)
         assert _PymeosDumper(cls).dump(value) == str(value).encode()
+
+
+class _Cursor:
+    """A cursor answering the query of #mobilitydb_types_query with the rows of a database."""
+
+    def __init__(self, rows):
+        self.rows = rows
+        self.executed = []
+
+    def execute(self, query, params):
+        self.executed.append((query, params))
+
+    def fetchall(self):
+        return self.rows
+
+
+class _Adapters:
+    def __init__(self):
+        self.loaders = {}
+        self.dumpers = {}
+
+    def register_loader(self, oid, loader):
+        self.loaders[oid] = loader
+
+    def register_dumper(self, cls, dumper):
+        self.dumpers[cls] = dumper
+
+
+class _Connection:
+    def __init__(self, rows):
+        self.cur = _Cursor(rows)
+        self.adapters = _Adapters()
+
+    def cursor(self):
+        return self.cur
+
+
+class TestPsycopgRegister(TestPyMEOS):
+    def test_register_types_of_mobilitydb(self):
+        # register asks the database which of the types of db_classes an extension of
+        # MobilityDB created, and registers the class of each type it answers and no other, as
+        # #test_load reads the loader of one class
+        connection = _Connection([("tgeompoint", 17001, "public"), ("pose", 17002, "public")])
+        MobilityDB.register(connection)
+        ((query, (names,)),) = connection.cur.executed
+        assert query == mobilitydb_types_query("%s")
+        assert sorted(names) == sorted(db_classes)
+        assert set(connection.adapters.loaders) == {17001, 17002}
+        assert set(connection.adapters.dumpers) == {TGeomPoint, Pose}
+        loader = connection.adapters.loaders[17002](0)
+        assert loader.load(b"Pose(POINT(1 1),0.5)") == Pose("Pose(POINT(1 1),0.5)")

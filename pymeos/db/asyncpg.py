@@ -21,7 +21,7 @@
 
 import asyncpg
 
-from .db_objects import db_objects
+from .db_objects import db_classes, mobilitydb_types_query
 
 
 class MobilityDB:
@@ -54,10 +54,12 @@ class MobilityDB:
     @classmethod
     async def register(cls, connection: asyncpg.connection.Connection) -> None:
         """
-        Registers MobilityDB classes to the passed connection.
+        Registers to the passed connection the classes of PyMEOS that read a value of a type
+        an extension of MobilityDB created in its database (``db_objects``), each under the
+        type it names; the types of PostgreSQL and of other extensions keep their decoding.
 
         Args:
             connection: An :class:`asyncpg.connection.Connection` to register the classes to.
         """
-        for cl in db_objects:
-            await connection.set_type_codec(cl._mobilitydb_name, encoder=str, decoder=cl.read_from_cursor)
+        for name, _, schema in await connection.fetch(mobilitydb_types_query("$1"), list(db_classes)):
+            await connection.set_type_codec(name, schema=schema, encoder=str, decoder=db_classes[name].read_from_cursor)
