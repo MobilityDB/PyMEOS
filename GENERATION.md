@@ -1,49 +1,46 @@
 # PyMEOS generation
 
-PyMEOS is the object layer of the Python binding, over the low-level layer PyMEOS-CFFI generates from
-the MEOS-API catalog `meos-idl.json`. The rule every binding follows is stated in MobilityDB's
-[generation plan](https://github.com/MobilityDB/MobilityDB/blob/master/doc/contributing/generation/BINDINGS.md);
-this document states how PyMEOS follows each part of it.
+PyMEOS is a projection of the MEOS-API catalog (`meos-idl.json`), derived from MobilityDB, over the
+low-level layer PyMEOS-CFFI generates from the same catalog. This document states the rule every
+MobilityDB binding follows, as MobilityDB's
+[`doc/contributing/generation/BINDINGS.md`](https://github.com/MobilityDB/MobilityDB/blob/master/doc/contributing/generation/BINDINGS.md)
+writes it, and how PyMEOS meets each part of it.
 
-## The catalog
+## The generators
 
-The test workflow derives the catalog from the MobilityDB branch the package version names, as
-PyMEOS-CFFI does, and stages it at `tools/meos-idl.json`, where `tools/refresh.conf`'s
-`CATALOG_DEST` stages it locally: the generators and pytest read it there, as every binding reads
-its catalog at its own `CATALOG_DEST`.
+- `tools/oo_codegen/classgen.py` writes the object layer, the classes of each MEOS family as one
+  module of the package, `pymeos/<family>/<family>.py`: the temporal lattice (`TEMPORAL`), the sets,
+  spans and span sets (`COLLECTION`), `TBox` and `STBox` (`BOX`), and the families after 1.3 (`JSON`,
+  `POINTCLOUD`, `RASTER`, `CBUFFER`, `H3`, `NPOINT`, `POSE`, `QUADBIN`, `S2CELL`); with `--factory` it
+  writes `pymeos/factory.py`. `tools/oo_codegen/README.md` describes it and its options.
+- `tools/refresh.conf` lists the families in the order the package regenerates them (`GEN_CMD`) and
+  the 13 modules they write (`GEN_PATHS`). The test workflow derives the catalog from the MobilityDB
+  branch the package version names, as PyMEOS-CFFI does, and stages it at `tools/meos-idl.json`
+  (`CATALOG_DEST`), where the generator and pytest read it.
+  `.github/workflows/meos-surface-refresh.yml` runs `GEN_CMD` daily against the catalog of MobilityDB
+  master and opens a pull request when the committed surface drifted.
 
-## The rule
+## The rule, part by part
 
-1. **Every catalog function of an enabled family is bound.** PyMEOS-CFFI binds every function; PyMEOS
-   reaches them through its classes. `tools/oo_codegen/codegen.py --check` fails on a catalogued
-   function of a temporal family that is neither emitted nor counted under a named exclusion.
-2. **Two layers.** PyMEOS is the object layer and leaves out the functions of the `meos_internal`
-   group, which PyMEOS-CFFI binds below it.
+1. **A binding binds every catalog function of an enabled family.** PyMEOS-CFFI binds every
+   function; PyMEOS reaches them through its classes. A member no rule of `classgen.py` reads is
+   reported and left out, never hand-written.
+2. **A binding has two layers.** PyMEOS is the object layer and leaves out the functions of the
+   `meos_internal` group, which PyMEOS-CFFI binds below it.
 3. **A function is declared from its catalog signature.** In PyMEOS-CFFI's cdef; PyMEOS calls the
    functions `pymeos_cffi` exports and reads no header.
-4. **The catalog of the MEOS the binding builds against.** The same derivation as PyMEOS-CFFI's, from
-   the branch the package version names.
-5. **The object layer from the object model.** `tools/oo_codegen/codegen.py` writes the regular method
-   families of the temporal classes (comparison, spatial relationship, distance, restriction) as the
-   mixins `pymeos/main/_generated/<module>_methods.py`, and `tools/oo_codegen/classgen.py` writes the
-   classes of a family the core has no module for (RASTER: `Raster`, `RaQuet`, `BandStats` in
-   `pymeos/raster/raster.py`) from the catalog's `objectModel`. The core classes (sets, spans, span sets, boxes) and the irregular members
-   of the temporal classes (constructors, conversions, accessors, transforms, input and output) are
-   written by hand; generating them is item B23 of the generation plan.
-   `tests/test_oo_codegen_coverage.py` checks that every committed mixin is the generator's output on
-   the derived catalog, that every function a mixin calls is a catalog function, and that
-   `pymeos/raster/raster.py` is `classgen.py`'s output on that catalog.
+4. **A binding generates from the catalog of the MEOS it builds against.** The same derivation as
+   PyMEOS-CFFI's, from the branch the package version names.
+5. **A binding's object layer is generated from the catalog's object model.** `classgen.py` writes
+   the 13 modules of `GEN_PATHS` from `objectModel`: each class gets every method and operator the
+   object model assigns it, named in snake case after the object model's name, and every aggregate
+   of the catalog over its values. `tests/test_oo_codegen_coverage.py` checks that every committed
+   module is the generator's output on the derived catalog.
 
-## Regenerating by hand
+## What is written by hand
 
-```console
-python3 tools/oo_codegen/codegen.py --check
-python3 tools/oo_codegen/codegen.py --all
-python3 tools/oo_codegen/classgen.py --family RASTER
-```
-
-`.github/workflows/meos-surface-refresh.yml` runs the last two daily against the catalog of
-MobilityDB master, as `tools/refresh.conf`'s `GEN_CMD` states them, and opens a pull request when
-the committed surface drifted.
-
-`tools/oo_codegen/README.md` describes each generator and its options.
+`pymeos/meos_init.py`, `pymeos/geometry.py`, the database adapters of `pymeos/db/`, the readers and
+writers of `pymeos/io/`, the plotters of `pymeos/plotters/`, the aggregators of
+`pymeos/aggregators/`, the unions of `pymeos/boxes/box.py` and `pymeos/collections/time/time.py`,
+the 1.3.0 names `pymeos/_released.py` and `pymeos/_deprecated.py` keep one release, and the
+`__init__.py` of each package.
