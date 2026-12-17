@@ -1,7 +1,25 @@
 #!/usr/bin/env python3
-# Copyright (c) 2016-2026, Université libre de Bruxelles and PyMEOS
-# contributors. Licensed under the PostgreSQL License (see LICENSE).
+# This MobilityDB code is provided under The PostgreSQL License.
+# Copyright (c) 2020-2026, Université libre de Bruxelles and MobilityDB
+# contributors
 #
+# Permission to use, copy, modify, and distribute this software and its
+# documentation for any purpose, without fee, and without a written
+# agreement is hereby granted, provided that the above copyright notice and
+# this paragraph and the following two paragraphs appear in all copies.
+#
+# IN NO EVENT SHALL UNIVERSITE LIBRE DE BRUXELLES BE LIABLE TO ANY PARTY FOR
+# DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, INCLUDING
+# LOST PROFITS, ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION,
+# EVEN IF UNIVERSITE LIBRE DE BRUXELLES HAS BEEN ADVISED OF THE POSSIBILITY
+# OF SUCH DAMAGE.
+#
+# UNIVERSITE LIBRE DE BRUXELLES SPECIFICALLY DISCLAIMS ANY WARRANTIES,
+# INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
+# AND FITNESS FOR A PARTICULAR PURPOSE. THE SOFTWARE PROVIDED HEREUNDER IS ON
+# AN "AS IS" BASIS, AND UNIVERSITE LIBRE DE BRUXELLES HAS NO OBLIGATIONS TO
+# PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
+
 # Catalog-driven generator of the classes of a MEOS family, the temporal
 # lattice (TEMPORAL), the collections, the boxes and the families after 1.3.
 #
@@ -39,6 +57,22 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 # The repository the generated modules are committed in
 ROOT = HERE.parent.parent
+# The licence banner every source file of the repository opens with: the root LICENSE
+# as Python comments, as MEOS.NET's tools/codegen.py #write_source keeps its banner once
+LICENSE_BANNER = "".join(
+    f"# {line}\n" if line else "#\n" for line in (ROOT / "LICENSE").read_text(encoding="utf-8").splitlines()
+)
+
+
+def generated_module(src: str, path: Path) -> str:
+    """The committed text of a generated module: #LICENSE_BANNER, one empty line, then
+    the module as #format_mixin lays it out, as MEOS.NET's #write_source writes a file."""
+    return LICENSE_BANNER + "\n" + format_mixin(src, path)
+
+
+def write_module(path: Path, src: str) -> None:
+    """Write #generated_module of ``src`` at ``path``."""
+    path.write_text(generated_module(src, path), encoding="utf-8")
 
 
 def format_mixin(src: str, path: Path) -> str:
@@ -2482,13 +2516,13 @@ def main() -> int:
     if args.factory:
         model = Model(json.loads(Path(args.idl).read_text()), pymeos_cffi, pymeos)
         path = ROOT / "pymeos" / "factory.py"
-        path.write_text(format_mixin(factory_module(model), path))
+        write_module(path, factory_module(model))
         print(f"{path.relative_to(ROOT)}: {len(model.collection_types())} collection types")
         return 0
     gen = Generator(Model(json.loads(Path(args.idl).read_text()), pymeos_cffi, pymeos), args.family)
     path = module_path(args.family)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(format_mixin(gen.emit(), path))
+    write_module(path, gen.emit())
     print(f"{path.relative_to(ROOT)}: {len(gen.classes)} classes, {len(gen.deferred)} members left out")
     for cls, member, why in gen.deferred:
         print(f"  {cls}.{member}: {why}")
