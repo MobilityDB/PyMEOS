@@ -150,3 +150,17 @@ for _family_all in (
 ):
     __all__ += [name for name in _family_all if name not in __all__]
 del _family_all
+
+# The names of PyMEOS 1.3.0 kept one release as deprecated members (pymeos/_released.py)
+from . import _released  # noqa: E402
+
+
+def __getattr__(name: str):
+    """TInterpolation of PyMEOS 1.3.0, kept one release and warning, as the members of
+    pymeos/_released.py warn."""
+    if name == "TInterpolation":
+        from ._deprecated import warn_deprecated
+
+        warn_deprecated("TInterpolation", "the text of the interpolation")
+        return _released.TInterpolation
+    raise AttributeError(f"module 'pymeos' has no attribute {name!r}")

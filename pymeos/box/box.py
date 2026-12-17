@@ -95,6 +95,72 @@ class STBox:
 
     from_wkb = deprecated_alias("from_binary")
 
+    geodetic = deprecated_alias("is_geodetic")
+
+    has_xy = deprecated_alias("has_x")
+
+    quad_split_flat = deprecated_alias("quad_split")
+
+    tmax = deprecated_alias("t_max")
+
+    tmax_inc = deprecated_alias("t_max_inc")
+
+    tmin = deprecated_alias("t_min")
+
+    tmin_inc = deprecated_alias("t_min_inc")
+
+    xmax = deprecated_alias("x_max")
+
+    xmin = deprecated_alias("x_min")
+
+    ymax = deprecated_alias("y_max")
+
+    ymin = deprecated_alias("y_min")
+
+    zmax = deprecated_alias("z_max")
+
+    zmin = deprecated_alias("z_min")
+
+    nearest_approach_distance = deprecated_alias("nad")
+
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_contained_in = deprecated_alias("contained")
+
+    is_same = deprecated_alias("same")
+
+    is_left = deprecated_alias("left")
+
+    is_right = deprecated_alias("right")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_above = deprecated_alias("above")
+
+    is_below = deprecated_alias("below")
+
+    is_over_or_above = deprecated_alias("overabove")
+
+    is_over_or_below = deprecated_alias("overbelow")
+
+    is_front = deprecated_alias("front")
+
+    is_behind = deprecated_alias("back")
+
+    is_over_or_front = deprecated_alias("overfront")
+
+    is_over_or_behind = deprecated_alias("overback")
+
+    is_after = deprecated_alias("after")
+
+    is_before = deprecated_alias("before")
+
+    is_over_or_after = deprecated_alias("overafter")
+
+    is_over_or_before = deprecated_alias("overbefore")
+
     def a_overlaps(self, temp: Temporal) -> bool | None:
         """MEOS functions: always_overlaps_stbox_tgeo, always_overlaps_stbox_tcbuffer, always_overlaps_stbox_tcellindex, always_overlaps_stbox_tnpoint, always_overlaps_stbox_tpose, always_overlaps_stbox_tposechain, always_overlaps_stbox_trgeometry"""
         if isinstance(
@@ -1234,6 +1300,44 @@ class TBox:
     as_wkb = deprecated_alias("as_binary")
 
     from_wkb = deprecated_alias("from_binary")
+
+    tmax = deprecated_alias("t_max")
+
+    tmax_inc = deprecated_alias("t_max_inc")
+
+    tmin = deprecated_alias("t_min")
+
+    tmin_inc = deprecated_alias("t_min_inc")
+
+    xmax = deprecated_alias("x_max")
+
+    xmax_inc = deprecated_alias("x_max_inc")
+
+    xmin = deprecated_alias("x_min")
+
+    xmin_inc = deprecated_alias("x_min_inc")
+
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_contained_in = deprecated_alias("contained")
+
+    is_same = deprecated_alias("same")
+
+    is_left = deprecated_alias("left")
+
+    is_right = deprecated_alias("right")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_after = deprecated_alias("after")
+
+    is_before = deprecated_alias("before")
+
+    is_over_or_after = deprecated_alias("overafter")
+
+    is_over_or_before = deprecated_alias("overbefore")
 
     def a_overlaps(self, temp: Temporal) -> bool | None:
         """MEOS function: always_overlaps_tbox_tnumber"""

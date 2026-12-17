@@ -175,13 +175,131 @@ RENAMED_COLLECTION = {
     "start_element": "start_value",
 }
 
+# A name PyMEOS 1.3.0 gave one member taking a value, a time or a box, which is now
+# split into one member for each, stated (class, name, members): kept one release as a
+# deprecated member over those members, which #joined writes
+RELEASED_JOINED = [
+    (
+        "Temporal",
+        "at",
+        [
+            "at_timestamptz",
+            "at_tstzset",
+            "at_tstzspan",
+            "at_tstzspanset",
+            "at_value",
+            "at_values",
+            "at_span",
+            "at_spanset",
+            "at_tbox",
+            "at_stbox",
+            "at_geom",
+        ],
+    ),
+    (
+        "Temporal",
+        "minus",
+        [
+            "minus_timestamptz",
+            "minus_tstzset",
+            "minus_tstzspan",
+            "minus_tstzspanset",
+            "minus_value",
+            "minus_values",
+            "minus_span",
+            "minus_spanset",
+            "minus_tbox",
+            "minus_stbox",
+            "minus_geom",
+        ],
+    ),
+    ("Temporal", "delete", ["delete_timestamptz", "delete_tstzset", "delete_tstzspan", "delete_tstzspanset"]),
+    # A temporal point is restricted to a geometry, a point included, by at_geom, which
+    # 1.3.0 called for every geometry but a point, and at_value of a point answers the same
+    (
+        "TPoint",
+        "at",
+        ["at_timestamptz", "at_tstzset", "at_tstzspan", "at_tstzspanset", "at_values", "at_stbox", "at_geom"],
+    ),
+    (
+        "TPoint",
+        "minus",
+        [
+            "minus_timestamptz",
+            "minus_tstzset",
+            "minus_tstzspan",
+            "minus_tstzspanset",
+            "minus_values",
+            "minus_stbox",
+            "minus_geom",
+        ],
+    ),
+    # A temporal geography point is restricted to a point by at_value, as 1.3.0 restricted
+    # it, at_geom taking no geography
+    (
+        "TGeogPoint",
+        "at",
+        ["at_timestamptz", "at_tstzset", "at_tstzspan", "at_tstzspanset", "at_values", "at_stbox", "at_value"],
+    ),
+    (
+        "TGeogPoint",
+        "minus",
+        [
+            "minus_timestamptz",
+            "minus_tstzset",
+            "minus_tstzspan",
+            "minus_tstzspanset",
+            "minus_values",
+            "minus_stbox",
+            "minus_value",
+        ],
+    ),
+]
+
+# The temporal classes and boxes of PyMEOS 1.3.0, the classes a released name is kept in
+RELEASED_CLASSES = {
+    "STBox",
+    "TBool",
+    "TBoolInst",
+    "TBoolSeq",
+    "TBoolSeqSet",
+    "TBox",
+    "TFloat",
+    "TFloatInst",
+    "TFloatSeq",
+    "TFloatSeqSet",
+    "TGeogPoint",
+    "TGeogPointInst",
+    "TGeogPointSeq",
+    "TGeogPointSeqSet",
+    "TGeomPoint",
+    "TGeomPointInst",
+    "TGeomPointSeq",
+    "TGeomPointSeqSet",
+    "TInstant",
+    "TInt",
+    "TIntInst",
+    "TIntSeq",
+    "TIntSeqSet",
+    "TNumber",
+    "TPoint",
+    "TSequence",
+    "TSequenceSet",
+    "TText",
+    "TTextInst",
+    "TTextSeq",
+    "TTextSeqSet",
+    "Temporal",
+}
+
 # A keyword a released constructor took and the keyword it has now, where the
 # released class named no member so: a span set's span_list its spans
 RENAMED_KEYWORD = {"span_list": "spans"}
 
 # A name a released class gave a member and the name it has now, where another
-# class answers that name with another meaning: kept one release as a deprecated
-# alias of that class alone, stated (class, name, name now)
+# class answers that name with another meaning or the name is that class's alone:
+# kept one release as a deprecated alias of that class and its subclasses, stated
+# (class, name, name now)
 RENAMED_IN = [
     ("TextSet", "lowercase", "lower"),
     ("TextSet", "uppercase", "upper"),
@@ -190,6 +308,154 @@ RENAMED_IN = [
     ("TsTzSpanSet", "timestamp_n", "timestamptz_n"),
     ("TsTzSpanSet", "to_tstzspan", "span"),
     ("SpanSet", "to_span", "span"),
+    # The members of the temporal classes and the boxes of PyMEOS 1.3.0 whose name now answers
+    # what they answered on the same call: the bounding box of a value is the STBox of a spatial
+    # value (1.3.0's TPoint), the TBox of a number and the time span of every other value
+    ("Temporal", "bounding_box", "to_tstzspan"),
+    ("TNumber", "bounding_box", "to_tbox"),
+    ("TSpatial", "bounding_box", "to_stbox"),
+    ("Temporal", "end_timestamp", "end_timestamptz"),
+    ("Temporal", "start_timestamp", "start_timestamptz"),
+    ("Temporal", "timespan", "to_tstzspan"),
+    ("TBool", "temporal_not", "t_not"),
+    ("TNumber", "time_weighted_average", "tw_avg"),
+    ("TFloat", "to_degrees", "degrees"),
+    ("TFloat", "to_floatrange", "to_span"),
+    ("TFloat", "to_radians", "radians"),
+    ("TFloat", "value_spans", "valuespans"),
+    ("TInt", "to_intspan", "to_span"),
+    ("TInt", "value_spans", "valuespans"),
+    ("TPoint", "x", "get_x"),
+    ("TPoint", "y", "get_y"),
+    ("TPoint", "z", "get_z"),
+    ("STBox", "geodetic", "is_geodetic"),
+    ("STBox", "has_xy", "has_x"),
+    ("STBox", "quad_split_flat", "quad_split"),
+    ("STBox", "tmax", "t_max"),
+    ("STBox", "tmax_inc", "t_max_inc"),
+    ("STBox", "tmin", "t_min"),
+    ("STBox", "tmin_inc", "t_min_inc"),
+    ("STBox", "xmax", "x_max"),
+    ("STBox", "xmin", "x_min"),
+    ("STBox", "ymax", "y_max"),
+    ("STBox", "ymin", "y_min"),
+    ("STBox", "zmax", "z_max"),
+    ("STBox", "zmin", "z_min"),
+    ("TBox", "tmax", "t_max"),
+    ("TBox", "tmax_inc", "t_max_inc"),
+    ("TBox", "tmin", "t_min"),
+    ("TBox", "tmin_inc", "t_min_inc"),
+    ("TBox", "xmax", "x_max"),
+    ("TBox", "xmax_inc", "x_max_inc"),
+    ("TBox", "xmin", "x_min"),
+    ("TBox", "xmin_inc", "x_min_inc"),
+    ("Temporal", "as_wkt", "as_text"),
+    ("Temporal", "tstzspan", "to_tstzspan"),
+    ("Temporal", "dyntimewarp_distance", "dyn_time_warp_distance"),
+    ("Temporal", "from_merge_array", "merge_array"),
+    ("Temporal", "append_sequence", "append_tsequence"),
+    ("Temporal", "to_instant", "as_tinstant"),
+    ("Temporal", "is_after", "after"),
+    ("Temporal", "is_before", "before"),
+    ("Temporal", "is_over_or_after", "overafter"),
+    ("Temporal", "is_over_or_before", "overbefore"),
+    ("Temporal", "is_adjacent", "adjacent"),
+    ("Temporal", "is_contained_in", "contained"),
+    ("Temporal", "is_same", "same"),
+    ("TBool", "ever_eq", "ever_equal"),
+    ("TBool", "always_eq", "always_equal"),
+    ("TBool", "temporal_and", "t_and"),
+    ("TBool", "temporal_or", "t_or"),
+    ("TBool", "from_base_temporal", "from_base_temp"),
+    ("TInt", "from_base_temporal", "from_base_temp"),
+    ("TInt", "value_span", "to_span"),
+    ("TInt", "nearest_approach_distance", "nad"),
+    ("TFloat", "from_base_temporal", "from_base_temp"),
+    ("TFloat", "value_span", "to_span"),
+    ("TFloat", "nearest_approach_distance", "nad"),
+    ("TText", "from_base_temporal", "from_base_temp"),
+    ("TNumber", "add", "t_add"),
+    ("TNumber", "sub", "t_sub"),
+    ("TNumber", "mul", "t_mul"),
+    ("TNumber", "div", "t_div"),
+    ("TNumber", "distance", "t_distance"),
+    ("TNumber", "is_left", "left"),
+    ("TNumber", "is_right", "right"),
+    ("TNumber", "is_over_or_left", "overleft"),
+    ("TNumber", "is_over_or_right", "overright"),
+    ("TNumber", "ever_greater", "ever_greater_than"),
+    ("TNumber", "ever_greater_or_equal", "ever_greater_equal"),
+    ("TNumber", "ever_less", "ever_less_than"),
+    ("TNumber", "ever_less_or_equal", "ever_less_equal"),
+    ("TNumber", "always_greater", "always_greater_than"),
+    ("TNumber", "always_greater_or_equal", "always_greater_equal"),
+    ("TNumber", "always_less", "always_less_than"),
+    ("TNumber", "always_less_or_equal", "always_less_equal"),
+    ("TNumber", "temporal_greater", "t_greater_than"),
+    ("TNumber", "temporal_greater_or_equal", "t_greater_equal"),
+    ("TNumber", "temporal_less", "t_less_than"),
+    ("TNumber", "temporal_less_or_equal", "t_less_equal"),
+    ("TText", "ever_greater", "ever_greater_than"),
+    ("TText", "ever_greater_or_equal", "ever_greater_equal"),
+    ("TText", "ever_less", "ever_less_than"),
+    ("TText", "ever_less_or_equal", "ever_less_equal"),
+    ("TText", "always_greater", "always_greater_than"),
+    ("TText", "always_greater_or_equal", "always_greater_equal"),
+    ("TText", "always_less", "always_less_than"),
+    ("TText", "always_less_or_equal", "always_less_equal"),
+    ("TText", "temporal_greater", "t_greater_than"),
+    ("TText", "temporal_greater_or_equal", "t_greater_equal"),
+    ("TText", "temporal_less", "t_less_than"),
+    ("TText", "temporal_less_or_equal", "t_less_equal"),
+    ("TGeomPoint", "from_base_temporal", "from_base_temp"),
+    ("TGeomPoint", "to_geographic", "to_tgeogpoint"),
+    ("TGeogPoint", "to_geometric", "to_tgeompoint"),
+    ("TPoint", "is_ever_disjoint", "ever_disjoint"),
+    ("TPoint", "nearest_approach_instant", "nai"),
+    ("TPoint", "nearest_approach_distance", "nad"),
+    ("TPoint", "is_left", "left"),
+    ("TPoint", "is_right", "right"),
+    ("TPoint", "is_over_or_left", "overleft"),
+    ("TPoint", "is_over_or_right", "overright"),
+    ("TPoint", "is_above", "above"),
+    ("TPoint", "is_below", "below"),
+    ("TPoint", "is_over_or_above", "overabove"),
+    ("TPoint", "is_over_or_below", "overbelow"),
+    ("TPoint", "is_front", "front"),
+    ("TPoint", "is_behind", "back"),
+    ("TPoint", "is_over_or_front", "overfront"),
+    ("TPoint", "is_over_or_behind", "overback"),
+    ("STBox", "nearest_approach_distance", "nad"),
+    ("STBox", "is_adjacent", "adjacent"),
+    ("STBox", "is_contained_in", "contained"),
+    ("STBox", "is_same", "same"),
+    ("STBox", "is_left", "left"),
+    ("STBox", "is_right", "right"),
+    ("STBox", "is_over_or_left", "overleft"),
+    ("STBox", "is_over_or_right", "overright"),
+    ("STBox", "is_above", "above"),
+    ("STBox", "is_below", "below"),
+    ("STBox", "is_over_or_above", "overabove"),
+    ("STBox", "is_over_or_below", "overbelow"),
+    ("STBox", "is_front", "front"),
+    ("STBox", "is_behind", "back"),
+    ("STBox", "is_over_or_front", "overfront"),
+    ("STBox", "is_over_or_behind", "overback"),
+    ("STBox", "is_after", "after"),
+    ("STBox", "is_before", "before"),
+    ("STBox", "is_over_or_after", "overafter"),
+    ("STBox", "is_over_or_before", "overbefore"),
+    ("TBox", "is_adjacent", "adjacent"),
+    ("TBox", "is_contained_in", "contained"),
+    ("TBox", "is_same", "same"),
+    ("TBox", "is_left", "left"),
+    ("TBox", "is_right", "right"),
+    ("TBox", "is_over_or_left", "overleft"),
+    ("TBox", "is_over_or_right", "overright"),
+    ("TBox", "is_after", "after"),
+    ("TBox", "is_before", "before"),
+    ("TBox", "is_over_or_after", "overafter"),
+    ("TBox", "is_over_or_before", "overbefore"),
 ]
 
 # The annotations of an argument crossing as a Python value rather than a class of the package
@@ -1794,6 +2060,56 @@ class Generator:
             f"_r = {final}(_state)" if final else "_r = _state",
         ]
 
+    def joined(self, cls: str, members: dict[str, list[dict]]) -> list[str]:
+        """The released names of #RELEASED_JOINED a class answers: each one member over the
+        overloads of the members it was split into, as #dispatcher joins the overloads of one
+        name, warning as #deprecated_alias warns. A class writes one where the row is its
+        own or where it declares one of those members itself, so that TFloat's ``at`` takes
+        a float beside the time Temporal's takes."""
+        out = []
+        if cls not in RELEASED_CLASSES:
+            return out
+        chain = [cls] + self.m.ancestors(cls)
+
+        def rows_of(classes: list[str]) -> dict[str, tuple[str, list[str]]]:
+            # Of the rows of one name, the row of the class first in classes, which
+            # #ancestors orders nearest first, as #inherited reads the nearest declaration
+            out = {}
+            for row, old, news in RELEASED_JOINED:
+                if row in classes and (old not in out or classes.index(row) < classes.index(out[old][0])):
+                    out[old] = (row, news)
+            return out
+
+        inherited = rows_of(chain[1:])
+        for old, (row, news) in sorted(rows_of(chain).items()):
+            if old in members:
+                continue
+            # A class writes the member of its own row, of a row its parent's does not
+            # answer, or where it declares one of the members itself
+            if row != cls and not any(n in self.every[cls] for n in news) and inherited.get(old, (None,))[0] == row:
+                continue
+            # A member the class inherits is read from the nearest ancestor declaring it,
+            # as #inherited follows the parent edges
+            found = {}
+            for n in news:
+                if n in members:
+                    found[n] = members[n]
+                else:
+                    a = next((a for a in chain if n in self.every.get(a, {})), None)
+                    if a is not None:
+                        found[n] = self.every[a][n]
+            present = list(found)
+            overloads = [{**o, "name": old} for n in present for o in found[n]]
+            if not overloads:
+                continue
+            lines = self.dispatcher(cls, old, overloads) if len(overloads) > 1 else self.emit_member(overloads[0], cls)
+            if not lines:
+                continue
+            at = next(i for i, line in enumerate(lines) if line.startswith('        """')) + 1
+            lines.insert(at, f"        warn_deprecated({old!r}, {' or '.join(present)!r})")
+            out += lines + [""]
+        return out
+
     def emit_member(self, m: dict, cls: str) -> list[str]:
         """The lines of one member, as #emit_faithful_mixin lays out one, each argument
         read through its ``_inner`` tested first (#guards)."""
@@ -2071,6 +2387,7 @@ class Generator:
                         out += lines + [""]
                     continue
                 out += self.emit_member(overloads[0], cls) + [""]
+            out += self.joined(cls, members)
         if self.family == "TEMPORAL":
             out += ["", "# The class of each MEOS temporal type and subtype, read by _temporal", "_TEMPORAL = {"]
             out += [f"    (_lib.{t}, {sub}): {cls}," for t, sub, cls in self.m.temporal_types()]

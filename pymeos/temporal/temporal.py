@@ -11,7 +11,7 @@ from pymeos_cffi.functions import _ffi
 
 import pymeos
 
-from .._deprecated import deprecated_alias
+from .._deprecated import deprecated_alias, warn_deprecated
 from ..geometry import gserialized_to_shapely_geometry
 
 __all__ = [
@@ -190,6 +190,40 @@ class Temporal:
     as_wkb = deprecated_alias("as_binary")
 
     from_wkb = deprecated_alias("from_binary")
+
+    bounding_box = deprecated_alias("to_tstzspan")
+
+    end_timestamp = deprecated_alias("end_timestamptz")
+
+    start_timestamp = deprecated_alias("start_timestamptz")
+
+    timespan = deprecated_alias("to_tstzspan")
+
+    as_wkt = deprecated_alias("as_text")
+
+    tstzspan = deprecated_alias("to_tstzspan")
+
+    dyntimewarp_distance = deprecated_alias("dyn_time_warp_distance")
+
+    from_merge_array = deprecated_alias("merge_array")
+
+    append_sequence = deprecated_alias("append_tsequence")
+
+    to_instant = deprecated_alias("as_tinstant")
+
+    is_after = deprecated_alias("after")
+
+    is_before = deprecated_alias("before")
+
+    is_over_or_after = deprecated_alias("overafter")
+
+    is_over_or_before = deprecated_alias("overbefore")
+
+    is_adjacent = deprecated_alias("adjacent")
+
+    is_contained_in = deprecated_alias("contained")
+
+    is_same = deprecated_alias("same")
 
     def a_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_eq_temporal_temporal"""
@@ -1302,6 +1336,79 @@ class Temporal:
         _r = temporal_valueset(self._inner)
         return _collection(_r)
 
+    def at(self, t: datetime | Set | Span | SpanSet) -> Temporal | None:
+        """MEOS functions: temporal_at_timestamptz, temporal_at_tstzset, temporal_at_tstzspan, temporal_at_tstzspanset, temporal_at_values"""
+        warn_deprecated("at", "at_timestamptz or at_tstzset or at_tstzspan or at_tstzspanset or at_values")
+        if isinstance(t, datetime):
+            _r = temporal_at_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            _r = temporal_at_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            _r = temporal_at_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            _r = temporal_at_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            _r = temporal_at_values(self._inner, t._inner)
+            return _temporal(_r)
+        raise TypeError(f"at of Temporal takes no {type(t).__name__}")
+
+    def delete(self, t: datetime | Set | Span | SpanSet, connect: bool = True) -> Temporal | None:
+        """MEOS functions: temporal_delete_timestamptz, temporal_delete_tstzset, temporal_delete_tstzspan, temporal_delete_tstzspanset"""
+        warn_deprecated("delete", "delete_timestamptz or delete_tstzset or delete_tstzspan or delete_tstzspanset")
+        if isinstance(t, datetime):
+            _r = temporal_delete_timestamptz(
+                self._inner,
+                (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
+                (bool_in(connect) if isinstance(connect, str) else connect),
+            )
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            _r = temporal_delete_tstzset(
+                self._inner, t._inner, (bool_in(connect) if isinstance(connect, str) else connect)
+            )
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            _r = temporal_delete_tstzspan(
+                self._inner, t._inner, (bool_in(connect) if isinstance(connect, str) else connect)
+            )
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            _r = temporal_delete_tstzspanset(
+                self._inner, t._inner, (bool_in(connect) if isinstance(connect, str) else connect)
+            )
+            return _temporal(_r)
+        raise TypeError(f"delete of Temporal takes no {type(t).__name__}")
+
+    def minus(self, t: datetime | Set | Span | SpanSet) -> Temporal | None:
+        """MEOS functions: temporal_minus_timestamptz, temporal_minus_tstzset, temporal_minus_tstzspan, temporal_minus_tstzspanset, temporal_minus_values"""
+        warn_deprecated(
+            "minus", "minus_timestamptz or minus_tstzset or minus_tstzspan or minus_tstzspanset or minus_values"
+        )
+        if isinstance(t, datetime):
+            _r = temporal_minus_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            _r = temporal_minus_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            _r = temporal_minus_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            _r = temporal_minus_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            _r = temporal_minus_values(self._inner, t._inner)
+            return _temporal(_r)
+        raise TypeError(f"minus of Temporal takes no {type(t).__name__}")
+
 
 class TInstant(Temporal):
     """A MEOS TInstant."""
@@ -1554,6 +1661,52 @@ class TNumber(Temporal):
 
     def __contains__(self, item):
         return self.contains(item)
+
+    bounding_box = deprecated_alias("to_tbox")
+
+    time_weighted_average = deprecated_alias("tw_avg")
+
+    add = deprecated_alias("t_add")
+
+    sub = deprecated_alias("t_sub")
+
+    mul = deprecated_alias("t_mul")
+
+    div = deprecated_alias("t_div")
+
+    distance = deprecated_alias("t_distance")
+
+    is_left = deprecated_alias("left")
+
+    is_right = deprecated_alias("right")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    ever_greater = deprecated_alias("ever_greater_than")
+
+    ever_greater_or_equal = deprecated_alias("ever_greater_equal")
+
+    ever_less = deprecated_alias("ever_less_than")
+
+    ever_less_or_equal = deprecated_alias("ever_less_equal")
+
+    always_greater = deprecated_alias("always_greater_than")
+
+    always_greater_or_equal = deprecated_alias("always_greater_equal")
+
+    always_less = deprecated_alias("always_less_than")
+
+    always_less_or_equal = deprecated_alias("always_less_equal")
+
+    temporal_greater = deprecated_alias("t_greater_than")
+
+    temporal_greater_or_equal = deprecated_alias("t_greater_equal")
+
+    temporal_less = deprecated_alias("t_less_than")
+
+    temporal_less_or_equal = deprecated_alias("t_less_equal")
 
     def a_overlaps(self, bbox: TBox | Temporal) -> bool | None:
         """MEOS functions: always_overlaps_tnumber_tbox, always_overlaps_temporal_temporal"""
@@ -2004,6 +2157,74 @@ class TNumber(Temporal):
         _r = tnumber_valuespans(self._inner)
         return _collection(_r)
 
+    def at(self, t: datetime | Set | Span | SpanSet | TBox) -> Temporal | None:
+        """MEOS functions: temporal_at_timestamptz, temporal_at_tstzset, temporal_at_tstzspan, temporal_at_tstzspanset, temporal_at_values, tnumber_at_span, tnumber_at_spanset, tnumber_at_tbox"""
+        warn_deprecated(
+            "at",
+            "at_timestamptz or at_tstzset or at_tstzspan or at_tstzspanset or at_values or at_span or at_spanset or at_tbox",
+        )
+        if isinstance(t, datetime):
+            _r = temporal_at_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            _r = temporal_at_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSpan,)):
+            _r = temporal_at_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSpanSet,)):
+            _r = temporal_at_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            _r = temporal_at_values(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            _r = tnumber_at_span(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            _r = tnumber_at_spanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.TBox):
+            _r = tnumber_at_tbox(self._inner, t._inner)
+            return _temporal(_r)
+        raise TypeError(f"at of TNumber takes no {type(t).__name__}")
+
+    def minus(self, t: datetime | Set | Span | SpanSet | TBox) -> Temporal | None:
+        """MEOS functions: temporal_minus_timestamptz, temporal_minus_tstzset, temporal_minus_tstzspan, temporal_minus_tstzspanset, temporal_minus_values, tnumber_minus_span, tnumber_minus_spanset, tnumber_minus_tbox"""
+        warn_deprecated(
+            "minus",
+            "minus_timestamptz or minus_tstzset or minus_tstzspan or minus_tstzspanset or minus_values or minus_span or minus_spanset or minus_tbox",
+        )
+        if isinstance(t, datetime):
+            _r = temporal_minus_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            _r = temporal_minus_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSpan,)):
+            _r = temporal_minus_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSpanSet,)):
+            _r = temporal_minus_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            _r = temporal_minus_values(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            _r = tnumber_minus_span(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            _r = tnumber_minus_spanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.TBox):
+            _r = tnumber_minus_tbox(self._inner, t._inner)
+            return _temporal(_r)
+        raise TypeError(f"minus of TNumber takes no {type(t).__name__}")
+
 
 class TSpatial(Temporal):
     """A MEOS TSpatial."""
@@ -2018,6 +2239,8 @@ class TSpatial(Temporal):
 
     def __contains__(self, item):
         return self.contains(item)
+
+    bounding_box = deprecated_alias("to_stbox")
 
     def above(self, bbox: STBox | Temporal) -> bool:
         """MEOS functions: above_tspatial_stbox, above_tspatial_tspatial"""
@@ -3235,6 +3458,18 @@ class TBool(TAlpha):
 
         return frame(self, "value", False)
 
+    temporal_not = deprecated_alias("t_not")
+
+    ever_eq = deprecated_alias("ever_equal")
+
+    always_eq = deprecated_alias("always_equal")
+
+    temporal_and = deprecated_alias("t_and")
+
+    temporal_or = deprecated_alias("t_or")
+
+    from_base_temporal = deprecated_alias("from_base_temp")
+
     def a_equal(self, b: bool | Temporal) -> bool | None:
         """MEOS functions: always_eq_tbool_bool, always_eq_temporal_temporal"""
         if isinstance(b, bool):
@@ -3525,6 +3760,59 @@ class TBool(TAlpha):
         """MEOS function: tbool_when_true"""
         _r = tbool_when_true(self._inner)
         return _collection(_r)
+
+    def at(self, t: datetime | Set | Span | SpanSet | bool) -> Temporal | None:
+        """MEOS functions: temporal_at_timestamptz, temporal_at_tstzset, temporal_at_tstzspan, temporal_at_tstzspanset, tbool_at_value, temporal_at_values"""
+        warn_deprecated("at", "at_timestamptz or at_tstzset or at_tstzspan or at_tstzspanset or at_value or at_values")
+        if isinstance(t, datetime):
+            _r = temporal_at_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            _r = temporal_at_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            _r = temporal_at_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            _r = temporal_at_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, bool):
+            _r = tbool_at_value(self._inner, (bool_in(t) if isinstance(t, str) else t))
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            _r = temporal_at_values(self._inner, t._inner)
+            return _temporal(_r)
+        raise TypeError(f"at of TBool takes no {type(t).__name__}")
+
+    def minus(self, t: datetime | Set | Span | SpanSet | bool) -> Temporal | None:
+        """MEOS functions: temporal_minus_timestamptz, temporal_minus_tstzset, temporal_minus_tstzspan, temporal_minus_tstzspanset, tbool_minus_value, temporal_minus_values"""
+        warn_deprecated(
+            "minus",
+            "minus_timestamptz or minus_tstzset or minus_tstzspan or minus_tstzspanset or minus_value or minus_values",
+        )
+        if isinstance(t, datetime):
+            _r = temporal_minus_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            _r = temporal_minus_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            _r = temporal_minus_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            _r = temporal_minus_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, bool):
+            _r = tbool_minus_value(self._inner, (bool_in(t) if isinstance(t, str) else t))
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            _r = temporal_minus_values(self._inner, t._inner)
+            return _temporal(_r)
+        raise TypeError(f"minus of TBool takes no {type(t).__name__}")
 
 
 class TCBuffer(TSpatial):
@@ -5017,6 +5305,20 @@ class TFloat(TNumber):
 
         return frame(self, "value", False)
 
+    to_degrees = deprecated_alias("degrees")
+
+    to_floatrange = deprecated_alias("to_span")
+
+    to_radians = deprecated_alias("radians")
+
+    value_spans = deprecated_alias("valuespans")
+
+    from_base_temporal = deprecated_alias("from_base_temp")
+
+    value_span = deprecated_alias("to_span")
+
+    nearest_approach_distance = deprecated_alias("nad")
+
     def a_equal(self, d: float | Temporal) -> bool | None:
         """MEOS functions: always_eq_tfloat_float, always_eq_temporal_temporal"""
         if isinstance(d, (int, float)):
@@ -5850,6 +6152,80 @@ class TFloat(TNumber):
             _state = tfloat_wsum_transfn(_state, _v._inner, timedelta_to_interval(interv))
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
+
+    def at(self, t: datetime | Set | Span | SpanSet | float | TBox) -> Temporal | None:
+        """MEOS functions: temporal_at_timestamptz, temporal_at_tstzset, temporal_at_tstzspan, temporal_at_tstzspanset, tfloat_at_value, temporal_at_values, tnumber_at_span, tnumber_at_spanset, tnumber_at_tbox"""
+        warn_deprecated(
+            "at",
+            "at_timestamptz or at_tstzset or at_tstzspan or at_tstzspanset or at_value or at_values or at_span or at_spanset or at_tbox",
+        )
+        if isinstance(t, datetime):
+            _r = temporal_at_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            _r = temporal_at_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSpan,)):
+            _r = temporal_at_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSpanSet,)):
+            _r = temporal_at_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (int, float)):
+            _r = tfloat_at_value(self._inner, (float8_in(t) if isinstance(t, str) else t))
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            _r = temporal_at_values(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            _r = tnumber_at_span(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            _r = tnumber_at_spanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.TBox):
+            _r = tnumber_at_tbox(self._inner, t._inner)
+            return _temporal(_r)
+        raise TypeError(f"at of TFloat takes no {type(t).__name__}")
+
+    def minus(self, t: datetime | Set | Span | SpanSet | float | TBox) -> Temporal | None:
+        """MEOS functions: temporal_minus_timestamptz, temporal_minus_tstzset, temporal_minus_tstzspan, temporal_minus_tstzspanset, tfloat_minus_value, temporal_minus_values, tnumber_minus_span, tnumber_minus_spanset, tnumber_minus_tbox"""
+        warn_deprecated(
+            "minus",
+            "minus_timestamptz or minus_tstzset or minus_tstzspan or minus_tstzspanset or minus_value or minus_values or minus_span or minus_spanset or minus_tbox",
+        )
+        if isinstance(t, datetime):
+            _r = temporal_minus_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            _r = temporal_minus_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSpan,)):
+            _r = temporal_minus_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSpanSet,)):
+            _r = temporal_minus_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (int, float)):
+            _r = tfloat_minus_value(self._inner, (float8_in(t) if isinstance(t, str) else t))
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            _r = temporal_minus_values(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            _r = tnumber_minus_span(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            _r = tnumber_minus_spanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.TBox):
+            _r = tnumber_minus_tbox(self._inner, t._inner)
+            return _temporal(_r)
+        raise TypeError(f"minus of TFloat takes no {type(t).__name__}")
 
 
 class TGeo(TSpatial):
@@ -7800,6 +8176,16 @@ class TInt(TNumber):
 
         return frame(self, "value", False)
 
+    to_intspan = deprecated_alias("to_span")
+
+    value_spans = deprecated_alias("valuespans")
+
+    from_base_temporal = deprecated_alias("from_base_temp")
+
+    value_span = deprecated_alias("to_span")
+
+    nearest_approach_distance = deprecated_alias("nad")
+
     def a_equal(self, i: int | Temporal) -> bool | None:
         """MEOS functions: always_eq_tint_int, always_eq_temporal_temporal"""
         if isinstance(i, (int, float)):
@@ -8565,6 +8951,80 @@ class TInt(TNumber):
             _state = tint_wsum_transfn(_state, _v._inner, timedelta_to_interval(interv))
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
+
+    def at(self, t: datetime | Set | Span | SpanSet | int | TBox) -> Temporal | None:
+        """MEOS functions: temporal_at_timestamptz, temporal_at_tstzset, temporal_at_tstzspan, temporal_at_tstzspanset, tint_at_value, temporal_at_values, tnumber_at_span, tnumber_at_spanset, tnumber_at_tbox"""
+        warn_deprecated(
+            "at",
+            "at_timestamptz or at_tstzset or at_tstzspan or at_tstzspanset or at_value or at_values or at_span or at_spanset or at_tbox",
+        )
+        if isinstance(t, datetime):
+            _r = temporal_at_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            _r = temporal_at_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSpan,)):
+            _r = temporal_at_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSpanSet,)):
+            _r = temporal_at_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (int, float)):
+            _r = tint_at_value(self._inner, (int32_in(t) if isinstance(t, str) else t))
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            _r = temporal_at_values(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            _r = tnumber_at_span(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            _r = tnumber_at_spanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.TBox):
+            _r = tnumber_at_tbox(self._inner, t._inner)
+            return _temporal(_r)
+        raise TypeError(f"at of TInt takes no {type(t).__name__}")
+
+    def minus(self, t: datetime | Set | Span | SpanSet | int | TBox) -> Temporal | None:
+        """MEOS functions: temporal_minus_timestamptz, temporal_minus_tstzset, temporal_minus_tstzspan, temporal_minus_tstzspanset, tint_minus_value, temporal_minus_values, tnumber_minus_span, tnumber_minus_spanset, tnumber_minus_tbox"""
+        warn_deprecated(
+            "minus",
+            "minus_timestamptz or minus_tstzset or minus_tstzspan or minus_tstzspanset or minus_value or minus_values or minus_span or minus_spanset or minus_tbox",
+        )
+        if isinstance(t, datetime):
+            _r = temporal_minus_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            _r = temporal_minus_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSpan,)):
+            _r = temporal_minus_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSpanSet,)):
+            _r = temporal_minus_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, (int, float)):
+            _r = tint_minus_value(self._inner, (int32_in(t) if isinstance(t, str) else t))
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            _r = temporal_minus_values(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            _r = tnumber_minus_span(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            _r = tnumber_minus_spanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.TBox):
+            _r = tnumber_minus_tbox(self._inner, t._inner)
+            return _temporal(_r)
+        raise TypeError(f"minus of TInt takes no {type(t).__name__}")
 
 
 class TJsonb(TAlpha):
@@ -12993,6 +13453,32 @@ class TText(TAlpha):
 
         return frame(self, "value", False)
 
+    from_base_temporal = deprecated_alias("from_base_temp")
+
+    ever_greater = deprecated_alias("ever_greater_than")
+
+    ever_greater_or_equal = deprecated_alias("ever_greater_equal")
+
+    ever_less = deprecated_alias("ever_less_than")
+
+    ever_less_or_equal = deprecated_alias("ever_less_equal")
+
+    always_greater = deprecated_alias("always_greater_than")
+
+    always_greater_or_equal = deprecated_alias("always_greater_equal")
+
+    always_less = deprecated_alias("always_less_than")
+
+    always_less_or_equal = deprecated_alias("always_less_equal")
+
+    temporal_greater = deprecated_alias("t_greater_than")
+
+    temporal_greater_or_equal = deprecated_alias("t_greater_equal")
+
+    temporal_less = deprecated_alias("t_less_than")
+
+    temporal_less_or_equal = deprecated_alias("t_less_equal")
+
     def a_equal(self, txt: str | Temporal) -> bool | None:
         """MEOS functions: always_eq_ttext_text, always_eq_text_ttext, always_eq_temporal_temporal"""
         if isinstance(self, TText):
@@ -13713,6 +14199,59 @@ class TText(TAlpha):
         """MEOS function: ttext_values"""
         _r = ttext_values(self._inner)
         return [text_to_cstring(_r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
+
+    def at(self, t: datetime | Set | Span | SpanSet | str) -> Temporal | None:
+        """MEOS functions: temporal_at_timestamptz, temporal_at_tstzset, temporal_at_tstzspan, temporal_at_tstzspanset, ttext_at_value, temporal_at_values"""
+        warn_deprecated("at", "at_timestamptz or at_tstzset or at_tstzspan or at_tstzspanset or at_value or at_values")
+        if isinstance(t, datetime):
+            _r = temporal_at_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            _r = temporal_at_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            _r = temporal_at_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            _r = temporal_at_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, str):
+            _r = ttext_at_value(self._inner, t)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            _r = temporal_at_values(self._inner, t._inner)
+            return _temporal(_r)
+        raise TypeError(f"at of TText takes no {type(t).__name__}")
+
+    def minus(self, t: datetime | Set | Span | SpanSet | str) -> Temporal | None:
+        """MEOS functions: temporal_minus_timestamptz, temporal_minus_tstzset, temporal_minus_tstzspan, temporal_minus_tstzspanset, ttext_minus_value, temporal_minus_values"""
+        warn_deprecated(
+            "minus",
+            "minus_timestamptz or minus_tstzset or minus_tstzspan or minus_tstzspanset or minus_value or minus_values",
+        )
+        if isinstance(t, datetime):
+            _r = temporal_minus_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            _r = temporal_minus_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            _r = temporal_minus_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            _r = temporal_minus_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, str):
+            _r = ttext_minus_value(self._inner, t)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            _r = temporal_minus_values(self._inner, t._inner)
+            return _temporal(_r)
+        raise TypeError(f"minus of TText takes no {type(t).__name__}")
 
 
 class TGeography(TGeo):
@@ -14805,6 +15344,42 @@ class TPoint(TGeo):
 
     __slots__ = ()
 
+    x = deprecated_alias("get_x")
+
+    y = deprecated_alias("get_y")
+
+    z = deprecated_alias("get_z")
+
+    is_ever_disjoint = deprecated_alias("ever_disjoint")
+
+    nearest_approach_instant = deprecated_alias("nai")
+
+    nearest_approach_distance = deprecated_alias("nad")
+
+    is_left = deprecated_alias("left")
+
+    is_right = deprecated_alias("right")
+
+    is_over_or_left = deprecated_alias("overleft")
+
+    is_over_or_right = deprecated_alias("overright")
+
+    is_above = deprecated_alias("above")
+
+    is_below = deprecated_alias("below")
+
+    is_over_or_above = deprecated_alias("overabove")
+
+    is_over_or_below = deprecated_alias("overbelow")
+
+    is_front = deprecated_alias("front")
+
+    is_behind = deprecated_alias("back")
+
+    is_over_or_front = deprecated_alias("overfront")
+
+    is_over_or_behind = deprecated_alias("overback")
+
     def a_touches(self, gs: shpb.BaseGeometry | Temporal) -> bool | None:
         """MEOS functions: atouches_tpoint_geo, atouches_geo_tpoint"""
         if isinstance(self, TPoint):
@@ -15183,6 +15758,113 @@ class TPoint(TGeo):
         """MEOS function: tpoint_twcentroid"""
         _r = tpoint_twcentroid(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def at(
+        self, t: datetime | Set | Span | SpanSet | STBox | shpb.BaseGeometry, border_inc: bool = True
+    ) -> Temporal | None:
+        """MEOS functions: temporal_at_timestamptz, temporal_at_tstzset, temporal_at_tstzspan, temporal_at_tstzspanset, temporal_at_values, tgeo_at_stbox, tgeo_at_geom"""
+        warn_deprecated(
+            "at", "at_timestamptz or at_tstzset or at_tstzspan or at_tstzspanset or at_values or at_stbox or at_geom"
+        )
+        if isinstance(t, datetime):
+            if border_inc is not True:
+                raise TypeError("at of TPoint takes no border_inc with this operand")
+            _r = temporal_at_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            if border_inc is not True:
+                raise TypeError("at of TPoint takes no border_inc with this operand")
+            _r = temporal_at_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            if border_inc is not True:
+                raise TypeError("at of TPoint takes no border_inc with this operand")
+            _r = temporal_at_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            if border_inc is not True:
+                raise TypeError("at of TPoint takes no border_inc with this operand")
+            _r = temporal_at_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            if border_inc is not True:
+                raise TypeError("at of TPoint takes no border_inc with this operand")
+            _r = temporal_at_values(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.STBox):
+            _r = tgeo_at_stbox(
+                self._inner, t._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            )
+            return _temporal(_r)
+        if isinstance(t, shpb.BaseGeometry):
+            if border_inc is not True:
+                raise TypeError("at of TPoint takes no border_inc with this operand")
+            _r = tgeo_at_geom(
+                self._inner,
+                (
+                    (geog_from_ewkt(t) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(t))
+                    if isinstance(t, str)
+                    else geo_to_gserialized(t, tgeodetic_type(self._inner.temptype))
+                ),
+            )
+            return _temporal(_r)
+        raise TypeError(f"at of TPoint takes no {type(t).__name__}")
+
+    def minus(
+        self, t: datetime | Set | Span | SpanSet | STBox | shpb.BaseGeometry, border_inc: bool = True
+    ) -> Temporal | None:
+        """MEOS functions: temporal_minus_timestamptz, temporal_minus_tstzset, temporal_minus_tstzspan, temporal_minus_tstzspanset, temporal_minus_values, tgeo_minus_stbox, tgeo_minus_geom"""
+        warn_deprecated(
+            "minus",
+            "minus_timestamptz or minus_tstzset or minus_tstzspan or minus_tstzspanset or minus_values or minus_stbox or minus_geom",
+        )
+        if isinstance(t, datetime):
+            if border_inc is not True:
+                raise TypeError("minus of TPoint takes no border_inc with this operand")
+            _r = temporal_minus_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            if border_inc is not True:
+                raise TypeError("minus of TPoint takes no border_inc with this operand")
+            _r = temporal_minus_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            if border_inc is not True:
+                raise TypeError("minus of TPoint takes no border_inc with this operand")
+            _r = temporal_minus_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            if border_inc is not True:
+                raise TypeError("minus of TPoint takes no border_inc with this operand")
+            _r = temporal_minus_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            if border_inc is not True:
+                raise TypeError("minus of TPoint takes no border_inc with this operand")
+            _r = temporal_minus_values(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.STBox):
+            _r = tgeo_minus_stbox(
+                self._inner, t._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            )
+            return _temporal(_r)
+        if isinstance(t, shpb.BaseGeometry):
+            if border_inc is not True:
+                raise TypeError("minus of TPoint takes no border_inc with this operand")
+            _r = tgeo_minus_geom(
+                self._inner,
+                (
+                    (geog_from_ewkt(t) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(t))
+                    if isinstance(t, str)
+                    else geo_to_gserialized(t, tgeodetic_type(self._inner.temptype))
+                ),
+            )
+            return _temporal(_r)
+        raise TypeError(f"minus of TPoint takes no {type(t).__name__}")
 
 
 class TQuadbin(TCellIndex):
@@ -15925,6 +16607,8 @@ class TGeogPoint(TPoint):
 
         return frame(self, "geometry", True)
 
+    to_geometric = deprecated_alias("to_tgeompoint")
+
     @staticmethod
     def append_instant_agg(
         values: list[TGeogPoint], interp: typing.Any, maxdist: float, maxt: timedelta
@@ -16099,6 +16783,113 @@ class TGeogPoint(TPoint):
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
+    def at(
+        self, t: datetime | Set | Span | SpanSet | STBox | shpb.BaseGeometry, border_inc: bool = True
+    ) -> Temporal | None:
+        """MEOS functions: temporal_at_timestamptz, temporal_at_tstzset, temporal_at_tstzspan, temporal_at_tstzspanset, temporal_at_values, tgeo_at_stbox, tgeo_at_value"""
+        warn_deprecated(
+            "at", "at_timestamptz or at_tstzset or at_tstzspan or at_tstzspanset or at_values or at_stbox or at_value"
+        )
+        if isinstance(t, datetime):
+            if border_inc is not True:
+                raise TypeError("at of TGeogPoint takes no border_inc with this operand")
+            _r = temporal_at_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            if border_inc is not True:
+                raise TypeError("at of TGeogPoint takes no border_inc with this operand")
+            _r = temporal_at_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            if border_inc is not True:
+                raise TypeError("at of TGeogPoint takes no border_inc with this operand")
+            _r = temporal_at_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            if border_inc is not True:
+                raise TypeError("at of TGeogPoint takes no border_inc with this operand")
+            _r = temporal_at_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            if border_inc is not True:
+                raise TypeError("at of TGeogPoint takes no border_inc with this operand")
+            _r = temporal_at_values(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.STBox):
+            _r = tgeo_at_stbox(
+                self._inner, t._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            )
+            return _temporal(_r)
+        if isinstance(t, shpb.BaseGeometry):
+            if border_inc is not True:
+                raise TypeError("at of TGeogPoint takes no border_inc with this operand")
+            _r = tgeo_at_value(
+                self._inner,
+                (
+                    (geog_from_ewkt(t) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(t))
+                    if isinstance(t, str)
+                    else geo_to_gserialized(t, tgeodetic_type(self._inner.temptype))
+                ),
+            )
+            return _temporal(_r)
+        raise TypeError(f"at of TGeogPoint takes no {type(t).__name__}")
+
+    def minus(
+        self, t: datetime | Set | Span | SpanSet | STBox | shpb.BaseGeometry, border_inc: bool = True
+    ) -> Temporal | None:
+        """MEOS functions: temporal_minus_timestamptz, temporal_minus_tstzset, temporal_minus_tstzspan, temporal_minus_tstzspanset, temporal_minus_values, tgeo_minus_stbox, tgeo_minus_value"""
+        warn_deprecated(
+            "minus",
+            "minus_timestamptz or minus_tstzset or minus_tstzspan or minus_tstzspanset or minus_values or minus_stbox or minus_value",
+        )
+        if isinstance(t, datetime):
+            if border_inc is not True:
+                raise TypeError("minus of TGeogPoint takes no border_inc with this operand")
+            _r = temporal_minus_timestamptz(
+                self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            )
+            return _temporal(_r)
+        if isinstance(t, (pymeos.TsTzSet,)):
+            if border_inc is not True:
+                raise TypeError("minus of TGeogPoint takes no border_inc with this operand")
+            _r = temporal_minus_tstzset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Span):
+            if border_inc is not True:
+                raise TypeError("minus of TGeogPoint takes no border_inc with this operand")
+            _r = temporal_minus_tstzspan(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.SpanSet):
+            if border_inc is not True:
+                raise TypeError("minus of TGeogPoint takes no border_inc with this operand")
+            _r = temporal_minus_tstzspanset(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.Set):
+            if border_inc is not True:
+                raise TypeError("minus of TGeogPoint takes no border_inc with this operand")
+            _r = temporal_minus_values(self._inner, t._inner)
+            return _temporal(_r)
+        if isinstance(t, pymeos.STBox):
+            _r = tgeo_minus_stbox(
+                self._inner, t._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            )
+            return _temporal(_r)
+        if isinstance(t, shpb.BaseGeometry):
+            if border_inc is not True:
+                raise TypeError("minus of TGeogPoint takes no border_inc with this operand")
+            _r = tgeo_minus_value(
+                self._inner,
+                (
+                    (geog_from_ewkt(t) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(t))
+                    if isinstance(t, str)
+                    else geo_to_gserialized(t, tgeodetic_type(self._inner.temptype))
+                ),
+            )
+            return _temporal(_r)
+        raise TypeError(f"minus of TGeogPoint takes no {type(t).__name__}")
+
 
 class TGeomPoint(TPoint):
     """A MEOS TGeomPoint."""
@@ -16111,6 +16902,10 @@ class TGeomPoint(TPoint):
         from ..io.dataframe import frame
 
         return frame(self, "geometry", True)
+
+    from_base_temporal = deprecated_alias("from_base_temp")
+
+    to_geographic = deprecated_alias("to_tgeogpoint")
 
     @staticmethod
     def append_instant_agg(
