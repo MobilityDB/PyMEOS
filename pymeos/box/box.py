@@ -485,7 +485,9 @@ class STBox:
 
     def expand_time(self, interv: timedelta) -> STBox | None:
         """MEOS function: stbox_expand_time"""
-        _r = stbox_expand_time(self._inner, timedelta_to_interval(interv))
+        _r = stbox_expand_time(
+            self._inner, (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+        )
         return _wrap(STBox, _r)
 
     @staticmethod
@@ -785,7 +787,7 @@ class STBox:
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
         )
@@ -796,7 +798,7 @@ class STBox:
         """MEOS function: stbox_get_time_tile"""
         _r = stbox_get_time_tile(
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
         )
         return _wrap(STBox, _r)
@@ -1068,7 +1070,9 @@ class STBox:
 
     def scale_time(self, duration: timedelta) -> STBox | None:
         """MEOS function: stbox_scale_time"""
-        _r = stbox_scale_time(self._inner, timedelta_to_interval(duration))
+        _r = stbox_scale_time(
+            self._inner, (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+        )
         return _wrap(STBox, _r)
 
     def set_srid(self, srid: int) -> STBox | None:
@@ -1078,12 +1082,18 @@ class STBox:
 
     def shift_scale_time(self, shift: timedelta, duration: timedelta) -> STBox | None:
         """MEOS function: stbox_shift_scale_time"""
-        _r = stbox_shift_scale_time(self._inner, timedelta_to_interval(shift), timedelta_to_interval(duration))
+        _r = stbox_shift_scale_time(
+            self._inner,
+            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+        )
         return _wrap(STBox, _r)
 
     def shift_time(self, shift: timedelta) -> STBox | None:
         """MEOS function: stbox_shift_time"""
-        _r = stbox_shift_time(self._inner, timedelta_to_interval(shift))
+        _r = stbox_shift_time(
+            self._inner, (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+        )
         return _wrap(STBox, _r)
 
     def sortkey(self) -> bytes:
@@ -1126,7 +1136,7 @@ class STBox:
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -1169,7 +1179,7 @@ class STBox:
         """MEOS function: stbox_time_tiles"""
         _r = stbox_time_tiles(
             self._inner,
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
@@ -1549,7 +1559,9 @@ class TBox:
 
     def expand_time(self, interv: timedelta) -> TBox | None:
         """MEOS function: tbox_expand_time"""
-        _r = tbox_expand_time(self._inner, timedelta_to_interval(interv))
+        _r = tbox_expand_time(
+            self._inner, (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+        )
         return _wrap(TBox, _r)
 
     @staticmethod
@@ -1698,7 +1710,7 @@ class TBox:
         """MEOS function: tbox_get_time_tile"""
         _r = tbox_get_time_tile(
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
         )
         return _wrap(TBox, _r)
@@ -1727,7 +1739,7 @@ class TBox:
             (float8_in(value) if isinstance(value, str) else value),
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
             (float8_in(vsize) if isinstance(vsize, str) else vsize),
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
         )
@@ -1948,7 +1960,9 @@ class TBox:
 
     def scale_time(self, duration: timedelta) -> TBox | None:
         """MEOS function: tbox_scale_time"""
-        _r = tbox_scale_time(self._inner, timedelta_to_interval(duration))
+        _r = tbox_scale_time(
+            self._inner, (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+        )
         return _wrap(TBox, _r)
 
     def scale_value_bigint(self, width: int) -> TBox | None:
@@ -1968,7 +1982,11 @@ class TBox:
 
     def shift_scale_time(self, shift: timedelta, duration: timedelta) -> TBox | None:
         """MEOS function: tbox_shift_scale_time"""
-        _r = tbox_shift_scale_time(self._inner, timedelta_to_interval(shift), timedelta_to_interval(duration))
+        _r = tbox_shift_scale_time(
+            self._inner,
+            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+        )
         return _wrap(TBox, _r)
 
     def shift_scale_value_bigint(self, shift: int, width: int) -> TBox | None:
@@ -2000,7 +2018,9 @@ class TBox:
 
     def shift_time(self, shift: timedelta) -> TBox | None:
         """MEOS function: tbox_shift_time"""
-        _r = tbox_shift_time(self._inner, timedelta_to_interval(shift))
+        _r = tbox_shift_time(
+            self._inner, (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+        )
         return _wrap(TBox, _r)
 
     def shift_value_bigint(self, shift: int) -> TBox | None:
@@ -2047,7 +2067,7 @@ class TBox:
         """MEOS function: tbox_time_tiles"""
         _r = tbox_time_tiles(
             self._inner,
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
@@ -2057,7 +2077,7 @@ class TBox:
         """MEOS function: tbigintbox_time_tiles"""
         _r = tbigintbox_time_tiles(
             self._inner,
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             border_inc,
         )
@@ -2067,7 +2087,7 @@ class TBox:
         """MEOS function: tfloatbox_time_tiles"""
         _r = tfloatbox_time_tiles(
             self._inner,
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             border_inc,
         )
@@ -2077,7 +2097,7 @@ class TBox:
         """MEOS function: tintbox_time_tiles"""
         _r = tintbox_time_tiles(
             self._inner,
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             border_inc,
         )
@@ -2157,7 +2177,7 @@ class TBox:
         _r = tbigintbox_value_time_tiles(
             self._inner,
             (int64_in(vsize) if isinstance(vsize, str) else vsize),
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (int64_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -2176,7 +2196,7 @@ class TBox:
         _r = tfloatbox_value_time_tiles(
             self._inner,
             (float8_in(vsize) if isinstance(vsize, str) else vsize),
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -2195,7 +2215,7 @@ class TBox:
         _r = tintbox_value_time_tiles(
             self._inner,
             (int32_in(vsize) if isinstance(vsize, str) else vsize),
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (int32_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),

@@ -2326,7 +2326,7 @@ class DateSet(Set):
     @staticmethod
     def make(values: list[date]) -> Set | None:
         """MEOS function: dateset_make"""
-        _r = dateset_make([date_to_date_adt(x) for x in values])
+        _r = dateset_make([(date_in(x) if isinstance(x, str) else date_to_date_adt(x)) for x in values])
         return _collection(_r)
 
     def minus(self, d: date | Set | Span | SpanSet) -> Set | SpanSet | None:
@@ -2595,7 +2595,7 @@ class DateSpan(Span):
         """MEOS function: datespan_bins"""
         _r = datespan_bins(
             self._inner,
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (date_in(torigin) if isinstance(torigin, str) else date_to_date_adt(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
@@ -2646,7 +2646,7 @@ class DateSpan(Span):
         """MEOS function: datespan_get_bin"""
         _r = datespan_get_bin(
             (date_in(d) if isinstance(d, str) else date_to_date_adt(d)),
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (date_in(torigin) if isinstance(torigin, str) else date_to_date_adt(torigin)),
         )
         return _collection(_r)
@@ -2917,7 +2917,7 @@ class DateSpanSet(SpanSet):
         """MEOS function: datespanset_bins"""
         _r = datespanset_bins(
             self._inner,
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (date_in(torigin) if isinstance(torigin, str) else date_to_date_adt(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
@@ -5612,7 +5612,9 @@ class TsTzSet(Set):
     @staticmethod
     def make(values: list[datetime]) -> Set | None:
         """MEOS function: tstzset_make"""
-        _r = tstzset_make([datetime_to_timestamptz(x) for x in values])
+        _r = tstzset_make(
+            [(timestamptz_in(x, -1) if isinstance(x, str) else datetime_to_timestamptz(x)) for x in values]
+        )
         return _collection(_r)
 
     def minus(self, t: datetime | Set | Span | SpanSet) -> Set | SpanSet | None:
@@ -5680,7 +5682,9 @@ class TsTzSet(Set):
 
     def scale(self, duration: timedelta) -> Set | None:
         """MEOS function: tstzset_scale"""
-        _r = tstzset_scale(self._inner, timedelta_to_interval(duration))
+        _r = tstzset_scale(
+            self._inner, (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+        )
         return _collection(_r)
 
     @staticmethod
@@ -5704,12 +5708,18 @@ class TsTzSet(Set):
 
     def shift(self, shift: timedelta) -> Set | None:
         """MEOS function: tstzset_shift"""
-        _r = tstzset_shift(self._inner, timedelta_to_interval(shift))
+        _r = tstzset_shift(
+            self._inner, (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+        )
         return _collection(_r)
 
     def shift_scale(self, shift: timedelta, duration: timedelta) -> Set | None:
         """MEOS function: tstzset_shift_scale"""
-        _r = tstzset_shift_scale(self._inner, timedelta_to_interval(shift), timedelta_to_interval(duration))
+        _r = tstzset_shift_scale(
+            self._inner,
+            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+        )
         return _collection(_r)
 
     def start_value(self) -> datetime | None:
@@ -5750,7 +5760,7 @@ class TsTzSet(Set):
         """MEOS function: tstzset_tprecision"""
         _r = tstzset_tprecision(
             self._inner,
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
         )
         return _collection(_r)
@@ -5972,7 +5982,7 @@ class TsTzSpan(Span):
         """MEOS function: tstzspan_bins"""
         _r = tstzspan_bins(
             self._inner,
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
@@ -6063,7 +6073,9 @@ class TsTzSpan(Span):
 
     def expand(self, interv: timedelta) -> Span | None:
         """MEOS function: tstzspan_expand"""
-        _r = tstzspan_expand(self._inner, timedelta_to_interval(interv))
+        _r = tstzspan_expand(
+            self._inner, (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+        )
         return _collection(_r)
 
     @staticmethod
@@ -6083,7 +6095,7 @@ class TsTzSpan(Span):
         """MEOS function: tstzspan_get_bin"""
         _r = tstzspan_get_bin(
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
         )
         return _collection(_r)
@@ -6246,17 +6258,25 @@ class TsTzSpan(Span):
 
     def scale(self, duration: timedelta) -> Span | None:
         """MEOS function: tstzspan_scale"""
-        _r = tstzspan_scale(self._inner, timedelta_to_interval(duration))
+        _r = tstzspan_scale(
+            self._inner, (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+        )
         return _collection(_r)
 
     def shift(self, shift: timedelta) -> Span | None:
         """MEOS function: tstzspan_shift"""
-        _r = tstzspan_shift(self._inner, timedelta_to_interval(shift))
+        _r = tstzspan_shift(
+            self._inner, (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+        )
         return _collection(_r)
 
     def shift_scale(self, shift: timedelta, duration: timedelta) -> Span | None:
         """MEOS function: tstzspan_shift_scale"""
-        _r = tstzspan_shift_scale(self._inner, timedelta_to_interval(shift), timedelta_to_interval(duration))
+        _r = tstzspan_shift_scale(
+            self._inner,
+            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+        )
         return _collection(_r)
 
     def to_datespan(self) -> Span | None:
@@ -6273,7 +6293,7 @@ class TsTzSpan(Span):
         """MEOS function: tstzspan_tprecision"""
         _r = tstzspan_tprecision(
             self._inner,
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
         )
         return _collection(_r)
@@ -6487,7 +6507,7 @@ class TsTzSpanSet(SpanSet):
         """MEOS function: tstzspanset_bins"""
         _r = tstzspanset_bins(
             self._inner,
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
@@ -6745,17 +6765,25 @@ class TsTzSpanSet(SpanSet):
 
     def scale(self, duration: timedelta) -> SpanSet | None:
         """MEOS function: tstzspanset_scale"""
-        _r = tstzspanset_scale(self._inner, timedelta_to_interval(duration))
+        _r = tstzspanset_scale(
+            self._inner, (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+        )
         return _collection(_r)
 
     def shift(self, shift: timedelta) -> SpanSet | None:
         """MEOS function: tstzspanset_shift"""
-        _r = tstzspanset_shift(self._inner, timedelta_to_interval(shift))
+        _r = tstzspanset_shift(
+            self._inner, (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+        )
         return _collection(_r)
 
     def shift_scale(self, shift: timedelta, duration: timedelta) -> SpanSet | None:
         """MEOS function: tstzspanset_shift_scale"""
-        _r = tstzspanset_shift_scale(self._inner, timedelta_to_interval(shift), timedelta_to_interval(duration))
+        _r = tstzspanset_shift_scale(
+            self._inner,
+            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+        )
         return _collection(_r)
 
     def start_timestamptz(self) -> datetime | None:
@@ -6787,7 +6815,7 @@ class TsTzSpanSet(SpanSet):
         """MEOS function: tstzspanset_tprecision"""
         _r = tstzspanset_tprecision(
             self._inner,
-            timedelta_to_interval(duration),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
         )
         return _collection(_r)
@@ -6930,7 +6958,7 @@ class GeoSet(SpatialSet):
     @staticmethod
     def make(values: list[shpb.BaseGeometry]) -> Set | None:
         """MEOS function: geoset_make"""
-        _r = geoset_make([geo_to_gserialized(x, False) for x in values])
+        _r = geoset_make([(geom_from_ewkt(x) if isinstance(x, str) else geo_to_gserialized(x, False)) for x in values])
         return _collection(_r)
 
     def minus(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:
