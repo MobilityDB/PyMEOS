@@ -23,12 +23,7 @@ from datetime import datetime
 
 from ..collections import Span, TsTzSet, TsTzSpan, TsTzSpanSet
 from ..temporal import Temporal, TInt
-from .aggregator import BaseAggregator
-
-
-def _owner(value, member: str) -> type:
-    """The class of ``value`` that defines the generated aggregate ``member``, as #BaseAggregator calls it."""
-    return next(c for c in type(value).__mro__ if member in c.__dict__)
+from .aggregator import BaseAggregator, _named, _owner
 
 
 def _by_owner(values: list, member: str) -> list:
@@ -49,6 +44,16 @@ def _count(cls, values: list):
     return partials[0] if len(partials) == 1 else TInt.t_sum(partials)
 
 
+def _count_members(values: list) -> list[str]:
+    """The generated members #_count calls for ``values`` (#_named), the sum of the partial counts included."""
+    instants = any(isinstance(v, datetime) for v in values)
+    others = [v for v in values if not isinstance(v, datetime)]
+    names = list(dict.fromkeys((["TsTzSet.t_count"] if instants else []) + [_named(v, "t_count") for v in others]))
+    # #_count adds its partial counts, one for the instants and one per class of #_by_owner
+    partials = int(instants) + len({_owner(v, "t_count") for v in others})
+    return names + ["TInt.t_sum"] if partials > 1 else names
+
+
 class TemporalInstantCountAggregator(BaseAggregator):
     """
     Temporal count of instantaneous values: :class:`~datetime.datetime`, :class:`TsTzSet`,
@@ -56,7 +61,7 @@ class TemporalInstantCountAggregator(BaseAggregator):
     member of the values' class (#BaseAggregator).
     """
 
-    _successor = "TsTzSet.t_count"
+    _member = "t_count"
 
     @classmethod
     def _check(cls, value) -> None:
@@ -64,6 +69,10 @@ class TemporalInstantCountAggregator(BaseAggregator):
             isinstance(value, (datetime, TsTzSet)) or (isinstance(value, Temporal) and value.interp() == "Discrete")
         ):
             cls._error(value)
+
+    @classmethod
+    def _successors(cls, values: list) -> list[str]:
+        return _count_members(values)
 
     @classmethod
     def _answer(cls, values: list):
@@ -77,7 +86,7 @@ class TemporalPeriodCountAggregator(BaseAggregator):
     member of the values' class (#BaseAggregator).
     """
 
-    _successor = "TsTzSpan.t_count"
+    _member = "t_count"
 
     @classmethod
     def _check(cls, value) -> None:
@@ -85,6 +94,10 @@ class TemporalPeriodCountAggregator(BaseAggregator):
             isinstance(value, (TsTzSpan, TsTzSpanSet)) or (isinstance(value, Temporal) and value.interp() != "Discrete")
         ):
             cls._error(value)
+
+    @classmethod
+    def _successors(cls, values: list) -> list[str]:
+        return _count_members(values)
 
     @classmethod
     def _answer(cls, values: list):
@@ -98,12 +111,32 @@ class TemporalExtentAggregator(BaseAggregator):
     ``to_tstzspan`` (#BaseAggregator).
     """
 
-    _successor = "TsTzSpan.extent"
+    _member = "extent"
 
     @classmethod
     def _check(cls, value) -> None:
         if not isinstance(value, (datetime, TsTzSet, TsTzSpan, TsTzSpanSet, Temporal)):
             cls._error(value)
+
+    @classmethod
+    def _successors(cls, values: list) -> list[str]:
+        """The generated members #_answer calls: an instant's extent, a temporal value's
+        to_tstzspan, a time's extent (#_named), and Span.extent over the partial extents."""
+        names = []
+        for v in values:
+            if isinstance(v, datetime):
+                names.append("TsTzSet.extent")
+            elif isinstance(v, Temporal):
+                names.append(_named(v, "to_tstzspan"))
+            else:
+                names.append(_named(v, "extent"))
+        partials = (
+            (1 if any(isinstance(v, datetime) for v in values) else 0)
+            + sum(1 for v in values if isinstance(v, Temporal))
+            + len({_owner(v, "extent") for v in values if isinstance(v, (TsTzSet, TsTzSpan, TsTzSpanSet))})
+        )
+        names = list(dict.fromkeys(names))
+        return names + ["Span.extent"] if partials > 1 else names
 
     @classmethod
     def _answer(cls, values: list):

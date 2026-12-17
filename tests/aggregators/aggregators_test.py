@@ -19,6 +19,7 @@
 # AN "AS IS" BASIS, AND UNIVERSITE LIBRE DE BRUXELLES HAS NO OBLIGATIONS TO
 # PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
+import re
 from datetime import date, datetime, timezone
 
 import pytest
@@ -318,14 +319,63 @@ class TestAggregators(TestPyMEOS):
         TimeContinuousUnionAggregator,
     ]
 
+    @pytest.mark.parametrize(
+        "aggregator, values, successor",
+        [
+            (TemporalAndAggregator, bools, "TBool.t_and_agg"),
+            (TemporalOrAggregator, bools, "TBool.t_or_agg"),
+            (TemporalAverageAggregator, floats, "TFloat.t_avg"),
+            (TemporalAverageAggregator, ints, "TInt.t_avg"),
+            (TemporalNumberExtentAggregator, floats, "TFloat.extent"),
+            (TemporalNumberExtentAggregator, ints, "TInt.extent"),
+            (TemporalIntMaxAggregator, ints, "TInt.t_max_agg"),
+            (TemporalIntMinAggregator, ints, "TInt.t_min_agg"),
+            (TemporalIntSumAggregator, ints, "TInt.t_sum"),
+            (TemporalFloatMaxAggregator, floats, "TFloat.t_max_agg"),
+            (TemporalFloatMinAggregator, floats, "TFloat.t_min_agg"),
+            (TemporalFloatSumAggregator, floats, "TFloat.t_sum"),
+            (TemporalTextMaxAggregator, texts, "TText.t_max_agg"),
+            (TemporalTextMinAggregator, texts, "TText.t_min_agg"),
+            (TemporalPointExtentAggregator, points, "TGeomPoint.extent"),
+            (TemporalInstantCountAggregator, sets, "TsTzSet.t_count"),
+            (TemporalInstantCountAggregator, [times[0], sets[1]], "TsTzSet.t_count or TInt.t_sum"),
+            (TemporalPeriodCountAggregator, spans, "Span.t_count"),
+            (TemporalPeriodCountAggregator, points, "TGeomPoint.t_count"),
+            (TemporalPeriodCountAggregator, [spans[0], floats[0]], "Span.t_count or TFloat.t_count or TInt.t_sum"),
+            (TemporalExtentAggregator, spans, "Span.extent"),
+            (TemporalExtentAggregator, floats, "Temporal.to_tstzspan or Span.extent"),
+            (TimeInstantaneousUnionAggregator, [times[0], sets[1]], "TsTzSet.set_union_agg"),
+            (TimeContinuousUnionAggregator, spans, "Span.span_union_agg"),
+            (
+                TimeContinuousUnionAggregator,
+                [spans[0], TsTzSpanSet("{[2000-01-02, 2000-01-04]}")],
+                "Span.span_union_agg or SpanSet.spanset_union_agg",
+            ),
+        ],
+        ids=lambda v: v.__name__ if isinstance(v, type) else None,
+    )
+    def test_aggregator_is_deprecated(self, aggregator, values, successor):
+        """Each aggregator of PyMEOS 1.3.0 warns, naming the generated members that answer the
+        values, each by the class defining it, the calls #test_aggregator_of_operands_of_several_classes
+        answers through, at once and when an incremental aggregation is read."""
+        warned = f"{aggregator.__name__}.aggregate is deprecated, use {successor}, "
+        with pytest.warns(DeprecationWarning, match=re.escape(warned)):
+            aggregator.aggregate(values)
+        aggregation = aggregator.start_aggregation()
+        for value in values:
+            aggregation.add(value)
+        warned = f"{aggregator.__name__}.start_aggregation is deprecated, use {successor}, "
+        with pytest.warns(DeprecationWarning, match=re.escape(warned)):
+            aggregation.aggregation()
+
     @pytest.mark.parametrize("aggregator", aggregators, ids=lambda a: a.__name__)
-    def test_aggregator_is_deprecated(self, aggregator):
-        """Each aggregator of PyMEOS 1.3.0 warns, naming the generated member it answers through,
-        as #test_incremental_aggregation's calls do."""
-        with pytest.warns(DeprecationWarning, match=aggregator._successor.replace(".", r"\.")):
+    def test_aggregator_of_no_values_is_deprecated(self, aggregator):
+        """No values warn naming the member of the class of the values, as
+        #test_aggregator_is_deprecated names the class the values give."""
+        with pytest.warns(DeprecationWarning, match=f"{aggregator.__name__}.aggregate is deprecated"):
             aggregator.aggregate([])
-        with pytest.warns(DeprecationWarning, match=aggregator._successor.replace(".", r"\.")):
-            aggregator.start_aggregation()
+        with pytest.warns(DeprecationWarning, match=f"{aggregator.__name__}.start_aggregation is deprecated"):
+            aggregator.start_aggregation().aggregation()
 
     @pytest.mark.parametrize("aggregator", aggregators, ids=lambda a: a.__name__)
     def test_aggregator_of_no_values(self, aggregator):

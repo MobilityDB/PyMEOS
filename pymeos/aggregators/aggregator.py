@@ -31,6 +31,16 @@ ResultType = TypeVar("ResultType")
 SelfAgg = TypeVar("SelfAgg", bound="Aggregation")
 
 
+def _owner(value: Any, member: str) -> type:
+    """The class of ``value`` that defines the generated aggregate ``member``, the class whose member answers it."""
+    return next(c for c in type(value).__mro__ if member in c.__dict__)
+
+
+def _named(value: Any, member: str) -> str:
+    """``member`` named by the class defining it for ``value`` (#_owner): ``TGeomPoint.t_count`` for a trip."""
+    return f"{_owner(value, member).__name__}.{member}"
+
+
 class BaseAggregator(Generic[SourceType, ResultType]):
     """
     An aggregator of PyMEOS 1.3.0, kept one release as a deprecated alias of the
@@ -38,18 +48,30 @@ class BaseAggregator(Generic[SourceType, ResultType]):
     (``TFloat.t_avg``, ``TBool.t_and_agg``, ``TsTzSet.t_count``, ...), as
     #deprecated_alias keeps a released method name, warning through #warn_deprecated.
 
-    A subclass names its successor in ``_successor`` and the generated member in
-    ``_member``; #_answer calls that member of the class of the values, and a
-    subclass over operands of several classes answers by grouping them by class and
-    combining the groups' answers with a generated aggregate member.
+    A subclass names the generated member in ``_member``; #_answer calls that member
+    of the class of the values, and a subclass over operands of several classes
+    answers by grouping them by class and combining the groups' answers with a
+    generated aggregate member. The warning names the members #_successors reads off
+    the values, the calls that answer them.
     """
 
-    _successor: str = ""
     _member: str = ""
 
     @classmethod
     def _check(cls, value: Any) -> None:
         """Refuse ``value`` through #_error if the aggregation does not take it."""
+
+    @classmethod
+    def _successors(cls, values: list[SourceType]) -> list[str]:
+        """The generated members #_answer calls for ``values``, each named by the class defining it (#_named), in first-seen order."""
+        return list(dict.fromkeys(_named(value, cls._member) for value in values))
+
+    @classmethod
+    def _warn(cls, name: str, values: list[SourceType], stacklevel: int) -> None:
+        """Warn through #warn_deprecated that ``name`` is deprecated, naming the members #_successors reads off ``values``."""
+        names = cls._successors(values)
+        new = " or ".join(names) if names else f"the {cls._member} member of the class of the values"
+        warn_deprecated(f"{cls.__name__}.{name}", new, stacklevel)
 
     @classmethod
     def _answer(cls, values: list[SourceType]) -> ResultType | None:
@@ -61,7 +83,7 @@ class BaseAggregator(Generic[SourceType, ResultType]):
     @classmethod
     def aggregate(cls, temporals: Iterable[SourceType]) -> ResultType | None:
         """
-        Aggregate the values at once, warning through #warn_deprecated.
+        Aggregate the values at once, warning through #_warn with the members that answer them.
 
         Args:
             temporals: the values to aggregate.
@@ -69,22 +91,22 @@ class BaseAggregator(Generic[SourceType, ResultType]):
         Returns:
             The aggregation of the values, ``None`` for no values.
         """
-        warn_deprecated(f"{cls.__name__}.aggregate", cls._successor)
         values = list(temporals)
         for value in values:
             cls._check(value)
+        cls._warn("aggregate", values, 4)
         return cls._answer(values)
 
     @classmethod
     def start_aggregation(cls) -> Aggregation[SourceType, ResultType]:
         """
-        An #Aggregation to which values are added one at a time, warning through #warn_deprecated.
+        An #Aggregation to which values are added one at a time, warning through #_warn
+        when its answer is read, with the members that answer the values added.
 
         Returns:
             An empty #Aggregation.
         """
-        warn_deprecated(f"{cls.__name__}.start_aggregation", cls._successor)
-        return Aggregation(cls._check, cls._answer)
+        return Aggregation(cls._check, cls._answer, lambda values: cls._warn("start_aggregation", values, 5))
 
     @classmethod
     def _error(cls, element: Any) -> None:
@@ -105,9 +127,11 @@ class Aggregation(Generic[SourceType, ResultType]):
         self,
         check: Callable[[Any], None],
         answer: Callable[[list[SourceType]], ResultType | None],
+        warn: Callable[[list[SourceType]], None],
     ) -> None:
         self._check = check
         self._answer = answer
+        self._warn = warn
         self._values: list[SourceType] = []
 
     def add(self: SelfAgg, new_temporal: SourceType) -> SelfAgg:
@@ -129,9 +153,11 @@ class Aggregation(Generic[SourceType, ResultType]):
 
     def aggregation(self) -> ResultType | None:
         """
-        The aggregation of the values added so far (#_answer); more values can still be added.
+        The aggregation of the values added so far (#_answer), warning through the
+        #BaseAggregator._warn of the aggregator; more values can still be added.
 
         Returns:
             The aggregation of the values added, ``None`` for none.
         """
+        self._warn(self._values)
         return self._answer(self._values)

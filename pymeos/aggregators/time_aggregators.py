@@ -31,12 +31,17 @@ class TimeInstantaneousUnionAggregator(BaseAggregator):
     deprecated alias of ``TsTzSet.set_union_agg`` (#BaseAggregator).
     """
 
-    _successor = "TsTzSet.set_union_agg"
+    _member = "set_union_agg"
 
     @classmethod
     def _check(cls, value) -> None:
         if not isinstance(value, (datetime, TsTzSet)):
             cls._error(value)
+
+    @classmethod
+    def _successors(cls, values: list) -> list[str]:
+        # One class answers whatever the values: TsTzSet.set_union_agg, for the instants and the sets
+        return ["TsTzSet.set_union_agg"]
 
     @classmethod
     def _answer(cls, values: list):
@@ -55,12 +60,20 @@ class TimeContinuousUnionAggregator(BaseAggregator):
     (#BaseAggregator).
     """
 
-    _successor = "TsTzSpanSet.spanset_union_agg"
+    _member = "span_union_agg"
 
     @classmethod
     def _check(cls, value) -> None:
         if not isinstance(value, (TsTzSpan, TsTzSpanSet)):
             cls._error(value)
+
+    @classmethod
+    def _successors(cls, values: list) -> list[str]:
+        """The generated members #_answer calls: Span.span_union_agg over the spans,
+        SpanSet.spanset_union_agg over the span sets and over the two partial unions."""
+        spans = any(isinstance(v, TsTzSpan) for v in values)
+        spansets = any(isinstance(v, TsTzSpanSet) for v in values)
+        return (["Span.span_union_agg"] if spans else []) + (["SpanSet.spanset_union_agg"] if spansets else [])
 
     @classmethod
     def _answer(cls, values: list):
