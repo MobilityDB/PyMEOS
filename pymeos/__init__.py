@@ -180,10 +180,4 @@ def __getattr__(name: str):
     """The classes of PyMEOS 1.3.0 that no generated class answers (TInterpolation,
     TPointInst, TPointSeq, TPointSeqSet), kept one release and warning, as the members of
     pymeos/_released.py warn."""
-    if name in _released.RELEASED_CLASSES:
-        from ._deprecated import warn_deprecated
-
-        cls, new = _released.RELEASED_CLASSES[name]
-        warn_deprecated(name, new)
-        return cls
-    raise AttributeError(f"module 'pymeos' has no attribute {name!r}")
+    return _released.released_class(__name__, name)

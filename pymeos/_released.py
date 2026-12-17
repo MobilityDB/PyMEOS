@@ -21,8 +21,9 @@
 
 """The names of PyMEOS 1.3.0 that no MEOS function answers as it stands, kept one release as
 deprecated members of the generated classes: a member answering through other generated
-members, a constructor keyword, :class:`TInterpolation` and the abstract temporal points
-(:class:`TPointInst`, :class:`TPointSeq`, :class:`TPointSeqSet`). Each warns as
+members, a constructor keyword, :class:`TInterpolation`, the abstract temporal points
+(:class:`TPointInst`, :class:`TPointSeq`, :class:`TPointSeqSet`) and the mixins of
+pymeos.mixins. Each warns as
 #deprecated_alias warns, naming the member to call instead.
 
 A released name whose member now answers the same call is a deprecated alias written by
@@ -44,10 +45,14 @@ from .collection.collection import (
     DateSet,
     DateSpan,
     DateSpanSet,
+    FloatSet,
     FloatSpan,
     FloatSpanSet,
+    GeoSet,
+    IntSet,
     IntSpan,
     IntSpanSet,
+    TextSet,
     TsTzSet,
     TsTzSpan,
     TsTzSpanSet,
@@ -746,3 +751,99 @@ for _class in (IntSpanSet, FloatSpanSet, DateSpanSet):
     )
 _released(TsTzSet, "is_adjacent", "to_span and adjacent")(lambda self, other: self.to_span().adjacent(_time_of(other)))
 _released(TsTzSet, "is_same", "to_span and same")(lambda self, other: self.to_span().same(_time_of(other)))
+# The difference of a value and a set, which minus answers with the value first, as the
+# set's __rsub__ calls it (a geometry first: shapely's __sub__ would take the call)
+for _class in (IntSet, FloatSet, TextSet, DateSet, TsTzSet, GeoSet):
+    _released(_class, "subtract_from", "minus")(lambda self, other: type(self).minus(other, self))
+_released(GeoSet, "as_wkt", "as_text")(lambda self, max_decimals=15: self.as_text(max_decimals))
+# The dates drawn as the times they span, as #_plotter draws the times
+_plotter_dates = (
+    (DateSet, "plot_tstzspanset", lambda dates: dates.to_spanset().to_tstzspanset()),
+    (DateSpan, "plot_tstzspan", lambda dates: dates.to_tstzspan()),
+    (DateSpanSet, "plot_tstzspanset", lambda dates: dates.to_tstzspanset()),
+)
+for _class, _method, _times in _plotter_dates:
+
+    def _plot_dates(self, *args, _method=_method, _times=_times, **kwargs):
+        from . import plotters
+
+        return getattr(plotters.TimePlotter, _method)(_times(self), *args, **kwargs)
+
+    _released(_class, "plot", f"TimePlotter.{_method}")(_plot_dates)
+
+
+@_released(TBox, "tile", "value_time_tiles_int or value_time_tiles_float")
+def _tbox_tile(self, size, duration, origin=0.0, start=None):
+    start = start if start is not None else "2000-01-03"
+    if _is_float_box(self):
+        return self.value_time_tiles_float(size, duration, origin, start)
+    return self.value_time_tiles_int(int(size), duration, int(origin), start)
+
+
+# The component class of an instant, which PyMEOS 1.3.0 stated as None
+for _class in (TBoolInst, TIntInst, TFloatInst, TTextInst, TGeomPointInst, TGeogPointInst):
+    _attribute(_class, "ComponentClass", None, "subtype")
+
+
+class _ReleasedMixin(type):
+    """The type of the mixins of PyMEOS 1.3.0 (pymeos.mixins), kept as #_ReleasedPointClass
+    keeps the abstract temporal points: a class is one when it is one of the generated classes
+    that took the mixin in 1.3.0."""
+
+    def __instancecheck__(cls, value) -> bool:
+        return isinstance(value, cls.classes)
+
+    def __subclasscheck__(cls, subclass) -> bool:
+        return issubclass(subclass, cls.classes)
+
+
+class TComparable(metaclass=_ReleasedMixin):
+    """The temporal values compared by their values, every temporal value."""
+
+    classes = (Temporal,)
+
+
+class TTemporallyEquatable(metaclass=_ReleasedMixin):
+    """The temporal values compared for equality at each instant, every temporal value."""
+
+    classes = (Temporal,)
+
+
+class TTemporallyComparable(metaclass=_ReleasedMixin):
+    """The temporal values ordered at each instant, the temporal integers, floats and texts."""
+
+    classes = (TInt, TFloat, TText)
+
+
+class TSimplifiable(metaclass=_ReleasedMixin):
+    """The temporal values simplified, the temporal floats and points."""
+
+    classes = (TFloat, TPoint)
+
+
+# The classes of PyMEOS 1.3.0 that each of its packages exports and no generated class
+# answers, which the __getattr__ of the package answers by #released_class
+RELEASED_MODULES = {
+    "pymeos": ("TInterpolation", "TPointInst", "TPointSeq", "TPointSeqSet"),
+    "pymeos.temporal": ("TInterpolation",),
+    "pymeos.main": ("TPointInst", "TPointSeq", "TPointSeqSet"),
+    "pymeos.mixins": ("TComparable", "TSimplifiable", "TTemporallyComparable", "TTemporallyEquatable"),
+}
+RELEASED_CLASSES.update(
+    {
+        "TComparable": (TComparable, "Temporal"),
+        "TTemporallyEquatable": (TTemporallyEquatable, "Temporal"),
+        "TTemporallyComparable": (TTemporallyComparable, "TInt, TFloat and TText"),
+        "TSimplifiable": (TSimplifiable, "TFloat and TPoint"),
+    }
+)
+
+
+def released_class(module: str, name: str):
+    """The class ``name`` of PyMEOS 1.3.0 that the package ``module`` exported, warning that
+    it is deprecated, as the members of this module warn."""
+    if name in RELEASED_MODULES.get(module, ()):
+        cls, new = RELEASED_CLASSES[name]
+        warn_deprecated(name, new)
+        return cls
+    raise AttributeError(f"module {module!r} has no attribute {name!r}")
