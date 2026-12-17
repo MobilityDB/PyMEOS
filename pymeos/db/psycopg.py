@@ -31,7 +31,11 @@ from .db_objects import db_objects
 def _pymeos_loader_factory(cl):
     class _PymeosLoader(Loader):
         def load(self, data: Buffer) -> Any:
-            return cl.read_from_cursor(data.decode())
+            # The text of the value, bytes or a memoryview as the implementation of psycopg
+            # passes it, decoded as psycopg's TextLoader decodes a buffer, in the encoding of
+            # the connection: the reverse of #_PymeosDumper, the one other adapter here
+            encoding = self.connection.info.encoding if self.connection else "utf-8"
+            return cl.read_from_cursor(str(data, encoding))
 
     return _PymeosLoader
 
