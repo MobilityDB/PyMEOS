@@ -117,6 +117,16 @@ class GeneratedClasses(unittest.TestCase):
                     f"{path} is not the generator's output: run classgen.py --released",
                 )
 
+    def test_committed_root_matches_generator(self):
+        """pymeos/__init__.py is #root_package's output, as
+        #test_committed_released_package_matches_generator checks the packages it imports."""
+        path = clg.ROOT / "pymeos" / "__init__.py"
+        self.assertEqual(
+            path.read_text(),
+            clg.generated_module(clg.root_package(clg.released_modules()), path),
+            f"{path} is not the generator's output: run classgen.py --released",
+        )
+
     def test_committed_factory_matches_generator(self):
         """pymeos/factory.py is #factory_module's output, as #test_committed_matches_generator
         reads each family module."""

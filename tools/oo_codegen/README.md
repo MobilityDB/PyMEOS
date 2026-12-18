@@ -47,7 +47,14 @@ class of that name, or the generated class of the SQL type it states
 (`Box` the leaves of the object model's `Box`, `Time` and `TimeDate` the
 classes `typeRelations.byBase` states for `timestamptz` and `date`), or a
 datetime name, or a class `pymeos/_released.py` answers with a warning. A
-name none of them answers stops the generator.
+name none of them answers stops the generator. It then writes
+`pymeos/__init__.py`: its `__all__` holds the names PyMEOS 1.3.0 exported at
+its root, then those of every family's module, then the functions of
+`pymeos/meos_init.py`, each imported from the family, the 1.3.0 package,
+`pymeos/meos_init.py`, `pymeos/aggregators` or `pymeos_cffi` (the exceptions)
+that exports it. The root also answers, outside its `__all__`, what the root of
+PyMEOS 1.3.0 answered through its star imports: the names of its packages and
+the imports of `pymeos/meos_init.py`.
 
 The test workflow derives the catalog from the MobilityDB branch the package
 version names and stages it at `tools/meos-idl.json`, which the generator and
