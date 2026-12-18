@@ -25,7 +25,7 @@ import psycopg
 from psycopg import connect
 from psycopg.adapt import Buffer, Dumper, Loader
 
-from .db_objects import db_objects
+from .db_objects import db_classes, mobilitydb_types_query
 
 
 def _pymeos_loader_factory(cl):
@@ -75,14 +75,16 @@ class MobilityDB:
     @classmethod
     def register(cls, connection: psycopg.Connection):
         """
-        Registers MobilityDB classes to the passed connection.
+        Registers to the passed connection the classes of PyMEOS that read a value of a type
+        an extension of MobilityDB created in its database (``db_objects``), each under the
+        type it names; the types of PostgreSQL and of other extensions keep their decoding.
 
         Args:
             connection: An :class:`psycopg.Connection` to register the classes to.
         """
         cursor = connection.cursor()
-        for cl in db_objects:
-            cursor.execute(f"SELECT NULL::{cl._mobilitydb_name}")
-            oid = cursor.description[0][1]
+        cursor.execute(mobilitydb_types_query("%s"), (list(db_classes),))
+        for name, oid, _ in cursor.fetchall():
+            cl = db_classes[name]
             connection.adapters.register_loader(oid, _pymeos_loader_factory(cl))
             connection.adapters.register_dumper(cl, _PymeosDumper)

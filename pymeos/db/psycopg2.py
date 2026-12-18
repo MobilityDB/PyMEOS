@@ -22,7 +22,7 @@
 import psycopg2
 from psycopg2 import connect, extensions
 
-from .db_objects import db_objects
+from .db_objects import db_classes, mobilitydb_types_query
 
 
 class MobilityDB:
@@ -55,7 +55,9 @@ class MobilityDB:
     @classmethod
     def register(cls, connection: psycopg2.extensions.connection) -> None:
         """
-        Registers MobilityDB classes to the passed connection.
+        Registers to the passed connection the classes of PyMEOS that read a value of a type
+        an extension of MobilityDB created in its database (``db_objects``), each under the
+        type it names; the types of PostgreSQL and of other extensions keep their decoding.
 
         Args:
             connection: An :class:`psycopg2.extensions.connection` to register the classes to.
@@ -67,7 +69,6 @@ class MobilityDB:
             cursor = connection.cursor()
 
         # Add MobilityDB types to PostgreSQL adapter and specify the reader function for each type.
-        for cl in db_objects:
-            cursor.execute(f"SELECT NULL::{cl._mobilitydb_name}")
-            oid = cursor.description[0][1]
-            extensions.register_type(extensions.new_type((oid,), cl._mobilitydb_name, cl.read_from_cursor))
+        cursor.execute(mobilitydb_types_query("%s"), (list(db_classes),))
+        for name, oid, _ in cursor.fetchall():
+            extensions.register_type(extensions.new_type((oid,), name, db_classes[name].read_from_cursor))
