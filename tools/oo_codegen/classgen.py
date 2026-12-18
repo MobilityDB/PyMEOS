@@ -2606,6 +2606,148 @@ def package_module(family: str) -> str:
     )
 
 
+# The public surface of PyMEOS 1.3.0 (tools/released_surface.py), whose packages
+# #released_package writes
+SURFACE = ROOT / "tests" / "released_surface.tsv"
+
+# The unions of PyMEOS 1.3.0 over the collections of one base type, with the Python type
+# of that base: the classes are those typeRelations.byBase of the catalog states for it
+RELEASED_TIME_UNIONS = {"Time": ("timestamptz", "datetime"), "TimeDate": ("date", "date")}
+
+
+def surface_names(package: str) -> list[tuple[str, str]]:
+    """The names the package of PyMEOS 1.3.0 exported, each with the SQL type it states
+    (#SURFACE), in the order of its ``__all__``."""
+    import csv
+
+    with SURFACE.open(newline="") as f:
+        return [
+            (r["name"], r["type"])
+            for r in csv.DictReader(f, delimiter="\t")
+            if r["package"] == package and not r["member"]
+        ]
+
+
+def released_packages() -> list[str]:
+    """The packages of PyMEOS 1.3.0 whose ``__init__.py`` is all they hold: every package of
+    #SURFACE but pymeos itself and those holding a module of their own (a family's generated
+    module, the aggregators, the plotters)."""
+    import csv
+
+    with SURFACE.open(newline="") as f:
+        packages = dict.fromkeys(r["package"] for r in csv.DictReader(f, delimiter="\t"))
+    out = []
+    for package in packages:
+        folder = ROOT.joinpath(*package.split("."))
+        if package != "pymeos" and not any(p.name != "__init__.py" for p in folder.glob("*.py")):
+            out.append(package)
+    return out
+
+
+def released_modules() -> dict[str, tuple[str, ...]]:
+    """RELEASED_MODULES of pymeos/_released.py, each package of PyMEOS 1.3.0 with the
+    classes #released_class answers for it, read from the module's source, as
+    #generated_classes reads the family modules, so no pymeos import is needed."""
+    import ast
+
+    tree = ast.parse((ROOT / "pymeos" / "_released.py").read_text(encoding="utf-8"))
+    return next(
+        ast.literal_eval(node.value)
+        for node in tree.body
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "RELEASED_MODULES"
+    )
+
+
+def generated_classes() -> dict[str, tuple[str, str]]:
+    """Each class the family modules declare, with the family's package and the SQL type
+    the class names (``_mobilitydb_name``), read from the modules #module_path writes."""
+    import ast
+
+    out = {}
+    for path in sorted((ROOT / "pymeos").glob("*/*.py")):
+        if path.stem != path.parent.name:
+            continue
+        for node in ast.parse(path.read_text(encoding="utf-8")).body:
+            if isinstance(node, ast.ClassDef):
+                sql = next(
+                    (
+                        item.value.value
+                        for item in node.body
+                        if isinstance(item, ast.Assign)
+                        and any(getattr(t, "id", "") == "_mobilitydb_name" for t in item.targets)
+                        and isinstance(item.value, ast.Constant)
+                    ),
+                    "",
+                )
+                out[node.name] = (path.parent.name, sql)
+    return out
+
+
+def released_package(package: str, idl: dict, released: dict) -> str:
+    """The ``__init__.py`` of a package of PyMEOS 1.3.0 (#released_packages): each name it
+    exported, answered by a generated class of that name, else by the generated class of
+    its SQL type under its 1.3.0 name, else by a union of PyMEOS 1.3.0 (the leaves of a
+    companion of the object model, #RELEASED_TIME_UNIONS), else by the datetime module,
+    else by #released_class of pymeos/_released.py, which warns. ``released`` holds
+    RELEASED_MODULES of pymeos/_released.py."""
+    import datetime
+
+    classes = generated_classes()
+    by_type = {sql: name for name, (_, sql) in classes.items() if sql}
+    up = "." * package.count(".") + "."
+    imports: dict[str, list[str]] = {}
+    lines, exported, lazy = [], [], []
+    companions = idl["objectModel"]["companions"]
+    by_base = idl["typeRelations"]["byBase"]
+
+    def need(name: str) -> str:
+        imports.setdefault(f"{up}{classes[name][0]}", []).append(name)
+        return name
+
+    for name, sql in surface_names(package):
+        if name in classes:
+            need(name)
+        elif sql in by_type:
+            lines.append(f"{name} = {need(by_type[sql])}")
+        elif name in companions:
+            leaves = [n for n, node in companions[name]["nodes"].items() if node["kind"] == "leaf" and n in classes]
+            lines.append(f"{name} = {' | '.join(need(n) for n in leaves)}")
+        elif name in RELEASED_TIME_UNIONS:
+            base, python = RELEASED_TIME_UNIONS[name]
+            imports.setdefault("datetime", []).append(python)
+            kinds = [by_base[base][k] for k in ("set", "span", "spanset")]
+            members = [next(c for c, (_, s) in classes.items() if s == k) for k in kinds]
+            lines.append(f"{name} = {' | '.join([python, *(need(c) for c in members)])}")
+        elif hasattr(datetime, name):
+            imports.setdefault("datetime", []).append(name)
+        elif name in released.get(package, ()):
+            lazy.append(name)
+            continue
+        else:
+            raise SystemExit(f"{package}.{name}: no generated class, union or released class answers it")
+        exported.append(name)
+    out = [
+        "# Code generated by tools/oo_codegen/classgen.py from meos-idl.json and tests/released_surface.tsv. DO NOT EDIT."
+    ]
+    out.append(f'"""The names the package {package} of PyMEOS 1.3.0 exported, kept one release."""')
+    out.append("")
+    for module, names in sorted(imports.items()):
+        out.append(f"from {module} import {', '.join(sorted(set(names)))}")
+    out += ["", *lines, "", f"__all__ = {exported!r}"]
+    if lazy:
+        out += [
+            "",
+            "",
+            "def __getattr__(name: str):",
+            '    """The classes of PyMEOS 1.3.0 this package exported that no generated class answers,',
+            f'    {", ".join(lazy)}, kept one release and warning (#released_class)."""',
+            f"    from {up}_released import released_class",
+            "",
+            "    return released_class(__name__, name)",
+        ]
+    return "\n".join(out) + "\n"
+
+
 def main() -> int:
     """Write the module of a family and the __init__.py of its package."""
     ap = argparse.ArgumentParser(description=__doc__)
@@ -2613,7 +2755,19 @@ def main() -> int:
     ap.add_argument("--idl", default=str(HERE.parent / "meos-idl.json"))
     ap.add_argument("--family", default="RASTER")
     ap.add_argument("--factory", action="store_true", help="write pymeos/factory.py instead of a family")
+    ap.add_argument(
+        "--released",
+        action="store_true",
+        help="write the __init__.py of the packages of PyMEOS 1.3.0 instead of a family",
+    )
     args = ap.parse_args()
+    if args.released:
+        released, idl = released_modules(), json.loads(Path(args.idl).read_text())
+        for package in released_packages():
+            path = ROOT.joinpath(*package.split("."), "__init__.py")
+            write_module(path, released_package(package, idl, released))
+            print(path.relative_to(ROOT))
+        return 0
     import pymeos_cffi
 
     import pymeos

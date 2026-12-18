@@ -14,9 +14,14 @@ writes it, and how PyMEOS meets each part of it.
   `POINTCLOUD`, `RASTER`, `CBUFFER`, `H3`, `NPOINT`, `POSE`, `QUADBIN`, `S2CELL`); with `--factory` it
   writes `pymeos/factory.py`. Beside each module it writes the `__init__.py` of its package, which
   exports what the module exports and answers the 1.3.0 names of the package through
-  `pymeos/_released.py`. `tools/oo_codegen/README.md` describes it and its options.
+  `pymeos/_released.py`. With `--released` it writes the `__init__.py` of each package of PyMEOS
+  1.3.0 holding no module of its own (`pymeos/main`, `pymeos/boxes`, `pymeos/collections` and its
+  packages, `pymeos/mixins`): each name the package exported, as `tests/released_surface.tsv` records
+  it, answered by the generated class of that name or of its SQL type, by a union of the classes the
+  catalog relates (`Box`, `Time`, `TimeDate`) or by `pymeos/_released.py`.
+  `tools/oo_codegen/README.md` describes it and its options.
 - `tools/refresh.conf` lists the families in the order the package regenerates them (`GEN_CMD`) and
-  the 25 files they write (`GEN_PATHS`). The test workflow derives the catalog from the MobilityDB
+  the 34 files they write (`GEN_PATHS`). The test workflow derives the catalog from the MobilityDB
   branch the package version names, as PyMEOS-CFFI does, and stages it at `tools/meos-idl.json`
   (`CATALOG_DEST`), where the generator and pytest read it.
   `.github/workflows/meos-surface-refresh.yml` runs `GEN_CMD` daily against the catalog of MobilityDB
@@ -44,8 +49,6 @@ writes it, and how PyMEOS meets each part of it.
 `pymeos/meos_init.py`, `pymeos/geometry.py`, the database adapters of `pymeos/db/` (they register
 each generated class that names its SQL type and reads it from text, for the types an extension of
 MobilityDB created in the database), the readers and writers of `pymeos/io/`, the plotters of
-`pymeos/plotters/`, the aggregators of `pymeos/aggregators/`, the unions of `pymeos/boxes/box.py`
-and `pymeos/collections/time/time.py`, the 1.3.0 names `pymeos/_released.py` and
-`pymeos/_deprecated.py` keep one release, and the `__init__.py` of `pymeos`, of the 1.3.0 packages
-(`pymeos/main`, `pymeos/boxes`, `pymeos/collections`, `pymeos/mixins`) and of the packages of the
-hand-written parts above.
+`pymeos/plotters/`, the aggregators of `pymeos/aggregators/`, the 1.3.0 names
+`pymeos/_released.py` and `pymeos/_deprecated.py` keep one release, and the `__init__.py` of
+`pymeos` and of the packages of the hand-written parts above.

@@ -24,7 +24,8 @@
 The surface is every name of the __all__ of each package, at that package, and every public
 member of each exported class a user instantiates (one no class of the release derives from),
 with the members it inherits. Each row is the package, the name, the member (empty for a name)
-and, for a member no call of 1.3.0 answers, the error every call raised.
+and, for a member no call of 1.3.0 answers, the error every call raised, then, for a name
+that is a class stating its SQL type, that type (#sql_types).
 tests/released_surface_test.py checks that PyMEOS answers each other row.
 
     pip download --no-deps pymeos==1.3.0 -d <dir> && unzip <dir>/pymeos-1.3.0-*.whl -d <dir>
@@ -79,6 +80,25 @@ def classes(src: pathlib.Path) -> dict:
     return out
 
 
+def sql_types(src: pathlib.Path) -> dict:
+    """The SQL type of each class of the release that names one: the string its body
+    assigns to ``_mobilitydb_name``, which a generated class of a later release states too.
+    It walks the class bodies as #classes walks them."""
+    out = {}
+    for f in sorted(src.rglob("*.py")):
+        for node in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            for item in node.body:
+                if (
+                    isinstance(item, ast.Assign)
+                    and any(getattr(t, "id", "") == "_mobilitydb_name" for t in item.targets)
+                    and isinstance(item.value, ast.Constant)
+                ):
+                    out[node.name] = item.value.value
+    return out
+
+
 def inherited(all_classes: dict, name: str, seen: frozenset = frozenset()) -> set:
     """The public members of the class name, its own and those of its bases (#classes)."""
     if name in seen or name not in all_classes:
@@ -100,17 +120,17 @@ def exports(src: pathlib.Path) -> dict:
 
 def main(src: pathlib.Path) -> None:
     """Print the rows of the surface of the release whose package source is src (#exports, #inherited)."""
-    all_classes, packages = classes(src), exports(src)
+    all_classes, packages, types = classes(src), exports(src), sql_types(src)
     derived = {b for bases, _ in all_classes.values() for b in bases}
-    print("package\tname\tmember\tunanswered")
+    print("package\tname\tmember\tunanswered\ttype")
     home = {}
     for package, names in packages.items():
         for name in names:
-            print(f"{package}\t{name}\t\t")
+            print(f"{package}\t{name}\t\t\t{types.get(name, '')}")
             home.setdefault(name, package)
     for name in sorted(n for n in all_classes if n in home and n not in derived):
         for member in sorted(inherited(all_classes, name)):
-            print(f"{home[name]}\t{name}\t{member}\t{UNANSWERED.get((name, member), '')}")
+            print(f"{home[name]}\t{name}\t{member}\t{UNANSWERED.get((name, member), '')}\t")
 
 
 if __name__ == "__main__":

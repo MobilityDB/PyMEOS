@@ -103,6 +103,20 @@ class GeneratedClasses(unittest.TestCase):
                     f"{path} is not the generator's output: run classgen.py --family {family}",
                 )
 
+    def test_committed_released_package_matches_generator(self):
+        """The __init__.py of each package of PyMEOS 1.3.0 holding no module of its own is
+        #released_package's output, as #test_committed_package_matches_generator checks the
+        package of each family."""
+        released, idl = clg.released_modules(), _idl()
+        for package in clg.released_packages():
+            path = clg.ROOT.joinpath(*package.split("."), "__init__.py")
+            with self.subTest(package=package):
+                self.assertEqual(
+                    path.read_text(),
+                    clg.generated_module(clg.released_package(package, idl, released), path),
+                    f"{path} is not the generator's output: run classgen.py --released",
+                )
+
     def test_committed_factory_matches_generator(self):
         """pymeos/factory.py is #factory_module's output, as #test_committed_matches_generator
         reads each family module."""

@@ -34,6 +34,21 @@ committed file is the generator's output and passes the repository's ruff
 workflow. `tools/refresh.conf` lists the families in the order the package
 regenerates them.
 
+```
+python3 tools/oo_codegen/classgen.py --idl tools/meos-idl.json --released
+```
+
+writes the `__init__.py` of each package of PyMEOS 1.3.0 holding no module of
+its own (`pymeos/main`, `pymeos/boxes`, `pymeos/collections` and its packages,
+`pymeos/mixins`), read from the committed family modules, the catalog and
+`tests/released_surface.tsv`: each name the package exported is the generated
+class of that name, or the generated class of the SQL type it states
+(`GeometrySet` is `GeomSet`), or a union of the classes the catalog relates
+(`Box` the leaves of the object model's `Box`, `Time` and `TimeDate` the
+classes `typeRelations.byBase` states for `timestamptz` and `date`), or a
+datetime name, or a class `pymeos/_released.py` answers with a warning. A
+name none of them answers stops the generator.
+
 The test workflow derives the catalog from the MobilityDB branch the package
 version names and stages it at `tools/meos-idl.json`, which the generator and
 pytest read.
