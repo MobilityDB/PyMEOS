@@ -91,6 +91,18 @@ class GeneratedClasses(unittest.TestCase):
                     f"{path.name} is not the generator's output: run classgen.py --family {family}",
                 )
 
+    def test_committed_package_matches_generator(self):
+        """The __init__.py of each family's package is #package_module's output, as
+        #test_committed_matches_generator checks the module beside it."""
+        for family in self.FAMILIES:
+            path = clg.module_path(family).parent / "__init__.py"
+            with self.subTest(family=family):
+                self.assertEqual(
+                    path.read_text(),
+                    clg.generated_module(clg.package_module(family), path),
+                    f"{path} is not the generator's output: run classgen.py --family {family}",
+                )
+
     def test_committed_factory_matches_generator(self):
         """pymeos/factory.py is #factory_module's output, as #test_committed_matches_generator
         reads each family module."""

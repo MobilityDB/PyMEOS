@@ -3,7 +3,9 @@
 `classgen.py` reads the `meos-idl.json` catalog of the MEOS the package builds
 against, the catalog the [MEOS-API](https://github.com/MobilityDB/MEOS-API)
 parser derives from the installed MEOS headers, and writes the classes of each
-MEOS family as one module of the package, `pymeos/<family>/<family>.py`:
+MEOS family as one module of the package, `pymeos/<family>/<family>.py`, and
+beside it the `__init__.py` of the package, which exports what the module
+exports:
 
 - `TEMPORAL`: the temporal lattice (Temporal, TInstant, TSequence,
   TSequenceSet, TNumber, TInt, TFloat, TBool, TText, TPoint, TGeomPoint, ...)
