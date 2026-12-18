@@ -30,6 +30,9 @@ from pymeos_cffi import (
 )
 from pymeos_cffi.functions import _ffi
 
+# The version of PyMEOS, which pyproject.toml and the release and test workflows read
+__version__ = "1.4.0-alpha-1"
+
 
 def pymeos_initialize(
     timezone: str | None = None,
@@ -82,8 +85,6 @@ def pymeos_version() -> str:
     MEOS Functions:
         none
     """
-    from . import __version__
-
     return f"PyMEOS {__version__}"
 
 

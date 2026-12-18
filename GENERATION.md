@@ -18,10 +18,12 @@ writes it, and how PyMEOS meets each part of it.
   1.3.0 holding no module of its own (`pymeos/main`, `pymeos/boxes`, `pymeos/collections` and its
   packages, `pymeos/mixins`): each name the package exported, as `tests/released_surface.tsv` records
   it, answered by the generated class of that name or of its SQL type, by a union of the classes the
-  catalog relates (`Box`, `Time`, `TimeDate`) or by `pymeos/_released.py`.
-  `tools/oo_codegen/README.md` describes it and its options.
+  catalog relates (`Box`, `Time`, `TimeDate`) or by `pymeos/_released.py`; then the `__init__.py`
+  of `pymeos`, which exports the names PyMEOS 1.3.0 exported at its root and those of every family,
+  each imported from the package or module that answers it. `tools/oo_codegen/README.md` describes
+  it and its options.
 - `tools/refresh.conf` lists the families in the order the package regenerates them (`GEN_CMD`) and
-  the 34 files they write (`GEN_PATHS`). The test workflow derives the catalog from the MobilityDB
+  the 35 files they write (`GEN_PATHS`). The test workflow derives the catalog from the MobilityDB
   branch the package version names, as PyMEOS-CFFI does, and stages it at `tools/meos-idl.json`
   (`CATALOG_DEST`), where the generator and pytest read it.
   `.github/workflows/meos-surface-refresh.yml` runs `GEN_CMD` daily against the catalog of MobilityDB
@@ -51,4 +53,5 @@ each generated class that names its SQL type and reads it from text, for the typ
 MobilityDB created in the database), the readers and writers of `pymeos/io/`, the plotters of
 `pymeos/plotters/`, the aggregators of `pymeos/aggregators/`, the 1.3.0 names
 `pymeos/_released.py` and `pymeos/_deprecated.py` keep one release, and the `__init__.py` of
-`pymeos` and of the packages of the hand-written parts above.
+the packages of the hand-written parts above. `pymeos/meos_init.py` states the version of the
+package, `__version__`, which `pyproject.toml` and the workflows read.
