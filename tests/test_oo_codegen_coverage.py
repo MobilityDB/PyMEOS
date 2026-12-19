@@ -127,6 +127,16 @@ class GeneratedClasses(unittest.TestCase):
             f"{path} is not the generator's output: run classgen.py --released",
         )
 
+    def test_committed_version_matches_generator(self):
+        """pymeos/version.py is #version_module's output, as
+        #test_committed_root_matches_generator checks the root that imports it."""
+        path = clg.ROOT / "pymeos" / "version.py"
+        self.assertEqual(
+            path.read_text(),
+            clg.generated_module(clg.version_module(), path),
+            f"{path} is not the generator's output: run classgen.py --released",
+        )
+
     def test_committed_factory_matches_generator(self):
         """pymeos/factory.py is #factory_module's output, as #test_committed_matches_generator
         reads each family module."""

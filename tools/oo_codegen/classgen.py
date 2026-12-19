@@ -2795,10 +2795,65 @@ def public_imports(path: Path) -> list[str]:
     return [name for name in names if not name.startswith("_")]
 
 
+# The name of this binding, from which #binding_version_names and #version_module derive the names
+# of its version pair
+BINDING = "PyMEOS"
+
+
+def binding_version_names() -> tuple[str, str]:
+    """The names of the version pair of this binding, from #BINDING lower-cased, each run of
+    characters a Python name cannot hold read as one underscore: ``pymeos_version`` and
+    ``pymeos_full_version``, as builder/build_pymeos_functions.py of PyMEOS-CFFI names
+    ``pymeos_cffi_version`` and ``pymeos_cffi_full_version``."""
+    lower = re.sub(r"[^a-z0-9]+", "_", BINDING.lower()).strip("_")
+    return f"{lower}_version", f"{lower}_full_version"
+
+
+def version_module() -> str:
+    """pymeos/version.py: the version pair of this binding under its own name, beside the
+    version pair of the MEOS it links (``meos_version`` and ``meos_full_version`` of
+    pymeos_cffi, generated from the catalog), as #version_module of PyMEOS-CFFI writes
+    pymeos_cffi/version.py: its names from #binding_version_names, the text it answers from
+    #BINDING, and the version ``__version__`` of pymeos/meos_init.py states, which
+    pyproject.toml reads."""
+    version, full = binding_version_names()
+    return f'''"""The version of {BINDING}, under its own name, beside the version of the MEOS
+library it links under MEOS's name: meos_version and meos_full_version of pymeos_cffi."""
+
+from pymeos_cffi import meos_full_version
+
+from .meos_init import __version__
+
+
+def {version}() -> str:
+    """
+    Returns the version of {BINDING}, its name first, as #meos_version answers
+    the version of MEOS.
+
+    MEOS Functions:
+        none
+    """
+    return f"{BINDING} {{__version__}}"
+
+
+def {full}() -> str:
+    """
+    Returns the version of {BINDING} followed by the versions of the MEOS library
+    it links and of MEOS's dependencies, as #pymeos_initialize sits beside
+    #meos_initialize.
+
+    MEOS Functions:
+        meos_full_version
+    """
+    return f"{{{version}()}}, {{meos_full_version()}}"
+'''
+
+
 def root_package(released: dict) -> str:
     """The ``__init__.py`` of pymeos: the names PyMEOS 1.3.0 exported at its root
     (#surface_names), then those of every generated family's package, then the functions
-    of pymeos/meos_init.py, and the exception of each MEOS error code (#cffi_exceptions).
+    of pymeos/meos_init.py, the version pair of pymeos/version.py (#version_module), and the
+    exception of each MEOS error code (#cffi_exceptions).
     Each comes from the module that answers it: a family's
     package, a package of PyMEOS 1.3.0 (#released_packages), pymeos/meos_init.py,
     pymeos/aggregators, or pymeos_cffi, whose exceptions the package raises; a class only
@@ -2816,6 +2871,7 @@ def root_package(released: dict) -> str:
     for package in released_packages():
         sources["." + package.removeprefix("pymeos.")] = literal_all(ROOT.joinpath(*package.split("."), "__init__.py"))
     sources[".meos_init"] = public_functions(pkg / "meos_init.py")
+    sources[".version"] = list(binding_version_names())
     sources[".aggregators"] = literal_all(pkg / "aggregators" / "__init__.py")
     cffi = importlib.util.find_spec("pymeos_cffi")
     sources["pymeos_cffi"] = literal_all(Path(cffi.submodule_search_locations[0]) / "__init__.py")
@@ -2830,6 +2886,7 @@ def root_package(released: dict) -> str:
     for family in families:
         order += sources[f".{family}"]
     order += sources[".meos_init"]
+    order += sources[".version"]
     imports: dict[str, list[str]] = {}
     exported, lazy = [], []
     for name in dict.fromkeys(order):
@@ -2887,7 +2944,7 @@ def main() -> int:
     ap.add_argument(
         "--released",
         action="store_true",
-        help="write the __init__.py of the packages of PyMEOS 1.3.0 instead of a family",
+        help="write the __init__.py of the packages of PyMEOS 1.3.0 and pymeos/version.py instead of a family",
     )
     args = ap.parse_args()
     if args.released:
@@ -2896,6 +2953,9 @@ def main() -> int:
             path = ROOT.joinpath(*package.split("."), "__init__.py")
             write_module(path, released_package(package, idl, released))
             print(path.relative_to(ROOT))
+        path = ROOT / "pymeos" / "version.py"
+        write_module(path, version_module())
+        print(path.relative_to(ROOT))
         # the root last, as it imports the packages above
         path = ROOT / "pymeos" / "__init__.py"
         write_module(path, root_package(released))

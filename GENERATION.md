@@ -54,4 +54,6 @@ MobilityDB created in the database), the readers and writers of `pymeos/io/`, th
 `pymeos/plotters/`, the aggregators of `pymeos/aggregators/`, the 1.3.0 names
 `pymeos/_released.py` and `pymeos/_deprecated.py` keep one release, and the `__init__.py` of
 the packages of the hand-written parts above. `pymeos/meos_init.py` states the version of the
-package, `__version__`, which `pyproject.toml` and the workflows read.
+package, `__version__`, which `pyproject.toml` and the workflows read, and which `pymeos_version`
+and `pymeos_full_version` answer under the binding's name from `pymeos/version.py`, which
+`classgen.py --released` writes.
