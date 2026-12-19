@@ -36,6 +36,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from enum import IntEnum
 
+import pymeos_cffi
 import shapely.geometry as shp
 import shapely.wkt
 
@@ -821,10 +822,93 @@ class TSimplifiable(metaclass=_ReleasedMixin):
     classes = (TFloat, TPoint)
 
 
+# The exceptions of PyMEOS 1.3.0, each answered by the exception of its MEOS error code, which
+# pymeos_cffi names after the catalog's error contract. A group of 1.3.0, the internal, argument
+# and input-output errors, is the tuple of the classes it held, which ``except`` and isinstance
+# read as the group.
+_INTERNAL = (
+    pymeos_cffi.MeosInternalErrorException,
+    pymeos_cffi.MeosInternalTypeErrorException,
+    pymeos_cffi.MeosValueOutOfRangeException,
+    pymeos_cffi.MeosDivisionByZeroException,
+    pymeos_cffi.MeosMemoryAllocErrorException,
+    pymeos_cffi.MeosAggregationErrorException,
+    pymeos_cffi.MeosDirectoryErrorException,
+    pymeos_cffi.MeosFileErrorException,
+)
+_ARGUMENT = (
+    pymeos_cffi.MeosInvalidArgException,
+    pymeos_cffi.MeosInvalidArgTypeException,
+    pymeos_cffi.MeosInvalidArgValueException,
+)
+_IO = (
+    pymeos_cffi.MeosMFJSONInputException,
+    pymeos_cffi.MeosMFJSONOutputException,
+    pymeos_cffi.MeosTextInputException,
+    pymeos_cffi.MeosTextOutputException,
+    pymeos_cffi.MeosWKBInputException,
+    pymeos_cffi.MeosWKBOutputException,
+    pymeos_cffi.MeosGEOJSONInputException,
+    pymeos_cffi.MeosGEOJSONOutputException,
+)
+RELEASED_ERRORS = {
+    "MeosInternalError": (_INTERNAL, "MeosInternalErrorException and the internal error classes"),
+    "MeosArgumentError": (
+        _ARGUMENT,
+        "MeosInvalidArgException, MeosInvalidArgTypeException and MeosInvalidArgValueException",
+    ),
+    "MeosIoError": (_IO, "the input and output error classes"),
+    "MeosInternalTypeError": (pymeos_cffi.MeosInternalTypeErrorException, "MeosInternalTypeErrorException"),
+    "MeosValueOutOfRangeError": (pymeos_cffi.MeosValueOutOfRangeException, "MeosValueOutOfRangeException"),
+    "MeosDivisionByZeroError": (pymeos_cffi.MeosDivisionByZeroException, "MeosDivisionByZeroException"),
+    "MeosMemoryAllocError": (pymeos_cffi.MeosMemoryAllocErrorException, "MeosMemoryAllocErrorException"),
+    "MeosAggregationError": (pymeos_cffi.MeosAggregationErrorException, "MeosAggregationErrorException"),
+    "MeosDirectoryError": (pymeos_cffi.MeosDirectoryErrorException, "MeosDirectoryErrorException"),
+    "MeosFileError": (pymeos_cffi.MeosFileErrorException, "MeosFileErrorException"),
+    "MeosInvalidArgError": (pymeos_cffi.MeosInvalidArgException, "MeosInvalidArgException"),
+    "MeosInvalidArgTypeError": (pymeos_cffi.MeosInvalidArgTypeException, "MeosInvalidArgTypeException"),
+    "MeosInvalidArgValueError": (pymeos_cffi.MeosInvalidArgValueException, "MeosInvalidArgValueException"),
+    "MeosMfJsonInputError": (pymeos_cffi.MeosMFJSONInputException, "MeosMFJSONInputException"),
+    "MeosMfJsonOutputError": (pymeos_cffi.MeosMFJSONOutputException, "MeosMFJSONOutputException"),
+    "MeosTextInputError": (pymeos_cffi.MeosTextInputException, "MeosTextInputException"),
+    "MeosTextOutputError": (pymeos_cffi.MeosTextOutputException, "MeosTextOutputException"),
+    "MeosWkbInputError": (pymeos_cffi.MeosWKBInputException, "MeosWKBInputException"),
+    "MeosWkbOutputError": (pymeos_cffi.MeosWKBOutputException, "MeosWKBOutputException"),
+    "MeosGeoJsonInputError": (pymeos_cffi.MeosGEOJSONInputException, "MeosGEOJSONInputException"),
+    "MeosGeoJsonOutputError": (pymeos_cffi.MeosGEOJSONOutputException, "MeosGEOJSONOutputException"),
+}
+RELEASED_CLASSES.update(RELEASED_ERRORS)
+
 # The classes of PyMEOS 1.3.0 that each of its packages exports and no generated class
 # answers, which the __getattr__ of the package answers by #released_class
 RELEASED_MODULES = {
-    "pymeos": ("TInterpolation", "TPointInst", "TPointSeq", "TPointSeqSet"),
+    "pymeos": (
+        "TInterpolation",
+        "TPointInst",
+        "TPointSeq",
+        "TPointSeqSet",
+        "MeosInternalError",
+        "MeosArgumentError",
+        "MeosIoError",
+        "MeosInternalTypeError",
+        "MeosValueOutOfRangeError",
+        "MeosDivisionByZeroError",
+        "MeosMemoryAllocError",
+        "MeosAggregationError",
+        "MeosDirectoryError",
+        "MeosFileError",
+        "MeosInvalidArgError",
+        "MeosInvalidArgTypeError",
+        "MeosInvalidArgValueError",
+        "MeosMfJsonInputError",
+        "MeosMfJsonOutputError",
+        "MeosTextInputError",
+        "MeosTextOutputError",
+        "MeosWkbInputError",
+        "MeosWkbOutputError",
+        "MeosGeoJsonInputError",
+        "MeosGeoJsonOutputError",
+    ),
     "pymeos.temporal": ("TInterpolation",),
     "pymeos.main": ("TPointInst", "TPointSeq", "TPointSeqSet"),
     "pymeos.mixins": ("TComparable", "TSimplifiable", "TTemporallyComparable", "TTemporallyEquatable"),
