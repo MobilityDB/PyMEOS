@@ -763,7 +763,12 @@ class PCSchema:
     @staticmethod
     def register_dims(pcid: int, srid: int, compression: str, dims: typing.Any) -> bool:
         """MEOS function: meos_pc_schema_register_dims"""
-        _r = meos_pc_schema_register_dims(pcid, srid, compression, dims)
+        _r = meos_pc_schema_register_dims(
+            (int32_in(pcid) if isinstance(pcid, str) else pcid),
+            (int32_in(srid) if isinstance(srid, str) else srid),
+            compression,
+            dims,
+        )
         return _r
 
     @staticmethod
