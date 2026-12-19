@@ -848,8 +848,8 @@ _IO = (
     pymeos_cffi.MeosTextOutputException,
     pymeos_cffi.MeosWKBInputException,
     pymeos_cffi.MeosWKBOutputException,
-    pymeos_cffi.MeosGEOJSONInputException,
-    pymeos_cffi.MeosGEOJSONOutputException,
+    pymeos_cffi.MeosGeoJSONInputException,
+    pymeos_cffi.MeosGeoJSONOutputException,
 )
 RELEASED_ERRORS = {
     "MeosInternalError": (_INTERNAL, "MeosInternalErrorException and the internal error classes"),
@@ -874,8 +874,8 @@ RELEASED_ERRORS = {
     "MeosTextOutputError": (pymeos_cffi.MeosTextOutputException, "MeosTextOutputException"),
     "MeosWkbInputError": (pymeos_cffi.MeosWKBInputException, "MeosWKBInputException"),
     "MeosWkbOutputError": (pymeos_cffi.MeosWKBOutputException, "MeosWKBOutputException"),
-    "MeosGeoJsonInputError": (pymeos_cffi.MeosGEOJSONInputException, "MeosGEOJSONInputException"),
-    "MeosGeoJsonOutputError": (pymeos_cffi.MeosGEOJSONOutputException, "MeosGEOJSONOutputException"),
+    "MeosGeoJsonInputError": (pymeos_cffi.MeosGeoJSONInputException, "MeosGeoJSONInputException"),
+    "MeosGeoJsonOutputError": (pymeos_cffi.MeosGeoJSONOutputException, "MeosGeoJSONOutputException"),
 }
 RELEASED_CLASSES.update(RELEASED_ERRORS)
 
