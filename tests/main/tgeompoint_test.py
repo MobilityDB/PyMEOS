@@ -28,8 +28,8 @@ import numpy as np
 import pytest
 from pymeos_cffi import (
     MeosException,
-    MeosInvalidArgTypeError,
-    MeosInvalidArgValueError,
+    MeosInvalidArgTypeException,
+    MeosInvalidArgValueException,
     geo_as_geojson,
     geo_to_gserialized,
 )
@@ -1342,7 +1342,7 @@ class TestTGeomPointTPointAccessors(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence"],
     )
     def test_speed_raises(self, temporal):
-        with pytest.raises(MeosInvalidArgValueError):
+        with pytest.raises(MeosInvalidArgValueException):
             temporal.speed()
 
     @pytest.mark.parametrize(
@@ -2564,7 +2564,7 @@ class TestTGeomPointRestrictors(TestTGeomPoint):
     )
     def test_min_max_restrictors_raise(self, temporal):
         for restrict in (temporal.at_min, temporal.at_max, temporal.minus_min, temporal.minus_max):
-            with pytest.raises(MeosInvalidArgTypeError):
+            with pytest.raises(MeosInvalidArgTypeException):
                 restrict()
 
 

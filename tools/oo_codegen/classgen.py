@@ -2748,6 +2748,20 @@ def released_package(package: str, idl: dict, released: dict) -> str:
     return "\n".join(out) + "\n"
 
 
+def cffi_exceptions(path: Path) -> list[str]:
+    """MeosException and the class of each MEOS error code, which pymeos_cffi's errors.py
+    states directly under it, read from its source without importing it, as #literal_all
+    reads ``__all__``."""
+    import ast
+
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    return ["MeosException"] + [
+        node.name
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and any(getattr(b, "id", "") == "MeosException" for b in node.bases)
+    ]
+
+
 def literal_all(path: Path) -> list[str]:
     """The ``__all__`` a module states as a literal, read from its source without importing
     it, as #released_modules reads RELEASED_MODULES."""
@@ -2784,7 +2798,8 @@ def public_imports(path: Path) -> list[str]:
 def root_package(released: dict) -> str:
     """The ``__init__.py`` of pymeos: the names PyMEOS 1.3.0 exported at its root
     (#surface_names), then those of every generated family's package, then the functions
-    of pymeos/meos_init.py. Each comes from the module that answers it: a family's
+    of pymeos/meos_init.py, and the exception of each MEOS error code (#cffi_exceptions).
+    Each comes from the module that answers it: a family's
     package, a package of PyMEOS 1.3.0 (#released_packages), pymeos/meos_init.py,
     pymeos/aggregators, or pymeos_cffi, whose exceptions the package raises; a class only
     pymeos/_released.py answers is read through #released_class, which warns. A name none
@@ -2810,6 +2825,8 @@ def root_package(released: dict) -> str:
             home.setdefault(name, module)
 
     order = [name for name, _ in surface_names("pymeos")]
+    # the exceptions the package raises, one for each MEOS error code
+    order += cffi_exceptions(Path(cffi.submodule_search_locations[0]) / "errors.py")
     for family in families:
         order += sources[f".{family}"]
     order += sources[".meos_init"]

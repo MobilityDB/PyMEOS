@@ -23,7 +23,7 @@ from copy import copy
 from datetime import datetime, timezone
 
 import pytest
-from pymeos_cffi import MeosInvalidArgValueError
+from pymeos_cffi import MeosInvalidArgValueException
 from shapely import Point, Polygon
 
 from pymeos import (
@@ -219,7 +219,7 @@ class TestTRgeometrySpatialRelationships(TestTRgeometry):
         assert TRGeometry.e_contains(self.around, self.trs_step) is True
         assert TRGeometry.e_covers(self.around, self.trs_step) is True
         assert TRGeometry.e_covers(self.far, self.trs_step) is False
-        with pytest.raises(MeosInvalidArgValueError):
+        with pytest.raises(MeosInvalidArgValueException):
             TRGeometry.e_contains(self.around, self.trs)
 
     # The always twin of #test_ever_contained_in_geometry:
@@ -228,7 +228,7 @@ class TestTRgeometrySpatialRelationships(TestTRgeometry):
         assert TRGeometry.a_contains(self.around, self.trs_step) is True
         assert TRGeometry.a_covers(self.around, self.trs_step) is True
         assert TRGeometry.a_covers(self.far, self.trs_step) is False
-        with pytest.raises(MeosInvalidArgValueError):
+        with pytest.raises(MeosInvalidArgValueException):
             TRGeometry.a_contains(self.around, self.trs)
 
 

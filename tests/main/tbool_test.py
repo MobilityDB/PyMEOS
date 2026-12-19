@@ -23,7 +23,7 @@ from copy import copy
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from pymeos_cffi import MeosException, MeosInvalidArgTypeError
+from pymeos_cffi import MeosException, MeosInvalidArgTypeException
 
 from pymeos import (
     TBool,
@@ -1707,7 +1707,7 @@ class TestTBoolRestrictors(TestTBool):
     )
     def test_min_max_restrictors_raise(self, temporal):
         for restrict in (temporal.at_min, temporal.at_max, temporal.minus_min, temporal.minus_max):
-            with pytest.raises(MeosInvalidArgTypeError):
+            with pytest.raises(MeosInvalidArgTypeException):
                 restrict()
 
 

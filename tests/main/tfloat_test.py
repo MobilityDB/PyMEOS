@@ -25,7 +25,7 @@ from datetime import datetime, timedelta, timezone
 from operator import not_
 
 import pytest
-from pymeos_cffi import MeosException, MeosInvalidArgValueError
+from pymeos_cffi import MeosException, MeosInvalidArgValueException
 
 from pymeos import (
     FloatSet,
@@ -2161,7 +2161,7 @@ class TestTFloatMathematicalOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence"],
     )
     def test_derivative_without_linear_interpolation_raises(self, temporal):
-        with pytest.raises(MeosInvalidArgValueError):
+        with pytest.raises(MeosInvalidArgValueException):
             temporal.derivative()
 
 

@@ -26,7 +26,7 @@ from operator import not_
 import numpy as np
 import pytest
 import shapely.geometry
-from pymeos_cffi import MeosException, MeosInvalidArgTypeError, MeosInvalidArgValueError
+from pymeos_cffi import MeosException, MeosInvalidArgTypeException, MeosInvalidArgValueException
 from shapely import LineString, Point
 
 from pymeos import (
@@ -1312,7 +1312,7 @@ class TestTGeogPointTPointAccessors(TestTGeogPoint):
         ids=["Instant", "Discrete Sequence"],
     )
     def test_speed_without_linear_interpolation_throws(self, temporal):
-        with pytest.raises(MeosInvalidArgValueError):
+        with pytest.raises(MeosInvalidArgValueException):
             temporal.speed()
 
     @pytest.mark.parametrize(
@@ -2495,7 +2495,7 @@ class TestTGeogPointRestrictors(TestTGeogPoint):
     )
     def test_min_max_restrictors_raise(self, temporal):
         for restrict in (temporal.at_min, temporal.at_max, temporal.minus_min, temporal.minus_max):
-            with pytest.raises(MeosInvalidArgTypeError):
+            with pytest.raises(MeosInvalidArgTypeException):
                 restrict()
 
 
