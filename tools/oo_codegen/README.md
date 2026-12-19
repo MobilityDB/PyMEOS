@@ -48,11 +48,14 @@ class of that name, or the generated class of the SQL type it states
 classes `typeRelations.byBase` states for `timestamptz` and `date`), or a
 datetime name, or a class `pymeos/_released.py` answers with a warning. A
 name none of them answers stops the generator. It then writes
+`pymeos/version.py`, the version pair of PyMEOS under its own name,
+`pymeos_version` and `pymeos_full_version`, both derived from the binding's
+name, `PyMEOS`, as PyMEOS-CFFI derives `pymeos_cffi_version`, and last
 `pymeos/__init__.py`: its `__all__` holds the names PyMEOS 1.3.0 exported at
 its root, then those of every family's module, then the functions of
-`pymeos/meos_init.py`, each imported from the family, the 1.3.0 package,
-`pymeos/meos_init.py`, `pymeos/aggregators` or `pymeos_cffi` (the exceptions)
-that exports it. The root also answers, outside its `__all__`, what the root of
+`pymeos/meos_init.py` and the version pair, each imported from the family, the
+1.3.0 package, `pymeos/meos_init.py`, `pymeos/version.py`,
+`pymeos/aggregators` or `pymeos_cffi` (the exceptions) that exports it. The root also answers, outside its `__all__`, what the root of
 PyMEOS 1.3.0 answered through its star imports: the names of its packages and
 the imports of `pymeos/meos_init.py`.
 

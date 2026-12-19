@@ -64,7 +64,6 @@ from pymeos_cffi import (
     MeosWKBOutputException,
 )
 from pymeos_cffi import meos_finalize as meos_finalize
-from pymeos_cffi import meos_full_version as meos_full_version
 from pymeos_cffi import meos_initialize as meos_initialize
 from pymeos_cffi import meos_set_datestyle as meos_set_datestyle
 from pymeos_cffi import meos_set_intervalstyle as meos_set_intervalstyle
@@ -126,7 +125,7 @@ from .h3 import H3Index, H3IndexSet
 from .json import Jsonb, JsonbSet, JsonPath
 from .meos_init import Any as Any
 from .meos_init import __version__ as __version__
-from .meos_init import pymeos_finalize, pymeos_full_version, pymeos_initialize, pymeos_version
+from .meos_init import pymeos_finalize, pymeos_initialize
 from .npoint import NPoint, NPointSet, NSegment
 from .pointcloud import PCPatch, PCPatchSet, PCPoint, PCPointSet, PCSchema, TPCBox
 from .pose import Pose, PoseChain, PoseChainSet, PoseSet
@@ -225,6 +224,7 @@ from .temporal import (
     TTextSeq,
     TTextSeqSet,
 )
+from .version import pymeos_full_version, pymeos_version
 
 __all__ = [
     "pymeos_initialize",
