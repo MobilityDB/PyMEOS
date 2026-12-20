@@ -3341,7 +3341,7 @@ class TBigInt(TNumber):
         _r = tbigint_value(self._inner)
         return _r
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> int | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> int | None:
         """MEOS function: tbigint_value_at_timestamptz"""
         _r = tbigint_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -3822,7 +3822,7 @@ class TBool(TAlpha):
         _r = tbool_value(self._inner)
         return _r
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> bool | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> bool | None:
         """MEOS function: tbool_value_at_timestamptz"""
         _r = tbool_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -4298,14 +4298,7 @@ class TCBuffer(TSpatial):
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
-    def at_cbuffer(self, cb: CBuffer) -> Temporal | None:
-        """MEOS function: tcbuffer_at_cbuffer"""
-        if not isinstance(cb, pymeos.CBuffer):
-            raise TypeError(f"at_cbuffer of TCBuffer takes no {type(cb).__name__}")
-        _r = tcbuffer_at_cbuffer(self._inner, cb._inner)
-        return _temporal(_r)
-
-    def at_geom(self, gs: shpb.BaseGeometry) -> Temporal | None:
+    def at_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tcbuffer_at_geom"""
         _r = tcbuffer_at_geom(
             self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
@@ -4319,6 +4312,13 @@ class TCBuffer(TSpatial):
         _r = tcbuffer_at_stbox(
             self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
         )
+        return _temporal(_r)
+
+    def at_value(self, cb: CBuffer) -> Temporal | None:
+        """MEOS function: tcbuffer_at_cbuffer"""
+        if not isinstance(cb, pymeos.CBuffer):
+            raise TypeError(f"at_value of TCBuffer takes no {type(cb).__name__}")
+        _r = tcbuffer_at_cbuffer(self._inner, cb._inner)
         return _temporal(_r)
 
     def convex_hull(self) -> shpb.BaseGeometry | None:
@@ -4777,14 +4777,7 @@ class TCBuffer(TSpatial):
         _r = mindistance_tcbuffer_tcbuffer(self._inner, temp2._inner, threshold)
         return _r
 
-    def minus_cbuffer(self, cb: CBuffer) -> Temporal | None:
-        """MEOS function: tcbuffer_minus_cbuffer"""
-        if not isinstance(cb, pymeos.CBuffer):
-            raise TypeError(f"minus_cbuffer of TCBuffer takes no {type(cb).__name__}")
-        _r = tcbuffer_minus_cbuffer(self._inner, cb._inner)
-        return _temporal(_r)
-
-    def minus_geom(self, gs: shpb.BaseGeometry) -> Temporal | None:
+    def minus_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tcbuffer_minus_geom"""
         _r = tcbuffer_minus_geom(
             self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
@@ -4798,6 +4791,13 @@ class TCBuffer(TSpatial):
         _r = tcbuffer_minus_stbox(
             self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
         )
+        return _temporal(_r)
+
+    def minus_value(self, cb: CBuffer) -> Temporal | None:
+        """MEOS function: tcbuffer_minus_cbuffer"""
+        if not isinstance(cb, pymeos.CBuffer):
+            raise TypeError(f"minus_value of TCBuffer takes no {type(cb).__name__}")
+        _r = tcbuffer_minus_cbuffer(self._inner, cb._inner)
         return _temporal(_r)
 
     def nad(self, cb: CBuffer | shpb.BaseGeometry | STBox | Temporal) -> float | None:
@@ -5277,7 +5277,7 @@ class TCBuffer(TSpatial):
         _r = tcbuffer_value(self._inner)
         return _wrap(pymeos.CBuffer, _r)
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> pymeos.CBuffer | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> pymeos.CBuffer | None:
         """MEOS function: tcbuffer_value_at_timestamptz"""
         _r = tcbuffer_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -6112,7 +6112,7 @@ class TFloat(TNumber):
         _r = tfloat_value(self._inner)
         return _r
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> float | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> float | None:
         """MEOS function: tfloat_value_at_timestamptz"""
         _r = tfloat_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -6843,7 +6843,7 @@ class TGeo(TSpatial):
             return None if _r < 0 else _r > 0
         raise TypeError(f"always_overlaps of TGeo takes no {type(bbox).__name__}")
 
-    def at_geom(self, gs: shpb.BaseGeometry) -> Temporal | None:
+    def at_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tgeo_at_geom"""
         _r = tgeo_at_geom(
             self._inner,
@@ -7463,7 +7463,7 @@ class TGeo(TSpatial):
         _r = tgeo_merge_query_stboxes(self._inner, query._inner)
         return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
-    def minus_geom(self, gs: shpb.BaseGeometry) -> Temporal | None:
+    def minus_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tgeo_minus_geom"""
         _r = tgeo_minus_geom(
             self._inner,
@@ -8249,7 +8249,7 @@ class TGeo(TSpatial):
         _r = tgeo_value(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> shpb.BaseGeometry | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> shpb.BaseGeometry | None:
         """MEOS function: tgeo_value_at_timestamptz"""
         _r = tgeo_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -8951,7 +8951,7 @@ class TInt(TNumber):
         _r = tint_value(self._inner)
         return _r
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> int | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> int | None:
         """MEOS function: tint_value_at_timestamptz"""
         _r = tint_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -9704,7 +9704,7 @@ class TJsonb(TAlpha):
         _r = tjsonb_value(self._inner)
         return _wrap(pymeos.Jsonb, _r)
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> pymeos.Jsonb | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> pymeos.Jsonb | None:
         """MEOS function: tjsonb_value_at_timestamptz"""
         _r = tjsonb_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -9855,25 +9855,11 @@ class TNPoint(TSpatial):
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
-    def at_geom(self, gs: shpb.BaseGeometry) -> Temporal | None:
+    def at_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tnpoint_at_geom"""
         _r = tnpoint_at_geom(
             self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
         )
-        return _temporal(_r)
-
-    def at_npoint(self, np: NPoint) -> Temporal | None:
-        """MEOS function: tnpoint_at_npoint"""
-        if not isinstance(np, pymeos.NPoint):
-            raise TypeError(f"at_npoint of TNPoint takes no {type(np).__name__}")
-        _r = tnpoint_at_npoint(self._inner, np._inner)
-        return _temporal(_r)
-
-    def at_npointset(self, s: Set) -> Temporal | None:
-        """MEOS function: tnpoint_at_npointset"""
-        if not isinstance(s, pymeos.Set):
-            raise TypeError(f"at_npointset of TNPoint takes no {type(s).__name__}")
-        _r = tnpoint_at_npointset(self._inner, s._inner)
         return _temporal(_r)
 
     def at_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
@@ -9884,6 +9870,23 @@ class TNPoint(TSpatial):
             self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
         )
         return _temporal(_r)
+
+    def at_value(self, np: NPoint) -> Temporal | None:
+        """MEOS function: tnpoint_at_npoint"""
+        if not isinstance(np, pymeos.NPoint):
+            raise TypeError(f"at_value of TNPoint takes no {type(np).__name__}")
+        _r = tnpoint_at_npoint(self._inner, np._inner)
+        return _temporal(_r)
+
+    def at_values(self, s: Set) -> Temporal | None:
+        """MEOS functions: tnpoint_at_npointset, temporal_at_values"""
+        if isinstance(s, (pymeos.NPointSet,)):
+            _r = tnpoint_at_npointset(self._inner, s._inner)
+            return _temporal(_r)
+        if isinstance(s, pymeos.Set):
+            _r = temporal_at_values(self._inner, s._inner)
+            return _temporal(_r)
+        raise TypeError(f"at_values of TNPoint takes no {type(s).__name__}")
 
     def contained_rid(self, s: Set | Temporal) -> bool:
         """MEOS functions: contained_rid_tnpoint_bigintset, contained_rid_tnpoint_tnpoint"""
@@ -10050,25 +10053,11 @@ class TNPoint(TSpatial):
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
-    def minus_geom(self, gs: shpb.BaseGeometry) -> Temporal | None:
+    def minus_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tnpoint_minus_geom"""
         _r = tnpoint_minus_geom(
             self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
         )
-        return _temporal(_r)
-
-    def minus_npoint(self, np: NPoint) -> Temporal | None:
-        """MEOS function: tnpoint_minus_npoint"""
-        if not isinstance(np, pymeos.NPoint):
-            raise TypeError(f"minus_npoint of TNPoint takes no {type(np).__name__}")
-        _r = tnpoint_minus_npoint(self._inner, np._inner)
-        return _temporal(_r)
-
-    def minus_npointset(self, s: Set) -> Temporal | None:
-        """MEOS function: tnpoint_minus_npointset"""
-        if not isinstance(s, pymeos.Set):
-            raise TypeError(f"minus_npointset of TNPoint takes no {type(s).__name__}")
-        _r = tnpoint_minus_npointset(self._inner, s._inner)
         return _temporal(_r)
 
     def minus_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
@@ -10079,6 +10068,23 @@ class TNPoint(TSpatial):
             self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
         )
         return _temporal(_r)
+
+    def minus_value(self, np: NPoint) -> Temporal | None:
+        """MEOS function: tnpoint_minus_npoint"""
+        if not isinstance(np, pymeos.NPoint):
+            raise TypeError(f"minus_value of TNPoint takes no {type(np).__name__}")
+        _r = tnpoint_minus_npoint(self._inner, np._inner)
+        return _temporal(_r)
+
+    def minus_values(self, s: Set) -> Temporal | None:
+        """MEOS functions: tnpoint_minus_npointset, temporal_minus_values"""
+        if isinstance(s, (pymeos.NPointSet,)):
+            _r = tnpoint_minus_npointset(self._inner, s._inner)
+            return _temporal(_r)
+        if isinstance(s, pymeos.Set):
+            _r = temporal_minus_values(self._inner, s._inner)
+            return _temporal(_r)
+        raise TypeError(f"minus_values of TNPoint takes no {type(s).__name__}")
 
     def nad(self, gs: shpb.BaseGeometry | NPoint | STBox | Temporal) -> float | None:
         """MEOS functions: nad_tnpoint_geo, nad_tnpoint_npoint, nad_tnpoint_stbox, nad_tnpoint_tnpoint"""
@@ -10286,7 +10292,7 @@ class TNPoint(TSpatial):
         _r = tnpoint_value(self._inner)
         return _wrap(pymeos.NPoint, _r)
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> pymeos.NPoint | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> pymeos.NPoint | None:
         """MEOS function: tnpoint_value_at_timestamptz"""
         _r = tnpoint_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -10730,7 +10736,7 @@ class TPCPatch(TSpatial):
         _r = tpcpatch_value(self._inner)
         return _wrap(pymeos.PCPatch, _r)
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> pymeos.PCPatch | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> pymeos.PCPatch | None:
         """MEOS function: tpcpatch_value_at_timestamptz"""
         _r = tpcpatch_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -11178,7 +11184,7 @@ class TPCPoint(TSpatial):
         _r = tpcpoint_value(self._inner)
         return _wrap(pymeos.PCPoint, _r)
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> pymeos.PCPoint | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> pymeos.PCPoint | None:
         """MEOS function: tpcpoint_value_at_timestamptz"""
         _r = tpcpoint_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -11374,16 +11380,9 @@ class TPose(TSpatial):
         _r = tpose_at_elevation(self._inner, s._inner)
         return _temporal(_r)
 
-    def at_geom(self, gs: shpb.BaseGeometry) -> Temporal | None:
+    def at_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tpose_at_geom"""
         _r = tpose_at_geom(self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)))
-        return _temporal(_r)
-
-    def at_pose(self, pose: Pose) -> Temporal | None:
-        """MEOS function: tpose_at_pose"""
-        if not isinstance(pose, pymeos.Pose):
-            raise TypeError(f"at_pose of TPose takes no {type(pose).__name__}")
-        _r = tpose_at_pose(self._inner, pose._inner)
         return _temporal(_r)
 
     def at_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
@@ -11393,6 +11392,13 @@ class TPose(TSpatial):
         _r = tpose_at_stbox(
             self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
         )
+        return _temporal(_r)
+
+    def at_value(self, pose: Pose) -> Temporal | None:
+        """MEOS function: tpose_at_pose"""
+        if not isinstance(pose, pymeos.Pose):
+            raise TypeError(f"at_value of TPose takes no {type(pose).__name__}")
+        _r = tpose_at_pose(self._inner, pose._inner)
         return _temporal(_r)
 
     def compose_pose(self, frame: Pose) -> Temporal | None:
@@ -11571,18 +11577,11 @@ class TPose(TSpatial):
         _r = tpose_minus_elevation(self._inner, s._inner)
         return _temporal(_r)
 
-    def minus_geom(self, gs: shpb.BaseGeometry) -> Temporal | None:
+    def minus_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tpose_minus_geom"""
         _r = tpose_minus_geom(
             self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
         )
-        return _temporal(_r)
-
-    def minus_pose(self, pose: Pose) -> Temporal | None:
-        """MEOS function: tpose_minus_pose"""
-        if not isinstance(pose, pymeos.Pose):
-            raise TypeError(f"minus_pose of TPose takes no {type(pose).__name__}")
-        _r = tpose_minus_pose(self._inner, pose._inner)
         return _temporal(_r)
 
     def minus_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
@@ -11592,6 +11591,13 @@ class TPose(TSpatial):
         _r = tpose_minus_stbox(
             self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
         )
+        return _temporal(_r)
+
+    def minus_value(self, pose: Pose) -> Temporal | None:
+        """MEOS function: tpose_minus_pose"""
+        if not isinstance(pose, pymeos.Pose):
+            raise TypeError(f"minus_value of TPose takes no {type(pose).__name__}")
+        _r = tpose_minus_pose(self._inner, pose._inner)
         return _temporal(_r)
 
     def nad(self, gs: shpb.BaseGeometry | Pose | STBox | Temporal) -> float | None:
@@ -11825,7 +11831,7 @@ class TPose(TSpatial):
         _r = tpose_value(self._inner)
         return _wrap(pymeos.Pose, _r)
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> pymeos.Pose | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> pymeos.Pose | None:
         """MEOS function: tpose_value_at_timestamptz"""
         _r = tpose_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -12347,7 +12353,7 @@ class TPoseChain(TSpatial):
         _r = tposechain_value(self._inner)
         return _wrap(pymeos.PoseChain, _r)
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> pymeos.PoseChain | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> pymeos.PoseChain | None:
         """MEOS function: tposechain_value_at_timestamptz"""
         _r = tposechain_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -12706,7 +12712,7 @@ class TRGeometry(TSpatial):
         _r = trgeometry_as_tsequenceset(self._inner, interptype_from_string(interp))
         return _temporal(_r)
 
-    def at_geom(self, gs: shpb.BaseGeometry) -> Temporal | None:
+    def at_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: trgeometry_at_geom"""
         _r = trgeometry_at_geom(
             self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
@@ -13146,7 +13152,7 @@ class TRGeometry(TSpatial):
         _r = trgeometry_merge_query_stboxes(self._inner, query._inner)
         return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
-    def minus_geom(self, gs: shpb.BaseGeometry) -> Temporal | None:
+    def minus_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: trgeometry_minus_geom"""
         _r = trgeometry_minus_geom(
             self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
@@ -13643,7 +13649,7 @@ class TRGeometry(TSpatial):
         _r = trgeometry_value(self._inner)
         return _wrap(pymeos.Pose, _r)
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> shpb.BaseGeometry | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> shpb.BaseGeometry | None:
         """MEOS function: trgeometry_value_at_timestamptz"""
         _r = trgeometry_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -14443,7 +14449,7 @@ class TText(TAlpha):
         _r = ttext_value(self._inner)
         return _r
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> typing.Any | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> typing.Any | None:
         """MEOS function: ttext_value_at_timestamptz"""
         _r = ttext_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -15599,7 +15605,7 @@ class TH3Index(TCellIndex):
         _r = th3index_value(self._inner)
         return _wrap(pymeos.H3Index, _r)
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> pymeos.H3Index | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> pymeos.H3Index | None:
         """MEOS function: th3index_value_at_timestamptz"""
         _r = th3index_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -16073,13 +16079,9 @@ class TPoint(TGeo):
         _r = tpoint_twcentroid(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def at(
-        self, t: datetime | Set | Span | SpanSet | STBox | shpb.BaseGeometry, border_inc: bool = True
-    ) -> Temporal | None:
-        """MEOS functions: temporal_at_timestamptz, temporal_at_tstzset, temporal_at_tstzspan, temporal_at_tstzspanset, temporal_at_values, tgeo_at_stbox, tgeo_at_geom"""
-        warn_deprecated(
-            "at", "at_timestamptz or at_tstzset or at_tstzspan or at_tstzspanset or at_values or at_stbox or at_geom"
-        )
+    def at(self, t: datetime | Set | Span | SpanSet | STBox, border_inc: bool = True) -> Temporal | None:
+        """MEOS functions: temporal_at_timestamptz, temporal_at_tstzset, temporal_at_tstzspan, temporal_at_tstzspanset, temporal_at_values, tgeo_at_stbox"""
+        warn_deprecated("at", "at_timestamptz or at_tstzset or at_tstzspan or at_tstzspanset or at_values or at_stbox")
         if isinstance(t, datetime):
             if border_inc is not True:
                 raise TypeError("at of TPoint takes no border_inc with this operand")
@@ -16112,27 +16114,13 @@ class TPoint(TGeo):
                 self._inner, t._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
             )
             return _temporal(_r)
-        if isinstance(t, shpb.BaseGeometry):
-            if border_inc is not True:
-                raise TypeError("at of TPoint takes no border_inc with this operand")
-            _r = tgeo_at_geom(
-                self._inner,
-                (
-                    (geog_from_ewkt(t) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(t))
-                    if isinstance(t, str)
-                    else geo_to_gserialized(t, tgeodetic_type(self._inner.temptype))
-                ),
-            )
-            return _temporal(_r)
         raise TypeError(f"at of TPoint takes no {type(t).__name__}")
 
-    def minus(
-        self, t: datetime | Set | Span | SpanSet | STBox | shpb.BaseGeometry, border_inc: bool = True
-    ) -> Temporal | None:
-        """MEOS functions: temporal_minus_timestamptz, temporal_minus_tstzset, temporal_minus_tstzspan, temporal_minus_tstzspanset, temporal_minus_values, tgeo_minus_stbox, tgeo_minus_geom"""
+    def minus(self, t: datetime | Set | Span | SpanSet | STBox, border_inc: bool = True) -> Temporal | None:
+        """MEOS functions: temporal_minus_timestamptz, temporal_minus_tstzset, temporal_minus_tstzspan, temporal_minus_tstzspanset, temporal_minus_values, tgeo_minus_stbox"""
         warn_deprecated(
             "minus",
-            "minus_timestamptz or minus_tstzset or minus_tstzspan or minus_tstzspanset or minus_values or minus_stbox or minus_geom",
+            "minus_timestamptz or minus_tstzset or minus_tstzspan or minus_tstzspanset or minus_values or minus_stbox",
         )
         if isinstance(t, datetime):
             if border_inc is not True:
@@ -16164,18 +16152,6 @@ class TPoint(TGeo):
         if isinstance(t, pymeos.STBox):
             _r = tgeo_minus_stbox(
                 self._inner, t._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
-            )
-            return _temporal(_r)
-        if isinstance(t, shpb.BaseGeometry):
-            if border_inc is not True:
-                raise TypeError("minus of TPoint takes no border_inc with this operand")
-            _r = tgeo_minus_geom(
-                self._inner,
-                (
-                    (geog_from_ewkt(t) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(t))
-                    if isinstance(t, str)
-                    else geo_to_gserialized(t, tgeodetic_type(self._inner.temptype))
-                ),
             )
             return _temporal(_r)
         raise TypeError(f"minus of TPoint takes no {type(t).__name__}")
@@ -16546,7 +16522,7 @@ class TQuadbin(TCellIndex):
         _r = tquadbin_value(self._inner)
         return _wrap(pymeos.Quadbin, _r)
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> pymeos.Quadbin | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> pymeos.Quadbin | None:
         """MEOS function: tquadbin_value_at_timestamptz"""
         _r = tquadbin_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
@@ -16902,7 +16878,7 @@ class TS2Cell(TCellIndex):
         _r = ts2cell_value(self._inner)
         return _wrap(pymeos.S2Cell, _r)
 
-    def value_at_timestamptz(self, t: datetime, strict: bool = True) -> pymeos.S2Cell | None:
+    def value_at_timestamp(self, t: datetime, strict: bool = True) -> pymeos.S2Cell | None:
         """MEOS function: ts2cell_value_at_timestamptz"""
         _r = ts2cell_value_at_timestamptz(
             self._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)), strict
