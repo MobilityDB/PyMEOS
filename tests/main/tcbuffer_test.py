@@ -270,4 +270,4 @@ class TestTCbufferValueFunctions(TestTCbuffer):
         assert self.tss.valueset() == CBufferSet(values=[self.value, self.other])
 
     def test_value_at_timestamp(self):
-        assert self.ts.value_at_timestamptz(datetime(2019, 9, 2, tzinfo=timezone.utc)) == self.other
+        assert self.ts.value_at_timestamp(datetime(2019, 9, 2, tzinfo=timezone.utc)) == self.other

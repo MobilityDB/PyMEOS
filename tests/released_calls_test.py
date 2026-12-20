@@ -21,6 +21,7 @@
 
 import datetime
 import re
+import warnings
 from enum import IntEnum
 
 import pytest
@@ -2648,10 +2649,20 @@ CALLS = [
 ]
 
 
+# The released names a generated member bears again, the name of the SQL function it deploys:
+# a call of one answers what PyMEOS 1.3.0 answered and warns nothing
+RELEASED_AGAIN = {"value_at_timestamp"}
+
+
 class TestReleasedCalls(TestPyMEOS):
     @pytest.mark.parametrize("old, call, released", CALLS, ids=[f"{c[0]}-{i}" for i, c in enumerate(CALLS)])
     def test_released_call(self, old, call, released):
         # The released name warns that it is deprecated and answers what PyMEOS 1.3.0 answered
-        with pytest.warns(DeprecationWarning, match=f"{old} is deprecated"):
-            answer = call()
+        if old in RELEASED_AGAIN:
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", DeprecationWarning)
+                answer = call()
+        else:
+            with pytest.warns(DeprecationWarning, match=f"{old} is deprecated"):
+                answer = call()
         assert bounded(answer_text(answer)) == bounded(released)

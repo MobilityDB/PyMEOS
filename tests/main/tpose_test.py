@@ -116,7 +116,7 @@ class TestTPoseAccessors(TestTPose):
         assert all(isinstance(v, Pose) for v in values)
 
     def test_value_at_timestamp(self):
-        value = self.tps.value_at_timestamptz(datetime(2019, 9, 1, tzinfo=timezone.utc))
+        value = self.tps.value_at_timestamp(datetime(2019, 9, 1, tzinfo=timezone.utc))
         assert isinstance(value, Pose)
 
     def test_srid(self):
@@ -155,11 +155,11 @@ class TestTPoseRestrictions(TestTPose):
         )
 
     def test_at_pose(self):
-        result = self.tps.at_pose(Pose("Pose(Point(1 1), 0.5)"))
+        result = self.tps.at_value(Pose("Pose(Point(1 1), 0.5)"))
         assert result is None or isinstance(result, TPose)
 
     def test_minus_pose(self):
-        result = self.tps.minus_pose(Pose("Pose(Point(1 1), 0.5)"))
+        result = self.tps.minus_value(Pose("Pose(Point(1 1), 0.5)"))
         assert result is None or isinstance(result, TPose)
 
 
@@ -264,7 +264,7 @@ class TestTPoseValueFunctions(TestTPose):
         assert self.tss.valueset() == PoseSet(values=[self.value, self.other])
 
     def test_value_at_timestamp(self):
-        assert self.ts.value_at_timestamptz(datetime(2019, 9, 2, tzinfo=timezone.utc)) == self.other
+        assert self.ts.value_at_timestamp(datetime(2019, 9, 2, tzinfo=timezone.utc)) == self.other
 
 
 class TestPoseSet(TestPyMEOS):

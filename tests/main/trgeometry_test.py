@@ -148,7 +148,7 @@ class TestTRgeometryAccessors(TestTRgeometry):
         assert self.trs.geom() is not None
 
     def test_value_at_timestamp(self):
-        value = self.trs.value_at_timestamptz(datetime(2019, 9, 1, tzinfo=timezone.utc))
+        value = self.trs.value_at_timestamp(datetime(2019, 9, 1, tzinfo=timezone.utc))
         assert value is not None
 
     def test_srid(self):
