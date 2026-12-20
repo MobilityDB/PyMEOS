@@ -715,7 +715,7 @@ class TestTIntAccessors(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_at_timestamp(self, temporal, expected):
-        assert temporal.value_at_timestamptz(datetime(2019, 9, 1)) == expected
+        assert temporal.value_at_timestamp(datetime(2019, 9, 1)) == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",

@@ -16079,9 +16079,14 @@ class TPoint(TGeo):
         _r = tpoint_twcentroid(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def at(self, t: datetime | Set | Span | SpanSet | STBox, border_inc: bool = True) -> Temporal | None:
-        """MEOS functions: temporal_at_timestamptz, temporal_at_tstzset, temporal_at_tstzspan, temporal_at_tstzspanset, temporal_at_values, tgeo_at_stbox"""
-        warn_deprecated("at", "at_timestamptz or at_tstzset or at_tstzspan or at_tstzspanset or at_values or at_stbox")
+    def at(
+        self, t: datetime | Set | Span | SpanSet | STBox | shpb.BaseGeometry, border_inc: bool = True
+    ) -> Temporal | None:
+        """MEOS functions: temporal_at_timestamptz, temporal_at_tstzset, temporal_at_tstzspan, temporal_at_tstzspanset, temporal_at_values, tgeo_at_stbox, tgeo_at_geom"""
+        warn_deprecated(
+            "at",
+            "at_timestamptz or at_tstzset or at_tstzspan or at_tstzspanset or at_values or at_stbox or at_geometry",
+        )
         if isinstance(t, datetime):
             if border_inc is not True:
                 raise TypeError("at of TPoint takes no border_inc with this operand")
@@ -16114,13 +16119,27 @@ class TPoint(TGeo):
                 self._inner, t._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
             )
             return _temporal(_r)
+        if isinstance(t, shpb.BaseGeometry):
+            if border_inc is not True:
+                raise TypeError("at of TPoint takes no border_inc with this operand")
+            _r = tgeo_at_geom(
+                self._inner,
+                (
+                    (geog_from_ewkt(t) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(t))
+                    if isinstance(t, str)
+                    else geo_to_gserialized(t, tgeodetic_type(self._inner.temptype))
+                ),
+            )
+            return _temporal(_r)
         raise TypeError(f"at of TPoint takes no {type(t).__name__}")
 
-    def minus(self, t: datetime | Set | Span | SpanSet | STBox, border_inc: bool = True) -> Temporal | None:
-        """MEOS functions: temporal_minus_timestamptz, temporal_minus_tstzset, temporal_minus_tstzspan, temporal_minus_tstzspanset, temporal_minus_values, tgeo_minus_stbox"""
+    def minus(
+        self, t: datetime | Set | Span | SpanSet | STBox | shpb.BaseGeometry, border_inc: bool = True
+    ) -> Temporal | None:
+        """MEOS functions: temporal_minus_timestamptz, temporal_minus_tstzset, temporal_minus_tstzspan, temporal_minus_tstzspanset, temporal_minus_values, tgeo_minus_stbox, tgeo_minus_geom"""
         warn_deprecated(
             "minus",
-            "minus_timestamptz or minus_tstzset or minus_tstzspan or minus_tstzspanset or minus_values or minus_stbox",
+            "minus_timestamptz or minus_tstzset or minus_tstzspan or minus_tstzspanset or minus_values or minus_stbox or minus_geometry",
         )
         if isinstance(t, datetime):
             if border_inc is not True:
@@ -16152,6 +16171,18 @@ class TPoint(TGeo):
         if isinstance(t, pymeos.STBox):
             _r = tgeo_minus_stbox(
                 self._inner, t._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            )
+            return _temporal(_r)
+        if isinstance(t, shpb.BaseGeometry):
+            if border_inc is not True:
+                raise TypeError("minus of TPoint takes no border_inc with this operand")
+            _r = tgeo_minus_geom(
+                self._inner,
+                (
+                    (geog_from_ewkt(t) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(t))
+                    if isinstance(t, str)
+                    else geo_to_gserialized(t, tgeodetic_type(self._inner.temptype))
+                ),
             )
             return _temporal(_r)
         raise TypeError(f"minus of TPoint takes no {type(t).__name__}")

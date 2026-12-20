@@ -243,7 +243,7 @@ RELEASED_JOINED = [
             "at_spanset",
             "at_tbox",
             "at_stbox",
-            "at_geom",
+            "at_geometry",
         ],
     ),
     (
@@ -260,16 +260,16 @@ RELEASED_JOINED = [
             "minus_spanset",
             "minus_tbox",
             "minus_stbox",
-            "minus_geom",
+            "minus_geometry",
         ],
     ),
     ("Temporal", "delete", ["delete_timestamptz", "delete_tstzset", "delete_tstzspan", "delete_tstzspanset"]),
-    # A temporal point is restricted to a geometry, a point included, by at_geom, which
+    # A temporal point is restricted to a geometry, a point included, by at_geometry, which
     # 1.3.0 called for every geometry but a point, and at_value of a point answers the same
     (
         "TPoint",
         "at",
-        ["at_timestamptz", "at_tstzset", "at_tstzspan", "at_tstzspanset", "at_values", "at_stbox", "at_geom"],
+        ["at_timestamptz", "at_tstzset", "at_tstzspan", "at_tstzspanset", "at_values", "at_stbox", "at_geometry"],
     ),
     (
         "TPoint",
@@ -281,11 +281,11 @@ RELEASED_JOINED = [
             "minus_tstzspanset",
             "minus_values",
             "minus_stbox",
-            "minus_geom",
+            "minus_geometry",
         ],
     ),
     # A temporal geography point is restricted to a point by at_value, as 1.3.0 restricted
-    # it, at_geom taking no geography
+    # it, at_geometry taking no geography
     (
         "TGeogPoint",
         "at",

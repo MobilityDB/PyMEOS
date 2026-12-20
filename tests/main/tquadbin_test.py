@@ -311,7 +311,7 @@ class TestTQuadbinValueFunctions(TestTQuadbin):
         assert self.ts.valueset() == QuadbinSet(values=[self.value, self.other])
 
     def test_value_at_timestamp(self):
-        assert self.ts.value_at_timestamptz(datetime(2001, 1, 2, tzinfo=timezone.utc)) == self.other
+        assert self.ts.value_at_timestamp(datetime(2001, 1, 2, tzinfo=timezone.utc)) == self.other
 
 
 class TestTQuadbinGeneratedFamilies(TestTQuadbin):

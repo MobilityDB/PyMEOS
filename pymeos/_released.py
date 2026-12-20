@@ -417,11 +417,6 @@ def _timestamp(self):
     return self.start_timestamptz()
 
 
-@_released(Temporal, "value_at_timestamp", "value_at_timestamptz")
-def _value_at_timestamp(self, timestamp):
-    return self.value_at_timestamptz(timestamp, True)
-
-
 @_released(TBool, "min_value", "values")
 def _min_value(self):
     return min(self.values())
