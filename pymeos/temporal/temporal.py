@@ -15525,12 +15525,9 @@ class TH3Index(TCellIndex):
         return _temporal(_r)
 
     def t_equal(self, cell: H3Index | Temporal) -> Temporal | None:
-        """MEOS functions: teq_th3index_h3index, teq_th3index_th3index, teq_temporal_temporal"""
+        """MEOS functions: teq_th3index_h3index, teq_temporal_temporal"""
         if isinstance(cell, pymeos.H3Index):
             _r = teq_th3index_h3index(self._inner, cell._inner)
-            return _temporal(_r)
-        if isinstance(cell, (TH3Index,)):
-            _r = teq_th3index_th3index(self._inner, cell._inner)
             return _temporal(_r)
         if isinstance(cell, Temporal):
             _r = teq_temporal_temporal(self._inner, cell._inner)
@@ -15538,12 +15535,9 @@ class TH3Index(TCellIndex):
         raise TypeError(f"t_equal of TH3Index takes no {type(cell).__name__}")
 
     def t_not_equal(self, cell: H3Index | Temporal) -> Temporal | None:
-        """MEOS functions: tne_th3index_h3index, tne_th3index_th3index, tne_temporal_temporal"""
+        """MEOS functions: tne_th3index_h3index, tne_temporal_temporal"""
         if isinstance(cell, pymeos.H3Index):
             _r = tne_th3index_h3index(self._inner, cell._inner)
-            return _temporal(_r)
-        if isinstance(cell, (TH3Index,)):
-            _r = tne_th3index_th3index(self._inner, cell._inner)
             return _temporal(_r)
         if isinstance(cell, Temporal):
             _r = tne_temporal_temporal(self._inner, cell._inner)
@@ -15551,12 +15545,9 @@ class TH3Index(TCellIndex):
         raise TypeError(f"t_not_equal of TH3Index takes no {type(cell).__name__}")
 
     def temporal_equal(self, cell: H3Index | Temporal) -> Temporal | None:
-        """MEOS functions: teq_th3index_h3index, teq_th3index_th3index, teq_temporal_temporal"""
+        """MEOS functions: teq_th3index_h3index, teq_temporal_temporal"""
         if isinstance(cell, pymeos.H3Index):
             _r = teq_th3index_h3index(self._inner, cell._inner)
-            return _temporal(_r)
-        if isinstance(cell, (TH3Index,)):
-            _r = teq_th3index_th3index(self._inner, cell._inner)
             return _temporal(_r)
         if isinstance(cell, Temporal):
             _r = teq_temporal_temporal(self._inner, cell._inner)
@@ -15564,12 +15555,9 @@ class TH3Index(TCellIndex):
         raise TypeError(f"temporal_equal of TH3Index takes no {type(cell).__name__}")
 
     def temporal_not_equal(self, cell: H3Index | Temporal) -> Temporal | None:
-        """MEOS functions: tne_th3index_h3index, tne_th3index_th3index, tne_temporal_temporal"""
+        """MEOS functions: tne_th3index_h3index, tne_temporal_temporal"""
         if isinstance(cell, pymeos.H3Index):
             _r = tne_th3index_h3index(self._inner, cell._inner)
-            return _temporal(_r)
-        if isinstance(cell, (TH3Index,)):
-            _r = tne_th3index_th3index(self._inner, cell._inner)
             return _temporal(_r)
         if isinstance(cell, Temporal):
             _r = tne_temporal_temporal(self._inner, cell._inner)
@@ -16478,12 +16466,9 @@ class TQuadbin(TCellIndex):
         return _temporal(_r)
 
     def t_equal(self, cell: Quadbin | Temporal) -> Temporal | None:
-        """MEOS functions: teq_tquadbin_quadbin, teq_tquadbin_tquadbin, teq_temporal_temporal"""
+        """MEOS functions: teq_tquadbin_quadbin, teq_temporal_temporal"""
         if isinstance(cell, pymeos.Quadbin):
             _r = teq_tquadbin_quadbin(self._inner, cell._inner)
-            return _temporal(_r)
-        if isinstance(cell, (TQuadbin,)):
-            _r = teq_tquadbin_tquadbin(self._inner, cell._inner)
             return _temporal(_r)
         if isinstance(cell, Temporal):
             _r = teq_temporal_temporal(self._inner, cell._inner)
@@ -16491,12 +16476,9 @@ class TQuadbin(TCellIndex):
         raise TypeError(f"t_equal of TQuadbin takes no {type(cell).__name__}")
 
     def t_not_equal(self, cell: Quadbin | Temporal) -> Temporal | None:
-        """MEOS functions: tne_tquadbin_quadbin, tne_tquadbin_tquadbin, tne_temporal_temporal"""
+        """MEOS functions: tne_tquadbin_quadbin, tne_temporal_temporal"""
         if isinstance(cell, pymeos.Quadbin):
             _r = tne_tquadbin_quadbin(self._inner, cell._inner)
-            return _temporal(_r)
-        if isinstance(cell, (TQuadbin,)):
-            _r = tne_tquadbin_tquadbin(self._inner, cell._inner)
             return _temporal(_r)
         if isinstance(cell, Temporal):
             _r = tne_temporal_temporal(self._inner, cell._inner)
@@ -16504,12 +16486,9 @@ class TQuadbin(TCellIndex):
         raise TypeError(f"t_not_equal of TQuadbin takes no {type(cell).__name__}")
 
     def temporal_equal(self, cell: Quadbin | Temporal) -> Temporal | None:
-        """MEOS functions: teq_tquadbin_quadbin, teq_tquadbin_tquadbin, teq_temporal_temporal"""
+        """MEOS functions: teq_tquadbin_quadbin, teq_temporal_temporal"""
         if isinstance(cell, pymeos.Quadbin):
             _r = teq_tquadbin_quadbin(self._inner, cell._inner)
-            return _temporal(_r)
-        if isinstance(cell, (TQuadbin,)):
-            _r = teq_tquadbin_tquadbin(self._inner, cell._inner)
             return _temporal(_r)
         if isinstance(cell, Temporal):
             _r = teq_temporal_temporal(self._inner, cell._inner)
@@ -16517,12 +16496,9 @@ class TQuadbin(TCellIndex):
         raise TypeError(f"temporal_equal of TQuadbin takes no {type(cell).__name__}")
 
     def temporal_not_equal(self, cell: Quadbin | Temporal) -> Temporal | None:
-        """MEOS functions: tne_tquadbin_quadbin, tne_tquadbin_tquadbin, tne_temporal_temporal"""
+        """MEOS functions: tne_tquadbin_quadbin, tne_temporal_temporal"""
         if isinstance(cell, pymeos.Quadbin):
             _r = tne_tquadbin_quadbin(self._inner, cell._inner)
-            return _temporal(_r)
-        if isinstance(cell, (TQuadbin,)):
-            _r = tne_tquadbin_tquadbin(self._inner, cell._inner)
             return _temporal(_r)
         if isinstance(cell, Temporal):
             _r = tne_temporal_temporal(self._inner, cell._inner)
@@ -16834,12 +16810,9 @@ class TS2Cell(TCellIndex):
         return _temporal(_r)
 
     def t_equal(self, cell: S2Cell | Temporal) -> Temporal | None:
-        """MEOS functions: teq_ts2cell_s2cell, teq_ts2cell_ts2cell, teq_temporal_temporal"""
+        """MEOS functions: teq_ts2cell_s2cell, teq_temporal_temporal"""
         if isinstance(cell, pymeos.S2Cell):
             _r = teq_ts2cell_s2cell(self._inner, cell._inner)
-            return _temporal(_r)
-        if isinstance(cell, (TS2Cell,)):
-            _r = teq_ts2cell_ts2cell(self._inner, cell._inner)
             return _temporal(_r)
         if isinstance(cell, Temporal):
             _r = teq_temporal_temporal(self._inner, cell._inner)
@@ -16847,12 +16820,9 @@ class TS2Cell(TCellIndex):
         raise TypeError(f"t_equal of TS2Cell takes no {type(cell).__name__}")
 
     def t_not_equal(self, cell: S2Cell | Temporal) -> Temporal | None:
-        """MEOS functions: tne_ts2cell_s2cell, tne_ts2cell_ts2cell, tne_temporal_temporal"""
+        """MEOS functions: tne_ts2cell_s2cell, tne_temporal_temporal"""
         if isinstance(cell, pymeos.S2Cell):
             _r = tne_ts2cell_s2cell(self._inner, cell._inner)
-            return _temporal(_r)
-        if isinstance(cell, (TS2Cell,)):
-            _r = tne_ts2cell_ts2cell(self._inner, cell._inner)
             return _temporal(_r)
         if isinstance(cell, Temporal):
             _r = tne_temporal_temporal(self._inner, cell._inner)
@@ -16860,12 +16830,9 @@ class TS2Cell(TCellIndex):
         raise TypeError(f"t_not_equal of TS2Cell takes no {type(cell).__name__}")
 
     def temporal_equal(self, cell: S2Cell | Temporal) -> Temporal | None:
-        """MEOS functions: teq_ts2cell_s2cell, teq_ts2cell_ts2cell, teq_temporal_temporal"""
+        """MEOS functions: teq_ts2cell_s2cell, teq_temporal_temporal"""
         if isinstance(cell, pymeos.S2Cell):
             _r = teq_ts2cell_s2cell(self._inner, cell._inner)
-            return _temporal(_r)
-        if isinstance(cell, (TS2Cell,)):
-            _r = teq_ts2cell_ts2cell(self._inner, cell._inner)
             return _temporal(_r)
         if isinstance(cell, Temporal):
             _r = teq_temporal_temporal(self._inner, cell._inner)
@@ -16873,12 +16840,9 @@ class TS2Cell(TCellIndex):
         raise TypeError(f"temporal_equal of TS2Cell takes no {type(cell).__name__}")
 
     def temporal_not_equal(self, cell: S2Cell | Temporal) -> Temporal | None:
-        """MEOS functions: tne_ts2cell_s2cell, tne_ts2cell_ts2cell, tne_temporal_temporal"""
+        """MEOS functions: tne_ts2cell_s2cell, tne_temporal_temporal"""
         if isinstance(cell, pymeos.S2Cell):
             _r = tne_ts2cell_s2cell(self._inner, cell._inner)
-            return _temporal(_r)
-        if isinstance(cell, (TS2Cell,)):
-            _r = tne_ts2cell_ts2cell(self._inner, cell._inner)
             return _temporal(_r)
         if isinstance(cell, Temporal):
             _r = tne_temporal_temporal(self._inner, cell._inner)
