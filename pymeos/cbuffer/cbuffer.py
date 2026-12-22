@@ -587,13 +587,6 @@ class CBuffer:
         _r = minus_cbuffer_set(self._inner, s._inner)
         return _collection(_r)
 
-    def nad(self, bbox: STBox) -> float | None:
-        """MEOS function: nad_cbuffer_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
-            raise TypeError(f"nad of CBuffer takes no {type(bbox).__name__}")
-        _r = nad_cbuffer_stbox(self._inner, bbox._inner)
-        return _r
-
     def ne(self, other: CBuffer) -> bool:
         """MEOS function: cbuffer_ne"""
         if not isinstance(other, CBuffer):

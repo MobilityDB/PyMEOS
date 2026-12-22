@@ -2363,6 +2363,13 @@ class DateSet(Set):
         _r = dateset_origins(self._inner, zone)
         return _collection(_r)
 
+    def origins_interval(self, zone: str, local: timedelta) -> Set | None:
+        """MEOS function: dateset_origins_interval"""
+        _r = dateset_origins_interval(
+            self._inner, zone, (interval_in(local, -1) if isinstance(local, str) else timedelta_to_interval(local))
+        )
+        return _collection(_r)
+
     def overafter(self, d: date | DateSet | Set) -> bool:
         """MEOS functions: overafter_date_set, overafter_set_date, overright_set_set"""
         if isinstance(self, DateSet):
