@@ -3105,6 +3105,16 @@ class TBigInt(TNumber):
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
+    def t_distance(self, i: int | Temporal) -> Temporal | None:
+        """MEOS functions: tdistance_tbigint_bigint, tdistance_tnumber_tnumber"""
+        if isinstance(i, (int, float)):
+            _r = tdistance_tbigint_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
+            return _temporal(_r)
+        if isinstance(i, Temporal):
+            _r = tdistance_tnumber_tnumber(self._inner, i._inner)
+            return _temporal(_r)
+        raise TypeError(f"t_distance of TBigInt takes no {type(i).__name__}")
+
     def t_div(self, i: int | Temporal) -> Temporal | None:
         """MEOS functions: div_bigint_tbigint, div_tbigint_bigint, div_tnumber_tnumber"""
         if isinstance(self, TBigInt):

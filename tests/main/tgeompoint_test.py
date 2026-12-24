@@ -19,6 +19,7 @@
 # AN "AS IS" BASIS, AND UNIVERSITE LIBRE DE BRUXELLES HAS NO OBLIGATIONS TO
 # PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
+import json
 import math
 from copy import copy
 from datetime import datetime, timedelta, timezone
@@ -653,25 +654,28 @@ class TestTGeomPointOutputs(TestTGeomPoint):
     @pytest.mark.parametrize(
         "temporal, expected",
         [
-            (tpi, '{"type":"Point","bbox":[1.00,1.00,1.00,1.00],"coordinates":[1,1]}'),
+            (tpi, '{"type":"Point","bbox":[1,1,1,1],"coordinates":[1,1]}'),
             (
                 tpds,
-                '{"type":"MultiPoint","bbox":[1.00,1.00,2.00,2.00],"coordinates":[[1,1],[2,2]]}',
+                '{"type":"MultiPoint","bbox":[1,1,2,2],"coordinates":[[1,1],[2,2]]}',
             ),
             (
                 tps,
-                '{"type":"LineString","bbox":[1.00,1.00,2.00,2.00],"coordinates":[[1,1],[2,2]]}',
+                '{"type":"LineString","bbox":[1,1,2,2],"coordinates":[[1,1],[2,2]]}',
             ),
             (
                 tpss,
-                '{"type":"GeometryCollection","bbox":[1.00,1.00,2.00,2.00],'
+                '{"type":"GeometryCollection","bbox":[1,1,2,2],'
                 '"geometries":[{"type":"Point","coordinates":[1,1]},{"type":"LineString","coordinates":[[1,1],[2,2]]}]}',
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_as_geojson(self, temporal, expected):
-        assert geo_as_geojson(geo_to_gserialized(temporal.trajectory(), False), 1, 2, None) == expected
+        # Compared as JSON, as the tests of MobilityDB compare it as jsonb: the box reads [1,1,1,1]
+        # in a MEOS that writes it as PostGIS 3.6.5 does and [1.00,1.00,1.00,1.00] in one before
+        geojson = geo_as_geojson(geo_to_gserialized(temporal.trajectory(), False), 1, 2, None)
+        assert json.loads(geojson) == json.loads(expected)
 
     @pytest.mark.parametrize(
         "temporal, expected",
