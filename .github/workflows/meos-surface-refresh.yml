@@ -50,9 +50,8 @@ jobs:
         uses: MobilityDB/MEOS-API/.github/actions/refresh-binding@master
         with:
           token: ${{ secrets.MEOS_AUTOBUMP_TOKEN || secrets.GITHUB_TOKEN }}
-          branch: tooling/refresh-generated-surface
           base: master
-          title: Regenerate the generated surface from MobilityDB master
+          title: Regenerate the generated surface from the catalog of MobilityDB master
           body: |
             The committed mixins and the classes of the generated families drifted from a fresh derivation against MobilityDB master, the line this package's version maps to; this regenerates them.
 
