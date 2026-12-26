@@ -2694,7 +2694,7 @@ class TestTIntSplitOperations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_split(self, temporal, expected):
-        fragments, _ = temporal.value_split(2)
+        fragments = [row.tnumber for row in temporal.value_split(2)]
         assert fragments == expected
 
     ## The PyMEOS function uses as default origin the initial timestamp of the
@@ -2717,7 +2717,7 @@ class TestTIntSplitOperations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_time_split(self, temporal, expected):
-        fragments, _ = temporal.time_split(timedelta(days=2), "2019-09-01")
+        fragments = [row.temp for row in temporal.time_split(timedelta(days=2), "2019-09-01")]
         assert fragments == expected
 
     @pytest.mark.parametrize(
@@ -2739,7 +2739,7 @@ class TestTIntSplitOperations(TestTInt):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_time_split(self, temporal, expected):
-        fragments, _, _ = temporal.value_time_split(2, timedelta(days=2), 0, "2019-09-01")
+        fragments = [row.tnumber for row in temporal.value_time_split(2, timedelta(days=2), 0, "2019-09-01")]
         assert fragments == expected
 
 

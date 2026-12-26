@@ -3039,7 +3039,7 @@ class TestTFloatSplitOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_split(self, temporal, expected):
-        assert temporal.value_split(2)[0] == expected
+        assert [row.tnumber for row in temporal.value_split(2)] == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3059,7 +3059,7 @@ class TestTFloatSplitOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_time_split(self, temporal, expected):
-        assert temporal.time_split(timedelta(days=2), "2019-09-01")[0] == expected
+        assert [row.temp for row in temporal.time_split(timedelta(days=2), "2019-09-01")] == expected
 
     @pytest.mark.parametrize(
         "temporal, expected",
@@ -3087,7 +3087,11 @@ class TestTFloatSplitOperations(TestTFloat):
     )
     def test_time_split_n(self, temporal, expected):
         duration = (temporal.end_timestamptz() - temporal.start_timestamptz()) / 2
-        fragments = temporal.time_split(duration, temporal.start_timestamptz())[0] if duration else [temporal]
+        fragments = (
+            [row.temp for row in temporal.time_split(duration, temporal.start_timestamptz())]
+            if duration
+            else [temporal]
+        )
         assert fragments == expected
 
     @pytest.mark.parametrize(
@@ -3115,7 +3119,7 @@ class TestTFloatSplitOperations(TestTFloat):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_value_time_split(self, temporal, expected):
-        assert temporal.value_time_split(2.0, timedelta(days=2), 0.0, "2019-09-01")[0] == expected
+        assert [row.tnumber for row in temporal.value_time_split(2.0, timedelta(days=2), 0.0, "2019-09-01")] == expected
 
 
 class TestTFloatComparisons(TestTFloat):

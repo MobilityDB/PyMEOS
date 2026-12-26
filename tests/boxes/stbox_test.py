@@ -1270,7 +1270,8 @@ class TestSTBoxTiling(TestSTBox):
     # The space tiles of the box, as #test_time_split reads the time bins
     def test_space_tiles(self):
         tiles = self.trip.to_stbox().space_tiles(5e3, 0, 0, Point(0, 0), True)
-        assert [tile.as_ewkt() for tile in tiles] == [
+        assert [row.index for row in tiles] == [1, 2]
+        assert [row.tile.as_ewkt() for row in tiles] == [
             "SRID=3857;STBOX X((480000,6585000),(485000,6590000))",
             "SRID=3857;STBOX X((485000,6585000),(490000,6590000))",
         ]
@@ -1293,7 +1294,7 @@ class TestSTBoxTiling(TestSTBox):
 
     # The fragments of the trip in those tiles, as #test_time_split reads the time fragments
     def test_tpoint_space_split(self):
-        pieces, _ = self.trip.space_split(5e3)
+        pieces = [row.tpoint for row in self.trip.space_split(5e3)]
         assert [str(piece) for piece in pieces] == [
             "{[POINT(481000 6586000)@2020-06-01 08:00:00+00, POINT(485000 6587333.333333333)@2020-06-01 08:20:00+00)}",
             "{[POINT(485000 6587333.333333333)@2020-06-01 08:20:00+00, POINT(487000 6588000)@2020-06-01 08:30:00+00]}",

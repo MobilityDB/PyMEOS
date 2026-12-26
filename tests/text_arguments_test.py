@@ -36,10 +36,13 @@ T0 = datetime(2020, 6, 1, tzinfo=timezone.utc)
 CALLS = [
     (lambda: SEQ.tprecision("1 day", "2020-06-01"), lambda: SEQ.tprecision(DAY, T0)),
     (lambda: SEQ.shift_time("2 hours"), lambda: SEQ.shift_time(timedelta(hours=2))),
-    (lambda: SEQ.time_split("1 day", "2020-06-01")[0], lambda: SEQ.time_split(DAY, T0)[0]),
     (
-        lambda: SEQ.value_time_split(10, "1 day", 0, "2020-06-01")[0],
-        lambda: SEQ.value_time_split(10, DAY, 0, T0)[0],
+        lambda: [r.temp for r in SEQ.time_split("1 day", "2020-06-01")],
+        lambda: [r.temp for r in SEQ.time_split(DAY, T0)],
+    ),
+    (
+        lambda: [r.tnumber for r in SEQ.value_time_split(10, "1 day", 0, "2020-06-01")],
+        lambda: [r.tnumber for r in SEQ.value_time_split(10, DAY, 0, T0)],
     ),
     (lambda: TsTzSet.make(["2020-06-01", "2020-06-02"]), lambda: TsTzSet.make([T0, T0 + DAY])),
     (

@@ -126,7 +126,469 @@ __all__ = [
     "TGeomPointInst",
     "TGeomPointSeq",
     "TGeomPointSeqSet",
+    "BigintTsTzSpanSet",
+    "BoolTsTzSpanSet",
+    "CBufferTsTzSpanSet",
+    "FloatTsTzSpanSet",
+    "GeogTsTzSpanSet",
+    "GeomTimes",
+    "GeomTsTzSpanSet",
+    "H3IndexTGeogPoint",
+    "H3IndexTPoint",
+    "H3IndexTsTzSpanSet",
+    "IntTsTzSpanSet",
+    "JsonbTsTzSpanSet",
+    "NPointTsTzSpanSet",
+    "NumberTBigInt",
+    "NumberTFloat",
+    "NumberTInt",
+    "NumberTimeTBigInt",
+    "NumberTimeTFloat",
+    "NumberTimeTInt",
+    "Occurrences",
+    "PCPatchTsTzSpanSet",
+    "PCPointTsTzSpanSet",
+    "PointTGeo",
+    "PointTGeogPoint",
+    "PointTPoint",
+    "PointTimeTGeo",
+    "PointTimeTGeogPoint",
+    "PointTimeTPoint",
+    "PoseChainTsTzSpanSet",
+    "PoseTsTzSpanSet",
+    "QuadbinTGeogPoint",
+    "QuadbinTPoint",
+    "QuadbinTsTzSpanSet",
+    "S2CellTGeogPoint",
+    "S2CellTPoint",
+    "S2CellTsTzSpanSet",
+    "TextTsTzSpanSet",
+    "TimeTBigInt",
+    "TimeTBool",
+    "TimeTCBuffer",
+    "TimeTFloat",
+    "TimeTGeogPoint",
+    "TimeTGeomPoint",
+    "TimeTH3Index",
+    "TimeTInt",
+    "TimeTJsonb",
+    "TimeTNPoint",
+    "TimeTPCPatch",
+    "TimeTPCPoint",
+    "TimeTPose",
+    "TimeTPoseChain",
+    "TimeTQuadbin",
+    "TimeTRGeometry",
+    "TimeTS2Cell",
+    "TimeTText",
+    "TimeTgeog",
+    "TimeTgeom",
 ]
+
+
+class BigintTsTzSpanSet(typing.NamedTuple):
+    """A row of ``bigint_tstzspanset``."""
+
+    value: int
+    time: pymeos.TsTzSpanSet
+
+
+class BoolTsTzSpanSet(typing.NamedTuple):
+    """A row of ``bool_tstzspanset``."""
+
+    value: bool
+    time: pymeos.TsTzSpanSet
+
+
+class CBufferTsTzSpanSet(typing.NamedTuple):
+    """A row of ``cbuffer_tstzspanset``."""
+
+    value: pymeos.CBuffer
+    time: pymeos.TsTzSpanSet
+
+
+class FloatTsTzSpanSet(typing.NamedTuple):
+    """A row of ``float_tstzspanset``."""
+
+    value: float
+    time: pymeos.TsTzSpanSet
+
+
+class GeogTsTzSpanSet(typing.NamedTuple):
+    """A row of ``geog_tstzspanset``."""
+
+    value: shpb.BaseGeometry
+    time: pymeos.TsTzSpanSet
+
+
+class GeomTimes(typing.NamedTuple):
+    """A row of ``geom_times``."""
+
+    geom: shpb.BaseGeometry
+    times: list[int]
+
+
+class GeomTsTzSpanSet(typing.NamedTuple):
+    """A row of ``geom_tstzspanset``."""
+
+    value: shpb.BaseGeometry
+    time: pymeos.TsTzSpanSet
+
+
+class H3IndexTGeogPoint(typing.NamedTuple):
+    """A row of ``h3index_tgeogpoint``."""
+
+    cell: pymeos.H3Index
+    tpoint: TGeogPoint
+
+
+class H3IndexTPoint(typing.NamedTuple):
+    """A row of ``h3index_tpoint``."""
+
+    cell: pymeos.H3Index
+    tpoint: TGeomPoint
+
+
+class H3IndexTsTzSpanSet(typing.NamedTuple):
+    """A row of ``h3index_tstzspanset``."""
+
+    value: pymeos.H3Index
+    time: pymeos.TsTzSpanSet
+
+
+class IntTsTzSpanSet(typing.NamedTuple):
+    """A row of ``int_tstzspanset``."""
+
+    value: int
+    time: pymeos.TsTzSpanSet
+
+
+class JsonbTsTzSpanSet(typing.NamedTuple):
+    """A row of ``jsonb_tstzspanset``."""
+
+    value: pymeos.Jsonb
+    time: pymeos.TsTzSpanSet
+
+
+class NPointTsTzSpanSet(typing.NamedTuple):
+    """A row of ``npoint_tstzspanset``."""
+
+    value: pymeos.NPoint
+    time: pymeos.TsTzSpanSet
+
+
+class NumberTBigInt(typing.NamedTuple):
+    """A row of ``number_tbigint``."""
+
+    number: int
+    tnumber: TBigInt
+
+
+class NumberTFloat(typing.NamedTuple):
+    """A row of ``number_tfloat``."""
+
+    number: float
+    tnumber: TFloat
+
+
+class NumberTInt(typing.NamedTuple):
+    """A row of ``number_tint``."""
+
+    number: int
+    tnumber: TInt
+
+
+class NumberTimeTBigInt(typing.NamedTuple):
+    """A row of ``number_time_tbigint``."""
+
+    number: int
+    time: datetime
+    tnumber: TBigInt
+
+
+class NumberTimeTFloat(typing.NamedTuple):
+    """A row of ``number_time_tfloat``."""
+
+    number: float
+    time: datetime
+    tnumber: TFloat
+
+
+class NumberTimeTInt(typing.NamedTuple):
+    """A row of ``number_time_tint``."""
+
+    number: int
+    time: datetime
+    tnumber: TInt
+
+
+class Occurrences(typing.NamedTuple):
+    """A row of ``occurrences``."""
+
+    origin: datetime
+    occurrence: Temporal
+
+
+class PCPatchTsTzSpanSet(typing.NamedTuple):
+    """A row of ``pcpatch_tstzspanset``."""
+
+    value: pymeos.PCPatch
+    time: pymeos.TsTzSpanSet
+
+
+class PCPointTsTzSpanSet(typing.NamedTuple):
+    """A row of ``pcpoint_tstzspanset``."""
+
+    value: pymeos.PCPoint
+    time: pymeos.TsTzSpanSet
+
+
+class PointTGeo(typing.NamedTuple):
+    """A row of ``point_tgeo``."""
+
+    point: shpb.BaseGeometry
+    tgeo: TGeometry
+
+
+class PointTGeogPoint(typing.NamedTuple):
+    """A row of ``point_tgeogpoint``."""
+
+    point: shpb.BaseGeometry
+    tpoint: TGeogPoint
+
+
+class PointTPoint(typing.NamedTuple):
+    """A row of ``point_tpoint``."""
+
+    point: shpb.BaseGeometry
+    tpoint: TGeomPoint
+
+
+class PointTimeTGeo(typing.NamedTuple):
+    """A row of ``point_time_tgeo``."""
+
+    point: shpb.BaseGeometry
+    time: datetime
+    tgeo: TGeometry
+
+
+class PointTimeTGeogPoint(typing.NamedTuple):
+    """A row of ``point_time_tgeogpoint``."""
+
+    point: shpb.BaseGeometry
+    time: datetime
+    tpoint: TGeogPoint
+
+
+class PointTimeTPoint(typing.NamedTuple):
+    """A row of ``point_time_tpoint``."""
+
+    point: shpb.BaseGeometry
+    time: datetime
+    tpoint: TGeomPoint
+
+
+class PoseChainTsTzSpanSet(typing.NamedTuple):
+    """A row of ``posechain_tstzspanset``."""
+
+    value: pymeos.PoseChain
+    time: pymeos.TsTzSpanSet
+
+
+class PoseTsTzSpanSet(typing.NamedTuple):
+    """A row of ``pose_tstzspanset``."""
+
+    value: pymeos.Pose
+    time: pymeos.TsTzSpanSet
+
+
+class QuadbinTGeogPoint(typing.NamedTuple):
+    """A row of ``quadbin_tgeogpoint``."""
+
+    cell: pymeos.Quadbin
+    tpoint: TGeogPoint
+
+
+class QuadbinTPoint(typing.NamedTuple):
+    """A row of ``quadbin_tpoint``."""
+
+    cell: pymeos.Quadbin
+    tpoint: TGeomPoint
+
+
+class QuadbinTsTzSpanSet(typing.NamedTuple):
+    """A row of ``quadbin_tstzspanset``."""
+
+    value: pymeos.Quadbin
+    time: pymeos.TsTzSpanSet
+
+
+class S2CellTGeogPoint(typing.NamedTuple):
+    """A row of ``s2cell_tgeogpoint``."""
+
+    cell: pymeos.S2Cell
+    tpoint: TGeogPoint
+
+
+class S2CellTPoint(typing.NamedTuple):
+    """A row of ``s2cell_tpoint``."""
+
+    cell: pymeos.S2Cell
+    tpoint: TGeomPoint
+
+
+class S2CellTsTzSpanSet(typing.NamedTuple):
+    """A row of ``s2cell_tstzspanset``."""
+
+    value: pymeos.S2Cell
+    time: pymeos.TsTzSpanSet
+
+
+class TextTsTzSpanSet(typing.NamedTuple):
+    """A row of ``text_tstzspanset``."""
+
+    value: str
+    time: pymeos.TsTzSpanSet
+
+
+class TimeTBigInt(typing.NamedTuple):
+    """A row of ``time_tbigint``."""
+
+    time: datetime
+    temp: TBigInt
+
+
+class TimeTBool(typing.NamedTuple):
+    """A row of ``time_tbool``."""
+
+    time: datetime
+    temp: TBool
+
+
+class TimeTCBuffer(typing.NamedTuple):
+    """A row of ``time_tcbuffer``."""
+
+    time: datetime
+    temp: TCBuffer
+
+
+class TimeTFloat(typing.NamedTuple):
+    """A row of ``time_tfloat``."""
+
+    time: datetime
+    temp: TFloat
+
+
+class TimeTGeogPoint(typing.NamedTuple):
+    """A row of ``time_tgeogpoint``."""
+
+    time: datetime
+    temp: TGeogPoint
+
+
+class TimeTGeomPoint(typing.NamedTuple):
+    """A row of ``time_tgeompoint``."""
+
+    time: datetime
+    temp: TGeomPoint
+
+
+class TimeTH3Index(typing.NamedTuple):
+    """A row of ``time_th3index``."""
+
+    time: datetime
+    temp: TH3Index
+
+
+class TimeTInt(typing.NamedTuple):
+    """A row of ``time_tint``."""
+
+    time: datetime
+    temp: TInt
+
+
+class TimeTJsonb(typing.NamedTuple):
+    """A row of ``time_tjsonb``."""
+
+    time: datetime
+    temp: TJsonb
+
+
+class TimeTNPoint(typing.NamedTuple):
+    """A row of ``time_tnpoint``."""
+
+    time: datetime
+    temp: TNPoint
+
+
+class TimeTPCPatch(typing.NamedTuple):
+    """A row of ``time_tpcpatch``."""
+
+    time: datetime
+    temp: TPCPatch
+
+
+class TimeTPCPoint(typing.NamedTuple):
+    """A row of ``time_tpcpoint``."""
+
+    time: datetime
+    temp: TPCPoint
+
+
+class TimeTPose(typing.NamedTuple):
+    """A row of ``time_tpose``."""
+
+    time: datetime
+    temp: TPose
+
+
+class TimeTPoseChain(typing.NamedTuple):
+    """A row of ``time_tposechain``."""
+
+    time: datetime
+    temp: TPoseChain
+
+
+class TimeTQuadbin(typing.NamedTuple):
+    """A row of ``time_tquadbin``."""
+
+    time: datetime
+    temp: TQuadbin
+
+
+class TimeTRGeometry(typing.NamedTuple):
+    """A row of ``time_trgeometry``."""
+
+    time: datetime
+    temp: TRGeometry
+
+
+class TimeTS2Cell(typing.NamedTuple):
+    """A row of ``time_ts2cell``."""
+
+    time: datetime
+    temp: TS2Cell
+
+
+class TimeTText(typing.NamedTuple):
+    """A row of ``time_ttext``."""
+
+    time: datetime
+    temp: TText
+
+
+class TimeTgeog(typing.NamedTuple):
+    """A row of ``time_tgeog``."""
+
+    time: datetime
+    tgeog: TGeography
+
+
+class TimeTgeom(typing.NamedTuple):
+    """A row of ``time_tgeom``."""
+
+    time: datetime
+    tgeom: TGeometry
 
 
 def _wrap(cls, inner):
@@ -1027,7 +1489,7 @@ class Temporal:
         )
         return _collection(_r)
 
-    def occurrences(self, reference: datetime, origins: Set, s: Span) -> tuple[list[Temporal], list[datetime]] | None:
+    def occurrences(self, reference: datetime, origins: Set, s: Span) -> list[Occurrences] | None:
         """MEOS function: temporal_occurrences"""
         if not isinstance(origins, pymeos.Set):
             raise TypeError(f"occurrences of Temporal takes no {type(origins).__name__}")
@@ -1040,7 +1502,7 @@ class Temporal:
             s._inner,
         )
         return (
-            ([_temporal(_r[0][i]) for i in range(_r[-1])], [timestamptz_to_datetime(_r[1][i]) for i in range(_r[-1])])
+            [Occurrences(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -1313,22 +1775,6 @@ class Temporal:
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
-
-    def time_split(
-        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
-    ) -> tuple[list[Temporal], list[datetime]] | None:
-        """MEOS function: temporal_time_split"""
-        _r = temporal_time_split(
-            self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
-            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
-            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
-        )
-        return (
-            ([_temporal(_r[0][i]) for i in range(_r[-1])], [timestamptz_to_datetime(_r[1][i]) for i in range(_r[-1])])
-            if _r[0] is not None
-            else None
-        )
 
     def timestamps(self) -> list[datetime] | None:
         """MEOS function: temporal_timestamps"""
@@ -3312,6 +3758,22 @@ class TBigInt(TNumber):
         )
         return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTBigInt] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTBigInt(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tfloat(self) -> Temporal | None:
         """MEOS function: tbigint_to_tfloat"""
         _r = tbigint_to_tfloat(self._inner)
@@ -3337,14 +3799,10 @@ class TBigInt(TNumber):
         _r = tbigint_to_ts2cell(self._inner)
         return _temporal(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[int]] | None:
+    def unnest(self) -> list[BigintTsTzSpanSet] | None:
         """MEOS function: tbigint_unnest"""
         _r = tbigint_unnest(self._inner)
-        return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_r[1][i] for i in range(_r[-1])])
-            if _r[0] is not None
-            else None
-        )
+        return [BigintTsTzSpanSet(_r[1][i], _collection(_r[0][i])) for i in range(_r[2])] if _r[0] is not None else None
 
     def value(self) -> int:
         """MEOS function: tbigint_value"""
@@ -3383,9 +3841,7 @@ class TBigInt(TNumber):
         _r = tbigint_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _r
 
-    def value_split(
-        self, vsize: int, vorigin: int = 0, border_inc: bool = True
-    ) -> tuple[list[Temporal], list[int]] | None:
+    def value_split(self, vsize: int, vorigin: int = 0, border_inc: bool = True) -> list[NumberTBigInt] | None:
         """MEOS function: tbigint_value_split"""
         _r = tbigint_value_split(
             self._inner,
@@ -3393,11 +3849,7 @@ class TBigInt(TNumber):
             (int64_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return (
-            ([_temporal(_r[0][i]) for i in range(_r[-1])], [_r[1][i] for i in range(_r[-1])])
-            if _r[0] is not None
-            else None
-        )
+        return [NumberTBigInt(_r[1][i], _temporal(_r[0][i])) for i in range(_r[2])] if _r[0] is not None else None
 
     def value_time_boxes(
         self,
@@ -3425,7 +3877,7 @@ class TBigInt(TNumber):
         vorigin: int = 0,
         torigin: datetime = "2000-01-03",
         border_inc: bool = True,
-    ) -> tuple[list[Temporal], list[int], list[datetime]] | None:
+    ) -> list[NumberTimeTBigInt] | None:
         """MEOS function: tbigint_value_time_split"""
         _r = tbigint_value_time_split(
             self._inner,
@@ -3436,11 +3888,7 @@ class TBigInt(TNumber):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return (
-            (
-                [_temporal(_r[0][i]) for i in range(_r[-1])],
-                [_r[1][i] for i in range(_r[-1])],
-                [timestamptz_to_datetime(_r[2][i]) for i in range(_r[-1])],
-            )
+            [NumberTimeTBigInt(_r[1][i], timestamptz_to_datetime(_r[2][i]), _temporal(_r[0][i])) for i in range(_r[3])]
             if _r[0] is not None
             else None
         )
@@ -3813,19 +4261,31 @@ class TBool(TAlpha):
             return _temporal(_r)
         raise TypeError(f"temporal_not_equal of TBool takes no {type(b).__name__}")
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTBool] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTBool(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tint(self) -> Temporal | None:
         """MEOS function: tbool_to_tint"""
         _r = tbool_to_tint(self._inner)
         return _temporal(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[bool]] | None:
+    def unnest(self) -> list[BoolTsTzSpanSet] | None:
         """MEOS function: tbool_unnest"""
         _r = tbool_unnest(self._inner)
-        return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_r[1][i] for i in range(_r[-1])])
-            if _r[0] is not None
-            else None
-        )
+        return [BoolTsTzSpanSet(_r[1][i], _collection(_r[0][i])) for i in range(_r[2])] if _r[0] is not None else None
 
     def value(self) -> bool:
         """MEOS function: tbool_value"""
@@ -5237,6 +5697,22 @@ class TCBuffer(TSpatial):
         )
         return _temporal(_r)
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTCBuffer] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTCBuffer(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_centroid(self) -> Temporal | None:
         """MEOS function: tcbuffer_to_tgeompoint"""
         _r = tcbuffer_to_tgeompoint(self._inner)
@@ -5273,11 +5749,11 @@ class TCBuffer(TSpatial):
         )
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[pymeos.CBuffer]] | None:
+    def unnest(self) -> list[CBufferTsTzSpanSet] | None:
         """MEOS function: tcbuffer_unnest"""
         _r = tcbuffer_unnest(self._inner)
         return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.CBuffer, _r[1][i]) for i in range(_r[-1])])
+            [CBufferTsTzSpanSet(_wrap(pymeos.CBuffer, _r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -6098,6 +6574,22 @@ class TFloat(TNumber):
         )
         return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTFloat] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTFloat(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tbigint(self) -> Temporal | None:
         """MEOS function: tfloat_to_tbigint"""
         _r = tfloat_to_tbigint(self._inner)
@@ -6108,14 +6600,10 @@ class TFloat(TNumber):
         _r = tfloat_to_tint(self._inner)
         return _temporal(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[float]] | None:
+    def unnest(self) -> list[FloatTsTzSpanSet] | None:
         """MEOS function: tfloat_unnest"""
         _r = tfloat_unnest(self._inner)
-        return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_r[1][i] for i in range(_r[-1])])
-            if _r[0] is not None
-            else None
-        )
+        return [FloatTsTzSpanSet(_r[1][i], _collection(_r[0][i])) for i in range(_r[2])] if _r[0] is not None else None
 
     def value(self) -> float:
         """MEOS function: tfloat_value"""
@@ -6154,9 +6642,7 @@ class TFloat(TNumber):
         _r = tfloat_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _r
 
-    def value_split(
-        self, vsize: float, vorigin: float = 0.0, border_inc: bool = True
-    ) -> tuple[list[Temporal], list[float]] | None:
+    def value_split(self, vsize: float, vorigin: float = 0.0, border_inc: bool = True) -> list[NumberTFloat] | None:
         """MEOS function: tfloat_value_split"""
         _r = tfloat_value_split(
             self._inner,
@@ -6164,11 +6650,7 @@ class TFloat(TNumber):
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return (
-            ([_temporal(_r[0][i]) for i in range(_r[-1])], [_r[1][i] for i in range(_r[-1])])
-            if _r[0] is not None
-            else None
-        )
+        return [NumberTFloat(_r[1][i], _temporal(_r[0][i])) for i in range(_r[2])] if _r[0] is not None else None
 
     def value_time_boxes(
         self,
@@ -6196,7 +6678,7 @@ class TFloat(TNumber):
         vorigin: float = 0.0,
         torigin: datetime = "2000-01-03",
         border_inc: bool = True,
-    ) -> tuple[list[Temporal], list[float], list[datetime]] | None:
+    ) -> list[NumberTimeTFloat] | None:
         """MEOS function: tfloat_value_time_split"""
         _r = tfloat_value_time_split(
             self._inner,
@@ -6207,11 +6689,7 @@ class TFloat(TNumber):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return (
-            (
-                [_temporal(_r[0][i]) for i in range(_r[-1])],
-                [_r[1][i] for i in range(_r[-1])],
-                [timestamptz_to_datetime(_r[2][i]) for i in range(_r[-1])],
-            )
+            [NumberTimeTFloat(_r[1][i], timestamptz_to_datetime(_r[2][i]), _temporal(_r[0][i])) for i in range(_r[3])]
             if _r[0] is not None
             else None
         )
@@ -7646,38 +8124,6 @@ class TGeo(TSpatial):
         )
         return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
-    def space_split(
-        self,
-        xsize: float,
-        ysize: float = 0,
-        zsize: float = 0,
-        sorigin: shpb.BaseGeometry = "Point(0 0 0)",
-        bitmatrix: bool = True,
-        border_inc: bool = True,
-    ) -> tuple[list[Temporal], list[shpb.BaseGeometry]] | None:
-        """MEOS function: tgeo_space_split"""
-        _r = tgeo_space_split(
-            self._inner,
-            (float8_in(xsize) if isinstance(xsize, str) else xsize),
-            (float8_in(ysize) if isinstance(ysize, str) else ysize),
-            (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            (
-                (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
-                if isinstance(sorigin, str)
-                else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
-            ),
-            (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
-            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
-        )
-        return (
-            (
-                [_temporal(_r[0][i]) for i in range(_r[-1])],
-                [gserialized_to_shapely_geometry(_r[1][i]) for i in range(_r[-1])],
-            )
-            if _r[0] is not None
-            else None
-        )
-
     def space_time_boxes(
         self,
         xsize: float,
@@ -7702,43 +8148,6 @@ class TGeo(TSpatial):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
-
-    def space_time_split(
-        self,
-        xsize: float,
-        ysize: float,
-        zsize: float,
-        duration: timedelta,
-        sorigin: shpb.BaseGeometry = "Point(0 0 0)",
-        torigin: datetime = "2000-01-03",
-        bitmatrix: bool = True,
-        border_inc: bool = True,
-    ) -> tuple[list[Temporal], list[shpb.BaseGeometry], list[datetime]] | None:
-        """MEOS function: tgeo_space_time_split"""
-        _r = tgeo_space_time_split(
-            self._inner,
-            (float8_in(xsize) if isinstance(xsize, str) else xsize),
-            (float8_in(ysize) if isinstance(ysize, str) else ysize),
-            (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
-            (
-                (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
-                if isinstance(sorigin, str)
-                else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
-            ),
-            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
-            (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
-            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
-        )
-        return (
-            (
-                [_temporal(_r[0][i]) for i in range(_r[-1])],
-                [gserialized_to_shapely_geometry(_r[1][i]) for i in range(_r[-1])],
-                [timestamptz_to_datetime(_r[2][i]) for i in range(_r[-1])],
-            )
-            if _r[0] is not None
-            else None
-        )
 
     def space_time_volume(self, spheroid: bool = True) -> float | None:
         """MEOS function: tgeo_space_time_volume"""
@@ -8241,18 +8650,6 @@ class TGeo(TSpatial):
         """MEOS function: tgeo_traversed_area"""
         _r = tgeo_traversed_area(self._inner, (bool_in(unary_union) if isinstance(unary_union, str) else unary_union))
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
-
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[shpb.BaseGeometry]] | None:
-        """MEOS function: tgeo_unnest"""
-        _r = tgeo_unnest(self._inner)
-        return (
-            (
-                [_collection(_r[0][i]) for i in range(_r[-1])],
-                [gserialized_to_shapely_geometry(_r[1][i]) for i in range(_r[-1])],
-            )
-            if _r[0] is not None
-            else None
-        )
 
     def value(self) -> shpb.BaseGeometry | None:
         """MEOS function: tgeo_value"""
@@ -8937,6 +9334,22 @@ class TInt(TNumber):
         )
         return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTInt] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTInt(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tbigint(self) -> Temporal | None:
         """MEOS function: tint_to_tbigint"""
         _r = tint_to_tbigint(self._inner)
@@ -8947,14 +9360,10 @@ class TInt(TNumber):
         _r = tint_to_tfloat(self._inner)
         return _temporal(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[int]] | None:
+    def unnest(self) -> list[IntTsTzSpanSet] | None:
         """MEOS function: tint_unnest"""
         _r = tint_unnest(self._inner)
-        return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_r[1][i] for i in range(_r[-1])])
-            if _r[0] is not None
-            else None
-        )
+        return [IntTsTzSpanSet(_r[1][i], _collection(_r[0][i])) for i in range(_r[2])] if _r[0] is not None else None
 
     def value(self) -> int:
         """MEOS function: tint_value"""
@@ -8993,9 +9402,7 @@ class TInt(TNumber):
         _r = tint_value_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return _r
 
-    def value_split(
-        self, vsize: int, vorigin: int = 0, border_inc: bool = True
-    ) -> tuple[list[Temporal], list[int]] | None:
+    def value_split(self, vsize: int, vorigin: int = 0, border_inc: bool = True) -> list[NumberTInt] | None:
         """MEOS function: tint_value_split"""
         _r = tint_value_split(
             self._inner,
@@ -9003,11 +9410,7 @@ class TInt(TNumber):
             (int32_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return (
-            ([_temporal(_r[0][i]) for i in range(_r[-1])], [_r[1][i] for i in range(_r[-1])])
-            if _r[0] is not None
-            else None
-        )
+        return [NumberTInt(_r[1][i], _temporal(_r[0][i])) for i in range(_r[2])] if _r[0] is not None else None
 
     def value_time_boxes(
         self,
@@ -9035,7 +9438,7 @@ class TInt(TNumber):
         vorigin: int = 0,
         torigin: datetime = "2000-01-03",
         border_inc: bool = True,
-    ) -> tuple[list[Temporal], list[int], list[datetime]] | None:
+    ) -> list[NumberTimeTInt] | None:
         """MEOS function: tint_value_time_split"""
         _r = tint_value_time_split(
             self._inner,
@@ -9046,11 +9449,7 @@ class TInt(TNumber):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return (
-            (
-                [_temporal(_r[0][i]) for i in range(_r[-1])],
-                [_r[1][i] for i in range(_r[-1])],
-                [timestamptz_to_datetime(_r[2][i]) for i in range(_r[-1])],
-            )
+            [NumberTimeTInt(_r[1][i], timestamptz_to_datetime(_r[2][i]), _temporal(_r[0][i])) for i in range(_r[3])]
             if _r[0] is not None
             else None
         )
@@ -9626,6 +10025,22 @@ class TJsonb(TAlpha):
             return _temporal(_r)
         raise TypeError(f"temporal_not_equal of TJsonb takes no {type(jb).__name__}")
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTJsonb] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTJsonb(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def tjsonb_contained(self, jb: Jsonb | Temporal) -> Temporal | None:
         """MEOS functions: contained_tjsonb_jsonb, contained_tjsonb_tjsonb"""
         if isinstance(jb, pymeos.Jsonb):
@@ -9700,11 +10115,11 @@ class TJsonb(TAlpha):
         _r = tjsonb_to_ttext_key(self._inner, key, nullhandletype_from_string(null_handle))
         return _temporal(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[pymeos.Jsonb]] | None:
+    def unnest(self) -> list[JsonbTsTzSpanSet] | None:
         """MEOS function: tjsonb_unnest"""
         _r = tjsonb_unnest(self._inner)
         return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.Jsonb, _r[1][i]) for i in range(_r[-1])])
+            [JsonbTsTzSpanSet(_wrap(pymeos.Jsonb, _r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -10268,6 +10683,22 @@ class TNPoint(TSpatial):
             return _temporal(_r)
         raise TypeError(f"temporal_not_equal of TNPoint takes no {type(np).__name__}")
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTNPoint] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTNPoint(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tgeogpoint(self) -> Temporal | None:
         """MEOS function: tnpoint_to_tgeogpoint"""
         _r = tnpoint_to_tgeogpoint(self._inner)
@@ -10288,11 +10719,11 @@ class TNPoint(TSpatial):
         _r = tnpoint_twcentroid(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[pymeos.NPoint]] | None:
+    def unnest(self) -> list[NPointTsTzSpanSet] | None:
         """MEOS function: tnpoint_unnest"""
         _r = tnpoint_unnest(self._inner)
         return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.NPoint, _r[1][i]) for i in range(_r[-1])])
+            [NPointTsTzSpanSet(_wrap(pymeos.NPoint, _r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -10722,6 +11153,22 @@ class TPCPatch(TSpatial):
             return _temporal(_r)
         raise TypeError(f"temporal_not_equal of TPCPatch takes no {type(pa).__name__}")
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTPCPatch] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTPCPatch(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tgeography(self) -> Temporal | None:
         """MEOS function: tpcpatch_to_tgeography"""
         _r = tpcpatch_to_tgeography(self._inner)
@@ -10732,11 +11179,11 @@ class TPCPatch(TSpatial):
         _r = tpcpatch_to_tgeometry(self._inner)
         return _temporal(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[pymeos.PCPatch]] | None:
+    def unnest(self) -> list[PCPatchTsTzSpanSet] | None:
         """MEOS function: tpcpatch_unnest"""
         _r = tpcpatch_unnest(self._inner)
         return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.PCPatch, _r[1][i]) for i in range(_r[-1])])
+            [PCPatchTsTzSpanSet(_wrap(pymeos.PCPatch, _r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -11170,6 +11617,22 @@ class TPCPoint(TSpatial):
             return _temporal(_r)
         raise TypeError(f"temporal_not_equal of TPCPoint takes no {type(pt).__name__}")
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTPCPoint] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTPCPoint(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tgeogpoint(self) -> Temporal | None:
         """MEOS function: tpcpoint_to_tgeogpoint"""
         _r = tpcpoint_to_tgeogpoint(self._inner)
@@ -11180,11 +11643,11 @@ class TPCPoint(TSpatial):
         _r = tpcpoint_to_tgeompoint(self._inner)
         return _temporal(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[pymeos.PCPoint]] | None:
+    def unnest(self) -> list[PCPointTsTzSpanSet] | None:
         """MEOS function: tpcpoint_unnest"""
         _r = tpcpoint_unnest(self._inner)
         return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.PCPoint, _r[1][i]) for i in range(_r[-1])])
+            [PCPointTsTzSpanSet(_wrap(pymeos.PCPoint, _r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -11792,6 +12255,22 @@ class TPose(TSpatial):
             return _temporal(_r)
         raise TypeError(f"temporal_not_equal of TPose takes no {type(pose).__name__}")
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTPose] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTPose(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_centroid(self) -> Temporal | None:
         """MEOS function: tpose_to_tgeompoint"""
         _r = tpose_to_tgeompoint(self._inner)
@@ -11827,11 +12306,11 @@ class TPose(TSpatial):
         )
         return _temporal(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[pymeos.Pose]] | None:
+    def unnest(self) -> list[PoseTsTzSpanSet] | None:
         """MEOS function: tpose_unnest"""
         _r = tpose_unnest(self._inner)
         return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.Pose, _r[1][i]) for i in range(_r[-1])])
+            [PoseTsTzSpanSet(_wrap(pymeos.Pose, _r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -12324,6 +12803,22 @@ class TPoseChain(TSpatial):
             return _temporal(_r)
         raise TypeError(f"temporal_not_equal of TPoseChain takes no {type(posechain).__name__}")
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTPoseChain] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTPoseChain(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tgeogpoint(self) -> Temporal | None:
         """MEOS function: tposechain_to_tgeogpoint"""
         _r = tposechain_to_tgeogpoint(self._inner)
@@ -12349,11 +12844,11 @@ class TPoseChain(TSpatial):
         )
         return _temporal(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[pymeos.PoseChain]] | None:
+    def unnest(self) -> list[PoseChainTsTzSpanSet] | None:
         """MEOS function: tposechain_unnest"""
         _r = tposechain_unnest(self._inner)
         return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.PoseChain, _r[1][i]) for i in range(_r[-1])])
+            [PoseChainTsTzSpanSet(_wrap(pymeos.PoseChain, _r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -13595,6 +14090,22 @@ class TRGeometry(TSpatial):
         )
         return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTRGeometry] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTRGeometry(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tgeogpoint(self) -> Temporal | None:
         """MEOS function: trgeometry_to_tgeogpoint"""
         _r = trgeometry_to_tgeogpoint(self._inner)
@@ -13642,14 +14153,11 @@ class TRGeometry(TSpatial):
         _r = trgeometry_twcentroid(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[shpb.BaseGeometry]] | None:
+    def unnest(self) -> list[GeomTsTzSpanSet] | None:
         """MEOS function: trgeometry_unnest"""
         _r = trgeometry_unnest(self._inner)
         return (
-            (
-                [_collection(_r[0][i]) for i in range(_r[-1])],
-                [gserialized_to_shapely_geometry(_r[1][i]) for i in range(_r[-1])],
-            )
+            [GeomTsTzSpanSet(gserialized_to_shapely_geometry(_r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -14435,16 +14943,32 @@ class TText(TAlpha):
         _r = tne_text_ttext(self, txt._inner)
         return _temporal(_r)
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTText] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTText(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tjsonb(self) -> Temporal | None:
         """MEOS function: ttext_to_tjsonb"""
         _r = ttext_to_tjsonb(self._inner)
         return _temporal(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[str]] | None:
+    def unnest(self) -> list[TextTsTzSpanSet] | None:
         """MEOS function: ttext_unnest"""
         _r = ttext_unnest(self._inner)
         return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [text_to_cstring(_r[1][i]) for i in range(_r[-1])])
+            [TextTsTzSpanSet(text_to_cstring(_r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -14617,6 +15141,22 @@ class TGeography(TGeo):
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTgeog] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTgeog(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tgeogpoint(self) -> Temporal | None:
         """MEOS function: tgeography_to_tgeogpoint"""
         _r = tgeography_to_tgeogpoint(self._inner)
@@ -14626,6 +15166,15 @@ class TGeography(TGeo):
         """MEOS function: tgeography_to_tgeometry"""
         _r = tgeography_to_tgeometry(self._inner)
         return _temporal(_r)
+
+    def unnest(self) -> list[GeogTsTzSpanSet] | None:
+        """MEOS function: tgeo_unnest"""
+        _r = tgeo_unnest(self._inner)
+        return (
+            [GeogTsTzSpanSet(gserialized_to_shapely_geometry(_r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
 
     @staticmethod
     def w_count(values: list[TGeography], interv: timedelta) -> Temporal | None:
@@ -14987,6 +15536,73 @@ class TGeometry(TGeo):
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
+    def space_split(
+        self,
+        xsize: float,
+        ysize: float = 0,
+        zsize: float = 0,
+        sorigin: shpb.BaseGeometry = "Point(0 0 0)",
+        bitmatrix: bool = True,
+        border_inc: bool = True,
+    ) -> list[PointTGeo] | None:
+        """MEOS function: tgeo_space_split"""
+        _r = tgeo_space_split(
+            self._inner,
+            (float8_in(xsize) if isinstance(xsize, str) else xsize),
+            (float8_in(ysize) if isinstance(ysize, str) else ysize),
+            (float8_in(zsize) if isinstance(zsize, str) else zsize),
+            (
+                (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
+                if isinstance(sorigin, str)
+                else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
+            ),
+            (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [PointTGeo(gserialized_to_shapely_geometry(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
+    def space_time_split(
+        self,
+        xsize: float,
+        ysize: float,
+        zsize: float,
+        duration: timedelta,
+        sorigin: shpb.BaseGeometry = "Point(0 0 0)",
+        torigin: datetime = "2000-01-03",
+        bitmatrix: bool = True,
+        border_inc: bool = True,
+    ) -> list[PointTimeTGeo] | None:
+        """MEOS function: tgeo_space_time_split"""
+        _r = tgeo_space_time_split(
+            self._inner,
+            (float8_in(xsize) if isinstance(xsize, str) else xsize),
+            (float8_in(ysize) if isinstance(ysize, str) else ysize),
+            (float8_in(zsize) if isinstance(zsize, str) else zsize),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (
+                (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
+                if isinstance(sorigin, str)
+                else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
+            ),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [
+                PointTimeTGeo(
+                    gserialized_to_shapely_geometry(_r[1][i]), timestamptz_to_datetime(_r[2][i]), _temporal(_r[0][i])
+                )
+                for i in range(_r[3])
+            ]
+            if _r[0] is not None
+            else None
+        )
+
     def t_contains(self, gs: shpb.BaseGeometry | Temporal) -> Temporal | None:
         """MEOS functions: tcontains_tgeo_geo, tcontains_tgeo_tgeo, tcontains_geo_tgeo"""
         if isinstance(self, TGeometry):
@@ -15150,6 +15766,22 @@ class TGeometry(TGeo):
         )
         return _temporal(_r)
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTgeom] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTgeom(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tcbuffer(self) -> Temporal | None:
         """MEOS function: tgeometry_to_tcbuffer"""
         _r = tgeometry_to_tcbuffer(self._inner)
@@ -15164,6 +15796,15 @@ class TGeometry(TGeo):
         """MEOS function: tgeometry_to_tgeompoint"""
         _r = tgeometry_to_tgeompoint(self._inner)
         return _temporal(_r)
+
+    def unnest(self) -> list[GeomTsTzSpanSet] | None:
+        """MEOS function: tgeo_unnest"""
+        _r = tgeo_unnest(self._inner)
+        return (
+            [GeomTsTzSpanSet(gserialized_to_shapely_geometry(_r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
 
     @staticmethod
     def w_count(values: list[TGeometry], interv: timedelta) -> Temporal | None:
@@ -15574,6 +16215,22 @@ class TH3Index(TCellIndex):
             return _temporal(_r)
         raise TypeError(f"temporal_not_equal of TH3Index takes no {type(cell).__name__}")
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTH3Index] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTH3Index(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tbigint(self) -> Temporal | None:
         """MEOS function: th3index_to_tbigint"""
         _r = th3index_to_tbigint(self._inner)
@@ -15589,11 +16246,11 @@ class TH3Index(TCellIndex):
         _r = th3index_to_tgeompoint(self._inner)
         return _temporal(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[pymeos.H3Index]] | None:
+    def unnest(self) -> list[H3IndexTsTzSpanSet] | None:
         """MEOS function: th3index_unnest"""
         _r = th3index_unnest(self._inner)
         return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.H3Index, _r[1][i]) for i in range(_r[-1])])
+            [H3IndexTsTzSpanSet(_wrap(pymeos.H3Index, _r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -15733,7 +16390,9 @@ class TPoint(TGeo):
         _r = tpoint_angular_difference(self._inner)
         return _temporal(_r)
 
-    def as_mvt_geom(self, bounds: STBox, extent: int = 4096, buffer: int = 256, clip_geom: bool = True) -> tuple:
+    def as_mvt_geom(
+        self, bounds: STBox, extent: int = 4096, buffer: int = 256, clip_geom: bool = True
+    ) -> GeomTimes | None:
         """MEOS function: tpoint_as_mvtgeom"""
         if not isinstance(bounds, pymeos.STBox):
             raise TypeError(f"as_mvt_geom of TPoint takes no {type(bounds).__name__}")
@@ -15744,7 +16403,14 @@ class TPoint(TGeo):
             (int32_in(buffer) if isinstance(buffer, str) else buffer),
             (bool_in(clip_geom) if isinstance(clip_geom, str) else clip_geom),
         )
-        return (None if _r[0] is None or _r[0] == _ffi.NULL else gserialized_to_shapely_geometry(_r[0]), _r[1], _r[2])
+        return (
+            GeomTimes(
+                None if _r[0] is None or _r[0] == _ffi.NULL else gserialized_to_shapely_geometry(_r[0]),
+                [_r[1][i] for i in range(_r[2])],
+            )
+            if _r[0] is not None
+            else None
+        )
 
     def at_elevation(self, s: Span) -> Temporal | None:
         """MEOS function: tpoint_at_elevation"""
@@ -16515,6 +17181,22 @@ class TQuadbin(TCellIndex):
             return _temporal(_r)
         raise TypeError(f"temporal_not_equal of TQuadbin takes no {type(cell).__name__}")
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTQuadbin] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTQuadbin(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tbigint(self) -> Temporal | None:
         """MEOS function: tquadbin_to_tbigint"""
         _r = tquadbin_to_tbigint(self._inner)
@@ -16525,11 +17207,11 @@ class TQuadbin(TCellIndex):
         _r = tquadbin_to_tgeogpoint(self._inner)
         return _temporal(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[pymeos.Quadbin]] | None:
+    def unnest(self) -> list[QuadbinTsTzSpanSet] | None:
         """MEOS function: tquadbin_unnest"""
         _r = tquadbin_unnest(self._inner)
         return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.Quadbin, _r[1][i]) for i in range(_r[-1])])
+            [QuadbinTsTzSpanSet(_wrap(pymeos.Quadbin, _r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -16859,6 +17541,22 @@ class TS2Cell(TCellIndex):
             return _temporal(_r)
         raise TypeError(f"temporal_not_equal of TS2Cell takes no {type(cell).__name__}")
 
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTS2Cell] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTS2Cell(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
     def to_tbigint(self) -> Temporal | None:
         """MEOS function: ts2cell_to_tbigint"""
         _r = ts2cell_to_tbigint(self._inner)
@@ -16869,11 +17567,11 @@ class TS2Cell(TCellIndex):
         _r = ts2cell_to_tgeompoint(self._inner)
         return _temporal(_r)
 
-    def unnest(self) -> tuple[list[pymeos.SpanSet], list[pymeos.S2Cell]] | None:
+    def unnest(self) -> list[S2CellTsTzSpanSet] | None:
         """MEOS function: ts2cell_unnest"""
         _r = ts2cell_unnest(self._inner)
         return (
-            ([_collection(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.S2Cell, _r[1][i]) for i in range(_r[-1])])
+            [S2CellTsTzSpanSet(_wrap(pymeos.S2Cell, _r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -16992,9 +17690,7 @@ class TGeogPoint(TPoint):
         _r = tgeogpoint_great_circle_distance(self._inner, b._inner)
         return _temporal(_r)
 
-    def h3index_split(
-        self, resolution: int, border_inc: bool = True
-    ) -> tuple[list[Temporal], list[pymeos.H3Index]] | None:
+    def h3index_split(self, resolution: int, border_inc: bool = True) -> list[H3IndexTGeogPoint] | None:
         """MEOS function: tgeogpoint_h3index_split"""
         _r = tgeogpoint_h3index_split(
             self._inner,
@@ -17002,7 +17698,7 @@ class TGeogPoint(TPoint):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return (
-            ([_temporal(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.H3Index, _r[1][i]) for i in range(_r[-1])])
+            [H3IndexTGeogPoint(_wrap(pymeos.H3Index, _r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -17016,9 +17712,7 @@ class TGeogPoint(TPoint):
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
-    def quadbin_split(
-        self, resolution: int, border_inc: bool = True
-    ) -> tuple[list[Temporal], list[pymeos.Quadbin]] | None:
+    def quadbin_split(self, resolution: int, border_inc: bool = True) -> list[QuadbinTGeogPoint] | None:
         """MEOS function: tgeogpoint_quadbin_split"""
         _r = tgeogpoint_quadbin_split(
             self._inner,
@@ -17026,7 +17720,7 @@ class TGeogPoint(TPoint):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return (
-            ([_temporal(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.Quadbin, _r[1][i]) for i in range(_r[-1])])
+            [QuadbinTGeogPoint(_wrap(pymeos.Quadbin, _r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -17040,9 +17734,7 @@ class TGeogPoint(TPoint):
         _r = temporal_reachability_filter_finalfn(_state)
         return _temporal(_r)
 
-    def s2cell_split(
-        self, resolution: int, border_inc: bool = True
-    ) -> tuple[list[Temporal], list[pymeos.S2Cell]] | None:
+    def s2cell_split(self, resolution: int, border_inc: bool = True) -> list[S2CellTGeogPoint] | None:
         """MEOS function: tgeogpoint_s2cell_split"""
         _r = tgeogpoint_s2cell_split(
             self._inner,
@@ -17050,7 +17742,74 @@ class TGeogPoint(TPoint):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return (
-            ([_temporal(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.S2Cell, _r[1][i]) for i in range(_r[-1])])
+            [S2CellTGeogPoint(_wrap(pymeos.S2Cell, _r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
+    def space_split(
+        self,
+        xsize: float,
+        ysize: float = 0,
+        zsize: float = 0,
+        sorigin: shpb.BaseGeometry = "Point(0 0 0)",
+        bitmatrix: bool = True,
+        border_inc: bool = True,
+    ) -> list[PointTGeogPoint] | None:
+        """MEOS function: tgeo_space_split"""
+        _r = tgeo_space_split(
+            self._inner,
+            (float8_in(xsize) if isinstance(xsize, str) else xsize),
+            (float8_in(ysize) if isinstance(ysize, str) else ysize),
+            (float8_in(zsize) if isinstance(zsize, str) else zsize),
+            (
+                (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
+                if isinstance(sorigin, str)
+                else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
+            ),
+            (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [PointTGeogPoint(gserialized_to_shapely_geometry(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
+    def space_time_split(
+        self,
+        xsize: float,
+        ysize: float,
+        zsize: float,
+        duration: timedelta,
+        sorigin: shpb.BaseGeometry = "Point(0 0 0)",
+        torigin: datetime = "2000-01-03",
+        bitmatrix: bool = True,
+        border_inc: bool = True,
+    ) -> list[PointTimeTGeogPoint] | None:
+        """MEOS function: tgeo_space_time_split"""
+        _r = tgeo_space_time_split(
+            self._inner,
+            (float8_in(xsize) if isinstance(xsize, str) else xsize),
+            (float8_in(ysize) if isinstance(ysize, str) else ysize),
+            (float8_in(zsize) if isinstance(zsize, str) else zsize),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (
+                (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
+                if isinstance(sorigin, str)
+                else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
+            ),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [
+                PointTimeTGeogPoint(
+                    gserialized_to_shapely_geometry(_r[1][i]), timestamptz_to_datetime(_r[2][i]), _temporal(_r[0][i])
+                )
+                for i in range(_r[3])
+            ]
             if _r[0] is not None
             else None
         )
@@ -17063,6 +17822,22 @@ class TGeogPoint(TPoint):
             _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
+
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTGeogPoint] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTGeogPoint(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
 
     def to_tgeography(self) -> Temporal | None:
         """MEOS function: tgeogpoint_to_tgeography"""
@@ -17100,6 +17875,15 @@ class TGeogPoint(TPoint):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
+
+    def unnest(self) -> list[GeogTsTzSpanSet] | None:
+        """MEOS function: tgeo_unnest"""
+        _r = tgeo_unnest(self._inner)
+        return (
+            [GeogTsTzSpanSet(gserialized_to_shapely_geometry(_r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
 
     @staticmethod
     def w_count(values: list[TGeogPoint], interv: timedelta) -> Temporal | None:
@@ -17324,9 +18108,7 @@ class TGeomPoint(TPoint):
         _r = tgeompoint_in(string)
         return _temporal(_r)
 
-    def h3index_split(
-        self, resolution: int, border_inc: bool = True
-    ) -> tuple[list[Temporal], list[pymeos.H3Index]] | None:
+    def h3index_split(self, resolution: int, border_inc: bool = True) -> list[H3IndexTPoint] | None:
         """MEOS function: tgeompoint_h3index_split"""
         _r = tgeompoint_h3index_split(
             self._inner,
@@ -17334,7 +18116,7 @@ class TGeomPoint(TPoint):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return (
-            ([_temporal(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.H3Index, _r[1][i]) for i in range(_r[-1])])
+            [H3IndexTPoint(_wrap(pymeos.H3Index, _r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -17348,9 +18130,7 @@ class TGeomPoint(TPoint):
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
-    def quadbin_split(
-        self, resolution: int, border_inc: bool = True
-    ) -> tuple[list[Temporal], list[pymeos.Quadbin]] | None:
+    def quadbin_split(self, resolution: int, border_inc: bool = True) -> list[QuadbinTPoint] | None:
         """MEOS function: tgeompoint_quadbin_split"""
         _r = tgeompoint_quadbin_split(
             self._inner,
@@ -17358,7 +18138,7 @@ class TGeomPoint(TPoint):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return (
-            ([_temporal(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.Quadbin, _r[1][i]) for i in range(_r[-1])])
+            [QuadbinTPoint(_wrap(pymeos.Quadbin, _r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )
@@ -17372,9 +18152,7 @@ class TGeomPoint(TPoint):
         _r = temporal_reachability_filter_finalfn(_state)
         return _temporal(_r)
 
-    def s2cell_split(
-        self, resolution: int, border_inc: bool = True
-    ) -> tuple[list[Temporal], list[pymeos.S2Cell]] | None:
+    def s2cell_split(self, resolution: int, border_inc: bool = True) -> list[S2CellTPoint] | None:
         """MEOS function: tgeompoint_s2cell_split"""
         _r = tgeompoint_s2cell_split(
             self._inner,
@@ -17382,7 +18160,74 @@ class TGeomPoint(TPoint):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return (
-            ([_temporal(_r[0][i]) for i in range(_r[-1])], [_wrap(pymeos.S2Cell, _r[1][i]) for i in range(_r[-1])])
+            [S2CellTPoint(_wrap(pymeos.S2Cell, _r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
+    def space_split(
+        self,
+        xsize: float,
+        ysize: float = 0,
+        zsize: float = 0,
+        sorigin: shpb.BaseGeometry = "Point(0 0 0)",
+        bitmatrix: bool = True,
+        border_inc: bool = True,
+    ) -> list[PointTPoint] | None:
+        """MEOS function: tgeo_space_split"""
+        _r = tgeo_space_split(
+            self._inner,
+            (float8_in(xsize) if isinstance(xsize, str) else xsize),
+            (float8_in(ysize) if isinstance(ysize, str) else ysize),
+            (float8_in(zsize) if isinstance(zsize, str) else zsize),
+            (
+                (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
+                if isinstance(sorigin, str)
+                else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
+            ),
+            (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [PointTPoint(gserialized_to_shapely_geometry(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
+
+    def space_time_split(
+        self,
+        xsize: float,
+        ysize: float,
+        zsize: float,
+        duration: timedelta,
+        sorigin: shpb.BaseGeometry = "Point(0 0 0)",
+        torigin: datetime = "2000-01-03",
+        bitmatrix: bool = True,
+        border_inc: bool = True,
+    ) -> list[PointTimeTPoint] | None:
+        """MEOS function: tgeo_space_time_split"""
+        _r = tgeo_space_time_split(
+            self._inner,
+            (float8_in(xsize) if isinstance(xsize, str) else xsize),
+            (float8_in(ysize) if isinstance(ysize, str) else ysize),
+            (float8_in(zsize) if isinstance(zsize, str) else zsize),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (
+                (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
+                if isinstance(sorigin, str)
+                else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
+            ),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [
+                PointTimeTPoint(
+                    gserialized_to_shapely_geometry(_r[1][i]), timestamptz_to_datetime(_r[2][i]), _temporal(_r[0][i])
+                )
+                for i in range(_r[3])
+            ]
             if _r[0] is not None
             else None
         )
@@ -17404,6 +18249,22 @@ class TGeomPoint(TPoint):
             _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
+
+    def time_split(
+        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+    ) -> list[TimeTGeomPoint] | None:
+        """MEOS function: temporal_time_split"""
+        _r = temporal_time_split(
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+        )
+        return (
+            [TimeTGeomPoint(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
 
     def to_tgeogpoint(self) -> Temporal | None:
         """MEOS function: tgeompoint_to_tgeogpoint"""
@@ -17446,6 +18307,15 @@ class TGeomPoint(TPoint):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
+
+    def unnest(self) -> list[GeomTsTzSpanSet] | None:
+        """MEOS function: tgeo_unnest"""
+        _r = tgeo_unnest(self._inner)
+        return (
+            [GeomTsTzSpanSet(gserialized_to_shapely_geometry(_r[1][i]), _collection(_r[0][i])) for i in range(_r[2])]
+            if _r[0] is not None
+            else None
+        )
 
     @staticmethod
     def w_count(values: list[TGeomPoint], interv: timedelta) -> Temporal | None:

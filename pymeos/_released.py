@@ -397,7 +397,7 @@ def _time_split_n(self, n):
     start, end = self.start_timestamptz(), self.end_timestamptz()
     if start == end:
         return [self]
-    return self.time_split((end - start) / n, start)[0]
+    return [row.temp for row in self.time_split((end - start) / n, start)]
 
 
 # Values and times as 1.3.0 answered them
@@ -589,8 +589,8 @@ def _stbox_tile(self, size=None, duration=None, origin=None, start=None, border_
     origin = origin if origin is not None else "Point(0 0 0)"
     start = start if start is not None else "2000-01-03"
     if duration is None:
-        return self.space_tiles(size, size, size, origin, border_inc)
-    return self.space_time_tiles(size, size, size, duration, origin, start, border_inc)
+        return [row.tile for row in self.space_tiles(size, size, size, origin, border_inc)]
+    return [row.tile for row in self.space_time_tiles(size, size, size, duration, origin, start, border_inc)]
 
 
 @_released(STBox, "expand", "expand_space or expand_time")
@@ -772,8 +772,8 @@ for _class, _method, _times in _plotter_dates:
 def _tbox_tile(self, size, duration, origin=0.0, start=None):
     start = start if start is not None else "2000-01-03"
     if _is_float_box(self):
-        return self.value_time_tiles_float(size, duration, origin, start)
-    return self.value_time_tiles_int(int(size), duration, int(origin), start)
+        return [row.tile for row in self.value_time_tiles_float(size, duration, origin, start)]
+    return [row.tile for row in self.value_time_tiles_int(int(size), duration, int(origin), start)]
 
 
 # The component class of an instant, which PyMEOS 1.3.0 stated as None
