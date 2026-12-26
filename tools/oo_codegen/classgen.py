@@ -937,6 +937,12 @@ class Generator:
         self.family = family
         self.classes = model.family_classes(family)
         self.deferred: list[tuple[str, str, str]] = []
+        # record -> its (field, annotation) per column and the SQL type or function it is a
+        # row of, for each record a member answers the rows of (#rows)
+        self.records: dict[str, tuple[list[tuple[str, str]], str]] = {}
+        # class -> the members a class above hands down because its signatures name several
+        # records, each class below answering its own (#rows)
+        self.handed: dict[str, list[dict]] = {}
 
     def defer(self, cls: str, member: str, why: str) -> None:
         """Count a member left out, as #Stats counts a function not emitted."""
@@ -1245,6 +1251,264 @@ class Generator:
             f"tuple[{', '.join(annotations)}] | None",
         )
 
+    # -- rows ---------------------------------------------------------------
+
+    def has_rows(self, fname: str) -> bool:
+        """Whether a signature of the function states the columns of the rows it answers."""
+        f = self.m.functions.get(fname) or {}
+        return any(s.get("columns") for s in f.get("sqlSignatures") or [])
+
+    @staticmethod
+    def sql_fn(f: dict, sig: dict) -> str:
+        """The SQL name of the function a signature of f states."""
+        return sig.get("sqlName") or f.get("sqlfn") or ""
+
+    def at_or_above(self, above: str, cls: str) -> bool:
+        """Whether ``above`` is the class or one of its ancestors."""
+        return above == cls or above in self.m.ancestors(cls)
+
+    def column_class(self, types: list[str]) -> str | None:
+        """The nearest class above the classes of a column's SQL types over the signatures
+        (``tint`` and ``tfloat`` give TNumber), or None when one of them has no class."""
+        common = None
+        for t in types:
+            cls = self.m.sql_class.get(t)
+            if cls is None:
+                return None
+            if common is None:
+                common = cls
+                continue
+            common = next((c for c in [common, *self.m.ancestors(common)] if self.at_or_above(c, cls)), None)
+            if common is None:
+                return None
+        return common
+
+    def row_signatures(self, f: dict, name: str, receiver: int, cls: str) -> list[dict]:
+        """The signatures stating the rows a member of the class answers: those over the
+        class, a class above it or a class below it, or every one when none is over a type
+        of a class (a raster); of these, when they are of several SQL functions
+        (``valueCount`` and ``valuePercent`` over ``raster_value_count``), those of the SQL
+        function the member is named as."""
+        sigs = [s for s in f.get("sqlSignatures") or [] if s.get("columns")]
+
+        def over(s: dict) -> str | None:
+            args = s.get("args") or []
+            return self.m.sql_class.get(args[receiver]) if 0 <= receiver < len(args) else None
+
+        classed = any(over(s) for s in f.get("sqlSignatures") or [])
+        out = [
+            s
+            for s in sigs
+            if receiver < 0
+            or not classed
+            or (over(s) and (self.at_or_above(cls, over(s)) or self.at_or_above(over(s), cls)))
+        ]
+        if len({self.sql_fn(f, s) for s in out}) > 1:
+            out = [s for s in out if snake(self.sql_fn(f, s)) == name]
+        return out
+
+    def row_name(self, f: dict, sig: dict) -> str:
+        """The name of the record a row of the signature is: its SQL type (``ret``), each
+        word spelled as the class of that name spells it (``int_tstzspanset`` is
+        IntTsTzSpanSet), else the SQL name of the function when the type is ``record``
+        (``jsonbEach`` is JsonbEach)."""
+        ret = sig.get("ret") or "record"
+        if ret == "record":
+            n = self.sql_fn(f, sig)
+            return n[:1].upper() + n[1:]
+        spelled = {c.lower(): c for c in [*self.m.om["classes"], *self.m.om["lattice"]]}
+        return "".join(spelled.get(w, w[:1].upper() + w[1:]) for w in ret.split("_"))
+
+    @staticmethod
+    def field_name(column: str) -> str:
+        """The name of the field of a column in the Python idiom: ``frame_id`` stays, ``W`` is ``w``."""
+        return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", column).lower()
+
+    def element_annotation(self, ctype: str) -> str:
+        """The annotation of one element of an array of C type ``ctype`` (pointer to it),
+        as #array and #arrays annotate the list of them."""
+        cls = self.m.class_of_ctype.get(ctype)
+        if ctype in SCALAR_ELEMENTS:
+            return SCALAR_ELEMENTS[ctype]
+        if ctype == "text*":
+            return "str"
+        if ctype in TIME_ANSWERS:
+            return TIME_ANSWERS[ctype][0]
+        if ctype == GEOMETRY:
+            return "shpb.BaseGeometry"
+        if cls in self.classes:
+            return cls
+        if cls:
+            return f"pymeos.{cls}"
+        return "typing.Any"
+
+    def row_items(self, ret, entry: dict) -> tuple[list[dict], str, str] | None:
+        """The pieces of an answer of rows: for each array MEOS answers or fills, the
+        expression of its element ``i`` and its annotation, and for a value answered beside
+        them the value itself; then the count of the rows and the test that MEOS answered.
+        Each piece is read as #array and #arrays read it, over the one count MEOS writes."""
+        args = typing.get_args(ret) if typing.get_origin(ret) is tuple else ()
+        if not args or Slot(args[-1]).ctype not in ("int32_t", "int"):
+            return None
+        shape = entry.get("shape") or {}
+        outputs = shape.get("outputArrays") or []
+        params = {q["name"]: q for q in entry.get("params") or []}
+        items = []
+        for k, hint in enumerate(args[:-1]):
+            slot = Slot(hint)
+            array = k > 0 or shape.get("arrayReturn")
+            if not array:
+                # A value answered beside the arrays it fills (tpoint_as_mvtgeom's geometry)
+                one = self.answer(hint, "_r[0]")
+                if one is None:
+                    return None
+                items.append({"expr": one, "ann": self.element_annotation(slot.ctype or ""), "array": False})
+                continue
+            if k > 0:
+                # A filled array `TYPE **bins` is read off the catalog's parameter, as #arrays reads it
+                out = outputs[k - 1]
+                param = params.get(out["param"])
+                held = self.by_value(param)
+                if held:
+                    one = self.answer(None, f"_r[{k}][i]", param)
+                    items.append(
+                        {
+                            "expr": one,
+                            "ann": held if held in self.classes else f"pymeos.{held}",
+                            "array": True,
+                            "param": out["param"],
+                        }
+                    )
+                    continue
+                slot = copy.copy(slot)
+                slot.ctype = clean((param or {}).get("canonical") or "")[:-1] or None
+                slot.is_list, slot.boxed = False, False
+            if not (slot.ctype and slot.ctype.endswith("*")):
+                return None
+            one = self.element(slot, f"_r[{k}][i]")
+            if one is None:
+                return None
+            item = {"expr": one, "ann": self.element_annotation(slot.ctype[:-1]), "array": True}
+            if k > 0:
+                item["param"] = outputs[k - 1]["param"]
+            items.append(item)
+        return items, f"_r[{len(args) - 1}]", "_r[0] is not None"
+
+    def row_column(
+        self, entry: dict, col: dict, types: list[str], items: list[dict], count: str, ret_set: bool
+    ) -> tuple[str, str] | None:
+        """The annotation of a column of the rows of a function and the expression of its
+        value in row ``i``, as the catalog states the column's source (``from``): the row's
+        number (``ordinal``); an element of the array the function answers, a value of a
+        group of its elements (``element``, ``offset``); an element of an output array, or
+        the whole of it for the one row of a function answering one."""
+        src = col["from"]
+        shape = entry.get("shape") or {}
+        if src == "ordinal":
+            return "int", "i + 1" if ret_set else "1"
+        if "field" in col:
+            return None
+        if src == "return":
+            item = items[0]
+        else:
+            item = next((it for it in items if it.get("param") == src), None)
+            if item is None:
+                return None
+        expr, ann = item["expr"], item["ann"]
+        if not item["array"]:
+            if ret_set:
+                return None
+        elif "element" in col:
+            g = (shape.get("arrayReturn") or {}).get("groupSize")
+            k = col["element"]
+            idx = f"i * {g} + {k}" if ret_set and g else None if ret_set else str(k)
+            if idx is None:
+                return None
+            expr = re.sub(r"\[i\]", f"[{idx}]", expr)
+            if "offset" in col:
+                expr = f"{expr} + {col['offset']}"
+        elif not ret_set:
+            listed = any(a["param"] == src and a.get("lengthFrom") for a in shape.get("outputArrays") or [])
+            if not listed:
+                return None
+            return f"list[{ann}]", f"[{expr} for i in range({count})]"
+        narrow = self.column_class(types)
+        held = ann.removeprefix("pymeos.")
+        if (
+            narrow
+            and narrow != held
+            and self.at_or_above(held, narrow)
+            and ("_temporal(" in expr or "_collection(" in expr)
+        ):
+            ann = narrow if narrow in self.classes else f"pymeos.{narrow}"
+        return ann, expr
+
+    def rows(self, cls: str, entry: dict, hints, fname: str, receiver: int) -> tuple[str, str] | None:
+        """(expression over ``_r``, annotation) of a member answering the rows of a
+        function, as the catalog's signatures over the class state them: a list of records,
+        one a row, or the record of the one row a signature not ``retSet`` answers. The
+        record is named as #row_name names it, and its fields are the columns, in their
+        order. A member over a class whose signatures name several records goes to the
+        classes below it, each answering the record its own signatures name."""
+        f = self.m.functions.get(fname) or {}
+        handed = entry in self.handed.get(cls, [])
+        if handed and receiver < 0:
+            # A member handed down is a member of the classes whose values it is called
+            # on; a template subtype below Temporal is none of them.
+            return None
+        name = snake(entry["ooName"])
+        sigs = self.row_signatures(f, name, receiver, cls)
+        names = sorted({self.row_name(f, s) for s in sigs})
+        if len(names) > 1:
+            below = [c for c in self.classes if self.m.parent(c) == cls]
+            for c in below:
+                self.handed.setdefault(c, []).append(entry)
+            if not below:
+                self.defer(cls, entry["ooName"], f"{fname} answers the rows of {', '.join(names)}")
+            return None
+        if not names:
+            if not handed:
+                self.defer(cls, entry["ooName"], f"no signature of {fname} states its rows")
+            return None
+        rec = names[0]
+        if rec in self.m.om["classes"] or rec in self.m.om["lattice"]:
+            self.defer(cls, entry["ooName"], f"the record {rec} of {fname} is the name of a class")
+            return None
+        sig = sigs[0]
+        ret_set = bool(sig.get("retSet"))
+        got = self.row_items(hints.get("return"), f)
+        if got is None:
+            self.defer(cls, entry["ooName"], f"{fname} answers arrays no row reads")
+            return None
+        items, count, guard = got
+        fields, exprs = [], []
+        for k, col in enumerate(sig["columns"]):
+            types = []
+            for s in sigs:
+                other = (s.get("columns") or [{}] * (k + 1))[k] if k < len(s.get("columns") or []) else {}
+                if other.get("name") != col["name"] or other.get("from") != col["from"]:
+                    self.defer(cls, entry["ooName"], f"the columns of {rec} differ between its signatures")
+                    return None
+                types.append(other.get("type"))
+            got = self.row_column(f, col, types, items, count, ret_set)
+            if got is None:
+                self.defer(cls, entry["ooName"], f"column {col['name']} of {rec} from {fname}")
+                return None
+            fields.append((self.field_name(col["name"]), got[0]))
+            exprs.append(got[1])
+        known = self.records.get(rec)
+        if known is not None and known[0] != fields:
+            self.defer(cls, entry["ooName"], f"the record {rec} has other fields elsewhere")
+            return None
+        of = self.sql_fn(f, sig) if (sig.get("ret") or "record") == "record" else sig["ret"]
+        self.records[rec] = (fields, of)
+        make = f"{rec}({', '.join(exprs)})"
+        g = (f.get("shape") or {}).get("arrayReturn", {}).get("groupSize")
+        n = f"{count} // {g}" if g and any("element" in c for c in sig["columns"]) else count
+        if ret_set:
+            return f"[{make} for i in range({n})] if {guard} else None", f"list[{rec}] | None"
+        return f"{make} if {guard} else None", f"{rec} | None"
+
     def returned(self, hints, fname: str | None = None) -> tuple[str, str] | None:
         """(expression over ``_r``, annotation) of a function's answer."""
         catalog = (self.m.functions.get(fname) or {}).get("returnType") if fname else None
@@ -1410,7 +1674,13 @@ class Generator:
             if params[i][2] is None:
                 params[:i] = [(n, t, None) for n, t, _ in params[:i]]
                 break
-        ret = self.returned(hints, fname)
+        if self.has_rows(fname):
+            # The arrays MEOS answers in step are the columns of rows (#rows)
+            ret = self.rows(cls, entry, hints, fname, at if receiver is not None else -1)
+            if ret is None:
+                return None
+        else:
+            ret = self.returned(hints, fname)
         if ret is None:
             self.defer(cls, entry["ooName"], f"answer of {fname}")
             return None
@@ -2311,7 +2581,10 @@ class Generator:
             for entry in (ospec.get("methods") or []) + (ospec.get("operators") or [])
             if entry.get("otherClass") == cls
         ]
-        for entry in (spec.get("methods") or []) + (spec.get("operators") or []) + foreign:
+        # The members a class above hands down, each answering the rows its own signatures
+        # name (#rows)
+        handed = self.handed.get(cls, [])
+        for entry in (spec.get("methods") or []) + (spec.get("operators") or []) + foreign + handed:
             if entry.get("ooExclude"):
                 continue
             m = self.member(cls, entry)
@@ -2484,7 +2757,18 @@ class Generator:
             out[out.index("import pymeos") + 1 : out.index("import pymeos") + 1] = [
                 f"from ..collection.collection import {', '.join(imported)}"
             ]
-        every = self.every = {cls: self.class_members(cls) for cls in self.classes}
+        # A class above is read first, so the members it hands down reach each class below
+        every = {cls: self.class_members(cls) for cls in sorted(self.classes, key=lambda c: len(self.m.ancestors(c)))}
+        every = self.every = {cls: every[cls] for cls in self.classes}
+        if self.records:
+            # The record a row of each set-returning member is, its fields the columns
+            at = out.index("def _wrap(cls, inner):")
+            records = []
+            for rec, (fields, of) in sorted(self.records.items()):
+                records += ["", f"class {rec}(typing.NamedTuple):", f'    """A row of ``{of}``."""', ""]
+                records += [f"    {name}: {ann}" for name, ann in fields] + ["", ""]
+            out[at:at] = records[1:]
+            out[out.index(f"__all__ = {self.classes!r}")] = f"__all__ = {self.classes + sorted(self.records)!r}"
         for cls in self.classes:
             members = self.inherited(cls, every)
             doc = (self.m.om["companions"]["Value"]["nodes"].get(cls) or {}).get("doc") or f"A MEOS {cls}."

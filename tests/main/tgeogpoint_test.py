@@ -2738,7 +2738,7 @@ class TestTGeogPointSplitOperations(TestTGeogPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_time_split(self, temporal, expected):
-        fragments, _ = temporal.time_split(timedelta(days=2), "2019-09-01")
+        fragments = [row.temp for row in temporal.time_split(timedelta(days=2), "2019-09-01")]
         assert fragments == expected
 
     @pytest.mark.parametrize(
@@ -2775,7 +2775,7 @@ class TestTGeogPointSplitOperations(TestTGeogPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_time_split_n(self, temporal, duration, expected):
-        fragments, _ = temporal.time_split(duration, temporal.start_timestamptz())
+        fragments = [row.temp for row in temporal.time_split(duration, temporal.start_timestamptz())]
         rounded = [frag.round(1) for frag in fragments]
         assert rounded == expected
 

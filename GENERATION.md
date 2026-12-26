@@ -45,6 +45,15 @@ writes it, and how PyMEOS meets each part of it.
    object model assigns it, named in snake case after the object model's name, and every aggregate
    of the catalog over its values. `tests/test_oo_codegen_coverage.py` checks that every committed
    module is the generator's output on the derived catalog.
+   A function whose catalog signatures state the columns of its rows (`sqlSignatures[].columns`)
+   answers a list of records, one a row, or the record of its one row, as every binding does: the
+   record is a `typing.NamedTuple` whose fields are the columns, in their order, in snake case
+   (`W` is `w`); it is named after the SQL type of the row (`time_tfloat` is `TimeTFloat`,
+   `int_tstzspanset` is `IntTsTzSpanSet`), each word spelled as the class of that name spells it,
+   or after the SQL function where the row is a `record` (`jsonbEach` is `JsonbEach`). A member
+   whose signatures over a class name several records goes to the classes below it, each
+   answering its own (`TFloat.time_split` answers `list[TimeTFloat]`). The modules write 63
+   records (`classgen.py` #rows).
 
 ## What is written by hand
 

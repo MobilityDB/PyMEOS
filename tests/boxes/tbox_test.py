@@ -1141,7 +1141,8 @@ class TestTBoxTiling(TestTBox):
         tiles = box.value_time_tiles_float(
             10, timedelta(days=1), 0.0, datetime(2020, 6, 1, tzinfo=timezone(timedelta(hours=2)))
         )
-        assert tiles == [
+        assert [row.index for row in tiles] == list(range(1, 25))
+        assert [row.tile for row in tiles] == [
             TBox(f"TBOXFLOAT XT([{v}, {v + 10}),[2020-06-0{d} 00:00:00+02, 2020-06-0{d + 1} 00:00:00+02))")
             for d in range(1, 7)
             for v in (0, 10, 20, 30)

@@ -3362,7 +3362,7 @@ class TestTGeomPointSplitOperations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_time_split(self, temporal, expected):
-        fragments, _ = temporal.time_split(timedelta(days=2), "2019-09-01")
+        fragments = [row.temp for row in temporal.time_split(timedelta(days=2), "2019-09-01")]
         assert fragments == expected
 
     @pytest.mark.parametrize(
@@ -3397,7 +3397,7 @@ class TestTGeomPointSplitOperations(TestTGeomPoint):
     )
     def test_time_split_n(self, temporal, expected):
         start, end = temporal.start_timestamptz(), temporal.end_timestamptz()
-        fragments = [temporal] if start == end else temporal.time_split((end - start) / 2, start)[0]
+        fragments = [temporal] if start == end else [row.temp for row in temporal.time_split((end - start) / 2, start)]
         assert fragments == expected
 
     @pytest.mark.parametrize(
@@ -3432,7 +3432,7 @@ class TestTGeomPointSplitOperations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_space_split(self, temporal, expected):
-        fragments, _ = temporal.space_split(1.0, 1.0, 1.0)
+        fragments = [row.tpoint for row in temporal.space_split(1.0, 1.0, 1.0)]
         assert fragments == expected
 
     @pytest.mark.parametrize(
@@ -3466,7 +3466,9 @@ class TestTGeomPointSplitOperations(TestTGeomPoint):
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],
     )
     def test_space_time_split(self, temporal, expected):
-        fragments, _, _ = temporal.space_time_split(1.0, 1.0, 1.0, timedelta(days=2), torigin="2019-09-01")
+        fragments = [
+            row.tpoint for row in temporal.space_time_split(1.0, 1.0, 1.0, timedelta(days=2), torigin="2019-09-01")
+        ]
         assert fragments == expected
 
 
