@@ -232,20 +232,20 @@ class Jsonb:
         return _wrap(Jsonb, _r)
 
     def contained(self, jb2: Jsonb | Set) -> bool:
-        """MEOS functions: jsonb_contained, contained_jsonb_set"""
+        """MEOS functions: contained_jsonb_jsonb, contained_jsonb_set"""
         if isinstance(jb2, Jsonb):
-            _r = jsonb_contained(self._inner, jb2._inner)
+            _r = contained_jsonb_jsonb(self._inner, jb2._inner)
             return _r
         if isinstance(jb2, pymeos.Set):
             _r = contained_jsonb_set(self._inner, jb2._inner)
             return _r
         raise TypeError(f"contained of Jsonb takes no {type(jb2).__name__}")
 
-    def contains(self, other: Jsonb) -> bool:
-        """MEOS function: jsonb_contains"""
-        if not isinstance(other, Jsonb):
-            raise TypeError(f"contains of Jsonb takes no {type(other).__name__}")
-        _r = jsonb_contains(self._inner, other._inner)
+    def contains(self, jb2: Jsonb) -> bool:
+        """MEOS function: contains_jsonb_jsonb"""
+        if not isinstance(jb2, Jsonb):
+            raise TypeError(f"contains of Jsonb takes no {type(jb2).__name__}")
+        _r = contains_jsonb_jsonb(self._inner, jb2._inner)
         return _r
 
     def copy(self) -> Jsonb | None:
