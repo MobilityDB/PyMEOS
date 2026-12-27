@@ -1684,6 +1684,12 @@ class Generator:
         if ret is None:
             self.defer(cls, entry["ooName"], f"answer of {fname}")
             return None
+        # A result MEOS keeps (the catalog's ownership is borrowed) is no value of this layer,
+        # whose values their owner releases: the member stays in pymeos_cffi
+        kept = (self.m.functions.get(fname) or {}).get("ownership") == "borrowed"
+        if kept and re.match(r"_(wrap|temporal|collection)\(", ret[0]):
+            self.defer(cls, entry["ooName"], f"{fname} answers a value MEOS keeps")
+            return None
         return {
             "name": self.name(entry),
             "static": receiver is None,

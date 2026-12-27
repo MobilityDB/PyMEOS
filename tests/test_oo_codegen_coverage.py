@@ -186,6 +186,25 @@ class GeneratedClasses(unittest.TestCase):
                     self.assertIs(getattr(pymeos, name), getattr(module, name))
 
 
+class KeptAnswers(unittest.TestCase):
+    """An object the catalog states MEOS keeps is answered by no member, and the generator reports
+    it, as #GeneratedClasses reads the generator's output."""
+
+    def test_schema_of_the_cache_is_left_out(self):
+        import pymeos_cffi
+
+        import pymeos
+
+        gen = clg.Generator(clg.Model(_idl(), pymeos_cffi, pymeos), "POINTCLOUD")
+        gen.emit()
+        self.assertIn(("PCSchema", "get", "meos_pc_schema answers a value MEOS keeps"), gen.deferred)
+        self.assertFalse(hasattr(pymeos.PCSchema, "get"))
+        self.assertTrue(hasattr(pymeos.PCSchema, "from_dims"))
+        # The text of a schema is copied into a str, so its member stays
+        self.assertTrue(hasattr(pymeos.PCSchema, "compression"))
+        self.assertTrue(hasattr(pymeos_cffi, "meos_pc_schema"))
+
+
 class GeneratedIntervals(unittest.TestCase):
     """An interval crosses a generated class as a timedelta, as it crosses the hand classes:
     the TBox and TsTzSpan classgen.py writes answer as the core's on the same values."""

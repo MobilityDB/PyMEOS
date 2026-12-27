@@ -741,12 +741,6 @@ class PCSchema:
         return _wrap(PCSchema, _r)
 
     @staticmethod
-    def get(pcid: int) -> PCSchema | None:
-        """MEOS function: meos_pc_schema"""
-        _r = meos_pc_schema(pcid)
-        return _wrap(PCSchema, _r)
-
-    @staticmethod
     def n_dims(pcid: int) -> int | None:
         """MEOS function: meos_pc_schema_ndims"""
         _r = meos_pc_schema_ndims(int32_in(pcid) if isinstance(pcid, str) else pcid)
