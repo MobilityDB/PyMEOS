@@ -9860,13 +9860,6 @@ class TJsonb(TAlpha):
         _r = tjsonb_in(string)
         return _temporal(_r)
 
-    def insert(self, keys: list[str], newjb: Jsonb, after: bool = False) -> Temporal | None:
-        """MEOS function: tjsonb_insert"""
-        if not isinstance(newjb, pymeos.Jsonb):
-            raise TypeError(f"insert of TJsonb takes no {type(newjb).__name__}")
-        _r = tjsonb_insert(self._inner, keys, newjb._inner, (bool_in(after) if isinstance(after, str) else after))
-        return _temporal(_r)
-
     @staticmethod
     def merge_agg(values: list[TJsonb]) -> Temporal | None:
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
@@ -10060,6 +10053,13 @@ class TJsonb(TAlpha):
             _r = contains_tjsonb_tjsonb(self._inner, jb._inner)
             return _temporal(_r)
         raise TypeError(f"tjsonb_contains of TJsonb takes no {type(jb).__name__}")
+
+    def tjsonb_insert(self, keys: list[str], newjb: Jsonb, after: bool = False) -> Temporal | None:
+        """MEOS function: tjsonb_insert"""
+        if not isinstance(newjb, pymeos.Jsonb):
+            raise TypeError(f"tjsonb_insert of TJsonb takes no {type(newjb).__name__}")
+        _r = tjsonb_insert(self._inner, keys, newjb._inner, (bool_in(after) if isinstance(after, str) else after))
+        return _temporal(_r)
 
     def to_tbigint(self, key: str, null_handle: str) -> Temporal | None:
         """MEOS function: tjsonb_to_tbigint"""
