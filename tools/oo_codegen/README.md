@@ -21,7 +21,8 @@ Each class gets every method and operator the catalog's object model assigns
 it, named in snake case after the object model's name, and every aggregate of
 the catalog over its values. How each argument and answer crosses is read off
 the signature `pymeos_cffi` exports for the function. A member no rule reads is
-reported and left out, never hand-written.
+reported and left out, never hand-written, and so is one answering an object the
+catalog states MEOS keeps (`ownership` borrowed): `pymeos_cffi` has its function.
 
 ## Running
 
