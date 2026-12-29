@@ -68,6 +68,7 @@ from pymeos_cffi import meos_initialize as meos_initialize
 from pymeos_cffi import meos_set_datestyle as meos_set_datestyle
 from pymeos_cffi import meos_set_intervalstyle as meos_set_intervalstyle
 
+from . import _released as _released
 from .aggregators import (
     TemporalAndAggregator,
     TemporalAverageAggregator,
