@@ -16391,7 +16391,7 @@ class TPoint(TGeo):
         return _temporal(_r)
 
     def as_mvt_geom(
-        self, bounds: STBox, extent: int = 4096, buffer: int = 256, clip_geom: bool = True
+        self, bounds: STBox, extent: int = 4096, buffer: int = 256, clip_geom: bool = True, syncdist: bool = True
     ) -> GeomTimes | None:
         """MEOS function: tpoint_as_mvtgeom"""
         if not isinstance(bounds, pymeos.STBox):
@@ -16402,6 +16402,7 @@ class TPoint(TGeo):
             (int32_in(extent) if isinstance(extent, str) else extent),
             (int32_in(buffer) if isinstance(buffer, str) else buffer),
             (bool_in(clip_geom) if isinstance(clip_geom, str) else clip_geom),
+            (bool_in(syncdist) if isinstance(syncdist, str) else syncdist),
         )
         return (
             GeomTimes(
