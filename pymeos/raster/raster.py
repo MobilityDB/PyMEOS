@@ -1030,7 +1030,9 @@ class Raster:
         _r = raster_reclass(self._inner, band, expr, pixeltype, has_nodata, nodataval)
         return _wrap(Raster, _r)
 
-    def rescale(self, scale_x: float, scale_y: float, algorithm: str, max_err: float = 0.125) -> Raster | None:
+    def rescale(
+        self, scale_x: float, scale_y: float, algorithm: str = "NearestNeighbour", max_err: float = 0.125
+    ) -> Raster | None:
         """MEOS function: raster_rescale"""
         _r = raster_rescale(
             self._inner,
@@ -1080,9 +1082,9 @@ class Raster:
     def slope(
         self,
         band: int,
-        customextent: Raster,
-        pixeltype: str,
-        units: str,
+        customextent: Raster = None,
+        pixeltype: str = "32BF",
+        units: str = "DEGREES",
         scale: float = 1.0,
         interpolate_nodata: bool = False,
     ) -> Raster | None:
@@ -1269,7 +1271,9 @@ class Raster:
         _r = raster_to_stbox(self._inner)
         return _wrap(pymeos.STBox, _r)
 
-    def tpi(self, band: int, customextent: Raster, pixeltype: str, interpolate_nodata: bool = False) -> Raster | None:
+    def tpi(
+        self, band: int, customextent: Raster = None, pixeltype: str = "32BF", interpolate_nodata: bool = False
+    ) -> Raster | None:
         """MEOS function: raster_tpi"""
         if not isinstance(customextent, Raster) and customextent is not None:
             raise TypeError(f"tpi of Raster takes no {type(customextent).__name__}")
@@ -1283,7 +1287,12 @@ class Raster:
         return _wrap(Raster, _r)
 
     def transform(
-        self, srid: int, algorithm: str, max_err: float = 0.125, scale_x: float = 0, scale_y: float = 0
+        self,
+        srid: int,
+        algorithm: str = "NearestNeighbour",
+        max_err: float = 0.125,
+        scale_x: float = 0,
+        scale_y: float = 0,
     ) -> Raster | None:
         """MEOS function: raster_transform"""
         _r = raster_transform(
@@ -1299,9 +1308,9 @@ class Raster:
     def transform_pipeline(
         self,
         pipelinestr: str,
-        srid: int,
-        is_forward: bool,
-        algorithm: str,
+        srid: int = 0,
+        is_forward: bool = True,
+        algorithm: str = "NearestNeighbour",
         max_err: float = 0.125,
         scale_x: float = 0,
         scale_y: float = 0,
@@ -1319,7 +1328,9 @@ class Raster:
         )
         return _wrap(Raster, _r)
 
-    def transform_raster(self, alignto: Raster, algorithm: str, max_err: float = 0.125) -> Raster | None:
+    def transform_raster(
+        self, alignto: Raster, algorithm: str = "NearestNeighbour", max_err: float = 0.125
+    ) -> Raster | None:
         """MEOS function: raster_transform_raster"""
         if not isinstance(alignto, Raster):
             raise TypeError(f"transform_raster of Raster takes no {type(alignto).__name__}")
@@ -1328,7 +1339,9 @@ class Raster:
         )
         return _wrap(Raster, _r)
 
-    def tri(self, band: int, customextent: Raster, pixeltype: str, interpolate_nodata: bool = False) -> Raster | None:
+    def tri(
+        self, band: int, customextent: Raster = None, pixeltype: str = "32BF", interpolate_nodata: bool = False
+    ) -> Raster | None:
         """MEOS function: raster_tri"""
         if not isinstance(customextent, Raster) and customextent is not None:
             raise TypeError(f"tri of Raster takes no {type(customextent).__name__}")
@@ -1352,7 +1365,9 @@ class Raster:
         return _r
 
     @staticmethod
-    def value(traj: Temporal, rast: Raster, band: int, exclude_nodata: bool, resample: str) -> pymeos.Temporal | None:
+    def value(
+        traj: Temporal, rast: Raster, band: int = 1, exclude_nodata: bool = True, resample: str = "nearest"
+    ) -> pymeos.Temporal | None:
         """MEOS function: raster_value"""
         if not isinstance(traj, pymeos.Temporal):
             raise TypeError(f"value of Raster takes no {type(traj).__name__}")
