@@ -22,6 +22,8 @@
 import csv
 import importlib
 import pathlib
+import subprocess
+import sys
 import warnings
 from datetime import date, datetime, timezone
 
@@ -77,6 +79,30 @@ class TestReleasedSurface(TestPyMEOS):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)
             assert hasattr(cls, row["member"])
+
+    def test_released_members_on_import(self):
+        """The import of pymeos alone gives its classes the members #test_released_member
+        reads, in an interpreter where no other test names a class pymeos/_released.py
+        answers."""
+        members = {
+            (r["name"], r["member"])
+            for r in SURFACE
+            if r["package"] == "pymeos" and r["member"] and not r["unanswered"]
+        }
+        code = (
+            "import pymeos, sys\n"
+            "for name, member in map(str.split, sys.stdin):\n"
+            "    if name in vars(pymeos) and not hasattr(vars(pymeos)[name], member):\n"
+            "        print(name, member)\n"
+        )
+        run = subprocess.run(
+            [sys.executable, "-W", "ignore", "-c", code],
+            input="\n".join(f"{name} {member}" for name, member in sorted(members)),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert members and run.stdout == ""
 
 
 # A call of a member pymeos/_released.py answers for #test_released_member, the name it

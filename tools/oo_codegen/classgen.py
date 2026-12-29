@@ -3148,7 +3148,8 @@ def root_package(released: dict) -> str:
     Each comes from the module that answers it: a family's
     package, a package of PyMEOS 1.3.0 (#released_packages), pymeos/meos_init.py,
     pymeos/aggregators, or pymeos_cffi, whose exceptions the package raises; a class only
-    pymeos/_released.py answers is read through #released_class, which warns. A name none
+    pymeos/_released.py answers is read through #released_class, which warns. The package
+    imports that module, so each class has its members of PyMEOS 1.3.0. A name none
     of them answers stops the generator. ``released`` holds RELEASED_MODULES of
     pymeos/_released.py."""
     import importlib.util
@@ -3210,7 +3211,9 @@ def root_package(released: dict) -> str:
     ]
     for module in sorted(imports, key=lambda m: (not m.startswith("pymeos_cffi"), m)):
         out.append(f"from {module} import {', '.join(sorted(imports[module]))}")
-    out += ["from .meos_init import __version__ as __version__", "", f"__all__ = {exported!r}"]
+    out += ["from .meos_init import __version__ as __version__"]
+    # the module attaches the members of PyMEOS 1.3.0 to the generated classes as it loads
+    out += ["from . import _released as _released", "", f"__all__ = {exported!r}"]
     if lazy:
         out += [
             "",
