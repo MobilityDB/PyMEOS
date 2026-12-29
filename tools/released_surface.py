@@ -31,8 +31,7 @@ tests/released_surface_test.py checks that PyMEOS answers each other row.
     pip download --no-deps pymeos==1.3.0 -d <dir> && unzip <dir>/pymeos-1.3.0-*.whl -d <dir>
     python tools/released_surface.py <dir>/pymeos > tests/released_surface.tsv
 
-No tool of this tree reads the source of a release; this one sits beside tools/compare_examples.py
-(#printed), which reads what a release prints.
+No other tool of this tree reads the source of a release.
 """
 
 import ast
