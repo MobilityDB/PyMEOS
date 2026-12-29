@@ -525,7 +525,9 @@ class Jsonb:
         _r = concat_jsonb_jsonbset(self._inner, s._inner)
         return _collection(_r)
 
-    def set_lax(self, path_elems: list[str], newjb: Jsonb, create: bool, handle_null: str) -> Jsonb | None:
+    def set_lax(
+        self, path_elems: list[str], newjb: Jsonb, create: bool = True, handle_null: str = "use_json_null"
+    ) -> Jsonb | None:
         """MEOS function: jsonb_set_lax"""
         if not isinstance(newjb, Jsonb) and newjb is not None:
             raise TypeError(f"set_lax of Jsonb takes no {type(newjb).__name__}")
@@ -692,14 +694,14 @@ class JsonbSet(Set):
     def __contains__(self, item):
         return self.contains(item)
 
-    def array_element(self, idx: int, null_handle: str) -> pymeos.Set | None:
+    def array_element(self, idx: int, null_handle: str = "use_json_null") -> pymeos.Set | None:
         """MEOS function: jsonbset_array_element"""
         _r = jsonbset_array_element(
             self._inner, (int32_in(idx) if isinstance(idx, str) else idx), nullhandletype_from_string(null_handle)
         )
         return _collection(_r)
 
-    def array_element_text(self, idx: int, null_handle: str) -> pymeos.Set | None:
+    def array_element_text(self, idx: int, null_handle: str = "use_json_null") -> pymeos.Set | None:
         """MEOS function: jsonbset_array_element_text"""
         _r = jsonbset_array_element_text(
             self._inner, (int32_in(idx) if isinstance(idx, str) else idx), nullhandletype_from_string(null_handle)
@@ -760,12 +762,12 @@ class JsonbSet(Set):
         _r = jsonbset_exists_array(self._inner, keys, any)
         return [_r[0][i] for i in range(_r[1])] if _r[0] is not None else None
 
-    def extract_path(self, path_elems: list[str], null_handle: str) -> pymeos.Set | None:
+    def extract_path(self, path_elems: list[str], null_handle: str = "use_json_null") -> pymeos.Set | None:
         """MEOS function: jsonbset_extract_path"""
         _r = jsonbset_extract_path(self._inner, path_elems, nullhandletype_from_string(null_handle))
         return _collection(_r)
 
-    def extract_path_text(self, path_elems: list[str], null_handle: str) -> pymeos.Set | None:
+    def extract_path_text(self, path_elems: list[str], null_handle: str = "use_json_null") -> pymeos.Set | None:
         """MEOS function: jsonbset_extract_path_text"""
         _r = jsonbset_extract_path_text(self._inner, path_elems, nullhandletype_from_string(null_handle))
         return _collection(_r)
@@ -805,12 +807,12 @@ class JsonbSet(Set):
         _r = minus_set_jsonb(self._inner, jb._inner)
         return _collection(_r)
 
-    def object_field(self, key: str, null_handle: str) -> pymeos.Set | None:
+    def object_field(self, key: str, null_handle: str = "use_json_null") -> pymeos.Set | None:
         """MEOS function: jsonbset_object_field"""
         _r = jsonbset_object_field(self._inner, key, nullhandletype_from_string(null_handle))
         return _collection(_r)
 
-    def object_field_text(self, key: str, null_handle: str) -> pymeos.Set | None:
+    def object_field_text(self, key: str, null_handle: str = "use_json_null") -> pymeos.Set | None:
         """MEOS function: jsonbset_object_field_text"""
         _r = jsonbset_object_field_text(self._inner, key, nullhandletype_from_string(null_handle))
         return _collection(_r)
@@ -863,7 +865,9 @@ class JsonbSet(Set):
         _r = jsonbset_set(self._inner, keys, newjb._inner, (bool_in(create) if isinstance(create, str) else create))
         return _collection(_r)
 
-    def set_lax(self, keys: list[str], newjb: Jsonb, create: bool, null_handle: str) -> pymeos.Set | None:
+    def set_lax(
+        self, keys: list[str], newjb: Jsonb, create: bool = True, null_handle: str = "use_json_null"
+    ) -> pymeos.Set | None:
         """MEOS function: jsonbset_set_lax"""
         if not isinstance(newjb, Jsonb) and newjb is not None:
             raise TypeError(f"set_lax of JsonbSet takes no {type(newjb).__name__}")
@@ -895,17 +899,17 @@ class JsonbSet(Set):
         )
         return _collection(_r)
 
-    def to_bigintset(self, key: str, null_handle: str) -> pymeos.Set | None:
+    def to_bigintset(self, key: str, null_handle: str = "raise_exception") -> pymeos.Set | None:
         """MEOS function: jsonbset_to_bigintset"""
         _r = jsonbset_to_bigintset(self._inner, key, nullhandletype_from_string(null_handle))
         return _collection(_r)
 
-    def to_floatset(self, key: str, null_handle: str) -> pymeos.Set | None:
+    def to_floatset(self, key: str, null_handle: str = "raise_exception") -> pymeos.Set | None:
         """MEOS function: jsonbset_to_floatset"""
         _r = jsonbset_to_floatset(self._inner, key, nullhandletype_from_string(null_handle))
         return _collection(_r)
 
-    def to_intset(self, key: str, null_handle: str) -> pymeos.Set | None:
+    def to_intset(self, key: str, null_handle: str = "raise_exception") -> pymeos.Set | None:
         """MEOS function: jsonbset_to_intset"""
         _r = jsonbset_to_intset(self._inner, key, nullhandletype_from_string(null_handle))
         return _collection(_r)
@@ -915,7 +919,7 @@ class JsonbSet(Set):
         _r = jsonbset_to_textset(self._inner)
         return _collection(_r)
 
-    def to_textset_key(self, key: str, null_handle: str) -> pymeos.Set | None:
+    def to_textset_key(self, key: str, null_handle: str = "raise_exception") -> pymeos.Set | None:
         """MEOS function: jsonbset_to_textset_key"""
         _r = jsonbset_to_textset_key(self._inner, key, nullhandletype_from_string(null_handle))
         return _collection(_r)

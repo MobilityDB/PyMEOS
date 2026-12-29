@@ -795,7 +795,8 @@ class STBox:
         zsize: float,
         duration: timedelta,
         sorigin: shpb.BaseGeometry = "Point(0 0 0)",
-        torigin: datetime = "2000-01-03",
+        torigin: datetime = "-infinity",
+        zone: str = "UTC",
     ) -> STBox | None:
         """MEOS function: stbox_get_space_time_tile"""
         _r = stbox_get_space_time_tile(
@@ -807,16 +808,20 @@ class STBox:
             (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            zone,
         )
         return _wrap(STBox, _r)
 
     @staticmethod
-    def get_time_tile(t: datetime, duration: timedelta, torigin: datetime = "2000-01-03") -> STBox | None:
+    def get_time_tile(
+        t: datetime, duration: timedelta, torigin: datetime = "-infinity", zone: str = "UTC"
+    ) -> STBox | None:
         """MEOS function: stbox_get_time_tile"""
         _r = stbox_get_time_tile(
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
             (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            zone,
         )
         return _wrap(STBox, _r)
 
@@ -1144,8 +1149,9 @@ class STBox:
         zsize: float,
         duration: timedelta,
         sorigin: shpb.BaseGeometry = "Point(0 0 0)",
-        torigin: datetime = "2000-01-03",
+        torigin: datetime = "-infinity",
         border_inc: bool = True,
+        zone: str = "UTC",
     ) -> list[IndexSTBox] | None:
         """MEOS function: stbox_space_time_tiles"""
         _r = stbox_space_time_tiles(
@@ -1157,6 +1163,7 @@ class STBox:
             (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+            zone,
         )
         return [IndexSTBox(i + 1, _wrap(STBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
 
@@ -1193,7 +1200,7 @@ class STBox:
         return _r
 
     def time_tiles(
-        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+        self, duration: timedelta, torigin: datetime = "-infinity", border_inc: bool = True, zone: str = "UTC"
     ) -> list[IndexSTBox] | None:
         """MEOS function: stbox_time_tiles"""
         _r = stbox_time_tiles(
@@ -1201,6 +1208,7 @@ class STBox:
             (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+            zone,
         )
         return [IndexSTBox(i + 1, _wrap(STBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
 
@@ -1727,12 +1735,15 @@ class TBox:
         return _r
 
     @staticmethod
-    def get_time_tile(t: datetime, duration: timedelta, torigin: datetime = "2000-01-03") -> TBox | None:
+    def get_time_tile(
+        t: datetime, duration: timedelta, torigin: datetime = "-infinity", zone: str = "UTC"
+    ) -> TBox | None:
         """MEOS function: tbox_get_time_tile"""
         _r = tbox_get_time_tile(
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
             (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            zone,
         )
         return _wrap(TBox, _r)
 
@@ -1753,7 +1764,8 @@ class TBox:
         vsize: float,
         duration: timedelta,
         vorigin: float = 0.0,
-        torigin: datetime = "2000-01-03",
+        torigin: datetime = "-infinity",
+        zone: str = "UTC",
     ) -> TBox | None:
         """MEOS function: tbox_get_value_time_tile"""
         _r = tbox_get_value_time_tile(
@@ -1763,6 +1775,7 @@ class TBox:
             (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            zone,
         )
         return _wrap(TBox, _r)
 
@@ -2085,7 +2098,7 @@ class TBox:
         return _r
 
     def time_tiles(
-        self, duration: timedelta, torigin: datetime = "2000-01-03", border_inc: bool = True
+        self, duration: timedelta, torigin: datetime = "-infinity", border_inc: bool = True, zone: str = "UTC"
     ) -> list[IndexTBox] | None:
         """MEOS function: tbox_time_tiles"""
         _r = tbox_time_tiles(
@@ -2093,36 +2106,40 @@ class TBox:
             (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+            zone,
         )
         return [IndexTBox(i + 1, _wrap(TBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
 
-    def time_tiles_bigint(self, duration: timedelta, torigin: datetime, border_inc: bool) -> list | None:
+    def time_tiles_bigint(self, duration: timedelta, torigin: datetime, border_inc: bool, zone: str) -> list | None:
         """MEOS function: tbigintbox_time_tiles"""
         _r = tbigintbox_time_tiles(
             self._inner,
             (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             border_inc,
+            zone,
         )
         return [_wrap(TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
-    def time_tiles_float(self, duration: timedelta, torigin: datetime, border_inc: bool) -> list | None:
+    def time_tiles_float(self, duration: timedelta, torigin: datetime, border_inc: bool, zone: str) -> list | None:
         """MEOS function: tfloatbox_time_tiles"""
         _r = tfloatbox_time_tiles(
             self._inner,
             (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             border_inc,
+            zone,
         )
         return [_wrap(TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
-    def time_tiles_int(self, duration: timedelta, torigin: datetime, border_inc: bool) -> list | None:
+    def time_tiles_int(self, duration: timedelta, torigin: datetime, border_inc: bool, zone: str) -> list | None:
         """MEOS function: tintbox_time_tiles"""
         _r = tintbox_time_tiles(
             self._inner,
             (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             border_inc,
+            zone,
         )
         return [_wrap(TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
@@ -2193,8 +2210,9 @@ class TBox:
         vsize: int,
         duration: timedelta,
         vorigin: int = 0,
-        torigin: datetime = "2000-01-03",
+        torigin: datetime = "-infinity",
         border_inc: bool = True,
+        zone: str = "UTC",
     ) -> list[IndexTBox] | None:
         """MEOS function: tbigintbox_value_time_tiles"""
         _r = tbigintbox_value_time_tiles(
@@ -2204,6 +2222,7 @@ class TBox:
             (int64_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+            zone,
         )
         return [IndexTBox(i + 1, _wrap(TBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
 
@@ -2212,8 +2231,9 @@ class TBox:
         vsize: float,
         duration: timedelta,
         vorigin: float = 0.0,
-        torigin: datetime = "2000-01-03",
+        torigin: datetime = "-infinity",
         border_inc: bool = True,
+        zone: str = "UTC",
     ) -> list[IndexTBox] | None:
         """MEOS function: tfloatbox_value_time_tiles"""
         _r = tfloatbox_value_time_tiles(
@@ -2223,6 +2243,7 @@ class TBox:
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+            zone,
         )
         return [IndexTBox(i + 1, _wrap(TBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
 
@@ -2231,8 +2252,9 @@ class TBox:
         vsize: int,
         duration: timedelta,
         vorigin: int = 0,
-        torigin: datetime = "2000-01-03",
+        torigin: datetime = "-infinity",
         border_inc: bool = True,
+        zone: str = "UTC",
     ) -> list[IndexTBox] | None:
         """MEOS function: tintbox_value_time_tiles"""
         _r = tintbox_value_time_tiles(
@@ -2242,6 +2264,7 @@ class TBox:
             (int32_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
+            zone,
         )
         return [IndexTBox(i + 1, _wrap(TBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
 

@@ -1652,12 +1652,13 @@ class Generator:
             if default is None and sql_default == "NULL" and name in nullable:
                 default = "None"
             # A quoted SQL default (the origin timeTiles defaults to) is the text the
-            # argument's own reader takes, where the argument reads one (#read_text)
+            # argument's own reader takes, where the argument reads one (#read_text), and
+            # the value of an argument that is a text itself (the zone of timeTiles)
             if (
                 default is None
                 and sql_default
                 and re.fullmatch(r"'[^']*'", sql_default)
-                and f"isinstance({name}, str)" in arg[1]
+                and (arg[0] == "str" or f"isinstance({name}, str)" in arg[1])
             ):
                 default = repr(sql_default[1:-1])
             params.append((arg[2] if len(arg) > 2 else name, arg[0], default))
