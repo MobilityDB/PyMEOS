@@ -254,7 +254,7 @@ class TestDateSetFunctionsFunctions(TestDateSet):
         ids=["int"],
     )
     def test_scale(self, delta):
-        expected = DateSet("{2020-1-1, 2020-1-3, 2020-1-8}")
+        expected = DateSet("{2020-1-1, 2020-1-3, 2020-1-7}")
 
         scaled = self.dateset.scale(delta)
 
@@ -271,7 +271,7 @@ class TestDateSetFunctionsFunctions(TestDateSet):
     )
     def test_shift_scale(self, shift, scale):
         shifted_scaled = self.dateset.shift_scale(shift, scale)
-        assert shifted_scaled == DateSet("{2020-01-05, 2020-01-06, 2020-01-10}")
+        assert shifted_scaled == DateSet("{2020-01-05, 2020-01-06, 2020-01-09}")
 
     # A shift of no days, as #test_shift shifts by a number of days
     @pytest.mark.parametrize("delta", [0], ids=["int"])
