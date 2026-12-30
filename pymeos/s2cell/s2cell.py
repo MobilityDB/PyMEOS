@@ -387,16 +387,16 @@ class S2CellSet(SpatialSet):
 
     def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_s2cellset_ts2cell"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"a_equal of S2CellSet takes no {type(temp).__name__}")
-        _r = always_eq_s2cellset_ts2cell(self._inner, temp._inner)
+        _r = always_eq_s2cellset_ts2cell(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_s2cellset_ts2cell"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"always_equal of S2CellSet takes no {type(temp).__name__}")
-        _r = always_eq_s2cellset_ts2cell(self._inner, temp._inner)
+        _r = always_eq_s2cellset_ts2cell(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def compact_cells(self) -> pymeos.Set | None:
@@ -418,9 +418,9 @@ class S2CellSet(SpatialSet):
 
     def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_s2cellset_ts2cell"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"e_equal of S2CellSet takes no {type(temp).__name__}")
-        _r = ever_eq_s2cellset_ts2cell(self._inner, temp._inner)
+        _r = ever_eq_s2cellset_ts2cell(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def end_value(self) -> S2Cell | None:
@@ -430,9 +430,9 @@ class S2CellSet(SpatialSet):
 
     def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_s2cellset_ts2cell"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"ever_equal of S2CellSet takes no {type(temp).__name__}")
-        _r = ever_eq_s2cellset_ts2cell(self._inner, temp._inner)
+        _r = ever_eq_s2cellset_ts2cell(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     @staticmethod
@@ -469,9 +469,9 @@ class S2CellSet(SpatialSet):
             return _collection(_r)
         if not isinstance(self, S2Cell):
             raise TypeError(f"minus of S2CellSet takes no {type(self).__name__}")
-        if not isinstance(cell, pymeos.Set):
+        if not isinstance(cell, pymeos.Set) and cell is not None:
             raise TypeError(f"minus of S2CellSet takes no {type(cell).__name__}")
-        _r = minus_s2cell_set(self._inner, cell._inner)
+        _r = minus_s2cell_set(self._inner, cell._inner if cell is not None else None)
         return _collection(_r)
 
     def start_value(self) -> S2Cell | None:

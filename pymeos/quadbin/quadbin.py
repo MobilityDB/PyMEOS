@@ -374,16 +374,16 @@ class QuadbinSet(SpatialSet):
 
     def a_equal(self, tqb: Temporal) -> bool | None:
         """MEOS function: always_eq_quadbinset_tquadbin"""
-        if not isinstance(tqb, pymeos.Temporal):
+        if not isinstance(tqb, pymeos.Temporal) and tqb is not None:
             raise TypeError(f"a_equal of QuadbinSet takes no {type(tqb).__name__}")
-        _r = always_eq_quadbinset_tquadbin(self._inner, tqb._inner)
+        _r = always_eq_quadbinset_tquadbin(self._inner, tqb._inner if tqb is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_equal(self, tqb: Temporal) -> bool | None:
         """MEOS function: always_eq_quadbinset_tquadbin"""
-        if not isinstance(tqb, pymeos.Temporal):
+        if not isinstance(tqb, pymeos.Temporal) and tqb is not None:
             raise TypeError(f"always_equal of QuadbinSet takes no {type(tqb).__name__}")
-        _r = always_eq_quadbinset_tquadbin(self._inner, tqb._inner)
+        _r = always_eq_quadbinset_tquadbin(self._inner, tqb._inner if tqb is not None else None)
         return None if _r < 0 else _r > 0
 
     def compact_cells(self) -> pymeos.Set | None:
@@ -405,9 +405,9 @@ class QuadbinSet(SpatialSet):
 
     def e_equal(self, tqb: Temporal) -> bool | None:
         """MEOS function: ever_eq_quadbinset_tquadbin"""
-        if not isinstance(tqb, pymeos.Temporal):
+        if not isinstance(tqb, pymeos.Temporal) and tqb is not None:
             raise TypeError(f"e_equal of QuadbinSet takes no {type(tqb).__name__}")
-        _r = ever_eq_quadbinset_tquadbin(self._inner, tqb._inner)
+        _r = ever_eq_quadbinset_tquadbin(self._inner, tqb._inner if tqb is not None else None)
         return None if _r < 0 else _r > 0
 
     def end_value(self) -> Quadbin | None:
@@ -417,9 +417,9 @@ class QuadbinSet(SpatialSet):
 
     def ever_equal(self, tqb: Temporal) -> bool | None:
         """MEOS function: ever_eq_quadbinset_tquadbin"""
-        if not isinstance(tqb, pymeos.Temporal):
+        if not isinstance(tqb, pymeos.Temporal) and tqb is not None:
             raise TypeError(f"ever_equal of QuadbinSet takes no {type(tqb).__name__}")
-        _r = ever_eq_quadbinset_tquadbin(self._inner, tqb._inner)
+        _r = ever_eq_quadbinset_tquadbin(self._inner, tqb._inner if tqb is not None else None)
         return None if _r < 0 else _r > 0
 
     @staticmethod
@@ -461,9 +461,9 @@ class QuadbinSet(SpatialSet):
             return _collection(_r)
         if not isinstance(self, Quadbin):
             raise TypeError(f"minus of QuadbinSet takes no {type(self).__name__}")
-        if not isinstance(cell, pymeos.Set):
+        if not isinstance(cell, pymeos.Set) and cell is not None:
             raise TypeError(f"minus of QuadbinSet takes no {type(cell).__name__}")
-        _r = minus_quadbin_set(self._inner, cell._inner)
+        _r = minus_quadbin_set(self._inner, cell._inner if cell is not None else None)
         return _collection(_r)
 
     def start_value(self) -> Quadbin | None:

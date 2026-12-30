@@ -19,12 +19,14 @@
 # AN "AS IS" BASIS, AND UNIVERSITE LIBRE DE BRUXELLES HAS NO OBLIGATIONS TO
 # PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
-"""A None element of a list is a NULL element of an array, which MobilityDB refuses, and a
-None value of an aggregate is a NULL row, which MobilityDB skips."""
+"""A None element of a list is a NULL element of an array, which MobilityDB refuses, a None
+value of an aggregate is a NULL row, which MobilityDB skips, and a None argument is a NULL
+argument, for which MEOS answers its error."""
 
 from datetime import date
 
 import pytest
+from pymeos_cffi import MeosInvalidArgException
 from shapely import Point
 
 from pymeos import DateSet, FloatSet, GeometrySet, IntSpan, Jsonb, SpanSet, TextSet, TFloat, TFloatInst
@@ -62,3 +64,16 @@ class TestNullElements(TestPyMEOS):
 
     def test_a_null_row_is_skipped_by_an_overloaded_aggregate(self):
         assert FloatSet.extent([1.5, None, 4.0]) == FloatSet.extent([1.5, 4.0])
+
+    @pytest.mark.parametrize(
+        "call",
+        [lambda value: value.eq(None), lambda value: value.shift_time(None)],
+        ids=["value", "interval"],
+    )
+    def test_a_null_argument_answers_the_error_of_meos(self, call):
+        with pytest.raises(MeosInvalidArgException, match="Null pointer not allowed"):
+            call(TFloatInst("1@2000-01-01"))
+
+    def test_a_null_argument_meos_reads(self):
+        value = TFloatInst("1@2000-01-01")
+        assert value.merge(None).eq(value)

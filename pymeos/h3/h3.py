@@ -300,16 +300,16 @@ class H3IndexSet(SpatialSet):
 
     def a_equal(self, th3idx: Temporal) -> bool | None:
         """MEOS function: always_eq_h3indexset_th3index"""
-        if not isinstance(th3idx, pymeos.Temporal):
+        if not isinstance(th3idx, pymeos.Temporal) and th3idx is not None:
             raise TypeError(f"a_equal of H3IndexSet takes no {type(th3idx).__name__}")
-        _r = always_eq_h3indexset_th3index(self._inner, th3idx._inner)
+        _r = always_eq_h3indexset_th3index(self._inner, th3idx._inner if th3idx is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_equal(self, th3idx: Temporal) -> bool | None:
         """MEOS function: always_eq_h3indexset_th3index"""
-        if not isinstance(th3idx, pymeos.Temporal):
+        if not isinstance(th3idx, pymeos.Temporal) and th3idx is not None:
             raise TypeError(f"always_equal of H3IndexSet takes no {type(th3idx).__name__}")
-        _r = always_eq_h3indexset_th3index(self._inner, th3idx._inner)
+        _r = always_eq_h3indexset_th3index(self._inner, th3idx._inner if th3idx is not None else None)
         return None if _r < 0 else _r > 0
 
     def contains(self, cell: H3Index) -> bool:
@@ -326,9 +326,9 @@ class H3IndexSet(SpatialSet):
 
     def e_equal(self, th3idx: Temporal) -> bool | None:
         """MEOS function: ever_eq_h3indexset_th3index"""
-        if not isinstance(th3idx, pymeos.Temporal):
+        if not isinstance(th3idx, pymeos.Temporal) and th3idx is not None:
             raise TypeError(f"e_equal of H3IndexSet takes no {type(th3idx).__name__}")
-        _r = ever_eq_h3indexset_th3index(self._inner, th3idx._inner)
+        _r = ever_eq_h3indexset_th3index(self._inner, th3idx._inner if th3idx is not None else None)
         return None if _r < 0 else _r > 0
 
     def end_value(self) -> H3Index | None:
@@ -338,9 +338,9 @@ class H3IndexSet(SpatialSet):
 
     def ever_equal(self, th3idx: Temporal) -> bool | None:
         """MEOS function: ever_eq_h3indexset_th3index"""
-        if not isinstance(th3idx, pymeos.Temporal):
+        if not isinstance(th3idx, pymeos.Temporal) and th3idx is not None:
             raise TypeError(f"ever_equal of H3IndexSet takes no {type(th3idx).__name__}")
-        _r = ever_eq_h3indexset_th3index(self._inner, th3idx._inner)
+        _r = ever_eq_h3indexset_th3index(self._inner, th3idx._inner if th3idx is not None else None)
         return None if _r < 0 else _r > 0
 
     @staticmethod
@@ -382,9 +382,9 @@ class H3IndexSet(SpatialSet):
             return _collection(_r)
         if not isinstance(self, H3Index):
             raise TypeError(f"minus of H3IndexSet takes no {type(self).__name__}")
-        if not isinstance(cell, pymeos.Set):
+        if not isinstance(cell, pymeos.Set) and cell is not None:
             raise TypeError(f"minus of H3IndexSet takes no {type(cell).__name__}")
-        _r = minus_h3index_set(self._inner, cell._inner)
+        _r = minus_h3index_set(self._inner, cell._inner if cell is not None else None)
         return _collection(_r)
 
     def start_value(self) -> H3Index | None:

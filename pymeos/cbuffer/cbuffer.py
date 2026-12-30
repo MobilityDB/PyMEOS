@@ -152,114 +152,118 @@ class CBuffer:
 
     def a_contains(self, temp: Temporal) -> bool | None:
         """MEOS function: acontains_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"a_contains of CBuffer takes no {type(temp).__name__}")
-        _r = acontains_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = acontains_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_covers(self, temp: Temporal) -> bool | None:
         """MEOS function: acovers_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"a_covers of CBuffer takes no {type(temp).__name__}")
-        _r = acovers_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = acovers_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_disjoint(self, temp: Temporal) -> bool | None:
         """MEOS function: adisjoint_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"a_disjoint of CBuffer takes no {type(temp).__name__}")
-        _r = adisjoint_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = adisjoint_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_dwithin(self, temp: Temporal, dist: float) -> bool | None:
         """MEOS function: adwithin_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"a_dwithin of CBuffer takes no {type(temp).__name__}")
-        _r = adwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
+        _r = adwithin_cbuffer_tcbuffer(
+            self._inner, temp._inner if temp is not None else None, (float8_in(dist) if isinstance(dist, str) else dist)
+        )
         return None if _r < 0 else _r > 0
 
     def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"a_equal of CBuffer takes no {type(temp).__name__}")
-        _r = always_eq_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = always_eq_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_intersects(self, temp: Temporal) -> bool | None:
         """MEOS function: aintersects_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"a_intersects of CBuffer takes no {type(temp).__name__}")
-        _r = aintersects_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = aintersects_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"a_not_equal of CBuffer takes no {type(temp).__name__}")
-        _r = always_ne_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = always_ne_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_touches(self, temp: Temporal) -> bool | None:
         """MEOS function: atouches_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"a_touches of CBuffer takes no {type(temp).__name__}")
-        _r = atouches_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = atouches_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_contains(self, temp: Temporal) -> bool | None:
         """MEOS function: acontains_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"always_contains of CBuffer takes no {type(temp).__name__}")
-        _r = acontains_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = acontains_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_covers(self, temp: Temporal) -> bool | None:
         """MEOS function: acovers_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"always_covers of CBuffer takes no {type(temp).__name__}")
-        _r = acovers_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = acovers_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_disjoint(self, temp: Temporal) -> bool | None:
         """MEOS function: adisjoint_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"always_disjoint of CBuffer takes no {type(temp).__name__}")
-        _r = adisjoint_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = adisjoint_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_dwithin(self, temp: Temporal, dist: float) -> bool | None:
         """MEOS function: adwithin_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"always_dwithin of CBuffer takes no {type(temp).__name__}")
-        _r = adwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
+        _r = adwithin_cbuffer_tcbuffer(
+            self._inner, temp._inner if temp is not None else None, (float8_in(dist) if isinstance(dist, str) else dist)
+        )
         return None if _r < 0 else _r > 0
 
     def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"always_equal of CBuffer takes no {type(temp).__name__}")
-        _r = always_eq_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = always_eq_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_intersects(self, temp: Temporal) -> bool | None:
         """MEOS function: aintersects_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"always_intersects of CBuffer takes no {type(temp).__name__}")
-        _r = aintersects_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = aintersects_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"always_not_equal of CBuffer takes no {type(temp).__name__}")
-        _r = always_ne_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = always_ne_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_touches(self, temp: Temporal) -> bool | None:
         """MEOS function: atouches_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"always_touches of CBuffer takes no {type(temp).__name__}")
-        _r = atouches_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = atouches_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def as_binary(self, endian: str = "") -> bytes:
@@ -294,23 +298,23 @@ class CBuffer:
 
     def cmp(self, other: CBuffer) -> int:
         """MEOS function: cbuffer_cmp"""
-        if not isinstance(other, CBuffer):
+        if not isinstance(other, CBuffer) and other is not None:
             raise TypeError(f"cmp of CBuffer takes no {type(other).__name__}")
-        _r = cbuffer_cmp(self._inner, other._inner)
+        _r = cbuffer_cmp(self._inner, other._inner if other is not None else None)
         return _r
 
     def contained(self, s: Set) -> bool:
         """MEOS function: contained_cbuffer_set"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"contained of CBuffer takes no {type(s).__name__}")
-        _r = contained_cbuffer_set(self._inner, s._inner)
+        _r = contained_cbuffer_set(self._inner, s._inner if s is not None else None)
         return _r
 
     def contains(self, cb2: CBuffer) -> bool | None:
         """MEOS function: contains_cbuffer_cbuffer"""
-        if not isinstance(cb2, CBuffer):
+        if not isinstance(cb2, CBuffer) and cb2 is not None:
             raise TypeError(f"contains of CBuffer takes no {type(cb2).__name__}")
-        _r = contains_cbuffer_cbuffer(self._inner, cb2._inner)
+        _r = contains_cbuffer_cbuffer(self._inner, cb2._inner if cb2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def copy(self) -> CBuffer | None:
@@ -320,16 +324,16 @@ class CBuffer:
 
     def covers(self, cb2: CBuffer) -> bool | None:
         """MEOS function: covers_cbuffer_cbuffer"""
-        if not isinstance(cb2, CBuffer):
+        if not isinstance(cb2, CBuffer) and cb2 is not None:
             raise TypeError(f"covers of CBuffer takes no {type(cb2).__name__}")
-        _r = covers_cbuffer_cbuffer(self._inner, cb2._inner)
+        _r = covers_cbuffer_cbuffer(self._inner, cb2._inner if cb2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def disjoint(self, cb2: CBuffer) -> bool | None:
         """MEOS function: disjoint_cbuffer_cbuffer"""
-        if not isinstance(cb2, CBuffer):
+        if not isinstance(cb2, CBuffer) and cb2 is not None:
             raise TypeError(f"disjoint of CBuffer takes no {type(cb2).__name__}")
-        _r = disjoint_cbuffer_cbuffer(self._inner, cb2._inner)
+        _r = disjoint_cbuffer_cbuffer(self._inner, cb2._inner if cb2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def distance(self, cb2: CBuffer | shpb.BaseGeometry | STBox) -> float | None:
@@ -349,128 +353,134 @@ class CBuffer:
 
     def dwithin(self, cb2: CBuffer, dist: float) -> bool | None:
         """MEOS function: dwithin_cbuffer_cbuffer"""
-        if not isinstance(cb2, CBuffer):
+        if not isinstance(cb2, CBuffer) and cb2 is not None:
             raise TypeError(f"dwithin of CBuffer takes no {type(cb2).__name__}")
-        _r = dwithin_cbuffer_cbuffer(self._inner, cb2._inner, (float8_in(dist) if isinstance(dist, str) else dist))
+        _r = dwithin_cbuffer_cbuffer(
+            self._inner, cb2._inner if cb2 is not None else None, (float8_in(dist) if isinstance(dist, str) else dist)
+        )
         return None if _r < 0 else _r > 0
 
     def e_contains(self, temp: Temporal) -> bool | None:
         """MEOS function: econtains_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"e_contains of CBuffer takes no {type(temp).__name__}")
-        _r = econtains_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = econtains_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_covers(self, temp: Temporal) -> bool | None:
         """MEOS function: ecovers_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"e_covers of CBuffer takes no {type(temp).__name__}")
-        _r = ecovers_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = ecovers_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_disjoint(self, temp: Temporal) -> bool | None:
         """MEOS function: edisjoint_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"e_disjoint of CBuffer takes no {type(temp).__name__}")
-        _r = edisjoint_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = edisjoint_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_dwithin(self, temp: Temporal, dist: float) -> bool | None:
         """MEOS function: edwithin_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"e_dwithin of CBuffer takes no {type(temp).__name__}")
-        _r = edwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
+        _r = edwithin_cbuffer_tcbuffer(
+            self._inner, temp._inner if temp is not None else None, (float8_in(dist) if isinstance(dist, str) else dist)
+        )
         return None if _r < 0 else _r > 0
 
     def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"e_equal of CBuffer takes no {type(temp).__name__}")
-        _r = ever_eq_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = ever_eq_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_intersects(self, temp: Temporal) -> bool | None:
         """MEOS function: eintersects_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"e_intersects of CBuffer takes no {type(temp).__name__}")
-        _r = eintersects_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = eintersects_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"e_not_equal of CBuffer takes no {type(temp).__name__}")
-        _r = ever_ne_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = ever_ne_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_touches(self, temp: Temporal) -> bool | None:
         """MEOS function: etouches_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"e_touches of CBuffer takes no {type(temp).__name__}")
-        _r = etouches_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = etouches_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def eq(self, other: CBuffer) -> bool:
         """MEOS function: cbuffer_eq"""
-        if not isinstance(other, CBuffer):
+        if not isinstance(other, CBuffer) and other is not None:
             raise TypeError(f"eq of CBuffer takes no {type(other).__name__}")
-        _r = cbuffer_eq(self._inner, other._inner)
+        _r = cbuffer_eq(self._inner, other._inner if other is not None else None)
         return _r
 
     def ever_contains(self, temp: Temporal) -> bool | None:
         """MEOS function: econtains_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"ever_contains of CBuffer takes no {type(temp).__name__}")
-        _r = econtains_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = econtains_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_covers(self, temp: Temporal) -> bool | None:
         """MEOS function: ecovers_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"ever_covers of CBuffer takes no {type(temp).__name__}")
-        _r = ecovers_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = ecovers_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_disjoint(self, temp: Temporal) -> bool | None:
         """MEOS function: edisjoint_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"ever_disjoint of CBuffer takes no {type(temp).__name__}")
-        _r = edisjoint_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = edisjoint_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_dwithin(self, temp: Temporal, dist: float) -> bool | None:
         """MEOS function: edwithin_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"ever_dwithin of CBuffer takes no {type(temp).__name__}")
-        _r = edwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
+        _r = edwithin_cbuffer_tcbuffer(
+            self._inner, temp._inner if temp is not None else None, (float8_in(dist) if isinstance(dist, str) else dist)
+        )
         return None if _r < 0 else _r > 0
 
     def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"ever_equal of CBuffer takes no {type(temp).__name__}")
-        _r = ever_eq_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = ever_eq_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_intersects(self, temp: Temporal) -> bool | None:
         """MEOS function: eintersects_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"ever_intersects of CBuffer takes no {type(temp).__name__}")
-        _r = eintersects_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = eintersects_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"ever_not_equal of CBuffer takes no {type(temp).__name__}")
-        _r = ever_ne_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = ever_ne_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_touches(self, temp: Temporal) -> bool | None:
         """MEOS function: etouches_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"ever_touches of CBuffer takes no {type(temp).__name__}")
-        _r = etouches_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = etouches_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     @staticmethod
@@ -494,7 +504,9 @@ class CBuffer:
     @staticmethod
     def from_geometry(gs: shpb.BaseGeometry) -> CBuffer | None:
         """MEOS function: geom_to_cbuffer"""
-        _r = geom_to_cbuffer(geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+        _r = geom_to_cbuffer(
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None
+        )
         return _wrap(CBuffer, _r)
 
     @staticmethod
@@ -517,16 +529,16 @@ class CBuffer:
 
     def ge(self, other: CBuffer) -> bool:
         """MEOS function: cbuffer_ge"""
-        if not isinstance(other, CBuffer):
+        if not isinstance(other, CBuffer) and other is not None:
             raise TypeError(f"ge of CBuffer takes no {type(other).__name__}")
-        _r = cbuffer_ge(self._inner, other._inner)
+        _r = cbuffer_ge(self._inner, other._inner if other is not None else None)
         return _r
 
     def gt(self, other: CBuffer) -> bool:
         """MEOS function: cbuffer_gt"""
-        if not isinstance(other, CBuffer):
+        if not isinstance(other, CBuffer) and other is not None:
             raise TypeError(f"gt of CBuffer takes no {type(other).__name__}")
-        _r = cbuffer_gt(self._inner, other._inner)
+        _r = cbuffer_gt(self._inner, other._inner if other is not None else None)
         return _r
 
     def hash(self) -> int:
@@ -541,37 +553,39 @@ class CBuffer:
 
     def intersection(self, s: Set) -> pymeos.Set | None:
         """MEOS function: intersection_cbuffer_set"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"intersection of CBuffer takes no {type(s).__name__}")
-        _r = intersection_cbuffer_set(self._inner, s._inner)
+        _r = intersection_cbuffer_set(self._inner, s._inner if s is not None else None)
         return _collection(_r)
 
     def intersects(self, cb2: CBuffer) -> bool | None:
         """MEOS function: intersects_cbuffer_cbuffer"""
-        if not isinstance(cb2, CBuffer):
+        if not isinstance(cb2, CBuffer) and cb2 is not None:
             raise TypeError(f"intersects of CBuffer takes no {type(cb2).__name__}")
-        _r = intersects_cbuffer_cbuffer(self._inner, cb2._inner)
+        _r = intersects_cbuffer_cbuffer(self._inner, cb2._inner if cb2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def le(self, other: CBuffer) -> bool:
         """MEOS function: cbuffer_le"""
-        if not isinstance(other, CBuffer):
+        if not isinstance(other, CBuffer) and other is not None:
             raise TypeError(f"le of CBuffer takes no {type(other).__name__}")
-        _r = cbuffer_le(self._inner, other._inner)
+        _r = cbuffer_le(self._inner, other._inner if other is not None else None)
         return _r
 
     def lt(self, other: CBuffer) -> bool:
         """MEOS function: cbuffer_lt"""
-        if not isinstance(other, CBuffer):
+        if not isinstance(other, CBuffer) and other is not None:
             raise TypeError(f"lt of CBuffer takes no {type(other).__name__}")
-        _r = cbuffer_lt(self._inner, other._inner)
+        _r = cbuffer_lt(self._inner, other._inner if other is not None else None)
         return _r
 
     @staticmethod
     def make(point: shpb.BaseGeometry, radius: float) -> CBuffer | None:
         """MEOS function: cbuffer_make"""
         _r = cbuffer_make(
-            (geom_from_ewkt(point) if isinstance(point, str) else geo_to_gserialized(point, False)),
+            (geom_from_ewkt(point) if isinstance(point, str) else geo_to_gserialized(point, False))
+            if point is not None
+            else None,
             (float8_in(radius) if isinstance(radius, str) else radius),
         )
         return _wrap(CBuffer, _r)
@@ -583,16 +597,16 @@ class CBuffer:
 
     def minus(self, s: Set) -> pymeos.Set | None:
         """MEOS function: minus_cbuffer_set"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"minus of CBuffer takes no {type(s).__name__}")
-        _r = minus_cbuffer_set(self._inner, s._inner)
+        _r = minus_cbuffer_set(self._inner, s._inner if s is not None else None)
         return _collection(_r)
 
     def ne(self, other: CBuffer) -> bool:
         """MEOS function: cbuffer_ne"""
-        if not isinstance(other, CBuffer):
+        if not isinstance(other, CBuffer) and other is not None:
             raise TypeError(f"ne of CBuffer takes no {type(other).__name__}")
-        _r = cbuffer_ne(self._inner, other._inner)
+        _r = cbuffer_ne(self._inner, other._inner if other is not None else None)
         return _r
 
     def out(self, maxdd: int) -> str:
@@ -637,114 +651,118 @@ class CBuffer:
 
     def t_contains(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tcontains_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"t_contains of CBuffer takes no {type(temp).__name__}")
-        _r = tcontains_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = tcontains_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def t_covers(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tcovers_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"t_covers of CBuffer takes no {type(temp).__name__}")
-        _r = tcovers_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = tcovers_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def t_disjoint(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tdisjoint_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"t_disjoint of CBuffer takes no {type(temp).__name__}")
-        _r = tdisjoint_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = tdisjoint_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def t_dwithin(self, temp: Temporal, dist: float) -> pymeos.Temporal | None:
         """MEOS function: tdwithin_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"t_dwithin of CBuffer takes no {type(temp).__name__}")
-        _r = tdwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
+        _r = tdwithin_cbuffer_tcbuffer(
+            self._inner, temp._inner if temp is not None else None, (float8_in(dist) if isinstance(dist, str) else dist)
+        )
         return _temporal(_r)
 
     def t_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"t_equal of CBuffer takes no {type(temp).__name__}")
-        _r = teq_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = teq_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def t_intersects(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tintersects_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"t_intersects of CBuffer takes no {type(temp).__name__}")
-        _r = tintersects_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = tintersects_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def t_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"t_not_equal of CBuffer takes no {type(temp).__name__}")
-        _r = tne_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = tne_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def t_touches(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: ttouches_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"t_touches of CBuffer takes no {type(temp).__name__}")
-        _r = ttouches_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = ttouches_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def temporal_contains(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tcontains_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"temporal_contains of CBuffer takes no {type(temp).__name__}")
-        _r = tcontains_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = tcontains_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def temporal_covers(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tcovers_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"temporal_covers of CBuffer takes no {type(temp).__name__}")
-        _r = tcovers_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = tcovers_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def temporal_disjoint(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tdisjoint_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"temporal_disjoint of CBuffer takes no {type(temp).__name__}")
-        _r = tdisjoint_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = tdisjoint_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def temporal_dwithin(self, temp: Temporal, dist: float) -> pymeos.Temporal | None:
         """MEOS function: tdwithin_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"temporal_dwithin of CBuffer takes no {type(temp).__name__}")
-        _r = tdwithin_cbuffer_tcbuffer(self._inner, temp._inner, (float8_in(dist) if isinstance(dist, str) else dist))
+        _r = tdwithin_cbuffer_tcbuffer(
+            self._inner, temp._inner if temp is not None else None, (float8_in(dist) if isinstance(dist, str) else dist)
+        )
         return _temporal(_r)
 
     def temporal_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"temporal_equal of CBuffer takes no {type(temp).__name__}")
-        _r = teq_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = teq_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def temporal_intersects(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tintersects_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"temporal_intersects of CBuffer takes no {type(temp).__name__}")
-        _r = tintersects_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = tintersects_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def temporal_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"temporal_not_equal of CBuffer takes no {type(temp).__name__}")
-        _r = tne_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = tne_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def temporal_touches(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: ttouches_cbuffer_tcbuffer"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"temporal_touches of CBuffer takes no {type(temp).__name__}")
-        _r = ttouches_cbuffer_tcbuffer(self._inner, temp._inner)
+        _r = ttouches_cbuffer_tcbuffer(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def to_geog(self) -> shpb.BaseGeometry | None:
@@ -779,9 +797,9 @@ class CBuffer:
 
     def touches(self, cb2: CBuffer) -> bool | None:
         """MEOS function: touches_cbuffer_cbuffer"""
-        if not isinstance(cb2, CBuffer):
+        if not isinstance(cb2, CBuffer) and cb2 is not None:
             raise TypeError(f"touches of CBuffer takes no {type(cb2).__name__}")
-        _r = touches_cbuffer_cbuffer(self._inner, cb2._inner)
+        _r = touches_cbuffer_cbuffer(self._inner, cb2._inner if cb2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def transform(self, srid: int) -> CBuffer | None:
@@ -801,9 +819,9 @@ class CBuffer:
 
     def union(self, s: Set) -> pymeos.Set | None:
         """MEOS function: union_cbuffer_set"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"union of CBuffer takes no {type(s).__name__}")
-        _r = union_cbuffer_set(self._inner, s._inner)
+        _r = union_cbuffer_set(self._inner, s._inner if s is not None else None)
         return _collection(_r)
 
 
@@ -848,16 +866,16 @@ class CBufferSet(SpatialSet):
 
     def contains(self, cb: CBuffer) -> bool:
         """MEOS function: contains_set_cbuffer"""
-        if not isinstance(cb, CBuffer):
+        if not isinstance(cb, CBuffer) and cb is not None:
             raise TypeError(f"contains of CBufferSet takes no {type(cb).__name__}")
-        _r = contains_set_cbuffer(self._inner, cb._inner)
+        _r = contains_set_cbuffer(self._inner, cb._inner if cb is not None else None)
         return _r
 
     def distance(self, s2: Set) -> float:
         """MEOS function: distance_cbufferset_cbufferset"""
-        if not isinstance(s2, pymeos.Set):
+        if not isinstance(s2, pymeos.Set) and s2 is not None:
             raise TypeError(f"distance of CBufferSet takes no {type(s2).__name__}")
-        _r = distance_cbufferset_cbufferset(self._inner, s2._inner)
+        _r = distance_cbufferset_cbufferset(self._inner, s2._inner if s2 is not None else None)
         return _r
 
     def end_value(self) -> CBuffer | None:
@@ -879,9 +897,9 @@ class CBufferSet(SpatialSet):
 
     def intersection(self, cb: CBuffer) -> pymeos.Set | None:
         """MEOS function: intersection_set_cbuffer"""
-        if not isinstance(cb, CBuffer):
+        if not isinstance(cb, CBuffer) and cb is not None:
             raise TypeError(f"intersection of CBufferSet takes no {type(cb).__name__}")
-        _r = intersection_set_cbuffer(self._inner, cb._inner)
+        _r = intersection_set_cbuffer(self._inner, cb._inner if cb is not None else None)
         return _collection(_r)
 
     @staticmethod
@@ -892,9 +910,9 @@ class CBufferSet(SpatialSet):
 
     def minus(self, cb: CBuffer) -> pymeos.Set | None:
         """MEOS function: minus_set_cbuffer"""
-        if not isinstance(cb, CBuffer):
+        if not isinstance(cb, CBuffer) and cb is not None:
             raise TypeError(f"minus of CBufferSet takes no {type(cb).__name__}")
-        _r = minus_set_cbuffer(self._inner, cb._inner)
+        _r = minus_set_cbuffer(self._inner, cb._inner if cb is not None else None)
         return _collection(_r)
 
     def start_value(self) -> CBuffer | None:
@@ -904,9 +922,9 @@ class CBufferSet(SpatialSet):
 
     def union(self, cb: CBuffer) -> pymeos.Set | None:
         """MEOS function: union_set_cbuffer"""
-        if not isinstance(cb, CBuffer):
+        if not isinstance(cb, CBuffer) and cb is not None:
             raise TypeError(f"union of CBufferSet takes no {type(cb).__name__}")
-        _r = union_set_cbuffer(self._inner, cb._inner)
+        _r = union_set_cbuffer(self._inner, cb._inner if cb is not None else None)
         return _collection(_r)
 
     def value_n(self, n: int) -> CBuffer | None:
