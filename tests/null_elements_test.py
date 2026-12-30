@@ -40,7 +40,7 @@ class TestNullElements(TestPyMEOS):
         [
             (FloatSet.make, [1.5, None, 4.0]),
             (TextSet.make, ["a", None]),
-            (Jsonb.make, ["a", None]),
+            (lambda keys: Jsonb.make_two_arg(keys, ["1", "2"]), ["a", None]),
             (GeometrySet.make, [Point(1, 1), None]),
             (DateSet.make, [date(2000, 1, 1), None]),
             (SpanSet.make, [IntSpan("[0, 1)"), None]),
@@ -50,6 +50,10 @@ class TestNullElements(TestPyMEOS):
     def test_a_null_element_is_refused(self, make, values):
         with pytest.raises(TypeError, match="^null array element not allowed in this context$"):
             make(values)
+
+    def test_a_null_value_of_an_object_is_the_json_null(self):
+        assert Jsonb.make_two_arg(["a", "b"], ["1", None]).out() == '{"a": "1", "b": null}'
+        assert Jsonb.make(["a", "1", "b", None]).out() == '{"a": "1", "b": null}'
 
     def test_a_null_row_is_skipped(self):
         values = [TFloatInst("1@2000-01-01"), None, TFloatInst("3@2000-01-01")]

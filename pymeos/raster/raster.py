@@ -567,9 +567,9 @@ class Raster:
         _r = raster_as_coveragejson(self._inner)
         return _r
 
-    def as_gdal(self, format: str, options: list[str], srid: int) -> bytes:
+    def as_gdal(self, format: str, options: list[str | None], srid: int) -> bytes:
         """MEOS function: raster_as_gdal"""
-        _r = raster_as_gdal(self._inner, format, elements(options), (int32_in(srid) if isinstance(srid, str) else srid))
+        _r = raster_as_gdal(self._inner, format, options, (int32_in(srid) if isinstance(srid, str) else srid))
         return _r
 
     def as_hexwkb(self, endian: str = "") -> str:
@@ -577,19 +577,19 @@ class Raster:
         _r = raster_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
-    def as_jpeg(self, options: list[str] = None) -> bytes:
+    def as_jpeg(self, options: list[str | None] = None) -> bytes:
         """MEOS function: raster_as_jpeg"""
-        _r = raster_as_jpeg(self._inner, elements(options))
+        _r = raster_as_jpeg(self._inner, options)
         return _r
 
-    def as_png(self, options: list[str] = None) -> bytes:
+    def as_png(self, options: list[str | None] = None) -> bytes:
         """MEOS function: raster_as_png"""
-        _r = raster_as_png(self._inner, elements(options))
+        _r = raster_as_png(self._inner, options)
         return _r
 
-    def as_tiff(self, options: list[str], srid: int) -> bytes:
+    def as_tiff(self, options: list[str | None], srid: int) -> bytes:
         """MEOS function: raster_as_tiff"""
-        _r = raster_as_tiff(self._inner, elements(options), (int32_in(srid) if isinstance(srid, str) else srid))
+        _r = raster_as_tiff(self._inner, options, (int32_in(srid) if isinstance(srid, str) else srid))
         return _r
 
     @staticmethod

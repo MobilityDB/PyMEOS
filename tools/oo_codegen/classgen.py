@@ -565,6 +565,8 @@ class Slot:
         """Read a pymeos_cffi annotation as #_arg_token reads a C member name."""
         self.optional = False
         self.is_list = False
+        # Whether a None element of the list crosses, the NULL element MEOS reads
+        self.null_elements = False
         self.boxed = False
         self.ctype = None
         # The annotation a scalar keeps, the Python type pymeos_cffi states.
@@ -579,9 +581,15 @@ class Slot:
             self.is_list = True
             hint = args[0]
             args = typing.get_args(hint)
+            if type(None) in args:
+                # A list MEOS reads a NULL element of (jsonb_make(keys_vals: list[str | None])),
+                # the JSON null of an object being built
+                self.null_elements = True
+                hint = next(a for a in args if a is not type(None))
+                args = typing.get_args(hint)
             if hint in (int, float, bool, str, bytes):
                 # A list of scalars pymeos_cffi takes as it is (floatset_make(values: list[float]))
-                self.python = f"list[{hint.__name__}]"
+                self.python = f"list[{hint.__name__}{' | None' if self.null_elements else ''}]"
         if typing.get_origin(hint) is typing.Annotated and len(args) > 1 and isinstance(args[1], str):
             self.ctype = clean(args[1])
             if args[0] in (int, float, bool, str, bytes):
@@ -1038,6 +1046,8 @@ class Generator:
             return "str", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if slot.is_list:
             # An array of base values crosses as the list itself, its elements read as they are
+            if slot.null_elements:
+                return self.read_text(sql_type, name, slot.python, name)
             return self.read_text(sql_type, name, slot.python, f"elements({name})")
         return self.read_text(sql_type, name, slot.python, name)
 
@@ -2040,7 +2050,7 @@ class Generator:
             held = ", ".join(c if c in self.classes else f"pymeos.{c}" for c in ann)
             return f"isinstance({var}, ({held},))"
         if ann.startswith("list[") and ann.endswith("]"):
-            item = self.type_test(ann[5:-1], "_v")
+            item = self.type_test(ann[5:-1].removesuffix(" | None"), "_v")
             return f"all(_v is None or {item} for _v in {var})" if item else None
         if ann in ("int", "float"):
             return f"isinstance({var}, (int, float))"
