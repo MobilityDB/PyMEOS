@@ -17295,9 +17295,9 @@ class TPoint(TGeo):
         return (
             (
                 [_r[0][i] for i in range(_r[-1])],
-                [_r[1][i] for i in range(_r[-1])],
-                [_r[2][i] for i in range(_r[-1])],
-                [timestamptz_to_datetime(_r[3][i]) for i in range(_r[-1])],
+                [_r[1][i] for i in range(_r[-1] if _r[1] else 0)],
+                [_r[2][i] for i in range(_r[-1] if _r[2] else 0)],
+                [timestamptz_to_datetime(_r[3][i]) for i in range(_r[-1] if _r[3] else 0)],
             )
             if _r[0] is not None
             else None

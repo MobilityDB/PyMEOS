@@ -59,6 +59,12 @@ class TestRaster(TestPyMEOS):
         stats = union.summary_stats(1, True)
         assert (stats.count(), stats.sum(), stats.min(), stats.max()) == (7, 14, 1, 3)
 
+    def test_a_nodata_pixel_is_none(self):
+        # The union #test_union_takes_the_mean_where_the_tiles_overlap reads, pixel by pixel
+        union = Raster.raster_union(self.tiles(), 1, "MEAN")
+        assert union.dump_values(1, True) == [1, 1, None, 1, 2, 3, None, 3, 3]
+        assert union.dump_values(1, False) == [1, 1, -9999, 1, 2, 3, -9999, 3, 3]
+
     def test_an_aggregate_over_no_values_is_none(self):
         assert Raster.summary_stats_agg([], 1, True) is None
         assert Raster.raster_union([], 1, "MEAN") is None
