@@ -167,30 +167,30 @@ class Jsonb:
 
     def a_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"a_equal of Jsonb takes no {type(temp).__name__}")
-        _r = always_eq_jsonb_tjsonb(self._inner, temp._inner)
+        _r = always_eq_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"a_not_equal of Jsonb takes no {type(temp).__name__}")
-        _r = always_ne_jsonb_tjsonb(self._inner, temp._inner)
+        _r = always_ne_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_eq_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"always_equal of Jsonb takes no {type(temp).__name__}")
-        _r = always_eq_jsonb_tjsonb(self._inner, temp._inner)
+        _r = always_eq_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: always_ne_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"always_not_equal of Jsonb takes no {type(temp).__name__}")
-        _r = always_ne_jsonb_tjsonb(self._inner, temp._inner)
+        _r = always_ne_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def array_element(self, element: int) -> Jsonb | None:
@@ -220,16 +220,16 @@ class Jsonb:
 
     def cmp(self, other: Jsonb) -> int:
         """MEOS function: jsonb_cmp"""
-        if not isinstance(other, Jsonb):
+        if not isinstance(other, Jsonb) and other is not None:
             raise TypeError(f"cmp of Jsonb takes no {type(other).__name__}")
-        _r = jsonb_cmp(self._inner, other._inner)
+        _r = jsonb_cmp(self._inner, other._inner if other is not None else None)
         return _r
 
     def concat(self, jb2: Jsonb) -> Jsonb | None:
         """MEOS function: jsonb_concat"""
-        if not isinstance(jb2, Jsonb):
+        if not isinstance(jb2, Jsonb) and jb2 is not None:
             raise TypeError(f"concat of Jsonb takes no {type(jb2).__name__}")
-        _r = jsonb_concat(self._inner, jb2._inner)
+        _r = jsonb_concat(self._inner, jb2._inner if jb2 is not None else None)
         return _wrap(Jsonb, _r)
 
     def contained(self, jb2: Jsonb | Set) -> bool:
@@ -244,9 +244,9 @@ class Jsonb:
 
     def contains(self, jb2: Jsonb) -> bool:
         """MEOS function: contains_jsonb_jsonb"""
-        if not isinstance(jb2, Jsonb):
+        if not isinstance(jb2, Jsonb) and jb2 is not None:
             raise TypeError(f"contains of Jsonb takes no {type(jb2).__name__}")
-        _r = contains_jsonb_jsonb(self._inner, jb2._inner)
+        _r = contains_jsonb_jsonb(self._inner, jb2._inner if jb2 is not None else None)
         return _r
 
     def copy(self) -> Jsonb | None:
@@ -276,16 +276,16 @@ class Jsonb:
 
     def e_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"e_equal of Jsonb takes no {type(temp).__name__}")
-        _r = ever_eq_jsonb_tjsonb(self._inner, temp._inner)
+        _r = ever_eq_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"e_not_equal of Jsonb takes no {type(temp).__name__}")
-        _r = ever_ne_jsonb_tjsonb(self._inner, temp._inner)
+        _r = ever_ne_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def each(self) -> list[JsonbEach] | None:
@@ -308,23 +308,23 @@ class Jsonb:
 
     def eq(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_eq"""
-        if not isinstance(other, Jsonb):
+        if not isinstance(other, Jsonb) and other is not None:
             raise TypeError(f"eq of Jsonb takes no {type(other).__name__}")
-        _r = jsonb_eq(self._inner, other._inner)
+        _r = jsonb_eq(self._inner, other._inner if other is not None else None)
         return _r
 
     def ever_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_eq_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"ever_equal of Jsonb takes no {type(temp).__name__}")
-        _r = ever_eq_jsonb_tjsonb(self._inner, temp._inner)
+        _r = ever_eq_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_not_equal(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_ne_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"ever_not_equal of Jsonb takes no {type(temp).__name__}")
-        _r = ever_ne_jsonb_tjsonb(self._inner, temp._inner)
+        _r = ever_ne_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def exists(self, key: str) -> bool:
@@ -355,16 +355,16 @@ class Jsonb:
 
     def ge(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_ge"""
-        if not isinstance(other, Jsonb):
+        if not isinstance(other, Jsonb) and other is not None:
             raise TypeError(f"ge of Jsonb takes no {type(other).__name__}")
-        _r = jsonb_ge(self._inner, other._inner)
+        _r = jsonb_ge(self._inner, other._inner if other is not None else None)
         return _r
 
     def gt(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_gt"""
-        if not isinstance(other, Jsonb):
+        if not isinstance(other, Jsonb) and other is not None:
             raise TypeError(f"gt of Jsonb takes no {type(other).__name__}")
-        _r = jsonb_gt(self._inner, other._inner)
+        _r = jsonb_gt(self._inner, other._inner if other is not None else None)
         return _r
 
     def hash(self) -> int:
@@ -385,30 +385,35 @@ class Jsonb:
 
     def insert(self, path_elems: list[str | None], newjb: Jsonb, after: bool = False) -> Jsonb | None:
         """MEOS function: jsonb_insert"""
-        if not isinstance(newjb, Jsonb):
+        if not isinstance(newjb, Jsonb) and newjb is not None:
             raise TypeError(f"insert of Jsonb takes no {type(newjb).__name__}")
-        _r = jsonb_insert(self._inner, path_elems, newjb._inner, (bool_in(after) if isinstance(after, str) else after))
+        _r = jsonb_insert(
+            self._inner,
+            path_elems,
+            newjb._inner if newjb is not None else None,
+            (bool_in(after) if isinstance(after, str) else after),
+        )
         return _wrap(Jsonb, _r)
 
     def intersection(self, s: Set) -> pymeos.Set | None:
         """MEOS function: intersection_jsonb_set"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"intersection of Jsonb takes no {type(s).__name__}")
-        _r = intersection_jsonb_set(self._inner, s._inner)
+        _r = intersection_jsonb_set(self._inner, s._inner if s is not None else None)
         return _collection(_r)
 
     def le(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_le"""
-        if not isinstance(other, Jsonb):
+        if not isinstance(other, Jsonb) and other is not None:
             raise TypeError(f"le of Jsonb takes no {type(other).__name__}")
-        _r = jsonb_le(self._inner, other._inner)
+        _r = jsonb_le(self._inner, other._inner if other is not None else None)
         return _r
 
     def lt(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_lt"""
-        if not isinstance(other, Jsonb):
+        if not isinstance(other, Jsonb) and other is not None:
             raise TypeError(f"lt of Jsonb takes no {type(other).__name__}")
-        _r = jsonb_lt(self._inner, other._inner)
+        _r = jsonb_lt(self._inner, other._inner if other is not None else None)
         return _r
 
     @staticmethod
@@ -430,16 +435,16 @@ class Jsonb:
 
     def minus(self, s: Set) -> pymeos.Set | None:
         """MEOS function: minus_jsonb_set"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"minus of Jsonb takes no {type(s).__name__}")
-        _r = minus_jsonb_set(self._inner, s._inner)
+        _r = minus_jsonb_set(self._inner, s._inner if s is not None else None)
         return _collection(_r)
 
     def ne(self, other: Jsonb) -> bool:
         """MEOS function: jsonb_ne"""
-        if not isinstance(other, Jsonb):
+        if not isinstance(other, Jsonb) and other is not None:
             raise TypeError(f"ne of Jsonb takes no {type(other).__name__}")
-        _r = jsonb_ne(self._inner, other._inner)
+        _r = jsonb_ne(self._inner, other._inner if other is not None else None)
         return _r
 
     def object_field(self, key: str) -> Jsonb | None:
@@ -464,47 +469,57 @@ class Jsonb:
 
     def path_exists(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> bool | None:
         """MEOS function: jsonb_path_exists"""
-        if not isinstance(jp, JsonPath):
+        if not isinstance(jp, JsonPath) and jp is not None:
             raise TypeError(f"path_exists of Jsonb takes no {type(jp).__name__}")
-        if not isinstance(vars, Jsonb):
+        if not isinstance(vars, Jsonb) and vars is not None:
             raise TypeError(f"path_exists of Jsonb takes no {type(vars).__name__}")
-        _r = jsonb_path_exists(self._inner, jp._inner, vars._inner, silent, tz)
+        _r = jsonb_path_exists(
+            self._inner, jp._inner if jp is not None else None, vars._inner if vars is not None else None, silent, tz
+        )
         return None if _r < 0 else _r > 0
 
     def path_match(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> bool | None:
         """MEOS function: jsonb_path_match"""
-        if not isinstance(jp, JsonPath):
+        if not isinstance(jp, JsonPath) and jp is not None:
             raise TypeError(f"path_match of Jsonb takes no {type(jp).__name__}")
-        if not isinstance(vars, Jsonb):
+        if not isinstance(vars, Jsonb) and vars is not None:
             raise TypeError(f"path_match of Jsonb takes no {type(vars).__name__}")
-        _r = jsonb_path_match(self._inner, jp._inner, vars._inner, silent, tz)
+        _r = jsonb_path_match(
+            self._inner, jp._inner if jp is not None else None, vars._inner if vars is not None else None, silent, tz
+        )
         return None if _r < 0 else _r > 0
 
     def path_query_all(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> list[Jsonb] | None:
         """MEOS function: jsonb_path_query_all"""
-        if not isinstance(jp, JsonPath):
+        if not isinstance(jp, JsonPath) and jp is not None:
             raise TypeError(f"path_query_all of Jsonb takes no {type(jp).__name__}")
-        if not isinstance(vars, Jsonb):
+        if not isinstance(vars, Jsonb) and vars is not None:
             raise TypeError(f"path_query_all of Jsonb takes no {type(vars).__name__}")
-        _r = jsonb_path_query_all(self._inner, jp._inner, vars._inner, silent, tz)
+        _r = jsonb_path_query_all(
+            self._inner, jp._inner if jp is not None else None, vars._inner if vars is not None else None, silent, tz
+        )
         return [_wrap(Jsonb, _r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
 
     def path_query_array(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> Jsonb | None:
         """MEOS function: jsonb_path_query_array"""
-        if not isinstance(jp, JsonPath):
+        if not isinstance(jp, JsonPath) and jp is not None:
             raise TypeError(f"path_query_array of Jsonb takes no {type(jp).__name__}")
-        if not isinstance(vars, Jsonb):
+        if not isinstance(vars, Jsonb) and vars is not None:
             raise TypeError(f"path_query_array of Jsonb takes no {type(vars).__name__}")
-        _r = jsonb_path_query_array(self._inner, jp._inner, vars._inner, silent, tz)
+        _r = jsonb_path_query_array(
+            self._inner, jp._inner if jp is not None else None, vars._inner if vars is not None else None, silent, tz
+        )
         return _wrap(Jsonb, _r)
 
     def path_query_first(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> Jsonb | None:
         """MEOS function: jsonb_path_query_first"""
-        if not isinstance(jp, JsonPath):
+        if not isinstance(jp, JsonPath) and jp is not None:
             raise TypeError(f"path_query_first of Jsonb takes no {type(jp).__name__}")
-        if not isinstance(vars, Jsonb):
+        if not isinstance(vars, Jsonb) and vars is not None:
             raise TypeError(f"path_query_first of Jsonb takes no {type(vars).__name__}")
-        _r = jsonb_path_query_first(self._inner, jp._inner, vars._inner, silent, tz)
+        _r = jsonb_path_query_first(
+            self._inner, jp._inner if jp is not None else None, vars._inner if vars is not None else None, silent, tz
+        )
         return _wrap(Jsonb, _r)
 
     def pretty(self) -> str:
@@ -514,16 +529,21 @@ class Jsonb:
 
     def set(self, path_elems: list[str | None], newjb: Jsonb, create: bool = True) -> Jsonb | None:
         """MEOS function: jsonb_set"""
-        if not isinstance(newjb, Jsonb):
+        if not isinstance(newjb, Jsonb) and newjb is not None:
             raise TypeError(f"set of Jsonb takes no {type(newjb).__name__}")
-        _r = jsonb_set(self._inner, path_elems, newjb._inner, (bool_in(create) if isinstance(create, str) else create))
+        _r = jsonb_set(
+            self._inner,
+            path_elems,
+            newjb._inner if newjb is not None else None,
+            (bool_in(create) if isinstance(create, str) else create),
+        )
         return _wrap(Jsonb, _r)
 
     def set_concat(self, s: Set) -> pymeos.Set | None:
         """MEOS function: concat_jsonb_jsonbset"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"set_concat of Jsonb takes no {type(s).__name__}")
-        _r = concat_jsonb_jsonbset(self._inner, s._inner)
+        _r = concat_jsonb_jsonbset(self._inner, s._inner if s is not None else None)
         return _collection(_r)
 
     def set_lax(
@@ -560,51 +580,51 @@ class Jsonb:
 
     def t_concat(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: concat_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"t_concat of Jsonb takes no {type(temp).__name__}")
-        _r = concat_jsonb_tjsonb(self._inner, temp._inner)
+        _r = concat_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def t_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"t_equal of Jsonb takes no {type(temp).__name__}")
-        _r = teq_jsonb_tjsonb(self._inner, temp._inner)
+        _r = teq_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def t_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"t_not_equal of Jsonb takes no {type(temp).__name__}")
-        _r = tne_jsonb_tjsonb(self._inner, temp._inner)
+        _r = tne_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def temporal_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"temporal_equal of Jsonb takes no {type(temp).__name__}")
-        _r = teq_jsonb_tjsonb(self._inner, temp._inner)
+        _r = teq_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def temporal_not_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: tne_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"temporal_not_equal of Jsonb takes no {type(temp).__name__}")
-        _r = tne_jsonb_tjsonb(self._inner, temp._inner)
+        _r = tne_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def tjsonb_contained(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: contained_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"tjsonb_contained of Jsonb takes no {type(temp).__name__}")
-        _r = contained_jsonb_tjsonb(self._inner, temp._inner)
+        _r = contained_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def tjsonb_contains(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: contains_jsonb_tjsonb"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"tjsonb_contains of Jsonb takes no {type(temp).__name__}")
-        _r = contains_jsonb_tjsonb(self._inner, temp._inner)
+        _r = contains_jsonb_tjsonb(self._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     def to_bool(self) -> bool:
@@ -654,9 +674,9 @@ class Jsonb:
 
     def union(self, s: Set) -> pymeos.Set | None:
         """MEOS function: union_jsonb_set"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"union of Jsonb takes no {type(s).__name__}")
-        _r = union_jsonb_set(self._inner, s._inner)
+        _r = union_jsonb_set(self._inner, s._inner if s is not None else None)
         return _collection(_r)
 
 
@@ -717,16 +737,16 @@ class JsonbSet(Set):
 
     def concat(self, jb: Jsonb) -> pymeos.Set | None:
         """MEOS function: concat_jsonbset_jsonb"""
-        if not isinstance(jb, Jsonb):
+        if not isinstance(jb, Jsonb) and jb is not None:
             raise TypeError(f"concat of JsonbSet takes no {type(jb).__name__}")
-        _r = concat_jsonbset_jsonb(self._inner, jb._inner)
+        _r = concat_jsonbset_jsonb(self._inner, jb._inner if jb is not None else None)
         return _collection(_r)
 
     def contains(self, jb: Jsonb) -> bool:
         """MEOS function: contains_set_jsonb"""
-        if not isinstance(jb, Jsonb):
+        if not isinstance(jb, Jsonb) and jb is not None:
             raise TypeError(f"contains of JsonbSet takes no {type(jb).__name__}")
-        _r = contains_set_jsonb(self._inner, jb._inner)
+        _r = contains_set_jsonb(self._inner, jb._inner if jb is not None else None)
         return _r
 
     def delete(self, key: str) -> pymeos.Set | None:
@@ -782,18 +802,21 @@ class JsonbSet(Set):
 
     def insert(self, path_elems: list[str | None], newjb: Jsonb, after: bool = False) -> pymeos.Set | None:
         """MEOS function: jsonbset_insert"""
-        if not isinstance(newjb, Jsonb):
+        if not isinstance(newjb, Jsonb) and newjb is not None:
             raise TypeError(f"insert of JsonbSet takes no {type(newjb).__name__}")
         _r = jsonbset_insert(
-            self._inner, path_elems, newjb._inner, (bool_in(after) if isinstance(after, str) else after)
+            self._inner,
+            path_elems,
+            newjb._inner if newjb is not None else None,
+            (bool_in(after) if isinstance(after, str) else after),
         )
         return _collection(_r)
 
     def intersection(self, jb: Jsonb) -> pymeos.Set | None:
         """MEOS function: intersection_set_jsonb"""
-        if not isinstance(jb, Jsonb):
+        if not isinstance(jb, Jsonb) and jb is not None:
             raise TypeError(f"intersection of JsonbSet takes no {type(jb).__name__}")
-        _r = intersection_set_jsonb(self._inner, jb._inner)
+        _r = intersection_set_jsonb(self._inner, jb._inner if jb is not None else None)
         return _collection(_r)
 
     @staticmethod
@@ -804,9 +827,9 @@ class JsonbSet(Set):
 
     def minus(self, jb: Jsonb) -> pymeos.Set | None:
         """MEOS function: minus_set_jsonb"""
-        if not isinstance(jb, Jsonb):
+        if not isinstance(jb, Jsonb) and jb is not None:
             raise TypeError(f"minus of JsonbSet takes no {type(jb).__name__}")
-        _r = minus_set_jsonb(self._inner, jb._inner)
+        _r = minus_set_jsonb(self._inner, jb._inner if jb is not None else None)
         return _collection(_r)
 
     def object_field(self, key: str, null_handle: str = "use_json_null") -> pymeos.Set | None:
@@ -821,38 +844,46 @@ class JsonbSet(Set):
 
     def path_exists(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> list[bool] | None:
         """MEOS function: jsonbset_path_exists"""
-        if not isinstance(jp, JsonPath):
+        if not isinstance(jp, JsonPath) and jp is not None:
             raise TypeError(f"path_exists of JsonbSet takes no {type(jp).__name__}")
-        if not isinstance(vars, Jsonb):
+        if not isinstance(vars, Jsonb) and vars is not None:
             raise TypeError(f"path_exists of JsonbSet takes no {type(vars).__name__}")
-        _r = jsonbset_path_exists(self._inner, jp._inner, vars._inner, silent, tz)
+        _r = jsonbset_path_exists(
+            self._inner, jp._inner if jp is not None else None, vars._inner if vars is not None else None, silent, tz
+        )
         return [_r[0][i] for i in range(_r[1])] if _r[0] is not None else None
 
     def path_match(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> list[bool] | None:
         """MEOS function: jsonbset_path_match"""
-        if not isinstance(jp, JsonPath):
+        if not isinstance(jp, JsonPath) and jp is not None:
             raise TypeError(f"path_match of JsonbSet takes no {type(jp).__name__}")
-        if not isinstance(vars, Jsonb):
+        if not isinstance(vars, Jsonb) and vars is not None:
             raise TypeError(f"path_match of JsonbSet takes no {type(vars).__name__}")
-        _r = jsonbset_path_match(self._inner, jp._inner, vars._inner, silent, tz)
+        _r = jsonbset_path_match(
+            self._inner, jp._inner if jp is not None else None, vars._inner if vars is not None else None, silent, tz
+        )
         return [_r[0][i] for i in range(_r[1])] if _r[0] is not None else None
 
     def path_query_array(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> pymeos.Set | None:
         """MEOS function: jsonbset_path_query_array"""
-        if not isinstance(jp, JsonPath):
+        if not isinstance(jp, JsonPath) and jp is not None:
             raise TypeError(f"path_query_array of JsonbSet takes no {type(jp).__name__}")
-        if not isinstance(vars, Jsonb):
+        if not isinstance(vars, Jsonb) and vars is not None:
             raise TypeError(f"path_query_array of JsonbSet takes no {type(vars).__name__}")
-        _r = jsonbset_path_query_array(self._inner, jp._inner, vars._inner, silent, tz)
+        _r = jsonbset_path_query_array(
+            self._inner, jp._inner if jp is not None else None, vars._inner if vars is not None else None, silent, tz
+        )
         return _collection(_r)
 
     def path_query_first(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> pymeos.Set | None:
         """MEOS function: jsonbset_path_query_first"""
-        if not isinstance(jp, JsonPath):
+        if not isinstance(jp, JsonPath) and jp is not None:
             raise TypeError(f"path_query_first of JsonbSet takes no {type(jp).__name__}")
-        if not isinstance(vars, Jsonb):
+        if not isinstance(vars, Jsonb) and vars is not None:
             raise TypeError(f"path_query_first of JsonbSet takes no {type(vars).__name__}")
-        _r = jsonbset_path_query_first(self._inner, jp._inner, vars._inner, silent, tz)
+        _r = jsonbset_path_query_first(
+            self._inner, jp._inner if jp is not None else None, vars._inner if vars is not None else None, silent, tz
+        )
         return _collection(_r)
 
     def pretty(self) -> pymeos.Set | None:
@@ -862,9 +893,14 @@ class JsonbSet(Set):
 
     def set(self, keys: list[str | None], newjb: Jsonb, create: bool = True) -> pymeos.Set | None:
         """MEOS function: jsonbset_set"""
-        if not isinstance(newjb, Jsonb):
+        if not isinstance(newjb, Jsonb) and newjb is not None:
             raise TypeError(f"set of JsonbSet takes no {type(newjb).__name__}")
-        _r = jsonbset_set(self._inner, keys, newjb._inner, (bool_in(create) if isinstance(create, str) else create))
+        _r = jsonbset_set(
+            self._inner,
+            keys,
+            newjb._inner if newjb is not None else None,
+            (bool_in(create) if isinstance(create, str) else create),
+        )
         return _collection(_r)
 
     def set_lax(
@@ -928,9 +964,9 @@ class JsonbSet(Set):
 
     def union(self, jb: Jsonb) -> pymeos.Set | None:
         """MEOS function: union_set_jsonb"""
-        if not isinstance(jb, Jsonb):
+        if not isinstance(jb, Jsonb) and jb is not None:
             raise TypeError(f"union of JsonbSet takes no {type(jb).__name__}")
-        _r = union_set_jsonb(self._inner, jb._inner)
+        _r = union_set_jsonb(self._inner, jb._inner if jb is not None else None)
         return _collection(_r)
 
     def value_n(self, n: int) -> Jsonb | None:

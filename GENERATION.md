@@ -48,6 +48,9 @@ writes it, and how PyMEOS meets each part of it.
    A `None` element of a list a method hands MEOS as an array is a NULL, refused with the error
    MobilityDB raises for one, `null array element not allowed in this context` (`elements` of
    `pymeos/_elements.py`), and an aggregate skips a `None` value, as it skips a NULL row.
+   A `None` given for an argument is a NULL as well: MEOS answers its error for an argument it
+   needs, and reads one whose NULL has a meaning (`shape.nullable`). A method of several overloads
+   refuses it with a `TypeError`, since `None` states no type to choose one by.
    A function whose catalog signatures state the columns of its rows (`sqlSignatures[].columns`)
    answers a list of records, one a row, or the record of its one row, as every binding does: the
    record is a `typing.NamedTuple` whose fields are the columns, in their order, in snake case

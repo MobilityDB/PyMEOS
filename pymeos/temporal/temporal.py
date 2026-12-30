@@ -719,51 +719,51 @@ class Temporal:
 
     def a_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_eq_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"a_equal of Temporal takes no {type(temp2).__name__}")
-        _r = always_eq_temporal_temporal(self._inner, temp2._inner)
+        _r = always_eq_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_greater_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_ge_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"a_greater_equal of Temporal takes no {type(temp2).__name__}")
-        _r = always_ge_temporal_temporal(self._inner, temp2._inner)
+        _r = always_ge_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_greater_than(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_gt_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"a_greater_than of Temporal takes no {type(temp2).__name__}")
-        _r = always_gt_temporal_temporal(self._inner, temp2._inner)
+        _r = always_gt_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_less_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_le_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"a_less_equal of Temporal takes no {type(temp2).__name__}")
-        _r = always_le_temporal_temporal(self._inner, temp2._inner)
+        _r = always_le_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_less_than(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_lt_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"a_less_than of Temporal takes no {type(temp2).__name__}")
-        _r = always_lt_temporal_temporal(self._inner, temp2._inner)
+        _r = always_lt_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_not_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_ne_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"a_not_equal of Temporal takes no {type(temp2).__name__}")
-        _r = always_ne_temporal_temporal(self._inner, temp2._inner)
+        _r = always_ne_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_overlaps(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_overlaps_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"a_overlaps of Temporal takes no {type(temp2).__name__}")
-        _r = always_overlaps_temporal_temporal(self._inner, temp2._inner)
+        _r = always_overlaps_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def adjacent(self, s: Span | SpanSet) -> bool:
@@ -797,62 +797,62 @@ class Temporal:
 
     def always_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_eq_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"always_equal of Temporal takes no {type(temp2).__name__}")
-        _r = always_eq_temporal_temporal(self._inner, temp2._inner)
+        _r = always_eq_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_greater_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_ge_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"always_greater_equal of Temporal takes no {type(temp2).__name__}")
-        _r = always_ge_temporal_temporal(self._inner, temp2._inner)
+        _r = always_ge_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_greater_than(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_gt_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"always_greater_than of Temporal takes no {type(temp2).__name__}")
-        _r = always_gt_temporal_temporal(self._inner, temp2._inner)
+        _r = always_gt_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_less_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_le_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"always_less_equal of Temporal takes no {type(temp2).__name__}")
-        _r = always_le_temporal_temporal(self._inner, temp2._inner)
+        _r = always_le_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_less_than(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_lt_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"always_less_than of Temporal takes no {type(temp2).__name__}")
-        _r = always_lt_temporal_temporal(self._inner, temp2._inner)
+        _r = always_lt_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_not_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_ne_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"always_not_equal of Temporal takes no {type(temp2).__name__}")
-        _r = always_ne_temporal_temporal(self._inner, temp2._inner)
+        _r = always_ne_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_overlaps(self, temp2: Temporal) -> bool | None:
         """MEOS function: always_overlaps_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"always_overlaps of Temporal takes no {type(temp2).__name__}")
-        _r = always_overlaps_temporal_temporal(self._inner, temp2._inner)
+        _r = always_overlaps_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def append_tinstant(
         self, inst: TInstant, interp: str, maxdist: float = 0.0, maxt: timedelta = None, expand: bool = False
     ) -> Temporal | None:
         """MEOS function: temporal_append_tinstant"""
-        if not isinstance(inst, TInstant):
+        if not isinstance(inst, TInstant) and inst is not None:
             raise TypeError(f"append_tinstant of Temporal takes no {type(inst).__name__}")
         _r = temporal_append_tinstant(
             self._inner,
-            inst._inner,
+            inst._inner if inst is not None else None,
             interptype_from_string(interp),
             maxdist,
             (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
@@ -864,9 +864,9 @@ class Temporal:
 
     def append_tsequence(self, seq: TSequence, expand: bool = False) -> Temporal | None:
         """MEOS function: temporal_append_tsequence"""
-        if not isinstance(seq, TSequence):
+        if not isinstance(seq, TSequence) and seq is not None:
             raise TypeError(f"append_tsequence of Temporal takes no {type(seq).__name__}")
-        _r = temporal_append_tsequence(self._inner, seq._inner, expand)
+        _r = temporal_append_tsequence(self._inner, seq._inner if seq is not None else None, expand)
         return _temporal(_r)
 
     def as_binary(self, endian: str = "") -> bytes:
@@ -929,38 +929,40 @@ class Temporal:
 
     def at_tstzset(self, s: Set) -> Temporal | None:
         """MEOS function: temporal_at_tstzset"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"at_tstzset of Temporal takes no {type(s).__name__}")
-        _r = temporal_at_tstzset(self._inner, s._inner)
+        _r = temporal_at_tstzset(self._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     def at_tstzspan(self, s: Span) -> Temporal | None:
         """MEOS function: temporal_at_tstzspan"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"at_tstzspan of Temporal takes no {type(s).__name__}")
-        _r = temporal_at_tstzspan(self._inner, s._inner)
+        _r = temporal_at_tstzspan(self._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     def at_tstzspanset(self, ss: SpanSet) -> Temporal | None:
         """MEOS function: temporal_at_tstzspanset"""
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"at_tstzspanset of Temporal takes no {type(ss).__name__}")
-        _r = temporal_at_tstzspanset(self._inner, ss._inner)
+        _r = temporal_at_tstzspanset(self._inner, ss._inner if ss is not None else None)
         return _temporal(_r)
 
     def at_values(self, set: Set) -> Temporal | None:
         """MEOS function: temporal_at_values"""
-        if not isinstance(set, pymeos.Set):
+        if not isinstance(set, pymeos.Set) and set is not None:
             raise TypeError(f"at_values of Temporal takes no {type(set).__name__}")
-        _r = temporal_at_values(self._inner, set._inner)
+        _r = temporal_at_values(self._inner, set._inner if set is not None else None)
         return _temporal(_r)
 
     def average_hausdorff_distance(self, temp2: Temporal, spheroid: bool = True) -> float | None:
         """MEOS function: temporal_average_hausdorff_distance"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"average_hausdorff_distance of Temporal takes no {type(temp2).__name__}")
         _r = temporal_average_hausdorff_distance(
-            self._inner, temp2._inner, (bool_in(spheroid) if isinstance(spheroid, str) else spheroid)
+            self._inner,
+            temp2._inner if temp2 is not None else None,
+            (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
         return _r
 
@@ -990,9 +992,9 @@ class Temporal:
 
     def cmp(self, other: Temporal) -> int:
         """MEOS function: temporal_cmp"""
-        if not isinstance(other, Temporal):
+        if not isinstance(other, Temporal) and other is not None:
             raise TypeError(f"cmp of Temporal takes no {type(other).__name__}")
-        _r = temporal_cmp(self._inner, other._inner)
+        _r = temporal_cmp(self._inner, other._inner if other is not None else None)
         return _r
 
     def contained(self, s: Span | SpanSet) -> bool:
@@ -1031,26 +1033,34 @@ class Temporal:
 
     def delete_tstzset(self, s: Set, connect: bool = True) -> Temporal | None:
         """MEOS function: temporal_delete_tstzset"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"delete_tstzset of Temporal takes no {type(s).__name__}")
-        _r = temporal_delete_tstzset(self._inner, s._inner, (bool_in(connect) if isinstance(connect, str) else connect))
+        _r = temporal_delete_tstzset(
+            self._inner,
+            s._inner if s is not None else None,
+            (bool_in(connect) if isinstance(connect, str) else connect),
+        )
         return _temporal(_r)
 
     def delete_tstzspan(self, s: Span, connect: bool = True) -> Temporal | None:
         """MEOS function: temporal_delete_tstzspan"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"delete_tstzspan of Temporal takes no {type(s).__name__}")
         _r = temporal_delete_tstzspan(
-            self._inner, s._inner, (bool_in(connect) if isinstance(connect, str) else connect)
+            self._inner,
+            s._inner if s is not None else None,
+            (bool_in(connect) if isinstance(connect, str) else connect),
         )
         return _temporal(_r)
 
     def delete_tstzspanset(self, ss: SpanSet, connect: bool = True) -> Temporal | None:
         """MEOS function: temporal_delete_tstzspanset"""
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"delete_tstzspanset of Temporal takes no {type(ss).__name__}")
         _r = temporal_delete_tstzspanset(
-            self._inner, ss._inner, (bool_in(connect) if isinstance(connect, str) else connect)
+            self._inner,
+            ss._inner if ss is not None else None,
+            (bool_in(connect) if isinstance(connect, str) else connect),
         )
         return _temporal(_r)
 
@@ -1075,60 +1085,62 @@ class Temporal:
 
     def dyn_time_warp_distance(self, temp2: Temporal, spheroid: bool = True) -> float | None:
         """MEOS function: temporal_dyn_time_warp_distance"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"dyn_time_warp_distance of Temporal takes no {type(temp2).__name__}")
         _r = temporal_dyn_time_warp_distance(
-            self._inner, temp2._inner, (bool_in(spheroid) if isinstance(spheroid, str) else spheroid)
+            self._inner,
+            temp2._inner if temp2 is not None else None,
+            (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
         return _r
 
     def e_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_eq_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"e_equal of Temporal takes no {type(temp2).__name__}")
-        _r = ever_eq_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_eq_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_greater_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_ge_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"e_greater_equal of Temporal takes no {type(temp2).__name__}")
-        _r = ever_ge_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_ge_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_greater_than(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_gt_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"e_greater_than of Temporal takes no {type(temp2).__name__}")
-        _r = ever_gt_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_gt_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_less_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_le_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"e_less_equal of Temporal takes no {type(temp2).__name__}")
-        _r = ever_le_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_le_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_less_than(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_lt_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"e_less_than of Temporal takes no {type(temp2).__name__}")
-        _r = ever_lt_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_lt_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_not_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_ne_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"e_not_equal of Temporal takes no {type(temp2).__name__}")
-        _r = ever_ne_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_ne_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_overlaps(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_overlaps_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"e_overlaps of Temporal takes no {type(temp2).__name__}")
-        _r = ever_overlaps_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_overlaps_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def end_instant(self) -> TInstant | None:
@@ -1148,58 +1160,58 @@ class Temporal:
 
     def eq(self, other: Temporal) -> bool:
         """MEOS function: temporal_eq"""
-        if not isinstance(other, Temporal):
+        if not isinstance(other, Temporal) and other is not None:
             raise TypeError(f"eq of Temporal takes no {type(other).__name__}")
-        _r = temporal_eq(self._inner, other._inner)
+        _r = temporal_eq(self._inner, other._inner if other is not None else None)
         return _r
 
     def ever_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_eq_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"ever_equal of Temporal takes no {type(temp2).__name__}")
-        _r = ever_eq_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_eq_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_greater_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_ge_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"ever_greater_equal of Temporal takes no {type(temp2).__name__}")
-        _r = ever_ge_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_ge_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_greater_than(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_gt_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"ever_greater_than of Temporal takes no {type(temp2).__name__}")
-        _r = ever_gt_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_gt_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_less_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_le_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"ever_less_equal of Temporal takes no {type(temp2).__name__}")
-        _r = ever_le_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_le_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_less_than(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_lt_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"ever_less_than of Temporal takes no {type(temp2).__name__}")
-        _r = ever_lt_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_lt_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_not_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_ne_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"ever_not_equal of Temporal takes no {type(temp2).__name__}")
-        _r = ever_ne_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_ne_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_overlaps(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_overlaps_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"ever_overlaps of Temporal takes no {type(temp2).__name__}")
-        _r = ever_overlaps_temporal_temporal(self._inner, temp2._inner)
+        _r = ever_overlaps_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return None if _r < 0 else _r > 0
 
     def extended_kalman_filter(self, gate: float, q: float, variance: float, to_drop: bool = True) -> Temporal | None:
@@ -1215,10 +1227,12 @@ class Temporal:
 
     def frechet_distance(self, temp2: Temporal, spheroid: bool = True) -> float | None:
         """MEOS function: temporal_frechet_distance"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"frechet_distance of Temporal takes no {type(temp2).__name__}")
         _r = temporal_frechet_distance(
-            self._inner, temp2._inner, (bool_in(spheroid) if isinstance(spheroid, str) else spheroid)
+            self._inner,
+            temp2._inner if temp2 is not None else None,
+            (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
         return _r
 
@@ -1248,16 +1262,16 @@ class Temporal:
 
     def ge(self, other: Temporal) -> bool:
         """MEOS function: temporal_ge"""
-        if not isinstance(other, Temporal):
+        if not isinstance(other, Temporal) and other is not None:
             raise TypeError(f"ge of Temporal takes no {type(other).__name__}")
-        _r = temporal_ge(self._inner, other._inner)
+        _r = temporal_ge(self._inner, other._inner if other is not None else None)
         return _r
 
     def gt(self, other: Temporal) -> bool:
         """MEOS function: temporal_gt"""
-        if not isinstance(other, Temporal):
+        if not isinstance(other, Temporal) and other is not None:
             raise TypeError(f"gt of Temporal takes no {type(other).__name__}")
-        _r = temporal_gt(self._inner, other._inner)
+        _r = temporal_gt(self._inner, other._inner if other is not None else None)
         return _r
 
     def hash(self) -> int:
@@ -1272,18 +1286,24 @@ class Temporal:
 
     def hausdorff_distance(self, temp2: Temporal, spheroid: bool = True) -> float | None:
         """MEOS function: temporal_hausdorff_distance"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"hausdorff_distance of Temporal takes no {type(temp2).__name__}")
         _r = temporal_hausdorff_distance(
-            self._inner, temp2._inner, (bool_in(spheroid) if isinstance(spheroid, str) else spheroid)
+            self._inner,
+            temp2._inner if temp2 is not None else None,
+            (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
         return _r
 
     def insert(self, temp2: Temporal, connect: bool = True) -> Temporal | None:
         """MEOS function: temporal_insert"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"insert of Temporal takes no {type(temp2).__name__}")
-        _r = temporal_insert(self._inner, temp2._inner, (bool_in(connect) if isinstance(connect, str) else connect))
+        _r = temporal_insert(
+            self._inner,
+            temp2._inner if temp2 is not None else None,
+            (bool_in(connect) if isinstance(connect, str) else connect),
+        )
         return _temporal(_r)
 
     def instant_n(self, n: int) -> TInstant | None:
@@ -1303,11 +1323,11 @@ class Temporal:
 
     def lcss_distance(self, temp2: Temporal, epsilon: float, spheroid: bool = True) -> float | None:
         """MEOS function: temporal_lcss_distance"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"lcss_distance of Temporal takes no {type(temp2).__name__}")
         _r = temporal_lcss_distance(
             self._inner,
-            temp2._inner,
+            temp2._inner if temp2 is not None else None,
             (float8_in(epsilon) if isinstance(epsilon, str) else epsilon),
             (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
@@ -1315,9 +1335,9 @@ class Temporal:
 
     def le(self, other: Temporal) -> bool:
         """MEOS function: temporal_le"""
-        if not isinstance(other, Temporal):
+        if not isinstance(other, Temporal) and other is not None:
             raise TypeError(f"le of Temporal takes no {type(other).__name__}")
-        _r = temporal_le(self._inner, other._inner)
+        _r = temporal_le(self._inner, other._inner if other is not None else None)
         return _r
 
     def lower_inc(self) -> bool:
@@ -1327,9 +1347,9 @@ class Temporal:
 
     def lt(self, other: Temporal) -> bool:
         """MEOS function: temporal_lt"""
-        if not isinstance(other, Temporal):
+        if not isinstance(other, Temporal) and other is not None:
             raise TypeError(f"lt of Temporal takes no {type(other).__name__}")
-        _r = temporal_lt(self._inner, other._inner)
+        _r = temporal_lt(self._inner, other._inner if other is not None else None)
         return _r
 
     def max_dist_simplify(self, dist: float, syncdist: bool = True) -> Temporal | None:
@@ -1378,9 +1398,9 @@ class Temporal:
 
     def merge_query_spans(self, query: Span) -> list | None:
         """MEOS function: temporal_merge_query_spans"""
-        if not isinstance(query, pymeos.Span):
+        if not isinstance(query, pymeos.Span) and query is not None:
             raise TypeError(f"merge_query_spans of Temporal takes no {type(query).__name__}")
-        _r = temporal_merge_query_spans(self._inner, query._inner)
+        _r = temporal_merge_query_spans(self._inner, query._inner if query is not None else None)
         return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
 
     def min_dist_simplify(self, dist: float) -> Temporal | None:
@@ -1396,7 +1416,10 @@ class Temporal:
     def min_time_delta_simplify(self, mint: timedelta) -> Temporal | None:
         """MEOS function: temporal_min_time_delta_simplify"""
         _r = temporal_min_time_delta_simplify(
-            self._inner, (interval_in(mint, -1) if isinstance(mint, str) else timedelta_to_interval(mint))
+            self._inner,
+            (interval_in(mint, -1) if isinstance(mint, str) else timedelta_to_interval(mint))
+            if mint is not None
+            else None,
         )
         return _temporal(_r)
 
@@ -1419,37 +1442,37 @@ class Temporal:
 
     def minus_tstzset(self, s: Set) -> Temporal | None:
         """MEOS function: temporal_minus_tstzset"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"minus_tstzset of Temporal takes no {type(s).__name__}")
-        _r = temporal_minus_tstzset(self._inner, s._inner)
+        _r = temporal_minus_tstzset(self._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     def minus_tstzspan(self, s: Span) -> Temporal | None:
         """MEOS function: temporal_minus_tstzspan"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"minus_tstzspan of Temporal takes no {type(s).__name__}")
-        _r = temporal_minus_tstzspan(self._inner, s._inner)
+        _r = temporal_minus_tstzspan(self._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     def minus_tstzspanset(self, ss: SpanSet) -> Temporal | None:
         """MEOS function: temporal_minus_tstzspanset"""
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"minus_tstzspanset of Temporal takes no {type(ss).__name__}")
-        _r = temporal_minus_tstzspanset(self._inner, ss._inner)
+        _r = temporal_minus_tstzspanset(self._inner, ss._inner if ss is not None else None)
         return _temporal(_r)
 
     def minus_values(self, set: Set) -> Temporal | None:
         """MEOS function: temporal_minus_values"""
-        if not isinstance(set, pymeos.Set):
+        if not isinstance(set, pymeos.Set) and set is not None:
             raise TypeError(f"minus_values of Temporal takes no {type(set).__name__}")
-        _r = temporal_minus_values(self._inner, set._inner)
+        _r = temporal_minus_values(self._inner, set._inner if set is not None else None)
         return _temporal(_r)
 
     def ne(self, other: Temporal) -> bool:
         """MEOS function: temporal_ne"""
-        if not isinstance(other, Temporal):
+        if not isinstance(other, Temporal) and other is not None:
             raise TypeError(f"ne of Temporal takes no {type(other).__name__}")
-        _r = temporal_ne(self._inner, other._inner)
+        _r = temporal_ne(self._inner, other._inner if other is not None else None)
         return _r
 
     def num_instants(self) -> int:
@@ -1478,29 +1501,29 @@ class Temporal:
 
     def occurrence_origins(self, reference: datetime, origins: Set, s: Span) -> pymeos.Set | None:
         """MEOS function: temporal_occurrence_origins"""
-        if not isinstance(origins, pymeos.Set):
+        if not isinstance(origins, pymeos.Set) and origins is not None:
             raise TypeError(f"occurrence_origins of Temporal takes no {type(origins).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"occurrence_origins of Temporal takes no {type(s).__name__}")
         _r = temporal_occurrence_origins(
             self._inner,
             (timestamptz_in(reference, -1) if isinstance(reference, str) else datetime_to_timestamptz(reference)),
-            origins._inner,
-            s._inner,
+            origins._inner if origins is not None else None,
+            s._inner if s is not None else None,
         )
         return _collection(_r)
 
     def occurrences(self, reference: datetime, origins: Set, s: Span) -> list[Occurrences] | None:
         """MEOS function: temporal_occurrences"""
-        if not isinstance(origins, pymeos.Set):
+        if not isinstance(origins, pymeos.Set) and origins is not None:
             raise TypeError(f"occurrences of Temporal takes no {type(origins).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"occurrences of Temporal takes no {type(s).__name__}")
         _r = temporal_occurrences(
             self._inner,
             (timestamptz_in(reference, -1) if isinstance(reference, str) else datetime_to_timestamptz(reference)),
-            origins._inner,
-            s._inner,
+            origins._inner if origins is not None else None,
+            s._inner if s is not None else None,
         )
         return (
             [Occurrences(timestamptz_to_datetime(_r[1][i]), _temporal(_r[0][i])) for i in range(_r[2])]
@@ -1511,9 +1534,9 @@ class Temporal:
     @staticmethod
     def occurrences_rows(origins: float, origins_length: float, duration: float, s: Span) -> float:
         """MEOS function: temporal_occurrences_rows"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"occurrences_rows of Temporal takes no {type(s).__name__}")
-        _r = temporal_occurrences_rows(origins, origins_length, duration, s._inner)
+        _r = temporal_occurrences_rows(origins, origins_length, duration, s._inner if s is not None else None)
         return _r
 
     def overafter(self, s: Span | SpanSet) -> bool:
@@ -1569,7 +1592,10 @@ class Temporal:
     def scale_time(self, duration: timedelta) -> Temporal | None:
         """MEOS function: temporal_scale_time"""
         _r = temporal_scale_time(
-            self._inner, (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
         )
         return _temporal(_r)
 
@@ -1577,7 +1603,9 @@ class Temporal:
         """MEOS function: temporal_segment_max_duration"""
         _r = temporal_segment_max_duration(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (bool_in(strict) if isinstance(strict, str) else strict),
         )
         return _temporal(_r)
@@ -1586,7 +1614,9 @@ class Temporal:
         """MEOS function: temporal_segment_min_duration"""
         _r = temporal_segment_min_duration(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (bool_in(strict) if isinstance(strict, str) else strict),
         )
         return _temporal(_r)
@@ -1615,15 +1645,22 @@ class Temporal:
         """MEOS function: temporal_shift_scale_time"""
         _r = temporal_shift_scale_time(
             self._inner,
-            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift)),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+            if shift is not None
+            else None,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
         )
         return _temporal(_r)
 
     def shift_time(self, shift: timedelta) -> Temporal | None:
         """MEOS function: temporal_shift_time"""
         _r = temporal_shift_time(
-            self._inner, (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+            self._inner,
+            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+            if shift is not None
+            else None,
         )
         return _temporal(_r)
 
@@ -1669,7 +1706,9 @@ class Temporal:
         _r = temporal_stops(
             self._inner,
             (float8_in(maxdist) if isinstance(maxdist, str) else maxdist),
-            (interval_in(minduration, -1) if isinstance(minduration, str) else timedelta_to_interval(minduration)),
+            (interval_in(minduration, -1) if isinstance(minduration, str) else timedelta_to_interval(minduration))
+            if minduration is not None
+            else None,
         )
         return _temporal(_r)
 
@@ -1680,86 +1719,86 @@ class Temporal:
 
     def t_equal(self, temp2: Temporal) -> Temporal | None:
         """MEOS function: teq_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"t_equal of Temporal takes no {type(temp2).__name__}")
-        _r = teq_temporal_temporal(self._inner, temp2._inner)
+        _r = teq_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return _temporal(_r)
 
     def t_greater_equal(self, temp2: Temporal) -> Temporal | None:
         """MEOS function: tge_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"t_greater_equal of Temporal takes no {type(temp2).__name__}")
-        _r = tge_temporal_temporal(self._inner, temp2._inner)
+        _r = tge_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return _temporal(_r)
 
     def t_greater_than(self, temp2: Temporal) -> Temporal | None:
         """MEOS function: tgt_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"t_greater_than of Temporal takes no {type(temp2).__name__}")
-        _r = tgt_temporal_temporal(self._inner, temp2._inner)
+        _r = tgt_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return _temporal(_r)
 
     def t_less_equal(self, temp2: Temporal) -> Temporal | None:
         """MEOS function: tle_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"t_less_equal of Temporal takes no {type(temp2).__name__}")
-        _r = tle_temporal_temporal(self._inner, temp2._inner)
+        _r = tle_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return _temporal(_r)
 
     def t_less_than(self, temp2: Temporal) -> Temporal | None:
         """MEOS function: tlt_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"t_less_than of Temporal takes no {type(temp2).__name__}")
-        _r = tlt_temporal_temporal(self._inner, temp2._inner)
+        _r = tlt_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return _temporal(_r)
 
     def t_not_equal(self, temp2: Temporal) -> Temporal | None:
         """MEOS function: tne_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"t_not_equal of Temporal takes no {type(temp2).__name__}")
-        _r = tne_temporal_temporal(self._inner, temp2._inner)
+        _r = tne_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return _temporal(_r)
 
     def temporal_equal(self, temp2: Temporal) -> Temporal | None:
         """MEOS function: teq_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"temporal_equal of Temporal takes no {type(temp2).__name__}")
-        _r = teq_temporal_temporal(self._inner, temp2._inner)
+        _r = teq_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return _temporal(_r)
 
     def temporal_greater_equal(self, temp2: Temporal) -> Temporal | None:
         """MEOS function: tge_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"temporal_greater_equal of Temporal takes no {type(temp2).__name__}")
-        _r = tge_temporal_temporal(self._inner, temp2._inner)
+        _r = tge_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return _temporal(_r)
 
     def temporal_greater_than(self, temp2: Temporal) -> Temporal | None:
         """MEOS function: tgt_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"temporal_greater_than of Temporal takes no {type(temp2).__name__}")
-        _r = tgt_temporal_temporal(self._inner, temp2._inner)
+        _r = tgt_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return _temporal(_r)
 
     def temporal_less_equal(self, temp2: Temporal) -> Temporal | None:
         """MEOS function: tle_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"temporal_less_equal of Temporal takes no {type(temp2).__name__}")
-        _r = tle_temporal_temporal(self._inner, temp2._inner)
+        _r = tle_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return _temporal(_r)
 
     def temporal_less_than(self, temp2: Temporal) -> Temporal | None:
         """MEOS function: tlt_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"temporal_less_than of Temporal takes no {type(temp2).__name__}")
-        _r = tlt_temporal_temporal(self._inner, temp2._inner)
+        _r = tlt_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return _temporal(_r)
 
     def temporal_not_equal(self, temp2: Temporal) -> Temporal | None:
         """MEOS function: tne_temporal_temporal"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"temporal_not_equal of Temporal takes no {type(temp2).__name__}")
-        _r = tne_temporal_temporal(self._inner, temp2._inner)
+        _r = tne_temporal_temporal(self._inner, temp2._inner if temp2 is not None else None)
         return _temporal(_r)
 
     def time(self) -> pymeos.SpanSet | None:
@@ -1773,7 +1812,9 @@ class Temporal:
         """MEOS function: temporal_time_bins"""
         _r = temporal_time_bins(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -1799,7 +1840,9 @@ class Temporal:
         """MEOS function: temporal_tprecision"""
         _r = temporal_tprecision(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             zone,
         )
@@ -1811,7 +1854,9 @@ class Temporal:
         """MEOS function: temporal_tsample"""
         _r = temporal_tsample(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             interptype_from_string(interp),
             zone,
@@ -1820,9 +1865,13 @@ class Temporal:
 
     def update(self, temp2: Temporal, connect: bool = True) -> Temporal | None:
         """MEOS function: temporal_update"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"update of Temporal takes no {type(temp2).__name__}")
-        _r = temporal_update(self._inner, temp2._inner, (bool_in(connect) if isinstance(connect, str) else connect))
+        _r = temporal_update(
+            self._inner,
+            temp2._inner if temp2 is not None else None,
+            (bool_in(connect) if isinstance(connect, str) else connect),
+        )
         return _temporal(_r)
 
     def upper_inc(self) -> bool:
@@ -2283,23 +2332,23 @@ class TNumber(Temporal):
 
     def at_span(self, span: Span) -> Temporal | None:
         """MEOS function: tnumber_at_span"""
-        if not isinstance(span, pymeos.Span):
+        if not isinstance(span, pymeos.Span) and span is not None:
             raise TypeError(f"at_span of TNumber takes no {type(span).__name__}")
-        _r = tnumber_at_span(self._inner, span._inner)
+        _r = tnumber_at_span(self._inner, span._inner if span is not None else None)
         return _temporal(_r)
 
     def at_spanset(self, ss: SpanSet) -> Temporal | None:
         """MEOS function: tnumber_at_spanset"""
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"at_spanset of TNumber takes no {type(ss).__name__}")
-        _r = tnumber_at_spanset(self._inner, ss._inner)
+        _r = tnumber_at_spanset(self._inner, ss._inner if ss is not None else None)
         return _temporal(_r)
 
     def at_tbox(self, bbox: TBox) -> Temporal | None:
         """MEOS function: tnumber_at_tbox"""
-        if not isinstance(bbox, pymeos.TBox):
+        if not isinstance(bbox, pymeos.TBox) and bbox is not None:
             raise TypeError(f"at_tbox of TNumber takes no {type(bbox).__name__}")
-        _r = tnumber_at_tbox(self._inner, bbox._inner)
+        _r = tnumber_at_tbox(self._inner, bbox._inner if bbox is not None else None)
         return _temporal(_r)
 
     def avg_value(self) -> float:
@@ -2432,30 +2481,30 @@ class TNumber(Temporal):
 
     def merge_query_tboxes(self, query: TBox) -> list | None:
         """MEOS function: tnumber_merge_query_tboxes"""
-        if not isinstance(query, pymeos.TBox):
+        if not isinstance(query, pymeos.TBox) and query is not None:
             raise TypeError(f"merge_query_tboxes of TNumber takes no {type(query).__name__}")
-        _r = tnumber_merge_query_tboxes(self._inner, query._inner)
+        _r = tnumber_merge_query_tboxes(self._inner, query._inner if query is not None else None)
         return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def minus_span(self, span: Span) -> Temporal | None:
         """MEOS function: tnumber_minus_span"""
-        if not isinstance(span, pymeos.Span):
+        if not isinstance(span, pymeos.Span) and span is not None:
             raise TypeError(f"minus_span of TNumber takes no {type(span).__name__}")
-        _r = tnumber_minus_span(self._inner, span._inner)
+        _r = tnumber_minus_span(self._inner, span._inner if span is not None else None)
         return _temporal(_r)
 
     def minus_spanset(self, ss: SpanSet) -> Temporal | None:
         """MEOS function: tnumber_minus_spanset"""
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"minus_spanset of TNumber takes no {type(ss).__name__}")
-        _r = tnumber_minus_spanset(self._inner, ss._inner)
+        _r = tnumber_minus_spanset(self._inner, ss._inner if ss is not None else None)
         return _temporal(_r)
 
     def minus_tbox(self, bbox: TBox) -> Temporal | None:
         """MEOS function: tnumber_minus_tbox"""
-        if not isinstance(bbox, pymeos.TBox):
+        if not isinstance(bbox, pymeos.TBox) and bbox is not None:
             raise TypeError(f"minus_tbox of TNumber takes no {type(bbox).__name__}")
-        _r = tnumber_minus_tbox(self._inner, bbox._inner)
+        _r = tnumber_minus_tbox(self._inner, bbox._inner if bbox is not None else None)
         return _temporal(_r)
 
     def overafter(self, bbox: TBox | Temporal | Span | SpanSet) -> bool:
@@ -2595,37 +2644,37 @@ class TNumber(Temporal):
 
     def t_add(self, tnumber2: Temporal) -> Temporal | None:
         """MEOS function: add_tnumber_tnumber"""
-        if not isinstance(tnumber2, Temporal):
+        if not isinstance(tnumber2, Temporal) and tnumber2 is not None:
             raise TypeError(f"t_add of TNumber takes no {type(tnumber2).__name__}")
-        _r = add_tnumber_tnumber(self._inner, tnumber2._inner)
+        _r = add_tnumber_tnumber(self._inner, tnumber2._inner if tnumber2 is not None else None)
         return _temporal(_r)
 
     def t_distance(self, temp2: Temporal) -> Temporal | None:
         """MEOS function: tdistance_tnumber_tnumber"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"t_distance of TNumber takes no {type(temp2).__name__}")
-        _r = tdistance_tnumber_tnumber(self._inner, temp2._inner)
+        _r = tdistance_tnumber_tnumber(self._inner, temp2._inner if temp2 is not None else None)
         return _temporal(_r)
 
     def t_div(self, tnumber2: Temporal) -> Temporal | None:
         """MEOS function: div_tnumber_tnumber"""
-        if not isinstance(tnumber2, Temporal):
+        if not isinstance(tnumber2, Temporal) and tnumber2 is not None:
             raise TypeError(f"t_div of TNumber takes no {type(tnumber2).__name__}")
-        _r = div_tnumber_tnumber(self._inner, tnumber2._inner)
+        _r = div_tnumber_tnumber(self._inner, tnumber2._inner if tnumber2 is not None else None)
         return _temporal(_r)
 
     def t_mul(self, tnumber2: Temporal) -> Temporal | None:
         """MEOS function: mul_tnumber_tnumber"""
-        if not isinstance(tnumber2, Temporal):
+        if not isinstance(tnumber2, Temporal) and tnumber2 is not None:
             raise TypeError(f"t_mul of TNumber takes no {type(tnumber2).__name__}")
-        _r = mul_tnumber_tnumber(self._inner, tnumber2._inner)
+        _r = mul_tnumber_tnumber(self._inner, tnumber2._inner if tnumber2 is not None else None)
         return _temporal(_r)
 
     def t_sub(self, tnumber2: Temporal) -> Temporal | None:
         """MEOS function: sub_tnumber_tnumber"""
-        if not isinstance(tnumber2, Temporal):
+        if not isinstance(tnumber2, Temporal) and tnumber2 is not None:
             raise TypeError(f"t_sub of TNumber takes no {type(tnumber2).__name__}")
-        _r = sub_tnumber_tnumber(self._inner, tnumber2._inner)
+        _r = sub_tnumber_tnumber(self._inner, tnumber2._inner if tnumber2 is not None else None)
         return _temporal(_r)
 
     def tboxes(self) -> list | None:
@@ -2876,15 +2925,17 @@ class TSpatial(Temporal):
     @staticmethod
     def e_dwithin(gs: shpb.BaseGeometry, temp: Temporal, dist: float, spheroid: bool = True) -> bool | None:
         """MEOS function: edwithin_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"e_dwithin of TSpatial takes no {type(temp).__name__}")
         _r = edwithin_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
             (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
@@ -2893,30 +2944,34 @@ class TSpatial(Temporal):
     @staticmethod
     def e_intersects(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: eintersects_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"e_intersects of TSpatial takes no {type(temp).__name__}")
         _r = eintersects_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
     def ever_dwithin(gs: shpb.BaseGeometry, temp: Temporal, dist: float, spheroid: bool = True) -> bool | None:
         """MEOS function: edwithin_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"ever_dwithin of TSpatial takes no {type(temp).__name__}")
         _r = edwithin_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
             (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
@@ -2925,15 +2980,17 @@ class TSpatial(Temporal):
     @staticmethod
     def ever_intersects(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: eintersects_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"ever_intersects of TSpatial takes no {type(temp).__name__}")
         _r = eintersects_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -3453,9 +3510,9 @@ class TBigInt(TNumber):
     @staticmethod
     def from_base_temp(i: int, temp: Temporal) -> Temporal | None:
         """MEOS function: tbigint_from_base_temp"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TBigInt takes no {type(temp).__name__}")
-        _r = tbigint_from_base_temp(i, temp._inner)
+        _r = tbigint_from_base_temp(i, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -3585,9 +3642,11 @@ class TBigInt(TNumber):
                 _r = div_tnumber_tnumber(self._inner, i._inner)
                 return _temporal(_r)
             raise TypeError(f"t_div of TBigInt takes no {type(i).__name__}")
-        if not isinstance(i, Temporal):
+        if not isinstance(i, Temporal) and i is not None:
             raise TypeError(f"t_div of TBigInt takes no {type(i).__name__}")
-        _r = div_bigint_tbigint((int64_in(self) if isinstance(self, str) else self), i._inner)
+        _r = div_bigint_tbigint(
+            (int64_in(self) if isinstance(self, str) else self), i._inner if i is not None else None
+        )
         return _temporal(_r)
 
     def t_equal(self, i: int | Temporal) -> Temporal | None:
@@ -3690,9 +3749,11 @@ class TBigInt(TNumber):
                 _r = sub_tnumber_tnumber(self._inner, i._inner)
                 return _temporal(_r)
             raise TypeError(f"t_sub of TBigInt takes no {type(i).__name__}")
-        if not isinstance(i, Temporal):
+        if not isinstance(i, Temporal) and i is not None:
             raise TypeError(f"t_sub of TBigInt takes no {type(i).__name__}")
-        _r = sub_bigint_tbigint((int64_in(self) if isinstance(self, str) else self), i._inner)
+        _r = sub_bigint_tbigint(
+            (int64_in(self) if isinstance(self, str) else self), i._inner if i is not None else None
+        )
         return _temporal(_r)
 
     @staticmethod
@@ -3771,7 +3832,9 @@ class TBigInt(TNumber):
         """MEOS function: tbigint_time_boxes"""
         _r = tbigint_time_boxes(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -3784,7 +3847,9 @@ class TBigInt(TNumber):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -3885,7 +3950,9 @@ class TBigInt(TNumber):
         _r = tbigint_value_time_boxes(
             self._inner,
             (int64_in(vsize) if isinstance(vsize, str) else vsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (int64_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -3906,7 +3973,9 @@ class TBigInt(TNumber):
         _r = tbigint_value_time_split(
             self._inner,
             (int64_in(vsize) if isinstance(vsize, str) else vsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (int64_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -3932,7 +4001,9 @@ class TBigInt(TNumber):
                 _state = tnumber_wavg_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = tnumber_tavg_finalfn(_state)
         return _temporal(_r)
@@ -3946,7 +4017,9 @@ class TBigInt(TNumber):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -3960,7 +4033,9 @@ class TBigInt(TNumber):
                 _state = tbigint_wmax_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -3974,7 +4049,9 @@ class TBigInt(TNumber):
                 _state = tbigint_wmin_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -3988,7 +4065,9 @@ class TBigInt(TNumber):
                 _state = tbigint_wsum_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -4166,9 +4245,9 @@ class TBool(TAlpha):
     @staticmethod
     def from_base_temp(b: bool, temp: Temporal) -> Temporal | None:
         """MEOS function: tbool_from_base_temp"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TBool takes no {type(temp).__name__}")
-        _r = tbool_from_base_temp(b, temp._inner)
+        _r = tbool_from_base_temp(b, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -4304,7 +4383,9 @@ class TBool(TAlpha):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -4435,10 +4516,13 @@ class TCBuffer(TSpatial):
                 _r = acontains_tcbuffer_tcbuffer(self._inner, cb._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_contains of TCBuffer takes no {type(cb).__name__}")
-        if not isinstance(cb, Temporal):
+        if not isinstance(cb, Temporal) and cb is not None:
             raise TypeError(f"a_contains of TCBuffer takes no {type(cb).__name__}")
         _r = acontains_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), cb._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            cb._inner if cb is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -4457,10 +4541,13 @@ class TCBuffer(TSpatial):
                 _r = acovers_tcbuffer_tcbuffer(self._inner, cb._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_covers of TCBuffer takes no {type(cb).__name__}")
-        if not isinstance(cb, Temporal):
+        if not isinstance(cb, Temporal) and cb is not None:
             raise TypeError(f"a_covers of TCBuffer takes no {type(cb).__name__}")
         _r = acovers_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), cb._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            cb._inner if cb is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -4479,10 +4566,13 @@ class TCBuffer(TSpatial):
                 _r = adisjoint_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_disjoint of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_disjoint of TCBuffer takes no {type(gs).__name__}")
         _r = adisjoint_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -4507,11 +4597,13 @@ class TCBuffer(TSpatial):
                 )
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_dwithin of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_dwithin of TCBuffer takes no {type(gs).__name__}")
         _r = adwithin_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)),
-            gs._inner,
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
         )
         return None if _r < 0 else _r > 0
@@ -4544,10 +4636,13 @@ class TCBuffer(TSpatial):
                 _r = aintersects_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_intersects of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_intersects of TCBuffer takes no {type(gs).__name__}")
         _r = aintersects_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -4592,10 +4687,13 @@ class TCBuffer(TSpatial):
                 _r = atouches_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_touches of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_touches of TCBuffer takes no {type(gs).__name__}")
         _r = atouches_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -4614,10 +4712,13 @@ class TCBuffer(TSpatial):
                 _r = acontains_tcbuffer_tcbuffer(self._inner, cb._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_contains of TCBuffer takes no {type(cb).__name__}")
-        if not isinstance(cb, Temporal):
+        if not isinstance(cb, Temporal) and cb is not None:
             raise TypeError(f"always_contains of TCBuffer takes no {type(cb).__name__}")
         _r = acontains_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), cb._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            cb._inner if cb is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -4636,10 +4737,13 @@ class TCBuffer(TSpatial):
                 _r = acovers_tcbuffer_tcbuffer(self._inner, cb._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_covers of TCBuffer takes no {type(cb).__name__}")
-        if not isinstance(cb, Temporal):
+        if not isinstance(cb, Temporal) and cb is not None:
             raise TypeError(f"always_covers of TCBuffer takes no {type(cb).__name__}")
         _r = acovers_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), cb._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            cb._inner if cb is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -4658,10 +4762,13 @@ class TCBuffer(TSpatial):
                 _r = adisjoint_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_disjoint of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_disjoint of TCBuffer takes no {type(gs).__name__}")
         _r = adisjoint_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -4686,11 +4793,13 @@ class TCBuffer(TSpatial):
                 )
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_dwithin of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_dwithin of TCBuffer takes no {type(gs).__name__}")
         _r = adwithin_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)),
-            gs._inner,
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
         )
         return None if _r < 0 else _r > 0
@@ -4723,10 +4832,13 @@ class TCBuffer(TSpatial):
                 _r = aintersects_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_intersects of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_intersects of TCBuffer takes no {type(gs).__name__}")
         _r = aintersects_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -4771,10 +4883,13 @@ class TCBuffer(TSpatial):
                 _r = atouches_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_touches of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_touches of TCBuffer takes no {type(gs).__name__}")
         _r = atouches_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -4811,24 +4926,27 @@ class TCBuffer(TSpatial):
     def at_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tcbuffer_at_geom"""
         _r = tcbuffer_at_geom(
-            self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
         return _temporal(_r)
 
     def at_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tcbuffer_at_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"at_stbox of TCBuffer takes no {type(bbox).__name__}")
         _r = tcbuffer_at_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def at_value(self, cb: CBuffer) -> Temporal | None:
         """MEOS function: tcbuffer_at_cbuffer"""
-        if not isinstance(cb, pymeos.CBuffer):
+        if not isinstance(cb, pymeos.CBuffer) and cb is not None:
             raise TypeError(f"at_value of TCBuffer takes no {type(cb).__name__}")
-        _r = tcbuffer_at_cbuffer(self._inner, cb._inner)
+        _r = tcbuffer_at_cbuffer(self._inner, cb._inner if cb is not None else None)
         return _temporal(_r)
 
     def convex_hull(self) -> shpb.BaseGeometry | None:
@@ -4851,10 +4969,13 @@ class TCBuffer(TSpatial):
                 _r = econtains_tcbuffer_tcbuffer(self._inner, cb._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_contains of TCBuffer takes no {type(cb).__name__}")
-        if not isinstance(cb, Temporal):
+        if not isinstance(cb, Temporal) and cb is not None:
             raise TypeError(f"e_contains of TCBuffer takes no {type(cb).__name__}")
         _r = econtains_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), cb._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            cb._inner if cb is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -4873,10 +4994,13 @@ class TCBuffer(TSpatial):
                 _r = ecovers_tcbuffer_tcbuffer(self._inner, cb._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_covers of TCBuffer takes no {type(cb).__name__}")
-        if not isinstance(cb, Temporal):
+        if not isinstance(cb, Temporal) and cb is not None:
             raise TypeError(f"e_covers of TCBuffer takes no {type(cb).__name__}")
         _r = ecovers_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), cb._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            cb._inner if cb is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -4895,10 +5019,13 @@ class TCBuffer(TSpatial):
                 _r = edisjoint_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_disjoint of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_disjoint of TCBuffer takes no {type(gs).__name__}")
         _r = edisjoint_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -4923,11 +5050,13 @@ class TCBuffer(TSpatial):
                 )
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_dwithin of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_dwithin of TCBuffer takes no {type(gs).__name__}")
         _r = edwithin_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)),
-            gs._inner,
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
         )
         return None if _r < 0 else _r > 0
@@ -4962,7 +5091,10 @@ class TCBuffer(TSpatial):
             raise TypeError(f"e_intersects of TCBuffer takes no {type(gs).__name__}")
         if isinstance(gs, (TCBuffer,)):
             _r = eintersects_geo_tcbuffer(
-                (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+                (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+                if self is not None
+                else None,
+                gs._inner,
             )
             return None if _r < 0 else _r > 0
         if isinstance(gs, Temporal):
@@ -4971,7 +5103,9 @@ class TCBuffer(TSpatial):
                     (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                     if isinstance(self, str)
                     else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-                ),
+                )
+                if self is not None
+                else None,
                 gs._inner,
             )
             return None if _r < 0 else _r > 0
@@ -5018,10 +5152,13 @@ class TCBuffer(TSpatial):
                 _r = etouches_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_touches of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_touches of TCBuffer takes no {type(gs).__name__}")
         _r = etouches_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -5045,10 +5182,13 @@ class TCBuffer(TSpatial):
                 _r = econtains_tcbuffer_tcbuffer(self._inner, cb._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_contains of TCBuffer takes no {type(cb).__name__}")
-        if not isinstance(cb, Temporal):
+        if not isinstance(cb, Temporal) and cb is not None:
             raise TypeError(f"ever_contains of TCBuffer takes no {type(cb).__name__}")
         _r = econtains_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), cb._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            cb._inner if cb is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -5067,10 +5207,13 @@ class TCBuffer(TSpatial):
                 _r = ecovers_tcbuffer_tcbuffer(self._inner, cb._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_covers of TCBuffer takes no {type(cb).__name__}")
-        if not isinstance(cb, Temporal):
+        if not isinstance(cb, Temporal) and cb is not None:
             raise TypeError(f"ever_covers of TCBuffer takes no {type(cb).__name__}")
         _r = ecovers_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), cb._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            cb._inner if cb is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -5089,10 +5232,13 @@ class TCBuffer(TSpatial):
                 _r = edisjoint_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_disjoint of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_disjoint of TCBuffer takes no {type(gs).__name__}")
         _r = edisjoint_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -5117,11 +5263,13 @@ class TCBuffer(TSpatial):
                 )
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_dwithin of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_dwithin of TCBuffer takes no {type(gs).__name__}")
         _r = edwithin_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)),
-            gs._inner,
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
         )
         return None if _r < 0 else _r > 0
@@ -5156,7 +5304,10 @@ class TCBuffer(TSpatial):
             raise TypeError(f"ever_intersects of TCBuffer takes no {type(gs).__name__}")
         if isinstance(gs, (TCBuffer,)):
             _r = eintersects_geo_tcbuffer(
-                (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+                (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+                if self is not None
+                else None,
+                gs._inner,
             )
             return None if _r < 0 else _r > 0
         if isinstance(gs, Temporal):
@@ -5165,7 +5316,9 @@ class TCBuffer(TSpatial):
                     (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                     if isinstance(self, str)
                     else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-                ),
+                )
+                if self is not None
+                else None,
                 gs._inner,
             )
             return None if _r < 0 else _r > 0
@@ -5212,10 +5365,13 @@ class TCBuffer(TSpatial):
                 _r = etouches_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_touches of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_touches of TCBuffer takes no {type(gs).__name__}")
         _r = etouches_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -5237,11 +5393,11 @@ class TCBuffer(TSpatial):
     @staticmethod
     def from_base_temp(cb: CBuffer, temp: Temporal) -> Temporal | None:
         """MEOS function: tcbuffer_from_base_temp"""
-        if not isinstance(cb, pymeos.CBuffer):
+        if not isinstance(cb, pymeos.CBuffer) and cb is not None:
             raise TypeError(f"from_base_temp of TCBuffer takes no {type(cb).__name__}")
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TCBuffer takes no {type(temp).__name__}")
-        _r = tcbuffer_from_base_temp(cb._inner, temp._inner)
+        _r = tcbuffer_from_base_temp(cb._inner if cb is not None else None, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -5265,11 +5421,11 @@ class TCBuffer(TSpatial):
     @staticmethod
     def make(tpoint: Temporal, tfloat: Temporal) -> Temporal | None:
         """MEOS function: tcbuffer_make"""
-        if not isinstance(tpoint, Temporal):
+        if not isinstance(tpoint, Temporal) and tpoint is not None:
             raise TypeError(f"make of TCBuffer takes no {type(tpoint).__name__}")
-        if not isinstance(tfloat, Temporal):
+        if not isinstance(tfloat, Temporal) and tfloat is not None:
             raise TypeError(f"make of TCBuffer takes no {type(tfloat).__name__}")
-        _r = tcbuffer_make(tpoint._inner, tfloat._inner)
+        _r = tcbuffer_make(tpoint._inner if tpoint is not None else None, tfloat._inner if tfloat is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -5284,32 +5440,35 @@ class TCBuffer(TSpatial):
 
     def mindistance(self, temp2: Temporal, threshold: float) -> float:
         """MEOS function: mindistance_tcbuffer_tcbuffer"""
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"mindistance of TCBuffer takes no {type(temp2).__name__}")
-        _r = mindistance_tcbuffer_tcbuffer(self._inner, temp2._inner, threshold)
+        _r = mindistance_tcbuffer_tcbuffer(self._inner, temp2._inner if temp2 is not None else None, threshold)
         return _r
 
     def minus_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tcbuffer_minus_geom"""
         _r = tcbuffer_minus_geom(
-            self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
         return _temporal(_r)
 
     def minus_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tcbuffer_minus_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"minus_stbox of TCBuffer takes no {type(bbox).__name__}")
         _r = tcbuffer_minus_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def minus_value(self, cb: CBuffer) -> Temporal | None:
         """MEOS function: tcbuffer_minus_cbuffer"""
-        if not isinstance(cb, pymeos.CBuffer):
+        if not isinstance(cb, pymeos.CBuffer) and cb is not None:
             raise TypeError(f"minus_value of TCBuffer takes no {type(cb).__name__}")
-        _r = tcbuffer_minus_cbuffer(self._inner, cb._inner)
+        _r = tcbuffer_minus_cbuffer(self._inner, cb._inner if cb is not None else None)
         return _temporal(_r)
 
     def nad(self, cb: CBuffer | shpb.BaseGeometry | STBox | Temporal) -> float | None:
@@ -5410,10 +5569,13 @@ class TCBuffer(TSpatial):
                 _r = tcontains_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_contains of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_contains of TCBuffer takes no {type(gs).__name__}")
         _r = tcontains_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -5442,10 +5604,13 @@ class TCBuffer(TSpatial):
                 _r = tcovers_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_covers of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_covers of TCBuffer takes no {type(gs).__name__}")
         _r = tcovers_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -5464,10 +5629,13 @@ class TCBuffer(TSpatial):
                 _r = tdisjoint_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_disjoint of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_disjoint of TCBuffer takes no {type(gs).__name__}")
         _r = tdisjoint_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -5507,11 +5675,13 @@ class TCBuffer(TSpatial):
                 )
                 return _temporal(_r)
             raise TypeError(f"t_dwithin of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_dwithin of TCBuffer takes no {type(gs).__name__}")
         _r = tdwithin_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)),
-            gs._inner,
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
         )
         return _temporal(_r)
@@ -5541,10 +5711,13 @@ class TCBuffer(TSpatial):
                 _r = tintersects_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_intersects of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_intersects of TCBuffer takes no {type(gs).__name__}")
         _r = tintersects_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -5573,10 +5746,13 @@ class TCBuffer(TSpatial):
                 _r = ttouches_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_touches of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_touches of TCBuffer takes no {type(gs).__name__}")
         _r = ttouches_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -5595,10 +5771,13 @@ class TCBuffer(TSpatial):
                 _r = tcontains_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_contains of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_contains of TCBuffer takes no {type(gs).__name__}")
         _r = tcontains_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -5617,10 +5796,13 @@ class TCBuffer(TSpatial):
                 _r = tcovers_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_covers of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_covers of TCBuffer takes no {type(gs).__name__}")
         _r = tcovers_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -5639,10 +5821,13 @@ class TCBuffer(TSpatial):
                 _r = tdisjoint_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_disjoint of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_disjoint of TCBuffer takes no {type(gs).__name__}")
         _r = tdisjoint_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -5667,11 +5852,13 @@ class TCBuffer(TSpatial):
                 )
                 return _temporal(_r)
             raise TypeError(f"temporal_dwithin of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_dwithin of TCBuffer takes no {type(gs).__name__}")
         _r = tdwithin_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)),
-            gs._inner,
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
         )
         return _temporal(_r)
@@ -5701,10 +5888,13 @@ class TCBuffer(TSpatial):
                 _r = tintersects_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_intersects of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_intersects of TCBuffer takes no {type(gs).__name__}")
         _r = tintersects_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -5733,10 +5923,13 @@ class TCBuffer(TSpatial):
                 _r = ttouches_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_touches of TCBuffer takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_touches of TCBuffer takes no {type(gs).__name__}")
         _r = ttouches_geo_tcbuffer(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -5746,7 +5939,9 @@ class TCBuffer(TSpatial):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -5833,7 +6028,9 @@ class TCBuffer(TSpatial):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -5846,10 +6043,12 @@ class TCellIndex(TSpatial):
 
     def at_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tcellindex_at_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"at_stbox of TCellIndex takes no {type(bbox).__name__}")
         _r = tcellindex_at_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
@@ -5887,10 +6086,12 @@ class TCellIndex(TSpatial):
 
     def minus_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tcellindex_minus_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"minus_stbox of TCellIndex takes no {type(bbox).__name__}")
         _r = tcellindex_minus_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
@@ -6099,9 +6300,9 @@ class TFloat(TNumber):
 
     def as_coverage_json(self, traj: Temporal) -> str:
         """MEOS function: tfloat_as_coveragejson"""
-        if not isinstance(traj, Temporal):
+        if not isinstance(traj, Temporal) and traj is not None:
             raise TypeError(f"as_coverage_json of TFloat takes no {type(traj).__name__}")
-        _r = tfloat_as_coveragejson(self._inner, traj._inner)
+        _r = tfloat_as_coveragejson(self._inner, traj._inner if traj is not None else None)
         return _r
 
     def at_value(self, d: float) -> Temporal | None:
@@ -6272,9 +6473,9 @@ class TFloat(TNumber):
     @staticmethod
     def from_base_temp(d: float, temp: Temporal) -> Temporal | None:
         """MEOS function: tfloat_from_base_temp"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TFloat takes no {type(temp).__name__}")
-        _r = tfloat_from_base_temp(d, temp._inner)
+        _r = tfloat_from_base_temp(d, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -6434,9 +6635,9 @@ class TFloat(TNumber):
                 _r = div_tnumber_tnumber(self._inner, d._inner)
                 return _temporal(_r)
             raise TypeError(f"t_div of TFloat takes no {type(d).__name__}")
-        if not isinstance(d, Temporal):
+        if not isinstance(d, Temporal) and d is not None:
             raise TypeError(f"t_div of TFloat takes no {type(d).__name__}")
-        _r = div_float_tfloat((float8_in(self) if isinstance(self, str) else self), d._inner)
+        _r = div_float_tfloat((float8_in(self) if isinstance(self, str) else self), d._inner if d is not None else None)
         return _temporal(_r)
 
     def t_equal(self, d: float | Temporal) -> Temporal | None:
@@ -6539,9 +6740,9 @@ class TFloat(TNumber):
                 _r = sub_tnumber_tnumber(self._inner, d._inner)
                 return _temporal(_r)
             raise TypeError(f"t_sub of TFloat takes no {type(d).__name__}")
-        if not isinstance(d, Temporal):
+        if not isinstance(d, Temporal) and d is not None:
             raise TypeError(f"t_sub of TFloat takes no {type(d).__name__}")
-        _r = sub_float_tfloat((float8_in(self) if isinstance(self, str) else self), d._inner)
+        _r = sub_float_tfloat((float8_in(self) if isinstance(self, str) else self), d._inner if d is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -6625,7 +6826,9 @@ class TFloat(TNumber):
         """MEOS function: tfloat_time_boxes"""
         _r = tfloat_time_boxes(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -6638,7 +6841,9 @@ class TFloat(TNumber):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -6724,7 +6929,9 @@ class TFloat(TNumber):
         _r = tfloat_value_time_boxes(
             self._inner,
             (float8_in(vsize) if isinstance(vsize, str) else vsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -6745,7 +6952,9 @@ class TFloat(TNumber):
         _r = tfloat_value_time_split(
             self._inner,
             (float8_in(vsize) if isinstance(vsize, str) else vsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -6771,7 +6980,9 @@ class TFloat(TNumber):
                 _state = tnumber_wavg_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = tnumber_tavg_finalfn(_state)
         return _temporal(_r)
@@ -6785,7 +6996,9 @@ class TFloat(TNumber):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -6799,7 +7012,9 @@ class TFloat(TNumber):
                 _state = tfloat_wmax_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -6813,7 +7028,9 @@ class TFloat(TNumber):
                 _state = tfloat_wmin_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -6827,7 +7044,9 @@ class TFloat(TNumber):
                 _state = tfloat_wsum_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -6915,30 +7134,34 @@ class TGeo(TSpatial):
     @staticmethod
     def a_contains(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: acontains_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"a_contains of TGeo takes no {type(temp).__name__}")
         _r = acontains_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
     def a_covers(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: acovers_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"a_covers of TGeo takes no {type(temp).__name__}")
         _r = acovers_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -6959,15 +7182,17 @@ class TGeo(TSpatial):
                 _r = adisjoint_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_disjoint of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_disjoint of TGeo takes no {type(gs).__name__}")
         _r = adisjoint_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -6995,15 +7220,17 @@ class TGeo(TSpatial):
                 )
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_dwithin of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_dwithin of TGeo takes no {type(gs).__name__}")
         _r = adwithin_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
             (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
@@ -7037,15 +7264,17 @@ class TGeo(TSpatial):
                 _r = always_eq_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_equal of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_equal of TGeo takes no {type(gs).__name__}")
         _r = always_eq_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7066,15 +7295,17 @@ class TGeo(TSpatial):
                 _r = aintersects_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_intersects of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_intersects of TGeo takes no {type(gs).__name__}")
         _r = aintersects_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7106,15 +7337,17 @@ class TGeo(TSpatial):
                 _r = always_ne_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_not_equal of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_not_equal of TGeo takes no {type(gs).__name__}")
         _r = always_ne_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7175,30 +7408,34 @@ class TGeo(TSpatial):
     @staticmethod
     def always_contains(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: acontains_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"always_contains of TGeo takes no {type(temp).__name__}")
         _r = acontains_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
     def always_covers(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: acovers_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"always_covers of TGeo takes no {type(temp).__name__}")
         _r = acovers_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7219,15 +7456,17 @@ class TGeo(TSpatial):
                 _r = adisjoint_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_disjoint of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_disjoint of TGeo takes no {type(gs).__name__}")
         _r = adisjoint_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7255,15 +7494,17 @@ class TGeo(TSpatial):
                 )
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_dwithin of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_dwithin of TGeo takes no {type(gs).__name__}")
         _r = adwithin_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
             (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
@@ -7297,15 +7538,17 @@ class TGeo(TSpatial):
                 _r = always_eq_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_equal of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_equal of TGeo takes no {type(gs).__name__}")
         _r = always_eq_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7326,15 +7569,17 @@ class TGeo(TSpatial):
                 _r = aintersects_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_intersects of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_intersects of TGeo takes no {type(gs).__name__}")
         _r = aintersects_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7366,15 +7611,17 @@ class TGeo(TSpatial):
                 _r = always_ne_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_not_equal of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_not_equal of TGeo takes no {type(gs).__name__}")
         _r = always_ne_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7407,16 +7654,20 @@ class TGeo(TSpatial):
                 (geog_from_ewkt(gs) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(self._inner.temptype))
-            ),
+            )
+            if gs is not None
+            else None,
         )
         return _temporal(_r)
 
     def at_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tgeo_at_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"at_stbox of TGeo takes no {type(bbox).__name__}")
         _r = tgeo_at_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
@@ -7428,7 +7679,9 @@ class TGeo(TSpatial):
                 (geog_from_ewkt(gs) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(self._inner.temptype))
-            ),
+            )
+            if gs is not None
+            else None,
         )
         return _temporal(_r)
 
@@ -7445,30 +7698,34 @@ class TGeo(TSpatial):
     @staticmethod
     def e_contains(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: econtains_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"e_contains of TGeo takes no {type(temp).__name__}")
         _r = econtains_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
     def e_covers(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: ecovers_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"e_covers of TGeo takes no {type(temp).__name__}")
         _r = ecovers_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7489,15 +7746,17 @@ class TGeo(TSpatial):
                 _r = edisjoint_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_disjoint of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_disjoint of TGeo takes no {type(gs).__name__}")
         _r = edisjoint_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7525,15 +7784,17 @@ class TGeo(TSpatial):
                 )
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_dwithin of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_dwithin of TGeo takes no {type(gs).__name__}")
         _r = edwithin_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
             (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
@@ -7567,15 +7828,17 @@ class TGeo(TSpatial):
                 _r = ever_eq_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_equal of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_equal of TGeo takes no {type(gs).__name__}")
         _r = ever_eq_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7596,15 +7859,17 @@ class TGeo(TSpatial):
                 _r = eintersects_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_intersects of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_intersects of TGeo takes no {type(gs).__name__}")
         _r = eintersects_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7636,15 +7901,17 @@ class TGeo(TSpatial):
                 _r = ever_ne_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_not_equal of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_not_equal of TGeo takes no {type(gs).__name__}")
         _r = ever_ne_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7677,30 +7944,34 @@ class TGeo(TSpatial):
     @staticmethod
     def ever_contains(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: econtains_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"ever_contains of TGeo takes no {type(temp).__name__}")
         _r = econtains_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
     def ever_covers(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: ecovers_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"ever_covers of TGeo takes no {type(temp).__name__}")
         _r = ecovers_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7721,15 +7992,17 @@ class TGeo(TSpatial):
                 _r = edisjoint_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_disjoint of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_disjoint of TGeo takes no {type(gs).__name__}")
         _r = edisjoint_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7757,15 +8030,17 @@ class TGeo(TSpatial):
                 )
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_dwithin of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_dwithin of TGeo takes no {type(gs).__name__}")
         _r = edwithin_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
             (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
@@ -7799,15 +8074,17 @@ class TGeo(TSpatial):
                 _r = ever_eq_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_equal of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_equal of TGeo takes no {type(gs).__name__}")
         _r = ever_eq_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7828,15 +8105,17 @@ class TGeo(TSpatial):
                 _r = eintersects_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_intersects of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_intersects of TGeo takes no {type(gs).__name__}")
         _r = eintersects_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7868,15 +8147,17 @@ class TGeo(TSpatial):
                 _r = ever_ne_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_not_equal of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_not_equal of TGeo takes no {type(gs).__name__}")
         _r = ever_ne_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -7916,15 +8197,17 @@ class TGeo(TSpatial):
         """MEOS function: tgeo_from_base_temp"""
         if geodetic is None:
             geodetic = _geodetic_class(cls)
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TGeo takes no {type(temp).__name__}")
         _r = tgeo_from_base_temp(
             (
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, geodetic)
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return _temporal(_r)
 
@@ -7933,15 +8216,17 @@ class TGeo(TSpatial):
         """MEOS function: tgeoseq_from_base_tstzset"""
         if geodetic is None:
             geodetic = _geodetic_class(cls)
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TGeo takes no {type(s).__name__}")
         _r = tgeoseq_from_base_tstzset(
             (
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, geodetic)
-            ),
-            s._inner,
+            )
+            if gs is not None
+            else None,
+            s._inner if s is not None else None,
         )
         return _temporal(_r)
 
@@ -7952,15 +8237,17 @@ class TGeo(TSpatial):
         """MEOS function: tgeoseq_from_base_tstzspan"""
         if geodetic is None:
             geodetic = _geodetic_class(cls)
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TGeo takes no {type(s).__name__}")
         _r = tgeoseq_from_base_tstzspan(
             (
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, geodetic)
-            ),
-            s._inner,
+            )
+            if gs is not None
+            else None,
+            s._inner if s is not None else None,
             interptype_from_string(interp),
         )
         return _temporal(_r)
@@ -7972,15 +8259,17 @@ class TGeo(TSpatial):
         """MEOS function: tgeoseqset_from_base_tstzspanset"""
         if geodetic is None:
             geodetic = _geodetic_class(cls)
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TGeo takes no {type(ss).__name__}")
         _r = tgeoseqset_from_base_tstzspanset(
             (
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, geodetic)
-            ),
-            ss._inner,
+            )
+            if gs is not None
+            else None,
+            ss._inner if ss is not None else None,
             interptype_from_string(interp),
         )
         return _temporal(_r)
@@ -7995,7 +8284,9 @@ class TGeo(TSpatial):
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, geodetic)
-            ),
+            )
+            if gs is not None
+            else None,
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
         )
         return _temporal(_r)
@@ -8014,9 +8305,9 @@ class TGeo(TSpatial):
 
     def merge_query_stboxes(self, query: STBox) -> list | None:
         """MEOS function: tgeo_merge_query_stboxes"""
-        if not isinstance(query, pymeos.STBox):
+        if not isinstance(query, pymeos.STBox) and query is not None:
             raise TypeError(f"merge_query_stboxes of TGeo takes no {type(query).__name__}")
-        _r = tgeo_merge_query_stboxes(self._inner, query._inner)
+        _r = tgeo_merge_query_stboxes(self._inner, query._inner if query is not None else None)
         return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def minus_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
@@ -8027,16 +8318,20 @@ class TGeo(TSpatial):
                 (geog_from_ewkt(gs) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(self._inner.temptype))
-            ),
+            )
+            if gs is not None
+            else None,
         )
         return _temporal(_r)
 
     def minus_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tgeo_minus_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"minus_stbox of TGeo takes no {type(bbox).__name__}")
         _r = tgeo_minus_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
@@ -8048,7 +8343,9 @@ class TGeo(TSpatial):
                 (geog_from_ewkt(gs) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(self._inner.temptype))
-            ),
+            )
+            if gs is not None
+            else None,
         )
         return _temporal(_r)
 
@@ -8106,7 +8403,9 @@ class TGeo(TSpatial):
         _r = tgeo_rotate_origin(
             self._inner,
             (float8_in(angle) if isinstance(angle, str) else angle),
-            (geom_from_ewkt(origin) if isinstance(origin, str) else geo_to_gserialized(origin, False)),
+            (geom_from_ewkt(origin) if isinstance(origin, str) else geo_to_gserialized(origin, False))
+            if origin is not None
+            else None,
         )
         return _temporal(_r)
 
@@ -8138,7 +8437,10 @@ class TGeo(TSpatial):
     def scale_geo(self, scale: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tgeo_scale_geo"""
         _r = tgeo_scale_geo(
-            self._inner, (geom_from_ewkt(scale) if isinstance(scale, str) else geo_to_gserialized(scale, False))
+            self._inner,
+            (geom_from_ewkt(scale) if isinstance(scale, str) else geo_to_gserialized(scale, False))
+            if scale is not None
+            else None,
         )
         return _temporal(_r)
 
@@ -8146,8 +8448,12 @@ class TGeo(TSpatial):
         """MEOS function: tgeo_scale_geo_origin"""
         _r = tgeo_scale_geo_origin(
             self._inner,
-            (geom_from_ewkt(scale) if isinstance(scale, str) else geo_to_gserialized(scale, False)),
-            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
+            (geom_from_ewkt(scale) if isinstance(scale, str) else geo_to_gserialized(scale, False))
+            if scale is not None
+            else None,
+            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False))
+            if sorigin is not None
+            else None,
         )
         return _temporal(_r)
 
@@ -8186,7 +8492,9 @@ class TGeo(TSpatial):
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
+            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False))
+            if sorigin is not None
+            else None,
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
@@ -8210,8 +8518,12 @@ class TGeo(TSpatial):
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
-            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
+            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False))
+            if sorigin is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -8249,30 +8561,34 @@ class TGeo(TSpatial):
     @staticmethod
     def t_contains(gs: shpb.BaseGeometry, temp: Temporal) -> Temporal | None:
         """MEOS function: tcontains_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"t_contains of TGeo takes no {type(temp).__name__}")
         _r = tcontains_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return _temporal(_r)
 
     @staticmethod
     def t_covers(gs: shpb.BaseGeometry, temp: Temporal) -> Temporal | None:
         """MEOS function: tcovers_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"t_covers of TGeo takes no {type(temp).__name__}")
         _r = tcovers_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return _temporal(_r)
 
@@ -8293,15 +8609,17 @@ class TGeo(TSpatial):
                 _r = tdisjoint_tgeo_tgeo(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_disjoint of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_disjoint of TGeo takes no {type(gs).__name__}")
         _r = tdisjoint_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -8349,15 +8667,17 @@ class TGeo(TSpatial):
                 )
                 return _temporal(_r)
             raise TypeError(f"t_dwithin of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_dwithin of TGeo takes no {type(gs).__name__}")
         _r = tdwithin_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
             (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
@@ -8380,15 +8700,17 @@ class TGeo(TSpatial):
                 _r = teq_temporal_temporal(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_equal of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_equal of TGeo takes no {type(gs).__name__}")
         _r = teq_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -8409,15 +8731,17 @@ class TGeo(TSpatial):
                 _r = tintersects_tgeo_tgeo(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_intersects of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_intersects of TGeo takes no {type(gs).__name__}")
         _r = tintersects_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -8438,15 +8762,17 @@ class TGeo(TSpatial):
                 _r = tne_temporal_temporal(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_not_equal of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_not_equal of TGeo takes no {type(gs).__name__}")
         _r = tne_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -8459,48 +8785,56 @@ class TGeo(TSpatial):
                     (geog_from_ewkt(gs) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(gs))
                     if isinstance(gs, str)
                     else geo_to_gserialized(gs, tgeodetic_type(self._inner.temptype))
-                ),
+                )
+                if gs is not None
+                else None,
             )
             return _temporal(_r)
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_touches of TGeo takes no {type(gs).__name__}")
         _r = ttouches_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
     @staticmethod
     def temporal_contains(gs: shpb.BaseGeometry, temp: Temporal) -> Temporal | None:
         """MEOS function: tcontains_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"temporal_contains of TGeo takes no {type(temp).__name__}")
         _r = tcontains_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return _temporal(_r)
 
     @staticmethod
     def temporal_covers(gs: shpb.BaseGeometry, temp: Temporal) -> Temporal | None:
         """MEOS function: tcovers_geo_tgeo"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"temporal_covers of TGeo takes no {type(temp).__name__}")
         _r = tcovers_geo_tgeo(
             (
                 (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return _temporal(_r)
 
@@ -8521,15 +8855,17 @@ class TGeo(TSpatial):
                 _r = tdisjoint_tgeo_tgeo(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_disjoint of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_disjoint of TGeo takes no {type(gs).__name__}")
         _r = tdisjoint_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -8557,15 +8893,17 @@ class TGeo(TSpatial):
                 )
                 return _temporal(_r)
             raise TypeError(f"temporal_dwithin of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_dwithin of TGeo takes no {type(gs).__name__}")
         _r = tdwithin_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
             (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
@@ -8588,15 +8926,17 @@ class TGeo(TSpatial):
                 _r = teq_temporal_temporal(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_equal of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_equal of TGeo takes no {type(gs).__name__}")
         _r = teq_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -8617,15 +8957,17 @@ class TGeo(TSpatial):
                 _r = tintersects_tgeo_tgeo(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_intersects of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_intersects of TGeo takes no {type(gs).__name__}")
         _r = tintersects_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -8646,15 +8988,17 @@ class TGeo(TSpatial):
                 _r = tne_temporal_temporal(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_not_equal of TGeo takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_not_equal of TGeo takes no {type(gs).__name__}")
         _r = tne_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -8667,18 +9011,22 @@ class TGeo(TSpatial):
                     (geog_from_ewkt(gs) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(gs))
                     if isinstance(gs, str)
                     else geo_to_gserialized(gs, tgeodetic_type(self._inner.temptype))
-                ),
+                )
+                if gs is not None
+                else None,
             )
             return _temporal(_r)
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_touches of TGeo takes no {type(gs).__name__}")
         _r = ttouches_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -8693,7 +9041,9 @@ class TGeo(TSpatial):
         """MEOS function: tgeo_time_boxes"""
         _r = tgeo_time_boxes(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -9097,9 +9447,9 @@ class TInt(TNumber):
     @staticmethod
     def from_base_temp(i: int, temp: Temporal) -> Temporal | None:
         """MEOS function: tint_from_base_temp"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TInt takes no {type(temp).__name__}")
-        _r = tint_from_base_temp(i, temp._inner)
+        _r = tint_from_base_temp(i, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -9229,9 +9579,9 @@ class TInt(TNumber):
                 _r = div_tnumber_tnumber(self._inner, i._inner)
                 return _temporal(_r)
             raise TypeError(f"t_div of TInt takes no {type(i).__name__}")
-        if not isinstance(i, Temporal):
+        if not isinstance(i, Temporal) and i is not None:
             raise TypeError(f"t_div of TInt takes no {type(i).__name__}")
-        _r = div_int_tint((int32_in(self) if isinstance(self, str) else self), i._inner)
+        _r = div_int_tint((int32_in(self) if isinstance(self, str) else self), i._inner if i is not None else None)
         return _temporal(_r)
 
     def t_equal(self, i: int | Temporal) -> Temporal | None:
@@ -9334,9 +9684,9 @@ class TInt(TNumber):
                 _r = sub_tnumber_tnumber(self._inner, i._inner)
                 return _temporal(_r)
             raise TypeError(f"t_sub of TInt takes no {type(i).__name__}")
-        if not isinstance(i, Temporal):
+        if not isinstance(i, Temporal) and i is not None:
             raise TypeError(f"t_sub of TInt takes no {type(i).__name__}")
-        _r = sub_int_tint((int32_in(self) if isinstance(self, str) else self), i._inner)
+        _r = sub_int_tint((int32_in(self) if isinstance(self, str) else self), i._inner if i is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -9415,7 +9765,9 @@ class TInt(TNumber):
         """MEOS function: tint_time_boxes"""
         _r = tint_time_boxes(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -9428,7 +9780,9 @@ class TInt(TNumber):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -9514,7 +9868,9 @@ class TInt(TNumber):
         _r = tint_value_time_boxes(
             self._inner,
             (int32_in(vsize) if isinstance(vsize, str) else vsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (int32_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -9535,7 +9891,9 @@ class TInt(TNumber):
         _r = tint_value_time_split(
             self._inner,
             (int32_in(vsize) if isinstance(vsize, str) else vsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (int32_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -9561,7 +9919,9 @@ class TInt(TNumber):
                 _state = tnumber_wavg_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = tnumber_tavg_finalfn(_state)
         return _temporal(_r)
@@ -9575,7 +9935,9 @@ class TInt(TNumber):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -9589,7 +9951,9 @@ class TInt(TNumber):
                 _state = tint_wmax_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -9603,7 +9967,9 @@ class TInt(TNumber):
                 _state = tint_wmin_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -9617,7 +9983,9 @@ class TInt(TNumber):
                 _state = tint_wsum_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -9817,9 +10185,9 @@ class TJsonb(TAlpha):
 
     def at_value(self, jsb: Jsonb) -> Temporal | None:
         """MEOS function: tjsonb_at_value"""
-        if not isinstance(jsb, pymeos.Jsonb):
+        if not isinstance(jsb, pymeos.Jsonb) and jsb is not None:
             raise TypeError(f"at_value of TJsonb takes no {type(jsb).__name__}")
-        _r = tjsonb_at_value(self._inner, jsb._inner)
+        _r = tjsonb_at_value(self._inner, jsb._inner if jsb is not None else None)
         return _temporal(_r)
 
     def delete(self, key: str) -> Temporal | None:
@@ -9942,11 +10310,13 @@ class TJsonb(TAlpha):
     @staticmethod
     def from_base_temp(jsonb: Jsonb, temp: Temporal) -> Temporal | None:
         """MEOS function: tjsonb_from_base_temp"""
-        if not isinstance(jsonb, pymeos.Jsonb):
+        if not isinstance(jsonb, pymeos.Jsonb) and jsonb is not None:
             raise TypeError(f"from_base_temp of TJsonb takes no {type(jsonb).__name__}")
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TJsonb takes no {type(temp).__name__}")
-        _r = tjsonb_from_base_temp(jsonb._inner, temp._inner)
+        _r = tjsonb_from_base_temp(
+            jsonb._inner if jsonb is not None else None, temp._inner if temp is not None else None
+        )
         return _temporal(_r)
 
     @staticmethod
@@ -9973,9 +10343,9 @@ class TJsonb(TAlpha):
 
     def minus_value(self, jsb: Jsonb) -> Temporal | None:
         """MEOS function: tjsonb_minus_value"""
-        if not isinstance(jsb, pymeos.Jsonb):
+        if not isinstance(jsb, pymeos.Jsonb) and jsb is not None:
             raise TypeError(f"minus_value of TJsonb takes no {type(jsb).__name__}")
-        _r = tjsonb_minus_value(self._inner, jsb._inner)
+        _r = tjsonb_minus_value(self._inner, jsb._inner if jsb is not None else None)
         return _temporal(_r)
 
     def object_field(self, key: str, null_handle: str = "use_json_null") -> Temporal | None:
@@ -9990,38 +10360,46 @@ class TJsonb(TAlpha):
 
     def path_exists(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> Temporal | None:
         """MEOS function: tjsonb_path_exists"""
-        if not isinstance(jp, pymeos.JsonPath):
+        if not isinstance(jp, pymeos.JsonPath) and jp is not None:
             raise TypeError(f"path_exists of TJsonb takes no {type(jp).__name__}")
-        if not isinstance(vars, pymeos.Jsonb):
+        if not isinstance(vars, pymeos.Jsonb) and vars is not None:
             raise TypeError(f"path_exists of TJsonb takes no {type(vars).__name__}")
-        _r = tjsonb_path_exists(self._inner, jp._inner, vars._inner, silent, tz)
+        _r = tjsonb_path_exists(
+            self._inner, jp._inner if jp is not None else None, vars._inner if vars is not None else None, silent, tz
+        )
         return _temporal(_r)
 
     def path_match(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> Temporal | None:
         """MEOS function: tjsonb_path_match"""
-        if not isinstance(jp, pymeos.JsonPath):
+        if not isinstance(jp, pymeos.JsonPath) and jp is not None:
             raise TypeError(f"path_match of TJsonb takes no {type(jp).__name__}")
-        if not isinstance(vars, pymeos.Jsonb):
+        if not isinstance(vars, pymeos.Jsonb) and vars is not None:
             raise TypeError(f"path_match of TJsonb takes no {type(vars).__name__}")
-        _r = tjsonb_path_match(self._inner, jp._inner, vars._inner, silent, tz)
+        _r = tjsonb_path_match(
+            self._inner, jp._inner if jp is not None else None, vars._inner if vars is not None else None, silent, tz
+        )
         return _temporal(_r)
 
     def path_query_array(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> Temporal | None:
         """MEOS function: tjsonb_path_query_array"""
-        if not isinstance(jp, pymeos.JsonPath):
+        if not isinstance(jp, pymeos.JsonPath) and jp is not None:
             raise TypeError(f"path_query_array of TJsonb takes no {type(jp).__name__}")
-        if not isinstance(vars, pymeos.Jsonb):
+        if not isinstance(vars, pymeos.Jsonb) and vars is not None:
             raise TypeError(f"path_query_array of TJsonb takes no {type(vars).__name__}")
-        _r = tjsonb_path_query_array(self._inner, jp._inner, vars._inner, silent, tz)
+        _r = tjsonb_path_query_array(
+            self._inner, jp._inner if jp is not None else None, vars._inner if vars is not None else None, silent, tz
+        )
         return _temporal(_r)
 
     def path_query_first(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> Temporal | None:
         """MEOS function: tjsonb_path_query_first"""
-        if not isinstance(jp, pymeos.JsonPath):
+        if not isinstance(jp, pymeos.JsonPath) and jp is not None:
             raise TypeError(f"path_query_first of TJsonb takes no {type(jp).__name__}")
-        if not isinstance(vars, pymeos.Jsonb):
+        if not isinstance(vars, pymeos.Jsonb) and vars is not None:
             raise TypeError(f"path_query_first of TJsonb takes no {type(vars).__name__}")
-        _r = tjsonb_path_query_first(self._inner, jp._inner, vars._inner, silent, tz)
+        _r = tjsonb_path_query_first(
+            self._inner, jp._inner if jp is not None else None, vars._inner if vars is not None else None, silent, tz
+        )
         return _temporal(_r)
 
     def pretty(self) -> Temporal | None:
@@ -10031,9 +10409,14 @@ class TJsonb(TAlpha):
 
     def set(self, keys: list[str | None], newjb: Jsonb, create: bool = True) -> Temporal | None:
         """MEOS function: tjsonb_set"""
-        if not isinstance(newjb, pymeos.Jsonb):
+        if not isinstance(newjb, pymeos.Jsonb) and newjb is not None:
             raise TypeError(f"set of TJsonb takes no {type(newjb).__name__}")
-        _r = tjsonb_set(self._inner, keys, newjb._inner, (bool_in(create) if isinstance(create, str) else create))
+        _r = tjsonb_set(
+            self._inner,
+            keys,
+            newjb._inner if newjb is not None else None,
+            (bool_in(create) if isinstance(create, str) else create),
+        )
         return _temporal(_r)
 
     def set_lax(
@@ -10129,7 +10512,9 @@ class TJsonb(TAlpha):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -10162,9 +10547,14 @@ class TJsonb(TAlpha):
 
     def tjsonb_insert(self, keys: list[str | None], newjb: Jsonb, after: bool = False) -> Temporal | None:
         """MEOS function: tjsonb_insert"""
-        if not isinstance(newjb, pymeos.Jsonb):
+        if not isinstance(newjb, pymeos.Jsonb) and newjb is not None:
             raise TypeError(f"tjsonb_insert of TJsonb takes no {type(newjb).__name__}")
-        _r = tjsonb_insert(self._inner, keys, newjb._inner, (bool_in(after) if isinstance(after, str) else after))
+        _r = tjsonb_insert(
+            self._inner,
+            keys,
+            newjb._inner if newjb is not None else None,
+            (bool_in(after) if isinstance(after, str) else after),
+        )
         return _temporal(_r)
 
     def to_tbigint(self, key: str, null_handle: str = "raise_exception") -> Temporal | None:
@@ -10261,7 +10651,9 @@ class TJsonb(TAlpha):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -10392,24 +10784,27 @@ class TNPoint(TSpatial):
     def at_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tnpoint_at_geom"""
         _r = tnpoint_at_geom(
-            self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
         return _temporal(_r)
 
     def at_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tnpoint_at_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"at_stbox of TNPoint takes no {type(bbox).__name__}")
         _r = tnpoint_at_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def at_value(self, np: NPoint) -> Temporal | None:
         """MEOS function: tnpoint_at_npoint"""
-        if not isinstance(np, pymeos.NPoint):
+        if not isinstance(np, pymeos.NPoint) and np is not None:
             raise TypeError(f"at_value of TNPoint takes no {type(np).__name__}")
-        _r = tnpoint_at_npoint(self._inner, np._inner)
+        _r = tnpoint_at_npoint(self._inner, np._inner if np is not None else None)
         return _temporal(_r)
 
     def at_values(self, s: Set) -> Temporal | None:
@@ -10549,11 +10944,11 @@ class TNPoint(TSpatial):
     @staticmethod
     def from_base_temp(np: NPoint, temp: Temporal) -> Temporal | None:
         """MEOS function: tnpoint_from_base_temp"""
-        if not isinstance(np, pymeos.NPoint):
+        if not isinstance(np, pymeos.NPoint) and np is not None:
             raise TypeError(f"from_base_temp of TNPoint takes no {type(np).__name__}")
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TNPoint takes no {type(temp).__name__}")
-        _r = tnpoint_from_base_temp(np._inner, temp._inner)
+        _r = tnpoint_from_base_temp(np._inner if np is not None else None, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -10592,24 +10987,27 @@ class TNPoint(TSpatial):
     def minus_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tnpoint_minus_geom"""
         _r = tnpoint_minus_geom(
-            self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
         return _temporal(_r)
 
     def minus_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tnpoint_minus_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"minus_stbox of TNPoint takes no {type(bbox).__name__}")
         _r = tnpoint_minus_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def minus_value(self, np: NPoint) -> Temporal | None:
         """MEOS function: tnpoint_minus_npoint"""
-        if not isinstance(np, pymeos.NPoint):
+        if not isinstance(np, pymeos.NPoint) and np is not None:
             raise TypeError(f"minus_value of TNPoint takes no {type(np).__name__}")
-        _r = tnpoint_minus_npoint(self._inner, np._inner)
+        _r = tnpoint_minus_npoint(self._inner, np._inner if np is not None else None)
         return _temporal(_r)
 
     def minus_values(self, s: Set) -> Temporal | None:
@@ -10802,7 +11200,9 @@ class TNPoint(TSpatial):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -10873,7 +11273,9 @@ class TNPoint(TSpatial):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -10997,27 +11399,31 @@ class TPCPatch(TSpatial):
 
     def at_tpcbox(self, bbox: TPCBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tpcpatch_at_tpcbox"""
-        if not isinstance(bbox, pymeos.TPCBox):
+        if not isinstance(bbox, pymeos.TPCBox) and bbox is not None:
             raise TypeError(f"at_tpcbox of TPCPatch takes no {type(bbox).__name__}")
         _r = tpcpatch_at_tpcbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def at_tpcbox_fine(self, bbox: TPCBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tpcpatch_at_tpcbox_fine"""
-        if not isinstance(bbox, pymeos.TPCBox):
+        if not isinstance(bbox, pymeos.TPCBox) and bbox is not None:
             raise TypeError(f"at_tpcbox_fine of TPCPatch takes no {type(bbox).__name__}")
         _r = tpcpatch_at_tpcbox_fine(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def at_value(self, pa: PCPatch) -> Temporal | None:
         """MEOS function: tpcpatch_at_value"""
-        if not isinstance(pa, pymeos.PCPatch):
+        if not isinstance(pa, pymeos.PCPatch) and pa is not None:
             raise TypeError(f"at_value of TPCPatch takes no {type(pa).__name__}")
-        _r = tpcpatch_at_value(self._inner, pa._inner)
+        _r = tpcpatch_at_value(self._inner, pa._inner if pa is not None else None)
         return _temporal(_r)
 
     def e_equal(self, pa: PCPatch | Temporal) -> bool | None:
@@ -11115,11 +11521,11 @@ class TPCPatch(TSpatial):
     @staticmethod
     def from_base_temp(pa: PCPatch, temp: Temporal) -> Temporal | None:
         """MEOS function: tpcpatch_from_base_temp"""
-        if not isinstance(pa, pymeos.PCPatch):
+        if not isinstance(pa, pymeos.PCPatch) and pa is not None:
             raise TypeError(f"from_base_temp of TPCPatch takes no {type(pa).__name__}")
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TPCPatch takes no {type(temp).__name__}")
-        _r = tpcpatch_from_base_temp(pa._inner, temp._inner)
+        _r = tpcpatch_from_base_temp(pa._inner if pa is not None else None, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -11152,27 +11558,31 @@ class TPCPatch(TSpatial):
 
     def minus_tpcbox(self, bbox: TPCBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tpcpatch_minus_tpcbox"""
-        if not isinstance(bbox, pymeos.TPCBox):
+        if not isinstance(bbox, pymeos.TPCBox) and bbox is not None:
             raise TypeError(f"minus_tpcbox of TPCPatch takes no {type(bbox).__name__}")
         _r = tpcpatch_minus_tpcbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def minus_tpcbox_fine(self, bbox: TPCBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tpcpatch_minus_tpcbox_fine"""
-        if not isinstance(bbox, pymeos.TPCBox):
+        if not isinstance(bbox, pymeos.TPCBox) and bbox is not None:
             raise TypeError(f"minus_tpcbox_fine of TPCPatch takes no {type(bbox).__name__}")
         _r = tpcpatch_minus_tpcbox_fine(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def minus_value(self, pa: PCPatch) -> Temporal | None:
         """MEOS function: tpcpatch_minus_value"""
-        if not isinstance(pa, pymeos.PCPatch):
+        if not isinstance(pa, pymeos.PCPatch) and pa is not None:
             raise TypeError(f"minus_value of TPCPatch takes no {type(pa).__name__}")
-        _r = tpcpatch_minus_value(self._inner, pa._inner)
+        _r = tpcpatch_minus_value(self._inner, pa._inner if pa is not None else None)
         return _temporal(_r)
 
     def num_points(self) -> int:
@@ -11281,7 +11691,9 @@ class TPCPatch(TSpatial):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -11342,7 +11754,9 @@ class TPCPatch(TSpatial):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -11466,18 +11880,20 @@ class TPCPoint(TSpatial):
 
     def at_tpcbox(self, bbox: TPCBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tpcpoint_at_tpcbox"""
-        if not isinstance(bbox, pymeos.TPCBox):
+        if not isinstance(bbox, pymeos.TPCBox) and bbox is not None:
             raise TypeError(f"at_tpcbox of TPCPoint takes no {type(bbox).__name__}")
         _r = tpcpoint_at_tpcbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def at_value(self, pt: PCPoint) -> Temporal | None:
         """MEOS function: tpcpoint_at_value"""
-        if not isinstance(pt, pymeos.PCPoint):
+        if not isinstance(pt, pymeos.PCPoint) and pt is not None:
             raise TypeError(f"at_value of TPCPoint takes no {type(pt).__name__}")
-        _r = tpcpoint_at_value(self._inner, pt._inner)
+        _r = tpcpoint_at_value(self._inner, pt._inner if pt is not None else None)
         return _temporal(_r)
 
     def e_equal(self, pt: PCPoint | Temporal) -> bool | None:
@@ -11497,18 +11913,23 @@ class TPCPoint(TSpatial):
         """MEOS functions: eintersects_tpcpoint_geo, eintersects_geo_tgeo"""
         if isinstance(self, TPCPoint):
             _r = eintersects_tpcpoint_geo(
-                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                self._inner,
+                (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                if gs is not None
+                else None,
             )
             return _r
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_intersects of TPCPoint takes no {type(gs).__name__}")
         _r = eintersects_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -11557,18 +11978,23 @@ class TPCPoint(TSpatial):
         """MEOS functions: eintersects_tpcpoint_geo, eintersects_geo_tgeo"""
         if isinstance(self, TPCPoint):
             _r = eintersects_tpcpoint_geo(
-                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                self._inner,
+                (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                if gs is not None
+                else None,
             )
             return _r
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_intersects of TPCPoint takes no {type(gs).__name__}")
         _r = eintersects_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -11608,11 +12034,11 @@ class TPCPoint(TSpatial):
     @staticmethod
     def from_base_temp(pt: PCPoint, temp: Temporal) -> Temporal | None:
         """MEOS function: tpcpoint_from_base_temp"""
-        if not isinstance(pt, pymeos.PCPoint):
+        if not isinstance(pt, pymeos.PCPoint) and pt is not None:
             raise TypeError(f"from_base_temp of TPCPoint takes no {type(pt).__name__}")
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TPCPoint takes no {type(temp).__name__}")
-        _r = tpcpoint_from_base_temp(pt._inner, temp._inner)
+        _r = tpcpoint_from_base_temp(pt._inner if pt is not None else None, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -11665,24 +12091,27 @@ class TPCPoint(TSpatial):
 
     def minus_tpcbox(self, bbox: TPCBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tpcpoint_minus_tpcbox"""
-        if not isinstance(bbox, pymeos.TPCBox):
+        if not isinstance(bbox, pymeos.TPCBox) and bbox is not None:
             raise TypeError(f"minus_tpcbox of TPCPoint takes no {type(bbox).__name__}")
         _r = tpcpoint_minus_tpcbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def minus_value(self, pt: PCPoint) -> Temporal | None:
         """MEOS function: tpcpoint_minus_value"""
-        if not isinstance(pt, pymeos.PCPoint):
+        if not isinstance(pt, pymeos.PCPoint) and pt is not None:
             raise TypeError(f"minus_value of TPCPoint takes no {type(pt).__name__}")
-        _r = tpcpoint_minus_value(self._inner, pt._inner)
+        _r = tpcpoint_minus_value(self._inner, pt._inner if pt is not None else None)
         return _temporal(_r)
 
     def nad(self, gs: shpb.BaseGeometry) -> float | None:
         """MEOS function: nad_tpcpoint_geo"""
         _r = nad_tpcpoint_geo(
-            self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
         return _r
 
@@ -11752,7 +12181,9 @@ class TPCPoint(TSpatial):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -11813,7 +12244,9 @@ class TPCPoint(TSpatial):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -11947,7 +12380,10 @@ class TPose(TSpatial):
     def apply_geo(self, body: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tpose_apply_geo"""
         _r = tpose_apply_geo(
-            self._inner, (geom_from_ewkt(body) if isinstance(body, str) else geo_to_gserialized(body, False))
+            self._inner,
+            (geom_from_ewkt(body) if isinstance(body, str) else geo_to_gserialized(body, False))
+            if body is not None
+            else None,
         )
         return _temporal(_r)
 
@@ -11967,10 +12403,12 @@ class TPose(TSpatial):
 
     def as_geo_pose_stream_element(self, inst: TInstant, maxdd: int = 15) -> str:
         """MEOS function: tpose_as_geopose_stream_element"""
-        if not isinstance(inst, TInstant):
+        if not isinstance(inst, TInstant) and inst is not None:
             raise TypeError(f"as_geo_pose_stream_element of TPose takes no {type(inst).__name__}")
         _r = tpose_as_geopose_stream_element(
-            self._inner, inst._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd)
+            self._inner,
+            inst._inner if inst is not None else None,
+            (int32_in(maxdd) if isinstance(maxdd, str) else maxdd),
         )
         return _r
 
@@ -11981,44 +12419,49 @@ class TPose(TSpatial):
 
     def at_elevation(self, s: Span) -> Temporal | None:
         """MEOS function: tpose_at_elevation"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"at_elevation of TPose takes no {type(s).__name__}")
-        _r = tpose_at_elevation(self._inner, s._inner)
+        _r = tpose_at_elevation(self._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     def at_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tpose_at_geom"""
-        _r = tpose_at_geom(self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)))
+        _r = tpose_at_geom(
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
+        )
         return _temporal(_r)
 
     def at_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tpose_at_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"at_stbox of TPose takes no {type(bbox).__name__}")
         _r = tpose_at_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def at_value(self, pose: Pose) -> Temporal | None:
         """MEOS function: tpose_at_pose"""
-        if not isinstance(pose, pymeos.Pose):
+        if not isinstance(pose, pymeos.Pose) and pose is not None:
             raise TypeError(f"at_value of TPose takes no {type(pose).__name__}")
-        _r = tpose_at_pose(self._inner, pose._inner)
+        _r = tpose_at_pose(self._inner, pose._inner if pose is not None else None)
         return _temporal(_r)
 
     def compose_pose(self, frame: Pose) -> Temporal | None:
         """MEOS function: tpose_compose_pose"""
-        if not isinstance(frame, pymeos.Pose):
+        if not isinstance(frame, pymeos.Pose) and frame is not None:
             raise TypeError(f"compose_pose of TPose takes no {type(frame).__name__}")
-        _r = tpose_compose_pose(self._inner, frame._inner)
+        _r = tpose_compose_pose(self._inner, frame._inner if frame is not None else None)
         return _temporal(_r)
 
     def compose_tpose(self, frame: Temporal) -> Temporal | None:
         """MEOS function: tpose_compose_tpose"""
-        if not isinstance(frame, Temporal):
+        if not isinstance(frame, Temporal) and frame is not None:
             raise TypeError(f"compose_tpose of TPose takes no {type(frame).__name__}")
-        _r = tpose_compose_tpose(self._inner, frame._inner)
+        _r = tpose_compose_tpose(self._inner, frame._inner if frame is not None else None)
         return _temporal(_r)
 
     def e_equal(self, pose: Pose | Temporal) -> bool | None:
@@ -12122,11 +12565,11 @@ class TPose(TSpatial):
     @staticmethod
     def from_base_temp(pose: Pose, temp: Temporal) -> Temporal | None:
         """MEOS function: tpose_from_base_temp"""
-        if not isinstance(pose, pymeos.Pose):
+        if not isinstance(pose, pymeos.Pose) and pose is not None:
             raise TypeError(f"from_base_temp of TPose takes no {type(pose).__name__}")
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TPose takes no {type(temp).__name__}")
-        _r = tpose_from_base_temp(pose._inner, temp._inner)
+        _r = tpose_from_base_temp(pose._inner if pose is not None else None, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -12161,11 +12604,11 @@ class TPose(TSpatial):
     @staticmethod
     def make(tpoint: Temporal, ttheta: Temporal) -> Temporal | None:
         """MEOS function: tpose_make"""
-        if not isinstance(tpoint, Temporal):
+        if not isinstance(tpoint, Temporal) and tpoint is not None:
             raise TypeError(f"make of TPose takes no {type(tpoint).__name__}")
-        if not isinstance(ttheta, Temporal):
+        if not isinstance(ttheta, Temporal) and ttheta is not None:
             raise TypeError(f"make of TPose takes no {type(ttheta).__name__}")
-        _r = tpose_make(tpoint._inner, ttheta._inner)
+        _r = tpose_make(tpoint._inner if tpoint is not None else None, ttheta._inner if ttheta is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -12180,32 +12623,35 @@ class TPose(TSpatial):
 
     def minus_elevation(self, s: Span) -> Temporal | None:
         """MEOS function: tpose_minus_elevation"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"minus_elevation of TPose takes no {type(s).__name__}")
-        _r = tpose_minus_elevation(self._inner, s._inner)
+        _r = tpose_minus_elevation(self._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     def minus_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tpose_minus_geom"""
         _r = tpose_minus_geom(
-            self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
         return _temporal(_r)
 
     def minus_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tpose_minus_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"minus_stbox of TPose takes no {type(bbox).__name__}")
         _r = tpose_minus_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def minus_value(self, pose: Pose) -> Temporal | None:
         """MEOS function: tpose_minus_pose"""
-        if not isinstance(pose, pymeos.Pose):
+        if not isinstance(pose, pymeos.Pose) and pose is not None:
             raise TypeError(f"minus_value of TPose takes no {type(pose).__name__}")
-        _r = tpose_minus_pose(self._inner, pose._inner)
+        _r = tpose_minus_pose(self._inner, pose._inner if pose is not None else None)
         return _temporal(_r)
 
     def nad(self, gs: shpb.BaseGeometry | Pose | STBox | Temporal) -> float | None:
@@ -12397,7 +12843,9 @@ class TPose(TSpatial):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -12483,7 +12931,9 @@ class TPose(TSpatial):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -12617,18 +13067,20 @@ class TPoseChain(TSpatial):
 
     def at_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tposechain_at_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"at_stbox of TPoseChain takes no {type(bbox).__name__}")
         _r = tposechain_at_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def at_value(self, pc: PoseChain) -> Temporal | None:
         """MEOS function: tposechain_at_value"""
-        if not isinstance(pc, pymeos.PoseChain):
+        if not isinstance(pc, pymeos.PoseChain) and pc is not None:
             raise TypeError(f"at_value of TPoseChain takes no {type(pc).__name__}")
-        _r = tposechain_at_value(self._inner, pc._inner)
+        _r = tposechain_at_value(self._inner, pc._inner if pc is not None else None)
         return _temporal(_r)
 
     def e_equal(self, posechain: PoseChain | Temporal) -> bool | None:
@@ -12721,11 +13173,11 @@ class TPoseChain(TSpatial):
     @staticmethod
     def from_base_temp(pc: PoseChain, temp: Temporal) -> Temporal | None:
         """MEOS function: tposechain_from_base_temp"""
-        if not isinstance(pc, pymeos.PoseChain):
+        if not isinstance(pc, pymeos.PoseChain) and pc is not None:
             raise TypeError(f"from_base_temp of TPoseChain takes no {type(pc).__name__}")
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TPoseChain takes no {type(temp).__name__}")
-        _r = tposechain_from_base_temp(pc._inner, temp._inner)
+        _r = tposechain_from_base_temp(pc._inner if pc is not None else None, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -12764,18 +13216,20 @@ class TPoseChain(TSpatial):
 
     def minus_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tposechain_minus_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"minus_stbox of TPoseChain takes no {type(bbox).__name__}")
         _r = tposechain_minus_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def minus_value(self, pc: PoseChain) -> Temporal | None:
         """MEOS function: tposechain_minus_value"""
-        if not isinstance(pc, pymeos.PoseChain):
+        if not isinstance(pc, pymeos.PoseChain) and pc is not None:
             raise TypeError(f"minus_value of TPoseChain takes no {type(pc).__name__}")
-        _r = tposechain_minus_value(self._inner, pc._inner)
+        _r = tposechain_minus_value(self._inner, pc._inner if pc is not None else None)
         return _temporal(_r)
 
     def nad(self, gs: shpb.BaseGeometry | PoseChain | STBox | Temporal) -> float | None:
@@ -12952,7 +13406,9 @@ class TPoseChain(TSpatial):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -13028,7 +13484,9 @@ class TPoseChain(TSpatial):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -13057,10 +13515,11 @@ class TRGeometry(TSpatial):
     @staticmethod
     def a_contains(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: acontains_geo_trgeometry"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"a_contains of TRGeometry takes no {type(temp).__name__}")
         _r = acontains_geo_trgeometry(
-            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)), temp._inner
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13068,13 +13527,19 @@ class TRGeometry(TSpatial):
         """MEOS functions: acovers_trgeometry_geo, acovers_geo_trgeometry"""
         if isinstance(self, TRGeometry):
             _r = acovers_trgeometry_geo(
-                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                self._inner,
+                (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                if gs is not None
+                else None,
             )
             return None if _r < 0 else _r > 0
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_covers of TRGeometry takes no {type(gs).__name__}")
         _r = acovers_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13121,10 +13586,13 @@ class TRGeometry(TSpatial):
                 _r = always_eq_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_equal of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_equal of TRGeometry takes no {type(gs).__name__}")
         _r = always_eq_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13155,10 +13623,13 @@ class TRGeometry(TSpatial):
                 _r = always_ne_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_not_equal of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_not_equal of TRGeometry takes no {type(gs).__name__}")
         _r = always_ne_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13175,17 +13646,19 @@ class TRGeometry(TSpatial):
     def a_touches(self, gs: shpb.BaseGeometry) -> bool | None:
         """MEOS function: atouches_trgeometry_geo"""
         _r = atouches_trgeometry_geo(
-            self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
     def always_contains(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: acontains_geo_trgeometry"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"always_contains of TRGeometry takes no {type(temp).__name__}")
         _r = acontains_geo_trgeometry(
-            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)), temp._inner
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13193,13 +13666,19 @@ class TRGeometry(TSpatial):
         """MEOS functions: acovers_trgeometry_geo, acovers_geo_trgeometry"""
         if isinstance(self, TRGeometry):
             _r = acovers_trgeometry_geo(
-                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                self._inner,
+                (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                if gs is not None
+                else None,
             )
             return None if _r < 0 else _r > 0
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_covers of TRGeometry takes no {type(gs).__name__}")
         _r = acovers_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13246,10 +13725,13 @@ class TRGeometry(TSpatial):
                 _r = always_eq_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_equal of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_equal of TRGeometry takes no {type(gs).__name__}")
         _r = always_eq_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13280,10 +13762,13 @@ class TRGeometry(TSpatial):
                 _r = always_ne_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_not_equal of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_not_equal of TRGeometry takes no {type(gs).__name__}")
         _r = always_ne_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13300,7 +13785,8 @@ class TRGeometry(TSpatial):
     def always_touches(self, gs: shpb.BaseGeometry) -> bool | None:
         """MEOS function: atouches_trgeometry_geo"""
         _r = atouches_trgeometry_geo(
-            self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13367,30 +13853,34 @@ class TRGeometry(TSpatial):
     def at_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: trgeometry_at_geom"""
         _r = trgeometry_at_geom(
-            self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
         return _temporal(_r)
 
     def at_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: trgeometry_at_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"at_stbox of TRGeometry takes no {type(bbox).__name__}")
         _r = trgeometry_at_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def at_value(self, pose: Pose) -> Temporal | None:
         """MEOS function: trgeometry_at_value"""
-        if not isinstance(pose, pymeos.Pose):
+        if not isinstance(pose, pymeos.Pose) and pose is not None:
             raise TypeError(f"at_value of TRGeometry takes no {type(pose).__name__}")
-        _r = trgeometry_at_value(self._inner, pose._inner)
+        _r = trgeometry_at_value(self._inner, pose._inner if pose is not None else None)
         return _temporal(_r)
 
     def body_point_trajectory(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: trgeometry_body_point_trajectory"""
         _r = trgeometry_body_point_trajectory(
-            self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -13412,10 +13902,11 @@ class TRGeometry(TSpatial):
     @staticmethod
     def e_contains(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: econtains_geo_trgeometry"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"e_contains of TRGeometry takes no {type(temp).__name__}")
         _r = econtains_geo_trgeometry(
-            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)), temp._inner
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13423,13 +13914,19 @@ class TRGeometry(TSpatial):
         """MEOS functions: ecovers_trgeometry_geo, ecovers_geo_trgeometry"""
         if isinstance(self, TRGeometry):
             _r = ecovers_trgeometry_geo(
-                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                self._inner,
+                (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                if gs is not None
+                else None,
             )
             return None if _r < 0 else _r > 0
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_covers of TRGeometry takes no {type(gs).__name__}")
         _r = ecovers_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13465,15 +13962,17 @@ class TRGeometry(TSpatial):
                 )
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_dwithin of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_dwithin of TRGeometry takes no {type(gs).__name__}")
         _r = edwithin_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
             (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
@@ -13494,10 +13993,13 @@ class TRGeometry(TSpatial):
                 _r = ever_eq_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_equal of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_equal of TRGeometry takes no {type(gs).__name__}")
         _r = ever_eq_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13513,15 +14015,17 @@ class TRGeometry(TSpatial):
                 _r = eintersects_trgeometry_trgeometry(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_intersects of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_intersects of TRGeometry takes no {type(gs).__name__}")
         _r = eintersects_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13540,10 +14044,13 @@ class TRGeometry(TSpatial):
                 _r = ever_ne_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_not_equal of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_not_equal of TRGeometry takes no {type(gs).__name__}")
         _r = ever_ne_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13560,7 +14067,8 @@ class TRGeometry(TSpatial):
     def e_touches(self, gs: shpb.BaseGeometry) -> bool | None:
         """MEOS function: etouches_trgeometry_geo"""
         _r = etouches_trgeometry_geo(
-            self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13572,10 +14080,11 @@ class TRGeometry(TSpatial):
     @staticmethod
     def ever_contains(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
         """MEOS function: econtains_geo_trgeometry"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"ever_contains of TRGeometry takes no {type(temp).__name__}")
         _r = econtains_geo_trgeometry(
-            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)), temp._inner
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
+            temp._inner if temp is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13583,13 +14092,19 @@ class TRGeometry(TSpatial):
         """MEOS functions: ecovers_trgeometry_geo, ecovers_geo_trgeometry"""
         if isinstance(self, TRGeometry):
             _r = ecovers_trgeometry_geo(
-                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                self._inner,
+                (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+                if gs is not None
+                else None,
             )
             return None if _r < 0 else _r > 0
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_covers of TRGeometry takes no {type(gs).__name__}")
         _r = ecovers_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13625,15 +14140,17 @@ class TRGeometry(TSpatial):
                 )
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_dwithin of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_dwithin of TRGeometry takes no {type(gs).__name__}")
         _r = edwithin_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
             (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
@@ -13654,10 +14171,13 @@ class TRGeometry(TSpatial):
                 _r = ever_eq_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_equal of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_equal of TRGeometry takes no {type(gs).__name__}")
         _r = ever_eq_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13673,15 +14193,17 @@ class TRGeometry(TSpatial):
                 _r = eintersects_trgeometry_trgeometry(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_intersects of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_intersects of TRGeometry takes no {type(gs).__name__}")
         _r = eintersects_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13700,10 +14222,13 @@ class TRGeometry(TSpatial):
                 _r = ever_ne_temporal_temporal(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_not_equal of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_not_equal of TRGeometry takes no {type(gs).__name__}")
         _r = ever_ne_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13720,7 +14245,8 @@ class TRGeometry(TSpatial):
     def ever_touches(self, gs: shpb.BaseGeometry) -> bool | None:
         """MEOS function: etouches_trgeometry_geo"""
         _r = etouches_trgeometry_geo(
-            self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -13748,10 +14274,11 @@ class TRGeometry(TSpatial):
     @staticmethod
     def from_geometry_tpose(gs: shpb.BaseGeometry, temp: Temporal) -> Temporal | None:
         """MEOS function: geometry_tpose_to_trgeometry"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_geometry_tpose of TRGeometry takes no {type(temp).__name__}")
         _r = geometry_tpose_to_trgeometry(
-            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)), temp._inner
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
+            temp._inner if temp is not None else None,
         )
         return _temporal(_r)
 
@@ -13801,32 +14328,35 @@ class TRGeometry(TSpatial):
 
     def merge_query_stboxes(self, query: STBox) -> list | None:
         """MEOS function: trgeometry_merge_query_stboxes"""
-        if not isinstance(query, pymeos.STBox):
+        if not isinstance(query, pymeos.STBox) and query is not None:
             raise TypeError(f"merge_query_stboxes of TRGeometry takes no {type(query).__name__}")
-        _r = trgeometry_merge_query_stboxes(self._inner, query._inner)
+        _r = trgeometry_merge_query_stboxes(self._inner, query._inner if query is not None else None)
         return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def minus_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: trgeometry_minus_geom"""
         _r = trgeometry_minus_geom(
-            self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
         return _temporal(_r)
 
     def minus_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: trgeometry_minus_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"minus_stbox of TRGeometry takes no {type(bbox).__name__}")
         _r = trgeometry_minus_stbox(
-            self._inner, bbox._inner, (bool_in(border_inc) if isinstance(border_inc, str) else border_inc)
+            self._inner,
+            bbox._inner if bbox is not None else None,
+            (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return _temporal(_r)
 
     def minus_value(self, pose: Pose) -> Temporal | None:
         """MEOS function: trgeometry_minus_value"""
-        if not isinstance(pose, pymeos.Pose):
+        if not isinstance(pose, pymeos.Pose) and pose is not None:
             raise TypeError(f"minus_value of TRGeometry takes no {type(pose).__name__}")
-        _r = trgeometry_minus_value(self._inner, pose._inner)
+        _r = trgeometry_minus_value(self._inner, pose._inner if pose is not None else None)
         return _temporal(_r)
 
     def nad(self, gs: shpb.BaseGeometry | STBox | Temporal) -> float | None:
@@ -13937,7 +14467,9 @@ class TRGeometry(TSpatial):
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
+            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False))
+            if sorigin is not None
+            else None,
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
@@ -13961,8 +14493,12 @@ class TRGeometry(TSpatial):
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
-            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
+            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False))
+            if sorigin is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -14024,10 +14560,13 @@ class TRGeometry(TSpatial):
                 _r = tdisjoint_trgeometry_trgeometry(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_disjoint of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_disjoint of TRGeometry takes no {type(gs).__name__}")
         _r = tdisjoint_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -14062,11 +14601,13 @@ class TRGeometry(TSpatial):
                 )
                 return _temporal(_r)
             raise TypeError(f"t_dwithin of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_dwithin of TRGeometry takes no {type(gs).__name__}")
         _r = tdwithin_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)),
-            gs._inner,
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
         )
         return _temporal(_r)
@@ -14083,10 +14624,13 @@ class TRGeometry(TSpatial):
                 _r = teq_temporal_temporal(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_equal of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_equal of TRGeometry takes no {type(gs).__name__}")
         _r = teq_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -14102,10 +14646,13 @@ class TRGeometry(TSpatial):
                 _r = tintersects_trgeometry_trgeometry(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_intersects of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_intersects of TRGeometry takes no {type(gs).__name__}")
         _r = tintersects_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -14121,10 +14668,13 @@ class TRGeometry(TSpatial):
                 _r = tne_temporal_temporal(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_not_equal of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_not_equal of TRGeometry takes no {type(gs).__name__}")
         _r = tne_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -14140,10 +14690,13 @@ class TRGeometry(TSpatial):
                 _r = tdisjoint_trgeometry_trgeometry(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_disjoint of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_disjoint of TRGeometry takes no {type(gs).__name__}")
         _r = tdisjoint_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -14163,11 +14716,13 @@ class TRGeometry(TSpatial):
                 )
                 return _temporal(_r)
             raise TypeError(f"temporal_dwithin of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_dwithin of TRGeometry takes no {type(gs).__name__}")
         _r = tdwithin_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)),
-            gs._inner,
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
             (float8_in(dist) if isinstance(dist, str) else dist),
         )
         return _temporal(_r)
@@ -14184,10 +14739,13 @@ class TRGeometry(TSpatial):
                 _r = teq_temporal_temporal(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_equal of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_equal of TRGeometry takes no {type(gs).__name__}")
         _r = teq_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -14203,10 +14761,13 @@ class TRGeometry(TSpatial):
                 _r = tintersects_trgeometry_trgeometry(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_intersects of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_intersects of TRGeometry takes no {type(gs).__name__}")
         _r = tintersects_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -14222,10 +14783,13 @@ class TRGeometry(TSpatial):
                 _r = tne_temporal_temporal(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_not_equal of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_not_equal of TRGeometry takes no {type(gs).__name__}")
         _r = tne_geo_trgeometry(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -14240,7 +14804,9 @@ class TRGeometry(TSpatial):
         """MEOS function: trgeometry_time_boxes"""
         _r = trgeometry_time_boxes(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -14254,7 +14820,9 @@ class TRGeometry(TSpatial):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -14360,7 +14928,9 @@ class TRGeometry(TSpatial):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -14427,9 +14997,9 @@ class TText(TAlpha):
                 _r = always_eq_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"a_equal of TText takes no {type(txt).__name__}")
-        _r = always_eq_text_ttext(self, txt._inner)
+        _r = always_eq_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_greater_equal(self, txt: str | Temporal) -> bool | None:
@@ -14442,9 +15012,9 @@ class TText(TAlpha):
                 _r = always_ge_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_greater_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"a_greater_equal of TText takes no {type(txt).__name__}")
-        _r = always_ge_text_ttext(self, txt._inner)
+        _r = always_ge_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_greater_than(self, txt: str | Temporal) -> bool | None:
@@ -14457,9 +15027,9 @@ class TText(TAlpha):
                 _r = always_gt_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_greater_than of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"a_greater_than of TText takes no {type(txt).__name__}")
-        _r = always_gt_text_ttext(self, txt._inner)
+        _r = always_gt_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_less_equal(self, txt: str | Temporal) -> bool | None:
@@ -14472,9 +15042,9 @@ class TText(TAlpha):
                 _r = always_le_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_less_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"a_less_equal of TText takes no {type(txt).__name__}")
-        _r = always_le_text_ttext(self, txt._inner)
+        _r = always_le_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_less_than(self, txt: str | Temporal) -> bool | None:
@@ -14487,9 +15057,9 @@ class TText(TAlpha):
                 _r = always_lt_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_less_than of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"a_less_than of TText takes no {type(txt).__name__}")
-        _r = always_lt_text_ttext(self, txt._inner)
+        _r = always_lt_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def a_not_equal(self, txt: str | Temporal) -> bool | None:
@@ -14502,9 +15072,9 @@ class TText(TAlpha):
                 _r = always_ne_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_not_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"a_not_equal of TText takes no {type(txt).__name__}")
-        _r = always_ne_text_ttext(self, txt._inner)
+        _r = always_ne_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_equal(self, txt: str | Temporal) -> bool | None:
@@ -14517,9 +15087,9 @@ class TText(TAlpha):
                 _r = always_eq_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"always_equal of TText takes no {type(txt).__name__}")
-        _r = always_eq_text_ttext(self, txt._inner)
+        _r = always_eq_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_greater_equal(self, txt: str | Temporal) -> bool | None:
@@ -14532,9 +15102,9 @@ class TText(TAlpha):
                 _r = always_ge_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_greater_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"always_greater_equal of TText takes no {type(txt).__name__}")
-        _r = always_ge_text_ttext(self, txt._inner)
+        _r = always_ge_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_greater_than(self, txt: str | Temporal) -> bool | None:
@@ -14547,9 +15117,9 @@ class TText(TAlpha):
                 _r = always_gt_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_greater_than of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"always_greater_than of TText takes no {type(txt).__name__}")
-        _r = always_gt_text_ttext(self, txt._inner)
+        _r = always_gt_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_less_equal(self, txt: str | Temporal) -> bool | None:
@@ -14562,9 +15132,9 @@ class TText(TAlpha):
                 _r = always_le_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_less_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"always_less_equal of TText takes no {type(txt).__name__}")
-        _r = always_le_text_ttext(self, txt._inner)
+        _r = always_le_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_less_than(self, txt: str | Temporal) -> bool | None:
@@ -14577,9 +15147,9 @@ class TText(TAlpha):
                 _r = always_lt_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_less_than of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"always_less_than of TText takes no {type(txt).__name__}")
-        _r = always_lt_text_ttext(self, txt._inner)
+        _r = always_lt_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def always_not_equal(self, txt: str | Temporal) -> bool | None:
@@ -14592,9 +15162,9 @@ class TText(TAlpha):
                 _r = always_ne_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_not_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"always_not_equal of TText takes no {type(txt).__name__}")
-        _r = always_ne_text_ttext(self, txt._inner)
+        _r = always_ne_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     @staticmethod
@@ -14640,9 +15210,9 @@ class TText(TAlpha):
                 _r = ever_eq_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"e_equal of TText takes no {type(txt).__name__}")
-        _r = ever_eq_text_ttext(self, txt._inner)
+        _r = ever_eq_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_greater_equal(self, txt: str | Temporal) -> bool | None:
@@ -14655,9 +15225,9 @@ class TText(TAlpha):
                 _r = ever_ge_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_greater_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"e_greater_equal of TText takes no {type(txt).__name__}")
-        _r = ever_ge_text_ttext(self, txt._inner)
+        _r = ever_ge_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_greater_than(self, txt: str | Temporal) -> bool | None:
@@ -14670,9 +15240,9 @@ class TText(TAlpha):
                 _r = ever_gt_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_greater_than of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"e_greater_than of TText takes no {type(txt).__name__}")
-        _r = ever_gt_text_ttext(self, txt._inner)
+        _r = ever_gt_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_less_equal(self, txt: str | Temporal) -> bool | None:
@@ -14685,9 +15255,9 @@ class TText(TAlpha):
                 _r = ever_le_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_less_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"e_less_equal of TText takes no {type(txt).__name__}")
-        _r = ever_le_text_ttext(self, txt._inner)
+        _r = ever_le_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_less_than(self, txt: str | Temporal) -> bool | None:
@@ -14700,9 +15270,9 @@ class TText(TAlpha):
                 _r = ever_lt_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_less_than of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"e_less_than of TText takes no {type(txt).__name__}")
-        _r = ever_lt_text_ttext(self, txt._inner)
+        _r = ever_lt_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def e_not_equal(self, txt: str | Temporal) -> bool | None:
@@ -14715,9 +15285,9 @@ class TText(TAlpha):
                 _r = ever_ne_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_not_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"e_not_equal of TText takes no {type(txt).__name__}")
-        _r = ever_ne_text_ttext(self, txt._inner)
+        _r = ever_ne_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def end_value(self) -> str:
@@ -14735,9 +15305,9 @@ class TText(TAlpha):
                 _r = ever_eq_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"ever_equal of TText takes no {type(txt).__name__}")
-        _r = ever_eq_text_ttext(self, txt._inner)
+        _r = ever_eq_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_greater_equal(self, txt: str | Temporal) -> bool | None:
@@ -14750,9 +15320,9 @@ class TText(TAlpha):
                 _r = ever_ge_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_greater_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"ever_greater_equal of TText takes no {type(txt).__name__}")
-        _r = ever_ge_text_ttext(self, txt._inner)
+        _r = ever_ge_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_greater_than(self, txt: str | Temporal) -> bool | None:
@@ -14765,9 +15335,9 @@ class TText(TAlpha):
                 _r = ever_gt_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_greater_than of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"ever_greater_than of TText takes no {type(txt).__name__}")
-        _r = ever_gt_text_ttext(self, txt._inner)
+        _r = ever_gt_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_less_equal(self, txt: str | Temporal) -> bool | None:
@@ -14780,9 +15350,9 @@ class TText(TAlpha):
                 _r = ever_le_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_less_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"ever_less_equal of TText takes no {type(txt).__name__}")
-        _r = ever_le_text_ttext(self, txt._inner)
+        _r = ever_le_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_less_than(self, txt: str | Temporal) -> bool | None:
@@ -14795,9 +15365,9 @@ class TText(TAlpha):
                 _r = ever_lt_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_less_than of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"ever_less_than of TText takes no {type(txt).__name__}")
-        _r = ever_lt_text_ttext(self, txt._inner)
+        _r = ever_lt_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     def ever_not_equal(self, txt: str | Temporal) -> bool | None:
@@ -14810,9 +15380,9 @@ class TText(TAlpha):
                 _r = ever_ne_temporal_temporal(self._inner, txt._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_not_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"ever_not_equal of TText takes no {type(txt).__name__}")
-        _r = ever_ne_text_ttext(self, txt._inner)
+        _r = ever_ne_text_ttext(self, txt._inner if txt is not None else None)
         return None if _r < 0 else _r > 0
 
     @staticmethod
@@ -14828,9 +15398,9 @@ class TText(TAlpha):
     @staticmethod
     def from_base_temp(txt: str, temp: Temporal) -> Temporal | None:
         """MEOS function: ttext_from_base_temp"""
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TText takes no {type(temp).__name__}")
-        _r = ttext_from_base_temp(txt, temp._inner)
+        _r = ttext_from_base_temp(txt, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -14895,9 +15465,9 @@ class TText(TAlpha):
                 _r = textcat_ttext_ttext(self._inner, txt._inner)
                 return _temporal(_r)
             raise TypeError(f"t_concat of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"t_concat of TText takes no {type(txt).__name__}")
-        _r = textcat_text_ttext(self, txt._inner)
+        _r = textcat_text_ttext(self, txt._inner if txt is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -14920,9 +15490,9 @@ class TText(TAlpha):
                 _r = teq_temporal_temporal(self._inner, txt._inner)
                 return _temporal(_r)
             raise TypeError(f"t_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"t_equal of TText takes no {type(txt).__name__}")
-        _r = teq_text_ttext(self, txt._inner)
+        _r = teq_text_ttext(self, txt._inner if txt is not None else None)
         return _temporal(_r)
 
     def t_greater_equal(self, txt: str | Temporal) -> Temporal | None:
@@ -14935,9 +15505,9 @@ class TText(TAlpha):
                 _r = tge_temporal_temporal(self._inner, txt._inner)
                 return _temporal(_r)
             raise TypeError(f"t_greater_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"t_greater_equal of TText takes no {type(txt).__name__}")
-        _r = tge_text_ttext(self, txt._inner)
+        _r = tge_text_ttext(self, txt._inner if txt is not None else None)
         return _temporal(_r)
 
     def t_greater_than(self, txt: str | Temporal) -> Temporal | None:
@@ -14950,9 +15520,9 @@ class TText(TAlpha):
                 _r = tgt_temporal_temporal(self._inner, txt._inner)
                 return _temporal(_r)
             raise TypeError(f"t_greater_than of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"t_greater_than of TText takes no {type(txt).__name__}")
-        _r = tgt_text_ttext(self, txt._inner)
+        _r = tgt_text_ttext(self, txt._inner if txt is not None else None)
         return _temporal(_r)
 
     def t_less_equal(self, txt: str | Temporal) -> Temporal | None:
@@ -14965,9 +15535,9 @@ class TText(TAlpha):
                 _r = tle_temporal_temporal(self._inner, txt._inner)
                 return _temporal(_r)
             raise TypeError(f"t_less_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"t_less_equal of TText takes no {type(txt).__name__}")
-        _r = tle_text_ttext(self, txt._inner)
+        _r = tle_text_ttext(self, txt._inner if txt is not None else None)
         return _temporal(_r)
 
     def t_less_than(self, txt: str | Temporal) -> Temporal | None:
@@ -14980,9 +15550,9 @@ class TText(TAlpha):
                 _r = tlt_temporal_temporal(self._inner, txt._inner)
                 return _temporal(_r)
             raise TypeError(f"t_less_than of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"t_less_than of TText takes no {type(txt).__name__}")
-        _r = tlt_text_ttext(self, txt._inner)
+        _r = tlt_text_ttext(self, txt._inner if txt is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -15015,9 +15585,9 @@ class TText(TAlpha):
                 _r = tne_temporal_temporal(self._inner, txt._inner)
                 return _temporal(_r)
             raise TypeError(f"t_not_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"t_not_equal of TText takes no {type(txt).__name__}")
-        _r = tne_text_ttext(self, txt._inner)
+        _r = tne_text_ttext(self, txt._inner if txt is not None else None)
         return _temporal(_r)
 
     def temporal_equal(self, txt: str | Temporal) -> Temporal | None:
@@ -15030,9 +15600,9 @@ class TText(TAlpha):
                 _r = teq_temporal_temporal(self._inner, txt._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"temporal_equal of TText takes no {type(txt).__name__}")
-        _r = teq_text_ttext(self, txt._inner)
+        _r = teq_text_ttext(self, txt._inner if txt is not None else None)
         return _temporal(_r)
 
     def temporal_greater_equal(self, txt: str | Temporal) -> Temporal | None:
@@ -15045,9 +15615,9 @@ class TText(TAlpha):
                 _r = tge_temporal_temporal(self._inner, txt._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_greater_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"temporal_greater_equal of TText takes no {type(txt).__name__}")
-        _r = tge_text_ttext(self, txt._inner)
+        _r = tge_text_ttext(self, txt._inner if txt is not None else None)
         return _temporal(_r)
 
     def temporal_greater_than(self, txt: str | Temporal) -> Temporal | None:
@@ -15060,9 +15630,9 @@ class TText(TAlpha):
                 _r = tgt_temporal_temporal(self._inner, txt._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_greater_than of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"temporal_greater_than of TText takes no {type(txt).__name__}")
-        _r = tgt_text_ttext(self, txt._inner)
+        _r = tgt_text_ttext(self, txt._inner if txt is not None else None)
         return _temporal(_r)
 
     def temporal_less_equal(self, txt: str | Temporal) -> Temporal | None:
@@ -15075,9 +15645,9 @@ class TText(TAlpha):
                 _r = tle_temporal_temporal(self._inner, txt._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_less_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"temporal_less_equal of TText takes no {type(txt).__name__}")
-        _r = tle_text_ttext(self, txt._inner)
+        _r = tle_text_ttext(self, txt._inner if txt is not None else None)
         return _temporal(_r)
 
     def temporal_less_than(self, txt: str | Temporal) -> Temporal | None:
@@ -15090,9 +15660,9 @@ class TText(TAlpha):
                 _r = tlt_temporal_temporal(self._inner, txt._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_less_than of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"temporal_less_than of TText takes no {type(txt).__name__}")
-        _r = tlt_text_ttext(self, txt._inner)
+        _r = tlt_text_ttext(self, txt._inner if txt is not None else None)
         return _temporal(_r)
 
     def temporal_not_equal(self, txt: str | Temporal) -> Temporal | None:
@@ -15105,9 +15675,9 @@ class TText(TAlpha):
                 _r = tne_temporal_temporal(self._inner, txt._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_not_equal of TText takes no {type(txt).__name__}")
-        if not isinstance(txt, Temporal):
+        if not isinstance(txt, Temporal) and txt is not None:
             raise TypeError(f"temporal_not_equal of TText takes no {type(txt).__name__}")
-        _r = tne_text_ttext(self, txt._inner)
+        _r = tne_text_ttext(self, txt._inner if txt is not None else None)
         return _temporal(_r)
 
     def time_split(
@@ -15116,7 +15686,9 @@ class TText(TAlpha):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -15320,7 +15892,9 @@ class TGeography(TGeo):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -15359,7 +15933,9 @@ class TGeography(TGeo):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -15391,15 +15967,17 @@ class TGeometry(TGeo):
                 _r = acontains_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_contains of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_contains of TGeometry takes no {type(gs).__name__}")
         _r = acontains_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -15415,15 +15993,17 @@ class TGeometry(TGeo):
                 _r = acovers_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_covers of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_covers of TGeometry takes no {type(gs).__name__}")
         _r = acovers_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -15439,10 +16019,13 @@ class TGeometry(TGeo):
                 _r = atouches_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"a_touches of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_touches of TGeometry takes no {type(gs).__name__}")
         _r = atouches_geo_tgeo(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -15458,15 +16041,17 @@ class TGeometry(TGeo):
                 _r = acontains_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_contains of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_contains of TGeometry takes no {type(gs).__name__}")
         _r = acontains_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -15482,15 +16067,17 @@ class TGeometry(TGeo):
                 _r = acovers_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_covers of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_covers of TGeometry takes no {type(gs).__name__}")
         _r = acovers_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -15506,10 +16093,13 @@ class TGeometry(TGeo):
                 _r = atouches_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"always_touches of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_touches of TGeometry takes no {type(gs).__name__}")
         _r = atouches_geo_tgeo(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -15555,15 +16145,17 @@ class TGeometry(TGeo):
                 _r = econtains_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_contains of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_contains of TGeometry takes no {type(gs).__name__}")
         _r = econtains_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -15579,15 +16171,17 @@ class TGeometry(TGeo):
                 _r = ecovers_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_covers of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_covers of TGeometry takes no {type(gs).__name__}")
         _r = ecovers_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -15603,10 +16197,13 @@ class TGeometry(TGeo):
                 _r = etouches_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_touches of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_touches of TGeometry takes no {type(gs).__name__}")
         _r = etouches_geo_tgeo(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -15622,15 +16219,17 @@ class TGeometry(TGeo):
                 _r = econtains_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_contains of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_contains of TGeometry takes no {type(gs).__name__}")
         _r = econtains_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -15646,15 +16245,17 @@ class TGeometry(TGeo):
                 _r = ecovers_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_covers of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_covers of TGeometry takes no {type(gs).__name__}")
         _r = ecovers_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -15670,10 +16271,13 @@ class TGeometry(TGeo):
                 _r = etouches_tgeo_tgeo(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_touches of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_touches of TGeometry takes no {type(gs).__name__}")
         _r = etouches_geo_tgeo(
-            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False)), gs._inner
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -15734,7 +16338,9 @@ class TGeometry(TGeo):
                 (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
                 if isinstance(sorigin, str)
                 else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
-            ),
+            )
+            if sorigin is not None
+            else None,
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
@@ -15762,12 +16368,16 @@ class TGeometry(TGeo):
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (
                 (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
                 if isinstance(sorigin, str)
                 else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
-            ),
+            )
+            if sorigin is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -15796,15 +16406,17 @@ class TGeometry(TGeo):
                 _r = tcontains_tgeo_tgeo(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_contains of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_contains of TGeometry takes no {type(gs).__name__}")
         _r = tcontains_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -15830,15 +16442,17 @@ class TGeometry(TGeo):
                 _r = tcovers_tgeo_tgeo(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"t_covers of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"t_covers of TGeometry takes no {type(gs).__name__}")
         _r = tcovers_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -15859,15 +16473,17 @@ class TGeometry(TGeo):
                 )
                 return _temporal(_r)
             raise TypeError(f"t_touches of TGeometry takes no {type(temp2).__name__}")
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"t_touches of TGeometry takes no {type(temp2).__name__}")
         _r = ttouches_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(temp2._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(temp2._inner.temptype))
-            ),
-            temp2._inner,
+            )
+            if self is not None
+            else None,
+            temp2._inner if temp2 is not None else None,
         )
         return _temporal(_r)
 
@@ -15883,15 +16499,17 @@ class TGeometry(TGeo):
                 _r = tcontains_tgeo_tgeo(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_contains of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_contains of TGeometry takes no {type(gs).__name__}")
         _r = tcontains_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -15907,15 +16525,17 @@ class TGeometry(TGeo):
                 _r = tcovers_tgeo_tgeo(self._inner, gs._inner)
                 return _temporal(_r)
             raise TypeError(f"temporal_covers of TGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"temporal_covers of TGeometry takes no {type(gs).__name__}")
         _r = tcovers_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -15936,15 +16556,17 @@ class TGeometry(TGeo):
                 )
                 return _temporal(_r)
             raise TypeError(f"temporal_touches of TGeometry takes no {type(temp2).__name__}")
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"temporal_touches of TGeometry takes no {type(temp2).__name__}")
         _r = ttouches_geo_tgeo(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(temp2._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(temp2._inner.temptype))
-            ),
-            temp2._inner,
+            )
+            if self is not None
+            else None,
+            temp2._inner if temp2 is not None else None,
         )
         return _temporal(_r)
 
@@ -15954,7 +16576,9 @@ class TGeometry(TGeo):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -15998,7 +16622,9 @@ class TGeometry(TGeo):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -16108,9 +16734,9 @@ class TH3Index(TCellIndex):
 
     def are_neighbor_cells(self, dest: Temporal) -> Temporal | None:
         """MEOS function: th3index_are_neighbor_cells"""
-        if not isinstance(dest, Temporal):
+        if not isinstance(dest, Temporal) and dest is not None:
             raise TypeError(f"are_neighbor_cells of TH3Index takes no {type(dest).__name__}")
-        _r = th3index_are_neighbor_cells(self._inner, dest._inner)
+        _r = th3index_are_neighbor_cells(self._inner, dest._inner if dest is not None else None)
         return _temporal(_r)
 
     def at_value(self, cell: H3Index) -> Temporal | None:
@@ -16141,9 +16767,9 @@ class TH3Index(TCellIndex):
 
     def cell_to_local_ij(self, cell: Temporal) -> Temporal | None:
         """MEOS function: th3index_cell_to_local_ij"""
-        if not isinstance(cell, Temporal):
+        if not isinstance(cell, Temporal) and cell is not None:
             raise TypeError(f"cell_to_local_ij of TH3Index takes no {type(cell).__name__}")
-        _r = th3index_cell_to_local_ij(self._inner, cell._inner)
+        _r = th3index_cell_to_local_ij(self._inner, cell._inner if cell is not None else None)
         return _temporal(_r)
 
     def cell_to_parent_next(self) -> Temporal | None:
@@ -16158,17 +16784,19 @@ class TH3Index(TCellIndex):
 
     def cells_to_directed_edge(self, dest: Temporal) -> Temporal | None:
         """MEOS function: th3index_cells_to_directed_edge"""
-        if not isinstance(dest, Temporal):
+        if not isinstance(dest, Temporal) and dest is not None:
             raise TypeError(f"cells_to_directed_edge of TH3Index takes no {type(dest).__name__}")
-        _r = th3index_cells_to_directed_edge(self._inner, dest._inner)
+        _r = th3index_cells_to_directed_edge(self._inner, dest._inner if dest is not None else None)
         return _temporal(_r)
 
     def child_pos_to_cell(self, parent: Temporal, resolution: int) -> Temporal | None:
         """MEOS function: th3index_child_pos_to_cell"""
-        if not isinstance(parent, Temporal):
+        if not isinstance(parent, Temporal) and parent is not None:
             raise TypeError(f"child_pos_to_cell of TH3Index takes no {type(parent).__name__}")
         _r = th3index_child_pos_to_cell(
-            self._inner, parent._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution)
+            self._inner,
+            parent._inner if parent is not None else None,
+            (int32_in(resolution) if isinstance(resolution, str) else resolution),
         )
         return _temporal(_r)
 
@@ -16260,9 +16888,9 @@ class TH3Index(TCellIndex):
         """MEOS function: th3index_from_base_temp"""
         if not isinstance(value, pymeos.H3Index):
             raise TypeError(f"from_base_temp of TH3Index takes no {type(value).__name__}")
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TH3Index takes no {type(temp).__name__}")
-        _r = th3index_from_base_temp(value._inner, temp._inner)
+        _r = th3index_from_base_temp(value._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -16300,9 +16928,9 @@ class TH3Index(TCellIndex):
 
     def grid_distance(self, dest: Temporal) -> Temporal | None:
         """MEOS function: th3index_grid_distance"""
-        if not isinstance(dest, Temporal):
+        if not isinstance(dest, Temporal) and dest is not None:
             raise TypeError(f"grid_distance of TH3Index takes no {type(dest).__name__}")
-        _r = th3index_grid_distance(self._inner, dest._inner)
+        _r = th3index_grid_distance(self._inner, dest._inner if dest is not None else None)
         return _temporal(_r)
 
     def is_pentagon(self) -> Temporal | None:
@@ -16327,9 +16955,9 @@ class TH3Index(TCellIndex):
 
     def local_ij_to_cell(self, coord: Temporal) -> Temporal | None:
         """MEOS function: th3index_local_ij_to_cell"""
-        if not isinstance(coord, Temporal):
+        if not isinstance(coord, Temporal) and coord is not None:
             raise TypeError(f"local_ij_to_cell of TH3Index takes no {type(coord).__name__}")
-        _r = th3index_local_ij_to_cell(self._inner, coord._inner)
+        _r = th3index_local_ij_to_cell(self._inner, coord._inner if coord is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -16410,7 +17038,9 @@ class TH3Index(TCellIndex):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -16481,7 +17111,9 @@ class TH3Index(TCellIndex):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -16537,18 +17169,22 @@ class TPoint(TGeo):
                     (geog_from_ewkt(gs) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(gs))
                     if isinstance(gs, str)
                     else geo_to_gserialized(gs, tgeodetic_type(self._inner.temptype))
-                ),
+                )
+                if gs is not None
+                else None,
             )
             return None if _r < 0 else _r > 0
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"a_touches of TPoint takes no {type(gs).__name__}")
         _r = atouches_geo_tpoint(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -16561,18 +17197,22 @@ class TPoint(TGeo):
                     (geog_from_ewkt(gs) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(gs))
                     if isinstance(gs, str)
                     else geo_to_gserialized(gs, tgeodetic_type(self._inner.temptype))
-                ),
+                )
+                if gs is not None
+                else None,
             )
             return None if _r < 0 else _r > 0
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"always_touches of TPoint takes no {type(gs).__name__}")
         _r = atouches_geo_tpoint(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -16585,11 +17225,11 @@ class TPoint(TGeo):
         self, bounds: STBox, extent: int = 4096, buffer: int = 256, clip_geom: bool = True, syncdist: bool = True
     ) -> GeomTimes | None:
         """MEOS function: tpoint_as_mvtgeom"""
-        if not isinstance(bounds, pymeos.STBox):
+        if not isinstance(bounds, pymeos.STBox) and bounds is not None:
             raise TypeError(f"as_mvt_geom of TPoint takes no {type(bounds).__name__}")
         _r = tpoint_as_mvtgeom(
             self._inner,
-            bounds._inner,
+            bounds._inner if bounds is not None else None,
             (int32_in(extent) if isinstance(extent, str) else extent),
             (int32_in(buffer) if isinstance(buffer, str) else buffer),
             (bool_in(clip_geom) if isinstance(clip_geom, str) else clip_geom),
@@ -16606,9 +17246,9 @@ class TPoint(TGeo):
 
     def at_elevation(self, s: Span) -> Temporal | None:
         """MEOS function: tpoint_at_elevation"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"at_elevation of TPoint takes no {type(s).__name__}")
-        _r = tpoint_at_elevation(self._inner, s._inner)
+        _r = tpoint_at_elevation(self._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     def azimuth(self) -> Temporal | None:
@@ -16625,18 +17265,22 @@ class TPoint(TGeo):
                     (geog_from_ewkt(gs) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(gs))
                     if isinstance(gs, str)
                     else geo_to_gserialized(gs, tgeodetic_type(self._inner.temptype))
-                ),
+                )
+                if gs is not None
+                else None,
             )
             return _temporal(_r)
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"bearing of TPoint takes no {type(gs).__name__}")
         _r = bearing_point_tpoint(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return _temporal(_r)
 
@@ -16673,18 +17317,22 @@ class TPoint(TGeo):
                     (geog_from_ewkt(gs) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(gs))
                     if isinstance(gs, str)
                     else geo_to_gserialized(gs, tgeodetic_type(self._inner.temptype))
-                ),
+                )
+                if gs is not None
+                else None,
             )
             return None if _r < 0 else _r > 0
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"e_touches of TPoint takes no {type(gs).__name__}")
         _r = etouches_geo_tpoint(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -16697,18 +17345,22 @@ class TPoint(TGeo):
                     (geog_from_ewkt(gs) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(gs))
                     if isinstance(gs, str)
                     else geo_to_gserialized(gs, tgeodetic_type(self._inner.temptype))
-                ),
+                )
+                if gs is not None
+                else None,
             )
             return None if _r < 0 else _r > 0
-        if not isinstance(gs, Temporal):
+        if not isinstance(gs, Temporal) and gs is not None:
             raise TypeError(f"ever_touches of TPoint takes no {type(gs).__name__}")
         _r = etouches_geo_tpoint(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            ),
-            gs._inner,
+            )
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
         )
         return None if _r < 0 else _r > 0
 
@@ -16717,15 +17369,17 @@ class TPoint(TGeo):
         """MEOS function: tpoint_from_base_temp"""
         if geodetic is None:
             geodetic = _geodetic_class(cls)
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TPoint takes no {type(temp).__name__}")
         _r = tpoint_from_base_temp(
             (
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, geodetic)
-            ),
-            temp._inner,
+            )
+            if gs is not None
+            else None,
+            temp._inner if temp is not None else None,
         )
         return _temporal(_r)
 
@@ -16734,15 +17388,17 @@ class TPoint(TGeo):
         """MEOS function: tpointseq_from_base_tstzset"""
         if geodetic is None:
             geodetic = _geodetic_class(cls)
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TPoint takes no {type(s).__name__}")
         _r = tpointseq_from_base_tstzset(
             (
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, geodetic)
-            ),
-            s._inner,
+            )
+            if gs is not None
+            else None,
+            s._inner if s is not None else None,
         )
         return _temporal(_r)
 
@@ -16753,15 +17409,17 @@ class TPoint(TGeo):
         """MEOS function: tpointseq_from_base_tstzspan"""
         if geodetic is None:
             geodetic = _geodetic_class(cls)
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TPoint takes no {type(s).__name__}")
         _r = tpointseq_from_base_tstzspan(
             (
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, geodetic)
-            ),
-            s._inner,
+            )
+            if gs is not None
+            else None,
+            s._inner if s is not None else None,
             interptype_from_string(interp),
         )
         return _temporal(_r)
@@ -16773,15 +17431,17 @@ class TPoint(TGeo):
         """MEOS function: tpointseqset_from_base_tstzspanset"""
         if geodetic is None:
             geodetic = _geodetic_class(cls)
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TPoint takes no {type(ss).__name__}")
         _r = tpointseqset_from_base_tstzspanset(
             (
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, geodetic)
-            ),
-            ss._inner,
+            )
+            if gs is not None
+            else None,
+            ss._inner if ss is not None else None,
             interptype_from_string(interp),
         )
         return _temporal(_r)
@@ -16792,9 +17452,13 @@ class TPoint(TGeo):
         if geodetic is None:
             geodetic = _geodetic_class(cls)
         _r = geomeas_to_tpoint(
-            (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
-            if isinstance(gs, str)
-            else geo_to_gserialized(gs, geodetic)
+            (
+                (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
+                if isinstance(gs, str)
+                else geo_to_gserialized(gs, geodetic)
+            )
+            if gs is not None
+            else None
         )
         return _temporal(_r)
 
@@ -16804,9 +17468,13 @@ class TPoint(TGeo):
         if geodetic is None:
             geodetic = _geodetic_class(cls)
         _r = geomeas_to_tpoint(
-            (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
-            if isinstance(gs, str)
-            else geo_to_gserialized(gs, geodetic)
+            (
+                (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
+                if isinstance(gs, str)
+                else geo_to_gserialized(gs, geodetic)
+            )
+            if gs is not None
+            else None
         )
         return _temporal(_r)
 
@@ -16816,9 +17484,13 @@ class TPoint(TGeo):
         if geodetic is None:
             geodetic = _geodetic_class(cls)
         _r = geomeas_to_tpoint(
-            (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
-            if isinstance(gs, str)
-            else geo_to_gserialized(gs, geodetic)
+            (
+                (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
+                if isinstance(gs, str)
+                else geo_to_gserialized(gs, geodetic)
+            )
+            if gs is not None
+            else None
         )
         return _temporal(_r)
 
@@ -16857,7 +17529,9 @@ class TPoint(TGeo):
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, geodetic)
-            ),
+            )
+            if gs is not None
+            else None,
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
         )
         return _temporal(_r)
@@ -16897,9 +17571,9 @@ class TPoint(TGeo):
 
     def minus_elevation(self, s: Span) -> Temporal | None:
         """MEOS function: tpoint_minus_elevation"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"minus_elevation of TPoint takes no {type(s).__name__}")
-        _r = tpoint_minus_elevation(self._inner, s._inner)
+        _r = tpoint_minus_elevation(self._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     def speed(self, spheroid: bool = True) -> Temporal | None:
@@ -16909,10 +17583,12 @@ class TPoint(TGeo):
 
     def tfloat_to_geomeas(self, measure: Temporal, segmentize: bool = False) -> shpb.BaseGeometry | None:
         """MEOS function: tpoint_tfloat_to_geomeas"""
-        if not isinstance(measure, Temporal):
+        if not isinstance(measure, Temporal) and measure is not None:
             raise TypeError(f"tfloat_to_geomeas of TPoint takes no {type(measure).__name__}")
         _r = tpoint_tfloat_to_geomeas(
-            self._inner, measure._inner, (bool_in(segmentize) if isinstance(segmentize, str) else segmentize)
+            self._inner,
+            measure._inner if measure is not None else None,
+            (bool_in(segmentize) if isinstance(segmentize, str) else segmentize),
         )
         return (
             (lambda _v: None if _v is None or _v == _ffi.NULL else gserialized_to_shapely_geometry(_v))(_r[0])
@@ -17276,9 +17952,9 @@ class TQuadbin(TCellIndex):
         """MEOS function: tquadbin_from_base_temp"""
         if not isinstance(value, pymeos.Quadbin):
             raise TypeError(f"from_base_temp of TQuadbin takes no {type(value).__name__}")
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TQuadbin takes no {type(temp).__name__}")
-        _r = tquadbin_from_base_temp(value._inner, temp._inner)
+        _r = tquadbin_from_base_temp(value._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -17301,9 +17977,9 @@ class TQuadbin(TCellIndex):
 
     def grid_distance(self, dest: Temporal) -> Temporal | None:
         """MEOS function: tquadbin_grid_distance"""
-        if not isinstance(dest, Temporal):
+        if not isinstance(dest, Temporal) and dest is not None:
             raise TypeError(f"grid_distance of TQuadbin takes no {type(dest).__name__}")
-        _r = tquadbin_grid_distance(self._inner, dest._inner)
+        _r = tquadbin_grid_distance(self._inner, dest._inner if dest is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -17384,7 +18060,9 @@ class TQuadbin(TCellIndex):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -17445,7 +18123,9 @@ class TQuadbin(TCellIndex):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -17643,9 +18323,9 @@ class TS2Cell(TCellIndex):
         """MEOS function: ts2cell_from_base_temp"""
         if not isinstance(value, pymeos.S2Cell):
             raise TypeError(f"from_base_temp of TS2Cell takes no {type(value).__name__}")
-        if not isinstance(temp, Temporal):
+        if not isinstance(temp, Temporal) and temp is not None:
             raise TypeError(f"from_base_temp of TS2Cell takes no {type(temp).__name__}")
-        _r = ts2cell_from_base_temp(value._inner, temp._inner)
+        _r = ts2cell_from_base_temp(value._inner, temp._inner if temp is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -17668,9 +18348,9 @@ class TS2Cell(TCellIndex):
 
     def grid_distance(self, dest: Temporal) -> Temporal | None:
         """MEOS function: ts2cell_grid_distance"""
-        if not isinstance(dest, Temporal):
+        if not isinstance(dest, Temporal) and dest is not None:
             raise TypeError(f"grid_distance of TS2Cell takes no {type(dest).__name__}")
-        _r = ts2cell_grid_distance(self._inner, dest._inner)
+        _r = ts2cell_grid_distance(self._inner, dest._inner if dest is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -17751,7 +18431,9 @@ class TS2Cell(TCellIndex):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -17812,7 +18494,9 @@ class TS2Cell(TCellIndex):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -17894,9 +18578,9 @@ class TGeogPoint(TPoint):
 
     def great_circle_distance(self, b: Temporal) -> Temporal | None:
         """MEOS function: tgeogpoint_great_circle_distance"""
-        if not isinstance(b, Temporal):
+        if not isinstance(b, Temporal) and b is not None:
             raise TypeError(f"great_circle_distance of TGeogPoint takes no {type(b).__name__}")
-        _r = tgeogpoint_great_circle_distance(self._inner, b._inner)
+        _r = tgeogpoint_great_circle_distance(self._inner, b._inner if b is not None else None)
         return _temporal(_r)
 
     def h3index_split(self, resolution: int, border_inc: bool = True) -> list[H3IndexTGeogPoint] | None:
@@ -17977,7 +18661,9 @@ class TGeogPoint(TPoint):
                 (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
                 if isinstance(sorigin, str)
                 else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
-            ),
+            )
+            if sorigin is not None
+            else None,
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
@@ -18005,12 +18691,16 @@ class TGeogPoint(TPoint):
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (
                 (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
                 if isinstance(sorigin, str)
                 else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
-            ),
+            )
+            if sorigin is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -18043,7 +18733,9 @@ class TGeogPoint(TPoint):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -18109,7 +18801,9 @@ class TGeogPoint(TPoint):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -18287,15 +18981,17 @@ class TGeomPoint(TPoint):
                 )
                 return _temporal(_r)
             raise TypeError(f"bearing of TGeomPoint takes no {type(temp2).__name__}")
-        if not isinstance(temp2, Temporal):
+        if not isinstance(temp2, Temporal) and temp2 is not None:
             raise TypeError(f"bearing of TGeomPoint takes no {type(temp2).__name__}")
         _r = bearing_point_tpoint(
             (
                 (geog_from_ewkt(self) if tgeodetic_type(temp2._inner.temptype) else geom_from_ewkt(self))
                 if isinstance(self, str)
                 else geo_to_gserialized(self, tgeodetic_type(temp2._inner.temptype))
-            ),
-            temp2._inner,
+            )
+            if self is not None
+            else None,
+            temp2._inner if temp2 is not None else None,
         )
         return _temporal(_r)
 
@@ -18405,7 +19101,9 @@ class TGeomPoint(TPoint):
                 (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
                 if isinstance(sorigin, str)
                 else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
-            ),
+            )
+            if sorigin is not None
+            else None,
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
@@ -18433,12 +19131,16 @@ class TGeomPoint(TPoint):
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (
                 (geog_from_ewkt(sorigin) if tgeodetic_type(self._inner.temptype) else geom_from_ewkt(sorigin))
                 if isinstance(sorigin, str)
                 else geo_to_gserialized(sorigin, tgeodetic_type(self._inner.temptype))
-            ),
+            )
+            if sorigin is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -18481,7 +19183,9 @@ class TGeomPoint(TPoint):
         """MEOS function: temporal_time_split"""
         _r = temporal_time_split(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -18552,7 +19256,9 @@ class TGeomPoint(TPoint):
                 _state = temporal_wcount_transfn(
                     _state,
                     _v._inner,
-                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+                    if interv is not None
+                    else None,
                 )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
@@ -18581,17 +19287,21 @@ class TBigIntSeq(TBigInt, TSequence):
     @staticmethod
     def from_base_tstzset(i: int, s: Set) -> TSequence | None:
         """MEOS function: tbigintseq_from_base_tstzset"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TBigIntSeq takes no {type(s).__name__}")
-        _r = tbigintseq_from_base_tstzset((int64_in(i) if isinstance(i, str) else i), s._inner)
+        _r = tbigintseq_from_base_tstzset(
+            (int64_in(i) if isinstance(i, str) else i), s._inner if s is not None else None
+        )
         return _temporal(_r)
 
     @staticmethod
     def from_base_tstzspan(i: int, s: Span) -> TSequence | None:
         """MEOS function: tbigintseq_from_base_tstzspan"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TBigIntSeq takes no {type(s).__name__}")
-        _r = tbigintseq_from_base_tstzspan((int64_in(i) if isinstance(i, str) else i), s._inner)
+        _r = tbigintseq_from_base_tstzspan(
+            (int64_in(i) if isinstance(i, str) else i), s._inner if s is not None else None
+        )
         return _temporal(_r)
 
 
@@ -18603,9 +19313,11 @@ class TBigIntSeqSet(TBigInt, TSequenceSet):
     @staticmethod
     def from_base_tstzspanset(i: int, ss: SpanSet) -> TSequenceSet | None:
         """MEOS function: tbigintseqset_from_base_tstzspanset"""
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TBigIntSeqSet takes no {type(ss).__name__}")
-        _r = tbigintseqset_from_base_tstzspanset((int64_in(i) if isinstance(i, str) else i), ss._inner)
+        _r = tbigintseqset_from_base_tstzspanset(
+            (int64_in(i) if isinstance(i, str) else i), ss._inner if ss is not None else None
+        )
         return _temporal(_r)
 
 
@@ -18632,17 +19344,17 @@ class TBoolSeq(TBool, TSequence):
     @staticmethod
     def from_base_tstzset(b: bool, s: Set) -> TSequence | None:
         """MEOS function: tboolseq_from_base_tstzset"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TBoolSeq takes no {type(s).__name__}")
-        _r = tboolseq_from_base_tstzset((bool_in(b) if isinstance(b, str) else b), s._inner)
+        _r = tboolseq_from_base_tstzset((bool_in(b) if isinstance(b, str) else b), s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
     def from_base_tstzspan(b: bool, s: Span) -> TSequence | None:
         """MEOS function: tboolseq_from_base_tstzspan"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TBoolSeq takes no {type(s).__name__}")
-        _r = tboolseq_from_base_tstzspan((bool_in(b) if isinstance(b, str) else b), s._inner)
+        _r = tboolseq_from_base_tstzspan((bool_in(b) if isinstance(b, str) else b), s._inner if s is not None else None)
         return _temporal(_r)
 
 
@@ -18654,9 +19366,11 @@ class TBoolSeqSet(TBool, TSequenceSet):
     @staticmethod
     def from_base_tstzspanset(b: bool, ss: SpanSet) -> TSequenceSet | None:
         """MEOS function: tboolseqset_from_base_tstzspanset"""
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TBoolSeqSet takes no {type(ss).__name__}")
-        _r = tboolseqset_from_base_tstzspanset((bool_in(b) if isinstance(b, str) else b), ss._inner)
+        _r = tboolseqset_from_base_tstzspanset(
+            (bool_in(b) if isinstance(b, str) else b), ss._inner if ss is not None else None
+        )
         return _temporal(_r)
 
 
@@ -18687,21 +19401,23 @@ class TCBufferSeq(TCBuffer, TSequence):
     @staticmethod
     def from_base_tstzset(cb: CBuffer, s: Set) -> TSequence | None:
         """MEOS function: tcbufferseq_from_base_tstzset"""
-        if not isinstance(cb, pymeos.CBuffer):
+        if not isinstance(cb, pymeos.CBuffer) and cb is not None:
             raise TypeError(f"from_base_tstzset of TCBufferSeq takes no {type(cb).__name__}")
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TCBufferSeq takes no {type(s).__name__}")
-        _r = tcbufferseq_from_base_tstzset(cb._inner, s._inner)
+        _r = tcbufferseq_from_base_tstzset(cb._inner if cb is not None else None, s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
     def from_base_tstzspan(cb: CBuffer, s: Span, interp: str = "linear") -> TSequence | None:
         """MEOS function: tcbufferseq_from_base_tstzspan"""
-        if not isinstance(cb, pymeos.CBuffer):
+        if not isinstance(cb, pymeos.CBuffer) and cb is not None:
             raise TypeError(f"from_base_tstzspan of TCBufferSeq takes no {type(cb).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TCBufferSeq takes no {type(s).__name__}")
-        _r = tcbufferseq_from_base_tstzspan(cb._inner, s._inner, interptype_from_string(interp))
+        _r = tcbufferseq_from_base_tstzspan(
+            cb._inner if cb is not None else None, s._inner if s is not None else None, interptype_from_string(interp)
+        )
         return _temporal(_r)
 
 
@@ -18713,11 +19429,13 @@ class TCBufferSeqSet(TCBuffer, TSequenceSet):
     @staticmethod
     def from_base_tstzspanset(cb: CBuffer, ss: SpanSet, interp: str = "linear") -> TSequenceSet | None:
         """MEOS function: tcbufferseqset_from_base_tstzspanset"""
-        if not isinstance(cb, pymeos.CBuffer):
+        if not isinstance(cb, pymeos.CBuffer) and cb is not None:
             raise TypeError(f"from_base_tstzspanset of TCBufferSeqSet takes no {type(cb).__name__}")
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TCBufferSeqSet takes no {type(ss).__name__}")
-        _r = tcbufferseqset_from_base_tstzspanset(cb._inner, ss._inner, interptype_from_string(interp))
+        _r = tcbufferseqset_from_base_tstzspanset(
+            cb._inner if cb is not None else None, ss._inner if ss is not None else None, interptype_from_string(interp)
+        )
         return _temporal(_r)
 
 
@@ -18744,18 +19462,22 @@ class TFloatSeq(TFloat, TSequence):
     @staticmethod
     def from_base_tstzset(d: float, s: Set) -> TSequence | None:
         """MEOS function: tfloatseq_from_base_tstzset"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TFloatSeq takes no {type(s).__name__}")
-        _r = tfloatseq_from_base_tstzset((float8_in(d) if isinstance(d, str) else d), s._inner)
+        _r = tfloatseq_from_base_tstzset(
+            (float8_in(d) if isinstance(d, str) else d), s._inner if s is not None else None
+        )
         return _temporal(_r)
 
     @staticmethod
     def from_base_tstzspan(d: float, s: Span, interp: str = "linear") -> TSequence | None:
         """MEOS function: tfloatseq_from_base_tstzspan"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TFloatSeq takes no {type(s).__name__}")
         _r = tfloatseq_from_base_tstzspan(
-            (float8_in(d) if isinstance(d, str) else d), s._inner, interptype_from_string(interp)
+            (float8_in(d) if isinstance(d, str) else d),
+            s._inner if s is not None else None,
+            interptype_from_string(interp),
         )
         return _temporal(_r)
 
@@ -18768,10 +19490,12 @@ class TFloatSeqSet(TFloat, TSequenceSet):
     @staticmethod
     def from_base_tstzspanset(d: float, ss: SpanSet, interp: str = "linear") -> TSequenceSet | None:
         """MEOS function: tfloatseqset_from_base_tstzspanset"""
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TFloatSeqSet takes no {type(ss).__name__}")
         _r = tfloatseqset_from_base_tstzspanset(
-            (float8_in(d) if isinstance(d, str) else d), ss._inner, interptype_from_string(interp)
+            (float8_in(d) if isinstance(d, str) else d),
+            ss._inner if ss is not None else None,
+            interptype_from_string(interp),
         )
         return _temporal(_r)
 
@@ -18799,17 +19523,17 @@ class TIntSeq(TInt, TSequence):
     @staticmethod
     def from_base_tstzset(i: int, s: Set) -> TSequence | None:
         """MEOS function: tintseq_from_base_tstzset"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TIntSeq takes no {type(s).__name__}")
-        _r = tintseq_from_base_tstzset((int32_in(i) if isinstance(i, str) else i), s._inner)
+        _r = tintseq_from_base_tstzset((int32_in(i) if isinstance(i, str) else i), s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
     def from_base_tstzspan(i: int, s: Span) -> TSequence | None:
         """MEOS function: tintseq_from_base_tstzspan"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TIntSeq takes no {type(s).__name__}")
-        _r = tintseq_from_base_tstzspan((int32_in(i) if isinstance(i, str) else i), s._inner)
+        _r = tintseq_from_base_tstzspan((int32_in(i) if isinstance(i, str) else i), s._inner if s is not None else None)
         return _temporal(_r)
 
 
@@ -18821,9 +19545,11 @@ class TIntSeqSet(TInt, TSequenceSet):
     @staticmethod
     def from_base_tstzspanset(i: int, ss: SpanSet) -> TSequenceSet | None:
         """MEOS function: tintseqset_from_base_tstzspanset"""
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TIntSeqSet takes no {type(ss).__name__}")
-        _r = tintseqset_from_base_tstzspanset((int32_in(i) if isinstance(i, str) else i), ss._inner)
+        _r = tintseqset_from_base_tstzspanset(
+            (int32_in(i) if isinstance(i, str) else i), ss._inner if ss is not None else None
+        )
         return _temporal(_r)
 
 
@@ -18835,10 +19561,11 @@ class TJsonbInst(TJsonb, TInstant):
     @staticmethod
     def make(jsonb: Jsonb, t: datetime) -> TInstant | None:
         """MEOS function: tjsonbinst_make"""
-        if not isinstance(jsonb, pymeos.Jsonb):
+        if not isinstance(jsonb, pymeos.Jsonb) and jsonb is not None:
             raise TypeError(f"make of TJsonbInst takes no {type(jsonb).__name__}")
         _r = tjsonbinst_make(
-            jsonb._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            jsonb._inner if jsonb is not None else None,
+            (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
         )
         return _temporal(_r)
 
@@ -18851,21 +19578,25 @@ class TJsonbSeq(TJsonb, TSequence):
     @staticmethod
     def from_base_tstzset(jsonb: Jsonb, s: Set) -> TSequence | None:
         """MEOS function: tjsonbseq_from_base_tstzset"""
-        if not isinstance(jsonb, pymeos.Jsonb):
+        if not isinstance(jsonb, pymeos.Jsonb) and jsonb is not None:
             raise TypeError(f"from_base_tstzset of TJsonbSeq takes no {type(jsonb).__name__}")
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TJsonbSeq takes no {type(s).__name__}")
-        _r = tjsonbseq_from_base_tstzset(jsonb._inner, s._inner)
+        _r = tjsonbseq_from_base_tstzset(
+            jsonb._inner if jsonb is not None else None, s._inner if s is not None else None
+        )
         return _temporal(_r)
 
     @staticmethod
     def from_base_tstzspan(jsonb: Jsonb, sp: Span) -> TSequence | None:
         """MEOS function: tjsonbseq_from_base_tstzspan"""
-        if not isinstance(jsonb, pymeos.Jsonb):
+        if not isinstance(jsonb, pymeos.Jsonb) and jsonb is not None:
             raise TypeError(f"from_base_tstzspan of TJsonbSeq takes no {type(jsonb).__name__}")
-        if not isinstance(sp, pymeos.Span):
+        if not isinstance(sp, pymeos.Span) and sp is not None:
             raise TypeError(f"from_base_tstzspan of TJsonbSeq takes no {type(sp).__name__}")
-        _r = tjsonbseq_from_base_tstzspan(jsonb._inner, sp._inner)
+        _r = tjsonbseq_from_base_tstzspan(
+            jsonb._inner if jsonb is not None else None, sp._inner if sp is not None else None
+        )
         return _temporal(_r)
 
 
@@ -18877,11 +19608,13 @@ class TJsonbSeqSet(TJsonb, TSequenceSet):
     @staticmethod
     def from_base_tstzspanset(jsonb: Jsonb, ss: SpanSet) -> TSequenceSet | None:
         """MEOS function: tjsonbseqset_from_base_tstzspanset"""
-        if not isinstance(jsonb, pymeos.Jsonb):
+        if not isinstance(jsonb, pymeos.Jsonb) and jsonb is not None:
             raise TypeError(f"from_base_tstzspanset of TJsonbSeqSet takes no {type(jsonb).__name__}")
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TJsonbSeqSet takes no {type(ss).__name__}")
-        _r = tjsonbseqset_from_base_tstzspanset(jsonb._inner, ss._inner)
+        _r = tjsonbseqset_from_base_tstzspanset(
+            jsonb._inner if jsonb is not None else None, ss._inner if ss is not None else None
+        )
         return _temporal(_r)
 
 
@@ -18893,9 +19626,12 @@ class TNPointInst(TNPoint, TInstant):
     @staticmethod
     def make(np: NPoint, t: datetime) -> TInstant | None:
         """MEOS function: tnpointinst_make"""
-        if not isinstance(np, pymeos.NPoint):
+        if not isinstance(np, pymeos.NPoint) and np is not None:
             raise TypeError(f"make of TNPointInst takes no {type(np).__name__}")
-        _r = tnpointinst_make(np._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)))
+        _r = tnpointinst_make(
+            np._inner if np is not None else None,
+            (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
+        )
         return _temporal(_r)
 
 
@@ -18907,21 +19643,23 @@ class TNPointSeq(TNPoint, TSequence):
     @staticmethod
     def from_base_tstzset(np: NPoint, s: Set) -> TSequence | None:
         """MEOS function: tnpointseq_from_base_tstzset"""
-        if not isinstance(np, pymeos.NPoint):
+        if not isinstance(np, pymeos.NPoint) and np is not None:
             raise TypeError(f"from_base_tstzset of TNPointSeq takes no {type(np).__name__}")
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TNPointSeq takes no {type(s).__name__}")
-        _r = tnpointseq_from_base_tstzset(np._inner, s._inner)
+        _r = tnpointseq_from_base_tstzset(np._inner if np is not None else None, s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
     def from_base_tstzspan(np: NPoint, s: Span, interp: str = "linear") -> TSequence | None:
         """MEOS function: tnpointseq_from_base_tstzspan"""
-        if not isinstance(np, pymeos.NPoint):
+        if not isinstance(np, pymeos.NPoint) and np is not None:
             raise TypeError(f"from_base_tstzspan of TNPointSeq takes no {type(np).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TNPointSeq takes no {type(s).__name__}")
-        _r = tnpointseq_from_base_tstzspan(np._inner, s._inner, interptype_from_string(interp))
+        _r = tnpointseq_from_base_tstzspan(
+            np._inner if np is not None else None, s._inner if s is not None else None, interptype_from_string(interp)
+        )
         return _temporal(_r)
 
 
@@ -18933,11 +19671,13 @@ class TNPointSeqSet(TNPoint, TSequenceSet):
     @staticmethod
     def from_base_tstzspanset(np: NPoint, ss: SpanSet, interp: str = "linear") -> TSequenceSet | None:
         """MEOS function: tnpointseqset_from_base_tstzspanset"""
-        if not isinstance(np, pymeos.NPoint):
+        if not isinstance(np, pymeos.NPoint) and np is not None:
             raise TypeError(f"from_base_tstzspanset of TNPointSeqSet takes no {type(np).__name__}")
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TNPointSeqSet takes no {type(ss).__name__}")
-        _r = tnpointseqset_from_base_tstzspanset(np._inner, ss._inner, interptype_from_string(interp))
+        _r = tnpointseqset_from_base_tstzspanset(
+            np._inner if np is not None else None, ss._inner if ss is not None else None, interptype_from_string(interp)
+        )
         return _temporal(_r)
 
 
@@ -18949,9 +19689,12 @@ class TPCPatchInst(TPCPatch, TInstant):
     @staticmethod
     def make(pa: PCPatch, t: datetime) -> TInstant | None:
         """MEOS function: tpcpatchinst_make"""
-        if not isinstance(pa, pymeos.PCPatch):
+        if not isinstance(pa, pymeos.PCPatch) and pa is not None:
             raise TypeError(f"make of TPCPatchInst takes no {type(pa).__name__}")
-        _r = tpcpatchinst_make(pa._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)))
+        _r = tpcpatchinst_make(
+            pa._inner if pa is not None else None,
+            (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
+        )
         return _temporal(_r)
 
 
@@ -18963,21 +19706,23 @@ class TPCPatchSeq(TPCPatch, TSequence):
     @staticmethod
     def from_base_tstzset(pa: PCPatch, s: Set) -> TSequence | None:
         """MEOS function: tpcpatchseq_from_base_tstzset"""
-        if not isinstance(pa, pymeos.PCPatch):
+        if not isinstance(pa, pymeos.PCPatch) and pa is not None:
             raise TypeError(f"from_base_tstzset of TPCPatchSeq takes no {type(pa).__name__}")
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TPCPatchSeq takes no {type(s).__name__}")
-        _r = tpcpatchseq_from_base_tstzset(pa._inner, s._inner)
+        _r = tpcpatchseq_from_base_tstzset(pa._inner if pa is not None else None, s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
     def from_base_tstzspan(pa: PCPatch, sp: Span) -> TSequence | None:
         """MEOS function: tpcpatchseq_from_base_tstzspan"""
-        if not isinstance(pa, pymeos.PCPatch):
+        if not isinstance(pa, pymeos.PCPatch) and pa is not None:
             raise TypeError(f"from_base_tstzspan of TPCPatchSeq takes no {type(pa).__name__}")
-        if not isinstance(sp, pymeos.Span):
+        if not isinstance(sp, pymeos.Span) and sp is not None:
             raise TypeError(f"from_base_tstzspan of TPCPatchSeq takes no {type(sp).__name__}")
-        _r = tpcpatchseq_from_base_tstzspan(pa._inner, sp._inner)
+        _r = tpcpatchseq_from_base_tstzspan(
+            pa._inner if pa is not None else None, sp._inner if sp is not None else None
+        )
         return _temporal(_r)
 
 
@@ -18989,11 +19734,13 @@ class TPCPatchSeqSet(TPCPatch, TSequenceSet):
     @staticmethod
     def from_base_tstzspanset(pa: PCPatch, ss: SpanSet) -> TSequenceSet | None:
         """MEOS function: tpcpatchseqset_from_base_tstzspanset"""
-        if not isinstance(pa, pymeos.PCPatch):
+        if not isinstance(pa, pymeos.PCPatch) and pa is not None:
             raise TypeError(f"from_base_tstzspanset of TPCPatchSeqSet takes no {type(pa).__name__}")
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TPCPatchSeqSet takes no {type(ss).__name__}")
-        _r = tpcpatchseqset_from_base_tstzspanset(pa._inner, ss._inner)
+        _r = tpcpatchseqset_from_base_tstzspanset(
+            pa._inner if pa is not None else None, ss._inner if ss is not None else None
+        )
         return _temporal(_r)
 
 
@@ -19005,9 +19752,12 @@ class TPCPointInst(TPCPoint, TInstant):
     @staticmethod
     def make(pt: PCPoint, t: datetime) -> TInstant | None:
         """MEOS function: tpcpointinst_make"""
-        if not isinstance(pt, pymeos.PCPoint):
+        if not isinstance(pt, pymeos.PCPoint) and pt is not None:
             raise TypeError(f"make of TPCPointInst takes no {type(pt).__name__}")
-        _r = tpcpointinst_make(pt._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)))
+        _r = tpcpointinst_make(
+            pt._inner if pt is not None else None,
+            (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
+        )
         return _temporal(_r)
 
 
@@ -19019,21 +19769,23 @@ class TPCPointSeq(TPCPoint, TSequence):
     @staticmethod
     def from_base_tstzset(pt: PCPoint, s: Set) -> TSequence | None:
         """MEOS function: tpcpointseq_from_base_tstzset"""
-        if not isinstance(pt, pymeos.PCPoint):
+        if not isinstance(pt, pymeos.PCPoint) and pt is not None:
             raise TypeError(f"from_base_tstzset of TPCPointSeq takes no {type(pt).__name__}")
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TPCPointSeq takes no {type(s).__name__}")
-        _r = tpcpointseq_from_base_tstzset(pt._inner, s._inner)
+        _r = tpcpointseq_from_base_tstzset(pt._inner if pt is not None else None, s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
     def from_base_tstzspan(pt: PCPoint, sp: Span, interp: str = "linear") -> TSequence | None:
         """MEOS function: tpcpointseq_from_base_tstzspan"""
-        if not isinstance(pt, pymeos.PCPoint):
+        if not isinstance(pt, pymeos.PCPoint) and pt is not None:
             raise TypeError(f"from_base_tstzspan of TPCPointSeq takes no {type(pt).__name__}")
-        if not isinstance(sp, pymeos.Span):
+        if not isinstance(sp, pymeos.Span) and sp is not None:
             raise TypeError(f"from_base_tstzspan of TPCPointSeq takes no {type(sp).__name__}")
-        _r = tpcpointseq_from_base_tstzspan(pt._inner, sp._inner, interptype_from_string(interp))
+        _r = tpcpointseq_from_base_tstzspan(
+            pt._inner if pt is not None else None, sp._inner if sp is not None else None, interptype_from_string(interp)
+        )
         return _temporal(_r)
 
 
@@ -19045,11 +19797,13 @@ class TPCPointSeqSet(TPCPoint, TSequenceSet):
     @staticmethod
     def from_base_tstzspanset(pt: PCPoint, ss: SpanSet, interp: str = "linear") -> TSequenceSet | None:
         """MEOS function: tpcpointseqset_from_base_tstzspanset"""
-        if not isinstance(pt, pymeos.PCPoint):
+        if not isinstance(pt, pymeos.PCPoint) and pt is not None:
             raise TypeError(f"from_base_tstzspanset of TPCPointSeqSet takes no {type(pt).__name__}")
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TPCPointSeqSet takes no {type(ss).__name__}")
-        _r = tpcpointseqset_from_base_tstzspanset(pt._inner, ss._inner, interptype_from_string(interp))
+        _r = tpcpointseqset_from_base_tstzspanset(
+            pt._inner if pt is not None else None, ss._inner if ss is not None else None, interptype_from_string(interp)
+        )
         return _temporal(_r)
 
 
@@ -19080,21 +19834,25 @@ class TPoseSeq(TPose, TSequence):
     @staticmethod
     def from_base_tstzset(pose: Pose, s: Set) -> TSequence | None:
         """MEOS function: tposeseq_from_base_tstzset"""
-        if not isinstance(pose, pymeos.Pose):
+        if not isinstance(pose, pymeos.Pose) and pose is not None:
             raise TypeError(f"from_base_tstzset of TPoseSeq takes no {type(pose).__name__}")
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TPoseSeq takes no {type(s).__name__}")
-        _r = tposeseq_from_base_tstzset(pose._inner, s._inner)
+        _r = tposeseq_from_base_tstzset(pose._inner if pose is not None else None, s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
     def from_base_tstzspan(pose: Pose, s: Span, interp: str = "linear") -> TSequence | None:
         """MEOS function: tposeseq_from_base_tstzspan"""
-        if not isinstance(pose, pymeos.Pose):
+        if not isinstance(pose, pymeos.Pose) and pose is not None:
             raise TypeError(f"from_base_tstzspan of TPoseSeq takes no {type(pose).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TPoseSeq takes no {type(s).__name__}")
-        _r = tposeseq_from_base_tstzspan(pose._inner, s._inner, interptype_from_string(interp))
+        _r = tposeseq_from_base_tstzspan(
+            pose._inner if pose is not None else None,
+            s._inner if s is not None else None,
+            interptype_from_string(interp),
+        )
         return _temporal(_r)
 
 
@@ -19106,11 +19864,15 @@ class TPoseSeqSet(TPose, TSequenceSet):
     @staticmethod
     def from_base_tstzspanset(pose: Pose, ss: SpanSet, interp: str = "linear") -> TSequenceSet | None:
         """MEOS function: tposeseqset_from_base_tstzspanset"""
-        if not isinstance(pose, pymeos.Pose):
+        if not isinstance(pose, pymeos.Pose) and pose is not None:
             raise TypeError(f"from_base_tstzspanset of TPoseSeqSet takes no {type(pose).__name__}")
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TPoseSeqSet takes no {type(ss).__name__}")
-        _r = tposeseqset_from_base_tstzspanset(pose._inner, ss._inner, interptype_from_string(interp))
+        _r = tposeseqset_from_base_tstzspanset(
+            pose._inner if pose is not None else None,
+            ss._inner if ss is not None else None,
+            interptype_from_string(interp),
+        )
         return _temporal(_r)
 
 
@@ -19122,10 +19884,11 @@ class TPoseChainInst(TPoseChain, TInstant):
     @staticmethod
     def make(pc: PoseChain, t: datetime) -> TInstant | None:
         """MEOS function: tposechaininst_make"""
-        if not isinstance(pc, pymeos.PoseChain):
+        if not isinstance(pc, pymeos.PoseChain) and pc is not None:
             raise TypeError(f"make of TPoseChainInst takes no {type(pc).__name__}")
         _r = tposechaininst_make(
-            pc._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            pc._inner if pc is not None else None,
+            (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
         )
         return _temporal(_r)
 
@@ -19138,21 +19901,23 @@ class TPoseChainSeq(TPoseChain, TSequence):
     @staticmethod
     def from_base_tstzset(pc: PoseChain, s: Set) -> TSequence | None:
         """MEOS function: tposechainseq_from_base_tstzset"""
-        if not isinstance(pc, pymeos.PoseChain):
+        if not isinstance(pc, pymeos.PoseChain) and pc is not None:
             raise TypeError(f"from_base_tstzset of TPoseChainSeq takes no {type(pc).__name__}")
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TPoseChainSeq takes no {type(s).__name__}")
-        _r = tposechainseq_from_base_tstzset(pc._inner, s._inner)
+        _r = tposechainseq_from_base_tstzset(pc._inner if pc is not None else None, s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
     def from_base_tstzspan(pc: PoseChain, s: Span, interp: str = "linear") -> TSequence | None:
         """MEOS function: tposechainseq_from_base_tstzspan"""
-        if not isinstance(pc, pymeos.PoseChain):
+        if not isinstance(pc, pymeos.PoseChain) and pc is not None:
             raise TypeError(f"from_base_tstzspan of TPoseChainSeq takes no {type(pc).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TPoseChainSeq takes no {type(s).__name__}")
-        _r = tposechainseq_from_base_tstzspan(pc._inner, s._inner, interptype_from_string(interp))
+        _r = tposechainseq_from_base_tstzspan(
+            pc._inner if pc is not None else None, s._inner if s is not None else None, interptype_from_string(interp)
+        )
         return _temporal(_r)
 
 
@@ -19164,11 +19929,13 @@ class TPoseChainSeqSet(TPoseChain, TSequenceSet):
     @staticmethod
     def from_base_tstzspanset(pc: PoseChain, ss: SpanSet, interp: str = "linear") -> TSequenceSet | None:
         """MEOS function: tposechainseqset_from_base_tstzspanset"""
-        if not isinstance(pc, pymeos.PoseChain):
+        if not isinstance(pc, pymeos.PoseChain) and pc is not None:
             raise TypeError(f"from_base_tstzspanset of TPoseChainSeqSet takes no {type(pc).__name__}")
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TPoseChainSeqSet takes no {type(ss).__name__}")
-        _r = tposechainseqset_from_base_tstzspanset(pc._inner, ss._inner, interptype_from_string(interp))
+        _r = tposechainseqset_from_base_tstzspanset(
+            pc._inner if pc is not None else None, ss._inner if ss is not None else None, interptype_from_string(interp)
+        )
         return _temporal(_r)
 
 
@@ -19182,15 +19949,17 @@ class TRGeometryInst(TRGeometry, TInstant):
         """MEOS function: trgeometryinst_make"""
         if geodetic is None:
             geodetic = _geodetic_class(cls)
-        if not isinstance(pose, pymeos.Pose):
+        if not isinstance(pose, pymeos.Pose) and pose is not None:
             raise TypeError(f"make of TRGeometryInst takes no {type(pose).__name__}")
         _r = trgeometryinst_make(
             (
                 (geog_from_ewkt(geom) if geodetic else geom_from_ewkt(geom))
                 if isinstance(geom, str)
                 else geo_to_gserialized(geom, geodetic)
-            ),
-            pose._inner,
+            )
+            if geom is not None
+            else None,
+            pose._inner if pose is not None else None,
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
         )
         return _temporal(_r)
@@ -19220,7 +19989,9 @@ class TRGeometrySeq(TRGeometry, TSequence):
                 (geog_from_ewkt(geom) if geodetic else geom_from_ewkt(geom))
                 if isinstance(geom, str)
                 else geo_to_gserialized(geom, geodetic)
-            ),
+            )
+            if geom is not None
+            else None,
             [x._inner for x in elements(instants)],
             lower_inc,
             upper_inc,
@@ -19247,7 +20018,9 @@ class TRGeometrySeqSet(TRGeometry, TSequenceSet):
                 (geog_from_ewkt(geom) if geodetic else geom_from_ewkt(geom))
                 if isinstance(geom, str)
                 else geo_to_gserialized(geom, geodetic)
-            ),
+            )
+            if geom is not None
+            else None,
             [x._inner for x in elements(sequences)],
             normalize,
         )
@@ -19259,7 +20032,9 @@ class TRGeometrySeqSet(TRGeometry, TSequenceSet):
     ) -> TSequenceSet | None:
         """MEOS function: trgeometryseqset_make_gaps"""
         _r = trgeometryseqset_make_gaps(
-            (geom_from_ewkt(geom) if isinstance(geom, str) else geo_to_gserialized(geom, False)),
+            (geom_from_ewkt(geom) if isinstance(geom, str) else geo_to_gserialized(geom, False))
+            if geom is not None
+            else None,
             [x._inner for x in elements(instants)],
             interptype_from_string(interp),
             (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
@@ -19290,17 +20065,17 @@ class TTextSeq(TText, TSequence):
     @staticmethod
     def from_base_tstzset(txt: str, s: Set) -> TSequence | None:
         """MEOS function: ttextseq_from_base_tstzset"""
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TTextSeq takes no {type(s).__name__}")
-        _r = ttextseq_from_base_tstzset(txt, s._inner)
+        _r = ttextseq_from_base_tstzset(txt, s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
     def from_base_tstzspan(txt: str, s: Span) -> TSequence | None:
         """MEOS function: ttextseq_from_base_tstzspan"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TTextSeq takes no {type(s).__name__}")
-        _r = ttextseq_from_base_tstzspan(txt, s._inner)
+        _r = ttextseq_from_base_tstzspan(txt, s._inner if s is not None else None)
         return _temporal(_r)
 
 
@@ -19312,9 +20087,9 @@ class TTextSeqSet(TText, TSequenceSet):
     @staticmethod
     def from_base_tstzspanset(txt: str, ss: SpanSet) -> TSequenceSet | None:
         """MEOS function: ttextseqset_from_base_tstzspanset"""
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TTextSeqSet takes no {type(ss).__name__}")
-        _r = ttextseqset_from_base_tstzspanset(txt, ss._inner)
+        _r = ttextseqset_from_base_tstzspanset(txt, ss._inner if ss is not None else None)
         return _temporal(_r)
 
 
@@ -19420,9 +20195,9 @@ class TH3IndexSeq(TH3Index, TSequence):
         """MEOS function: th3indexseq_from_base_tstzset"""
         if not isinstance(value, pymeos.H3Index):
             raise TypeError(f"from_base_tstzset of TH3IndexSeq takes no {type(value).__name__}")
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TH3IndexSeq takes no {type(s).__name__}")
-        _r = th3indexseq_from_base_tstzset(value._inner, s._inner)
+        _r = th3indexseq_from_base_tstzset(value._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -19430,9 +20205,9 @@ class TH3IndexSeq(TH3Index, TSequence):
         """MEOS function: th3indexseq_from_base_tstzspan"""
         if not isinstance(value, pymeos.H3Index):
             raise TypeError(f"from_base_tstzspan of TH3IndexSeq takes no {type(value).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TH3IndexSeq takes no {type(s).__name__}")
-        _r = th3indexseq_from_base_tstzspan(value._inner, s._inner)
+        _r = th3indexseq_from_base_tstzspan(value._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -19457,9 +20232,9 @@ class TH3IndexSeqSet(TH3Index, TSequenceSet):
         """MEOS function: th3indexseqset_from_base_tstzspanset"""
         if not isinstance(value, pymeos.H3Index):
             raise TypeError(f"from_base_tstzspanset of TH3IndexSeqSet takes no {type(value).__name__}")
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TH3IndexSeqSet takes no {type(ss).__name__}")
-        _r = th3indexseqset_from_base_tstzspanset(value._inner, ss._inner)
+        _r = th3indexseqset_from_base_tstzspanset(value._inner, ss._inner if ss is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -19495,9 +20270,9 @@ class TQuadbinSeq(TQuadbin, TSequence):
         """MEOS function: tquadbinseq_from_base_tstzset"""
         if not isinstance(value, pymeos.Quadbin):
             raise TypeError(f"from_base_tstzset of TQuadbinSeq takes no {type(value).__name__}")
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TQuadbinSeq takes no {type(s).__name__}")
-        _r = tquadbinseq_from_base_tstzset(value._inner, s._inner)
+        _r = tquadbinseq_from_base_tstzset(value._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -19505,9 +20280,9 @@ class TQuadbinSeq(TQuadbin, TSequence):
         """MEOS function: tquadbinseq_from_base_tstzspan"""
         if not isinstance(value, pymeos.Quadbin):
             raise TypeError(f"from_base_tstzspan of TQuadbinSeq takes no {type(value).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TQuadbinSeq takes no {type(s).__name__}")
-        _r = tquadbinseq_from_base_tstzspan(value._inner, s._inner)
+        _r = tquadbinseq_from_base_tstzspan(value._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -19532,9 +20307,9 @@ class TQuadbinSeqSet(TQuadbin, TSequenceSet):
         """MEOS function: tquadbinseqset_from_base_tstzspanset"""
         if not isinstance(value, pymeos.Quadbin):
             raise TypeError(f"from_base_tstzspanset of TQuadbinSeqSet takes no {type(value).__name__}")
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TQuadbinSeqSet takes no {type(ss).__name__}")
-        _r = tquadbinseqset_from_base_tstzspanset(value._inner, ss._inner)
+        _r = tquadbinseqset_from_base_tstzspanset(value._inner, ss._inner if ss is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -19570,9 +20345,9 @@ class TS2CellSeq(TS2Cell, TSequence):
         """MEOS function: ts2cellseq_from_base_tstzset"""
         if not isinstance(value, pymeos.S2Cell):
             raise TypeError(f"from_base_tstzset of TS2CellSeq takes no {type(value).__name__}")
-        if not isinstance(s, pymeos.Set):
+        if not isinstance(s, pymeos.Set) and s is not None:
             raise TypeError(f"from_base_tstzset of TS2CellSeq takes no {type(s).__name__}")
-        _r = ts2cellseq_from_base_tstzset(value._inner, s._inner)
+        _r = ts2cellseq_from_base_tstzset(value._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -19580,9 +20355,9 @@ class TS2CellSeq(TS2Cell, TSequence):
         """MEOS function: ts2cellseq_from_base_tstzspan"""
         if not isinstance(value, pymeos.S2Cell):
             raise TypeError(f"from_base_tstzspan of TS2CellSeq takes no {type(value).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_base_tstzspan of TS2CellSeq takes no {type(s).__name__}")
-        _r = ts2cellseq_from_base_tstzspan(value._inner, s._inner)
+        _r = ts2cellseq_from_base_tstzspan(value._inner, s._inner if s is not None else None)
         return _temporal(_r)
 
     @staticmethod
@@ -19607,9 +20382,9 @@ class TS2CellSeqSet(TS2Cell, TSequenceSet):
         """MEOS function: ts2cellseqset_from_base_tstzspanset"""
         if not isinstance(value, pymeos.S2Cell):
             raise TypeError(f"from_base_tstzspanset of TS2CellSeqSet takes no {type(value).__name__}")
-        if not isinstance(ss, pymeos.SpanSet):
+        if not isinstance(ss, pymeos.SpanSet) and ss is not None:
             raise TypeError(f"from_base_tstzspanset of TS2CellSeqSet takes no {type(ss).__name__}")
-        _r = ts2cellseqset_from_base_tstzspanset(value._inner, ss._inner)
+        _r = ts2cellseqset_from_base_tstzspanset(value._inner, ss._inner if ss is not None else None)
         return _temporal(_r)
 
     @staticmethod

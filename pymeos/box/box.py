@@ -380,9 +380,9 @@ class STBox:
 
     def cmp(self, other: STBox) -> int:
         """MEOS function: stbox_cmp"""
-        if not isinstance(other, STBox):
+        if not isinstance(other, STBox) and other is not None:
             raise TypeError(f"cmp of STBox takes no {type(other).__name__}")
-        _r = stbox_cmp(self._inner, other._inner)
+        _r = stbox_cmp(self._inner, other._inner if other is not None else None)
         return _r
 
     def contained(self, box2: STBox | Span | SpanSet | Temporal) -> bool:
@@ -457,9 +457,9 @@ class STBox:
 
     def eq(self, other: STBox) -> bool:
         """MEOS function: stbox_eq"""
-        if not isinstance(other, STBox):
+        if not isinstance(other, STBox) and other is not None:
             raise TypeError(f"eq of STBox takes no {type(other).__name__}")
-        _r = stbox_eq(self._inner, other._inner)
+        _r = stbox_eq(self._inner, other._inner if other is not None else None)
         return _r
 
     def ever_overlaps(self, temp: Temporal) -> bool | None:
@@ -503,7 +503,10 @@ class STBox:
     def expand_time(self, interv: timedelta) -> STBox | None:
         """MEOS function: stbox_expand_time"""
         _r = stbox_expand_time(
-            self._inner, (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+            self._inner,
+            (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+            if interv is not None
+            else None,
         )
         return _wrap(STBox, _r)
 
@@ -526,21 +529,22 @@ class STBox:
     @staticmethod
     def from_cbuffer_timestamptz(cb: CBuffer, t: datetime) -> STBox | None:
         """MEOS function: cbuffer_timestamptz_to_stbox"""
-        if not isinstance(cb, pymeos.CBuffer):
+        if not isinstance(cb, pymeos.CBuffer) and cb is not None:
             raise TypeError(f"from_cbuffer_timestamptz of STBox takes no {type(cb).__name__}")
         _r = cbuffer_timestamptz_to_stbox(
-            cb._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            cb._inner if cb is not None else None,
+            (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
         )
         return _wrap(STBox, _r)
 
     @staticmethod
     def from_cbuffer_tstzspan(cb: CBuffer, s: Span) -> STBox | None:
         """MEOS function: cbuffer_tstzspan_to_stbox"""
-        if not isinstance(cb, pymeos.CBuffer):
+        if not isinstance(cb, pymeos.CBuffer) and cb is not None:
             raise TypeError(f"from_cbuffer_tstzspan of STBox takes no {type(cb).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_cbuffer_tstzspan of STBox takes no {type(s).__name__}")
-        _r = cbuffer_tstzspan_to_stbox(cb._inner, s._inner)
+        _r = cbuffer_tstzspan_to_stbox(cb._inner if cb is not None else None, s._inner if s is not None else None)
         return _wrap(STBox, _r)
 
     @staticmethod
@@ -563,7 +567,9 @@ class STBox:
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, geodetic)
-            ),
+            )
+            if gs is not None
+            else None,
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
         )
         return _wrap(STBox, _r)
@@ -571,15 +577,17 @@ class STBox:
     @staticmethod
     def from_geo_tstzspan(gs: shpb.BaseGeometry, s: Span, geodetic: bool = False) -> STBox | None:
         """MEOS function: geo_tstzspan_to_stbox"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_geo_tstzspan of STBox takes no {type(s).__name__}")
         _r = geo_tstzspan_to_stbox(
             (
                 (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
                 if isinstance(gs, str)
                 else geo_to_gserialized(gs, geodetic)
-            ),
-            s._inner,
+            )
+            if gs is not None
+            else None,
+            s._inner if s is not None else None,
         )
         return _wrap(STBox, _r)
 
@@ -587,9 +595,13 @@ class STBox:
     def from_geography(gs: shpb.BaseGeometry, geodetic: bool = False) -> STBox | None:
         """MEOS function: geo_to_stbox"""
         _r = geo_to_stbox(
-            (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
-            if isinstance(gs, str)
-            else geo_to_gserialized(gs, geodetic)
+            (
+                (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
+                if isinstance(gs, str)
+                else geo_to_gserialized(gs, geodetic)
+            )
+            if gs is not None
+            else None
         )
         return _wrap(STBox, _r)
 
@@ -597,9 +609,13 @@ class STBox:
     def from_geometry(gs: shpb.BaseGeometry, geodetic: bool = False) -> STBox | None:
         """MEOS function: geo_to_stbox"""
         _r = geo_to_stbox(
-            (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
-            if isinstance(gs, str)
-            else geo_to_gserialized(gs, geodetic)
+            (
+                (geog_from_ewkt(gs) if geodetic else geom_from_ewkt(gs))
+                if isinstance(gs, str)
+                else geo_to_gserialized(gs, geodetic)
+            )
+            if gs is not None
+            else None
         )
         return _wrap(STBox, _r)
 
@@ -618,9 +634,9 @@ class STBox:
         """MEOS function: h3index_tstzspan_to_stbox"""
         if not isinstance(cell, pymeos.H3Index):
             raise TypeError(f"from_h3index_tstzspan of STBox takes no {type(cell).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_h3index_tstzspan of STBox takes no {type(s).__name__}")
-        _r = h3index_tstzspan_to_stbox(cell._inner, s._inner)
+        _r = h3index_tstzspan_to_stbox(cell._inner, s._inner if s is not None else None)
         return _wrap(STBox, _r)
 
     @staticmethod
@@ -638,61 +654,64 @@ class STBox:
     @staticmethod
     def from_npoint_timestamptz(np: NPoint, t: datetime) -> STBox | None:
         """MEOS function: npoint_timestamptz_to_stbox"""
-        if not isinstance(np, pymeos.NPoint):
+        if not isinstance(np, pymeos.NPoint) and np is not None:
             raise TypeError(f"from_npoint_timestamptz of STBox takes no {type(np).__name__}")
         _r = npoint_timestamptz_to_stbox(
-            np._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            np._inner if np is not None else None,
+            (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
         )
         return _wrap(STBox, _r)
 
     @staticmethod
     def from_npoint_tstzspan(np: NPoint, s: Span) -> STBox | None:
         """MEOS function: npoint_tstzspan_to_stbox"""
-        if not isinstance(np, pymeos.NPoint):
+        if not isinstance(np, pymeos.NPoint) and np is not None:
             raise TypeError(f"from_npoint_tstzspan of STBox takes no {type(np).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_npoint_tstzspan of STBox takes no {type(s).__name__}")
-        _r = npoint_tstzspan_to_stbox(np._inner, s._inner)
+        _r = npoint_tstzspan_to_stbox(np._inner if np is not None else None, s._inner if s is not None else None)
         return _wrap(STBox, _r)
 
     @staticmethod
     def from_pose_timestamptz(pose: Pose, t: datetime) -> STBox | None:
         """MEOS function: pose_timestamptz_to_stbox"""
-        if not isinstance(pose, pymeos.Pose):
+        if not isinstance(pose, pymeos.Pose) and pose is not None:
             raise TypeError(f"from_pose_timestamptz of STBox takes no {type(pose).__name__}")
         _r = pose_timestamptz_to_stbox(
-            pose._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            pose._inner if pose is not None else None,
+            (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
         )
         return _wrap(STBox, _r)
 
     @staticmethod
     def from_pose_tstzspan(pose: Pose, s: Span) -> STBox | None:
         """MEOS function: pose_tstzspan_to_stbox"""
-        if not isinstance(pose, pymeos.Pose):
+        if not isinstance(pose, pymeos.Pose) and pose is not None:
             raise TypeError(f"from_pose_tstzspan of STBox takes no {type(pose).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_pose_tstzspan of STBox takes no {type(s).__name__}")
-        _r = pose_tstzspan_to_stbox(pose._inner, s._inner)
+        _r = pose_tstzspan_to_stbox(pose._inner if pose is not None else None, s._inner if s is not None else None)
         return _wrap(STBox, _r)
 
     @staticmethod
     def from_posechain_timestamptz(pc: PoseChain, t: datetime) -> STBox | None:
         """MEOS function: posechain_timestamptz_to_stbox"""
-        if not isinstance(pc, pymeos.PoseChain):
+        if not isinstance(pc, pymeos.PoseChain) and pc is not None:
             raise TypeError(f"from_posechain_timestamptz of STBox takes no {type(pc).__name__}")
         _r = posechain_timestamptz_to_stbox(
-            pc._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            pc._inner if pc is not None else None,
+            (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
         )
         return _wrap(STBox, _r)
 
     @staticmethod
     def from_posechain_tstzspan(pc: PoseChain, s: Span) -> STBox | None:
         """MEOS function: posechain_tstzspan_to_stbox"""
-        if not isinstance(pc, pymeos.PoseChain):
+        if not isinstance(pc, pymeos.PoseChain) and pc is not None:
             raise TypeError(f"from_posechain_tstzspan of STBox takes no {type(pc).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_posechain_tstzspan of STBox takes no {type(s).__name__}")
-        _r = posechain_tstzspan_to_stbox(pc._inner, s._inner)
+        _r = posechain_tstzspan_to_stbox(pc._inner if pc is not None else None, s._inner if s is not None else None)
         return _wrap(STBox, _r)
 
     @staticmethod
@@ -710,9 +729,9 @@ class STBox:
         """MEOS function: quadbin_tstzspan_to_stbox"""
         if not isinstance(cell, pymeos.Quadbin):
             raise TypeError(f"from_quadbin_tstzspan of STBox takes no {type(cell).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_quadbin_tstzspan of STBox takes no {type(s).__name__}")
-        _r = quadbin_tstzspan_to_stbox(cell._inner, s._inner)
+        _r = quadbin_tstzspan_to_stbox(cell._inner, s._inner if s is not None else None)
         return _wrap(STBox, _r)
 
     @staticmethod
@@ -730,9 +749,9 @@ class STBox:
         """MEOS function: s2cell_tstzspan_to_stbox"""
         if not isinstance(cell, pymeos.S2Cell):
             raise TypeError(f"from_s2cell_tstzspan of STBox takes no {type(cell).__name__}")
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_s2cell_tstzspan of STBox takes no {type(s).__name__}")
-        _r = s2cell_tstzspan_to_stbox(cell._inner, s._inner)
+        _r = s2cell_tstzspan_to_stbox(cell._inner, s._inner if s is not None else None)
         return _wrap(STBox, _r)
 
     @staticmethod
@@ -759,9 +778,9 @@ class STBox:
 
     def ge(self, other: STBox) -> bool:
         """MEOS function: stbox_ge"""
-        if not isinstance(other, STBox):
+        if not isinstance(other, STBox) and other is not None:
             raise TypeError(f"ge of STBox takes no {type(other).__name__}")
-        _r = stbox_ge(self._inner, other._inner)
+        _r = stbox_ge(self._inner, other._inner if other is not None else None)
         return _r
 
     def get_space(self) -> STBox | None:
@@ -779,11 +798,15 @@ class STBox:
     ) -> STBox | None:
         """MEOS function: stbox_get_space_tile"""
         _r = stbox_get_space_tile(
-            (geom_from_ewkt(point) if isinstance(point, str) else geo_to_gserialized(point, False)),
+            (geom_from_ewkt(point) if isinstance(point, str) else geo_to_gserialized(point, False))
+            if point is not None
+            else None,
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
+            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False))
+            if sorigin is not None
+            else None,
         )
         return _wrap(STBox, _r)
 
@@ -801,13 +824,19 @@ class STBox:
     ) -> STBox | None:
         """MEOS function: stbox_get_space_time_tile"""
         _r = stbox_get_space_time_tile(
-            (geom_from_ewkt(point) if isinstance(point, str) else geo_to_gserialized(point, False)),
+            (geom_from_ewkt(point) if isinstance(point, str) else geo_to_gserialized(point, False))
+            if point is not None
+            else None,
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
-            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
+            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False))
+            if sorigin is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             zone,
         )
@@ -820,7 +849,9 @@ class STBox:
         """MEOS function: stbox_get_time_tile"""
         _r = stbox_get_time_tile(
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             zone,
         )
@@ -828,9 +859,9 @@ class STBox:
 
     def gt(self, other: STBox) -> bool:
         """MEOS function: stbox_gt"""
-        if not isinstance(other, STBox):
+        if not isinstance(other, STBox) and other is not None:
             raise TypeError(f"gt of STBox takes no {type(other).__name__}")
-        _r = stbox_gt(self._inner, other._inner)
+        _r = stbox_gt(self._inner, other._inner if other is not None else None)
         return _r
 
     def has_t(self) -> bool:
@@ -860,9 +891,9 @@ class STBox:
 
     def intersection(self, box2: STBox) -> STBox | None:
         """MEOS function: intersection_stbox_stbox"""
-        if not isinstance(box2, STBox):
+        if not isinstance(box2, STBox) and box2 is not None:
             raise TypeError(f"intersection of STBox takes no {type(box2).__name__}")
-        _r = intersection_stbox_stbox(self._inner, box2._inner)
+        _r = intersection_stbox_stbox(self._inner, box2._inner if box2 is not None else None)
         return _wrap(STBox, _r)
 
     def is_geodetic(self) -> bool:
@@ -872,9 +903,9 @@ class STBox:
 
     def le(self, other: STBox) -> bool:
         """MEOS function: stbox_le"""
-        if not isinstance(other, STBox):
+        if not isinstance(other, STBox) and other is not None:
             raise TypeError(f"le of STBox takes no {type(other).__name__}")
-        _r = stbox_le(self._inner, other._inner)
+        _r = stbox_le(self._inner, other._inner if other is not None else None)
         return _r
 
     def left(self, box2: STBox | Temporal) -> bool:
@@ -889,9 +920,9 @@ class STBox:
 
     def lt(self, other: STBox) -> bool:
         """MEOS function: stbox_lt"""
-        if not isinstance(other, STBox):
+        if not isinstance(other, STBox) and other is not None:
             raise TypeError(f"lt of STBox takes no {type(other).__name__}")
-        _r = stbox_lt(self._inner, other._inner)
+        _r = stbox_lt(self._inner, other._inner if other is not None else None)
         return _r
 
     @staticmethod
@@ -937,9 +968,9 @@ class STBox:
 
     def ne(self, other: STBox) -> bool:
         """MEOS function: stbox_ne"""
-        if not isinstance(other, STBox):
+        if not isinstance(other, STBox) and other is not None:
             raise TypeError(f"ne of STBox takes no {type(other).__name__}")
-        _r = stbox_ne(self._inner, other._inner)
+        _r = stbox_ne(self._inner, other._inner if other is not None else None)
         return _r
 
     def overabove(self, box2: STBox | Temporal) -> bool:
@@ -1094,7 +1125,10 @@ class STBox:
     def scale_time(self, duration: timedelta) -> STBox | None:
         """MEOS function: stbox_scale_time"""
         _r = stbox_scale_time(
-            self._inner, (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
         )
         return _wrap(STBox, _r)
 
@@ -1107,15 +1141,22 @@ class STBox:
         """MEOS function: stbox_shift_scale_time"""
         _r = stbox_shift_scale_time(
             self._inner,
-            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift)),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+            if shift is not None
+            else None,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
         )
         return _wrap(STBox, _r)
 
     def shift_time(self, shift: timedelta) -> STBox | None:
         """MEOS function: stbox_shift_time"""
         _r = stbox_shift_time(
-            self._inner, (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+            self._inner,
+            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+            if shift is not None
+            else None,
         )
         return _wrap(STBox, _r)
 
@@ -1138,7 +1179,9 @@ class STBox:
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
+            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False))
+            if sorigin is not None
+            else None,
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
         return [IndexSTBox(i + 1, _wrap(STBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
@@ -1160,8 +1203,12 @@ class STBox:
             (float8_in(xsize) if isinstance(xsize, str) else xsize),
             (float8_in(ysize) if isinstance(ysize, str) else ysize),
             (float8_in(zsize) if isinstance(zsize, str) else zsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
-            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
+            (geom_from_ewkt(sorigin) if isinstance(sorigin, str) else geo_to_gserialized(sorigin, False))
+            if sorigin is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -1170,9 +1217,9 @@ class STBox:
 
     def spatial_distance(self, box2: STBox) -> float:
         """MEOS function: stbox_spatial_distance"""
-        if not isinstance(box2, STBox):
+        if not isinstance(box2, STBox) and box2 is not None:
             raise TypeError(f"spatial_distance of STBox takes no {type(box2).__name__}")
-        _r = stbox_spatial_distance(self._inner, box2._inner)
+        _r = stbox_spatial_distance(self._inner, box2._inner if box2 is not None else None)
         return _r
 
     def srid(self) -> int:
@@ -1206,7 +1253,9 @@ class STBox:
         """MEOS function: stbox_time_tiles"""
         _r = stbox_time_tiles(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -1260,9 +1309,9 @@ class STBox:
 
     def union(self, box2: STBox, strict: bool = True) -> STBox | None:
         """MEOS function: union_stbox_stbox"""
-        if not isinstance(box2, STBox):
+        if not isinstance(box2, STBox) and box2 is not None:
             raise TypeError(f"union of STBox takes no {type(box2).__name__}")
-        _r = union_stbox_stbox(self._inner, box2._inner, strict)
+        _r = union_stbox_stbox(self._inner, box2._inner if box2 is not None else None, strict)
         return _wrap(STBox, _r)
 
     def volume(self) -> float | None:
@@ -1402,9 +1451,9 @@ class TBox:
 
     def a_overlaps(self, temp: Temporal) -> bool | None:
         """MEOS function: always_overlaps_tbox_tnumber"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"a_overlaps of TBox takes no {type(temp).__name__}")
-        _r = always_overlaps_tbox_tnumber(self._inner, temp._inner)
+        _r = always_overlaps_tbox_tnumber(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def adjacent(self, box2: TBox | Span | SpanSet | Temporal) -> bool:
@@ -1451,9 +1500,9 @@ class TBox:
 
     def always_overlaps(self, temp: Temporal) -> bool | None:
         """MEOS function: always_overlaps_tbox_tnumber"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"always_overlaps of TBox takes no {type(temp).__name__}")
-        _r = always_overlaps_tbox_tnumber(self._inner, temp._inner)
+        _r = always_overlaps_tbox_tnumber(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def as_binary(self, endian: str = "") -> bytes:
@@ -1489,9 +1538,9 @@ class TBox:
 
     def cmp(self, other: TBox) -> int:
         """MEOS function: tbox_cmp"""
-        if not isinstance(other, TBox):
+        if not isinstance(other, TBox) and other is not None:
             raise TypeError(f"cmp of TBox takes no {type(other).__name__}")
-        _r = tbox_cmp(self._inner, other._inner)
+        _r = tbox_cmp(self._inner, other._inner if other is not None else None)
         return _r
 
     def contained(self, box2: TBox | Span | SpanSet | Temporal) -> bool:
@@ -1553,23 +1602,23 @@ class TBox:
 
     def e_overlaps(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_overlaps_tbox_tnumber"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"e_overlaps of TBox takes no {type(temp).__name__}")
-        _r = ever_overlaps_tbox_tnumber(self._inner, temp._inner)
+        _r = ever_overlaps_tbox_tnumber(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def eq(self, other: TBox) -> bool:
         """MEOS function: tbox_eq"""
-        if not isinstance(other, TBox):
+        if not isinstance(other, TBox) and other is not None:
             raise TypeError(f"eq of TBox takes no {type(other).__name__}")
-        _r = tbox_eq(self._inner, other._inner)
+        _r = tbox_eq(self._inner, other._inner if other is not None else None)
         return _r
 
     def ever_overlaps(self, temp: Temporal) -> bool | None:
         """MEOS function: ever_overlaps_tbox_tnumber"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"ever_overlaps of TBox takes no {type(temp).__name__}")
-        _r = ever_overlaps_tbox_tnumber(self._inner, temp._inner)
+        _r = ever_overlaps_tbox_tnumber(self._inner, temp._inner if temp is not None else None)
         return None if _r < 0 else _r > 0
 
     def expand_bigint(self, i: int) -> TBox | None:
@@ -1590,7 +1639,10 @@ class TBox:
     def expand_time(self, interv: timedelta) -> TBox | None:
         """MEOS function: tbox_expand_time"""
         _r = tbox_expand_time(
-            self._inner, (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+            self._inner,
+            (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv))
+            if interv is not None
+            else None,
         )
         return _wrap(TBox, _r)
 
@@ -1622,9 +1674,9 @@ class TBox:
     @staticmethod
     def from_bigint_tstzspan(i: int, s: Span) -> TBox | None:
         """MEOS function: bigint_tstzspan_to_tbox"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_bigint_tstzspan of TBox takes no {type(s).__name__}")
-        _r = bigint_tstzspan_to_tbox((int64_in(i) if isinstance(i, str) else i), s._inner)
+        _r = bigint_tstzspan_to_tbox((int64_in(i) if isinstance(i, str) else i), s._inner if s is not None else None)
         return _wrap(TBox, _r)
 
     @staticmethod
@@ -1651,9 +1703,9 @@ class TBox:
     @staticmethod
     def from_float_tstzspan(d: float, s: Span) -> TBox | None:
         """MEOS function: float_tstzspan_to_tbox"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_float_tstzspan of TBox takes no {type(s).__name__}")
-        _r = float_tstzspan_to_tbox((float8_in(d) if isinstance(d, str) else d), s._inner)
+        _r = float_tstzspan_to_tbox((float8_in(d) if isinstance(d, str) else d), s._inner if s is not None else None)
         return _wrap(TBox, _r)
 
     @staticmethod
@@ -1680,9 +1732,9 @@ class TBox:
     @staticmethod
     def from_int_tstzspan(i: int, s: Span) -> TBox | None:
         """MEOS function: int_tstzspan_to_tbox"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_int_tstzspan of TBox takes no {type(s).__name__}")
-        _r = int_tstzspan_to_tbox((int32_in(i) if isinstance(i, str) else i), s._inner)
+        _r = int_tstzspan_to_tbox((int32_in(i) if isinstance(i, str) else i), s._inner if s is not None else None)
         return _wrap(TBox, _r)
 
     @staticmethod
@@ -1700,21 +1752,22 @@ class TBox:
     @staticmethod
     def from_numspan_timestamptz(span: Span, t: datetime) -> TBox | None:
         """MEOS function: numspan_timestamptz_to_tbox"""
-        if not isinstance(span, pymeos.Span):
+        if not isinstance(span, pymeos.Span) and span is not None:
             raise TypeError(f"from_numspan_timestamptz of TBox takes no {type(span).__name__}")
         _r = numspan_timestamptz_to_tbox(
-            span._inner, (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t))
+            span._inner if span is not None else None,
+            (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
         )
         return _wrap(TBox, _r)
 
     @staticmethod
     def from_numspan_tstzspan(s: Span, p: Span) -> TBox | None:
         """MEOS function: numspan_tstzspan_to_tbox"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"from_numspan_tstzspan of TBox takes no {type(s).__name__}")
-        if not isinstance(p, pymeos.Span):
+        if not isinstance(p, pymeos.Span) and p is not None:
             raise TypeError(f"from_numspan_tstzspan of TBox takes no {type(p).__name__}")
-        _r = numspan_tstzspan_to_tbox(s._inner, p._inner)
+        _r = numspan_tstzspan_to_tbox(s._inner if s is not None else None, p._inner if p is not None else None)
         return _wrap(TBox, _r)
 
     @staticmethod
@@ -1731,9 +1784,9 @@ class TBox:
 
     def ge(self, other: TBox) -> bool:
         """MEOS function: tbox_ge"""
-        if not isinstance(other, TBox):
+        if not isinstance(other, TBox) and other is not None:
             raise TypeError(f"ge of TBox takes no {type(other).__name__}")
-        _r = tbox_ge(self._inner, other._inner)
+        _r = tbox_ge(self._inner, other._inner if other is not None else None)
         return _r
 
     @staticmethod
@@ -1743,7 +1796,9 @@ class TBox:
         """MEOS function: tbox_get_time_tile"""
         _r = tbox_get_time_tile(
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             zone,
         )
@@ -1774,7 +1829,9 @@ class TBox:
             (float8_in(value) if isinstance(value, str) else value),
             (timestamptz_in(t, -1) if isinstance(t, str) else datetime_to_timestamptz(t)),
             (float8_in(vsize) if isinstance(vsize, str) else vsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             zone,
@@ -1783,9 +1840,9 @@ class TBox:
 
     def gt(self, other: TBox) -> bool:
         """MEOS function: tbox_gt"""
-        if not isinstance(other, TBox):
+        if not isinstance(other, TBox) and other is not None:
             raise TypeError(f"gt of TBox takes no {type(other).__name__}")
-        _r = tbox_gt(self._inner, other._inner)
+        _r = tbox_gt(self._inner, other._inner if other is not None else None)
         return _r
 
     def has_t(self) -> bool:
@@ -1810,16 +1867,16 @@ class TBox:
 
     def intersection(self, box2: TBox) -> TBox | None:
         """MEOS function: intersection_tbox_tbox"""
-        if not isinstance(box2, TBox):
+        if not isinstance(box2, TBox) and box2 is not None:
             raise TypeError(f"intersection of TBox takes no {type(box2).__name__}")
-        _r = intersection_tbox_tbox(self._inner, box2._inner)
+        _r = intersection_tbox_tbox(self._inner, box2._inner if box2 is not None else None)
         return _wrap(TBox, _r)
 
     def le(self, other: TBox) -> bool:
         """MEOS function: tbox_le"""
-        if not isinstance(other, TBox):
+        if not isinstance(other, TBox) and other is not None:
             raise TypeError(f"le of TBox takes no {type(other).__name__}")
-        _r = tbox_le(self._inner, other._inner)
+        _r = tbox_le(self._inner, other._inner if other is not None else None)
         return _r
 
     def left(self, box2: TBox | Span | Temporal) -> bool:
@@ -1837,9 +1894,9 @@ class TBox:
 
     def lt(self, other: TBox) -> bool:
         """MEOS function: tbox_lt"""
-        if not isinstance(other, TBox):
+        if not isinstance(other, TBox) and other is not None:
             raise TypeError(f"lt of TBox takes no {type(other).__name__}")
-        _r = tbox_lt(self._inner, other._inner)
+        _r = tbox_lt(self._inner, other._inner if other is not None else None)
         return _r
 
     @staticmethod
@@ -1854,16 +1911,16 @@ class TBox:
 
     def nad(self, box2: TBox) -> float | None:
         """MEOS function: nad_tbox_tbox"""
-        if not isinstance(box2, TBox):
+        if not isinstance(box2, TBox) and box2 is not None:
             raise TypeError(f"nad of TBox takes no {type(box2).__name__}")
-        _r = nad_tbox_tbox(self._inner, box2._inner)
+        _r = nad_tbox_tbox(self._inner, box2._inner if box2 is not None else None)
         return _r
 
     def ne(self, other: TBox) -> bool:
         """MEOS function: tbox_ne"""
-        if not isinstance(other, TBox):
+        if not isinstance(other, TBox) and other is not None:
             raise TypeError(f"ne of TBox takes no {type(other).__name__}")
-        _r = tbox_ne(self._inner, other._inner)
+        _r = tbox_ne(self._inner, other._inner if other is not None else None)
         return _r
 
     def overafter(self, box2: TBox | Span | SpanSet | Temporal) -> bool:
@@ -1997,7 +2054,10 @@ class TBox:
     def scale_time(self, duration: timedelta) -> TBox | None:
         """MEOS function: tbox_scale_time"""
         _r = tbox_scale_time(
-            self._inner, (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            self._inner,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
         )
         return _wrap(TBox, _r)
 
@@ -2020,8 +2080,12 @@ class TBox:
         """MEOS function: tbox_shift_scale_time"""
         _r = tbox_shift_scale_time(
             self._inner,
-            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift)),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+            if shift is not None
+            else None,
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
         )
         return _wrap(TBox, _r)
 
@@ -2055,7 +2119,10 @@ class TBox:
     def shift_time(self, shift: timedelta) -> TBox | None:
         """MEOS function: tbox_shift_time"""
         _r = tbox_shift_time(
-            self._inner, (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+            self._inner,
+            (interval_in(shift, -1) if isinstance(shift, str) else timedelta_to_interval(shift))
+            if shift is not None
+            else None,
         )
         return _wrap(TBox, _r)
 
@@ -2105,7 +2172,9 @@ class TBox:
         """MEOS function: tbox_time_tiles"""
         _r = tbox_time_tiles(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
@@ -2116,7 +2185,9 @@ class TBox:
         """MEOS function: tbigintbox_time_tiles"""
         _r = tbigintbox_time_tiles(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             border_inc,
             zone,
@@ -2127,7 +2198,9 @@ class TBox:
         """MEOS function: tfloatbox_time_tiles"""
         _r = tfloatbox_time_tiles(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             border_inc,
             zone,
@@ -2138,7 +2211,9 @@ class TBox:
         """MEOS function: tintbox_time_tiles"""
         _r = tintbox_time_tiles(
             self._inner,
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             border_inc,
             zone,
@@ -2172,9 +2247,9 @@ class TBox:
 
     def union(self, box2: TBox, strict: bool = True) -> TBox | None:
         """MEOS function: union_tbox_tbox"""
-        if not isinstance(box2, TBox):
+        if not isinstance(box2, TBox) and box2 is not None:
             raise TypeError(f"union of TBox takes no {type(box2).__name__}")
-        _r = union_tbox_tbox(self._inner, box2._inner, strict)
+        _r = union_tbox_tbox(self._inner, box2._inner if box2 is not None else None, strict)
         return _wrap(TBox, _r)
 
     def value_tiles_bigint(self, vsize: int, vorigin: int = 0, border_inc: bool = True) -> list[IndexTBox] | None:
@@ -2220,7 +2295,9 @@ class TBox:
         _r = tbigintbox_value_time_tiles(
             self._inner,
             (int64_in(vsize) if isinstance(vsize, str) else vsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (int64_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -2241,7 +2318,9 @@ class TBox:
         _r = tfloatbox_value_time_tiles(
             self._inner,
             (float8_in(vsize) if isinstance(vsize, str) else vsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
@@ -2262,7 +2341,9 @@ class TBox:
         _r = tintbox_value_time_tiles(
             self._inner,
             (int32_in(vsize) if isinstance(vsize, str) else vsize),
-            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration)),
+            (interval_in(duration, -1) if isinstance(duration, str) else timedelta_to_interval(duration))
+            if duration is not None
+            else None,
             (int32_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),

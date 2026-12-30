@@ -985,7 +985,9 @@ class Generator:
         variant as the catalog states them, the variant under the name of the
         byte order it is read from, a geometry as a shapely geometry read as a
         geography when ``geodetic``, a Python expression, holds. The items of a list
-        are read through #elements of pymeos/_elements.py, which refuses a None one."""
+        are read through #elements of pymeos/_elements.py, which refuses a None one. A None
+        given for a value MEOS takes by pointer is the NULL: MEOS answers its error for an
+        argument it needs, and reads one its annotation states as optional."""
         cls = self.by_value(param)
         if cls and slot.is_list:
             # An array of by-value elements (h3indexset_make's values, typedef H3Index) takes
@@ -1026,15 +1028,15 @@ class Generator:
             expr = f"[x._inner for x in elements({name})]"
             return f"list[{cls}]", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if cls:
-            return cls, (f"{name}._inner if {name} is not None else None" if slot.optional else f"{name}._inner")
+            return cls, f"{name}._inner if {name} is not None else None"
         if slot.raw and slot.ctype == "Interval*" and not slot.is_list:
             # An interval crosses as a timedelta, as the hand classes pass timedelta_to_interval(delta),
             # or as its text, read by the text decoder the catalog states (interval_in)
             expr = self.text_or("Interval", name, f"timedelta_to_interval({name})")
-            return "timedelta", (f"{expr} if {name} is not None else None" if slot.optional else expr)
+            return "timedelta", f"{expr} if {name} is not None else None"
         if slot.raw and slot.ctype == GEOMETRY and not slot.is_list:
             expr = self.geometry(name, geodetic)
-            return "shpb.BaseGeometry", (f"{expr} if {name} is not None else None" if slot.optional else expr)
+            return "shpb.BaseGeometry", f"{expr} if {name} is not None else None"
         if slot.raw and slot.ctype and slot.ctype.endswith("*"):
             return None
         text = self.enum_text(base)
@@ -2124,6 +2126,10 @@ class Generator:
                     lines += [f"{indent}if {test}:", *(indent + "    " + c for c in call)]
                 continue
             args = [re.sub(r"\b\w+\b", lambda w, mp=mapping: mp.get(w.group(0), w.group(0)), a) for a in o["args"]]
+            if test is not None:
+                # No None passes the test of a branch, so what #argument writes for one goes
+                for n in (names[i] for i in differ):
+                    args = [a.replace(f" if {n} is not None else None", "") for a in args]
             # An argument no isinstance test of the ladder reads is tested by #guards
             absent = {n for n, _ in o.get("absent") or []}
             kept = [
@@ -2407,8 +2413,8 @@ class Generator:
         """The test of each argument a call reads through its ``_inner``: an object of
         another class raises the TypeError #dispatcher raises, where the call would pass
         its pointer on. PyMEOS-CFFI casts every pointer to the C type of the parameter,
-        so a span set reaching same_span_span is read as a span. An argument the call
-        takes as optional (``x._inner if x is not None else None``) may be None."""
+        so a span set reaching same_span_span is read as a span. A None the call passes
+        as the NULL (``x._inner if x is not None else None``) is left to MEOS."""
         out = []
         for n, ann, *_ in params:
             if not any(re.search(rf"(?<![\w.]){re.escape(n)}\._inner\b", a) for a in args):
@@ -2419,8 +2425,8 @@ class Generator:
                 typ = f"pymeos.{ann}"
             else:
                 continue
-            optional = any(f"{n}._inner if {n} is not None" in a for a in args)
-            test = f"not isinstance({n}, {typ})" + (f" and {n} is not None" if optional else "")
+            passed = any(f"{n}._inner if {n} is not None" in a for a in args)
+            test = f"not isinstance({n}, {typ})" + (f" and {n} is not None" if passed else "")
             out += [
                 f"{indent}if {test}:",
                 f"{indent}    raise TypeError(f'{name} of {cls} takes no {{type({n}).__name__}}')",
