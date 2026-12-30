@@ -45,6 +45,9 @@ writes it, and how PyMEOS meets each part of it.
    object model assigns it, named in snake case after the object model's name, and every aggregate
    of the catalog over its values. `tests/test_oo_codegen_coverage.py` checks that every committed
    module is the generator's output on the derived catalog.
+   A `None` element of a list a method hands MEOS as an array is a NULL, refused with the error
+   MobilityDB raises for one, `null array element not allowed in this context` (`elements` of
+   `pymeos/_elements.py`), and an aggregate skips a `None` value, as it skips a NULL row.
    A function whose catalog signatures state the columns of its rows (`sqlSignatures[].columns`)
    answers a list of records, one a row, or the record of its one row, as every binding does: the
    record is a `typing.NamedTuple` whose fields are the columns, in their order, in snake case

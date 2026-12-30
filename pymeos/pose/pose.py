@@ -31,6 +31,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
+from .._elements import elements
 from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
@@ -600,7 +601,8 @@ class Pose:
         """Aggregate setUnion: MEOS pose_union_transfn over the values, then set_union_finalfn"""
         _state = None
         for _v in values:
-            _state = pose_union_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = pose_union_transfn(_state, _v._inner)
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
@@ -1010,7 +1012,7 @@ class PoseChain:
     @staticmethod
     def make(poses: list[Pose]) -> PoseChain | None:
         """MEOS function: posechain_make"""
-        _r = posechain_make([x._inner for x in poses])
+        _r = posechain_make([x._inner for x in elements(poses)])
         return _wrap(PoseChain, _r)
 
     def mem_size(self) -> int:
@@ -1072,7 +1074,8 @@ class PoseChain:
         """Aggregate setUnion: MEOS posechain_union_transfn over the values, then set_union_finalfn"""
         _state = None
         for _v in values:
-            _state = posechain_union_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = posechain_union_transfn(_state, _v._inner)
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
@@ -1252,7 +1255,7 @@ class PoseChainSet(SpatialSet):
     @staticmethod
     def make(values: list[PoseChain]) -> pymeos.Set | None:
         """MEOS function: posechainset_make"""
-        _r = posechainset_make([x._inner for x in values])
+        _r = posechainset_make([x._inner for x in elements(values)])
         return _collection(_r)
 
     def minus(self, pc: PoseChain) -> pymeos.Set | None:
@@ -1365,7 +1368,7 @@ class PoseSet(SpatialSet):
     @staticmethod
     def make(values: list[Pose]) -> pymeos.Set | None:
         """MEOS function: poseset_make"""
-        _r = poseset_make([x._inner for x in values])
+        _r = poseset_make([x._inner for x in elements(values)])
         return _collection(_r)
 
     def minus(self, pose: Pose) -> pymeos.Set | None:

@@ -29,6 +29,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
+from .._elements import elements
 from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
@@ -448,7 +449,7 @@ class QuadbinSet(SpatialSet):
     @staticmethod
     def make(values: list[Quadbin]) -> pymeos.Set | None:
         """MEOS function: quadbinset_make"""
-        _r = quadbinset_make([x._inner for x in values])
+        _r = quadbinset_make([x._inner for x in elements(values)])
         return _collection(_r)
 
     def minus(self, cell: Quadbin | Set) -> pymeos.Set | None:

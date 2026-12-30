@@ -29,6 +29,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
+from .._elements import elements
 from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
@@ -424,7 +425,8 @@ class NPoint:
         """Aggregate setUnion: MEOS npoint_union_transfn over the values, then set_union_finalfn"""
         _state = None
         for _v in values:
-            _state = npoint_union_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = npoint_union_transfn(_state, _v._inner)
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
@@ -845,7 +847,7 @@ class NPointSet(SpatialSet):
     @staticmethod
     def make(values: list[NPoint]) -> pymeos.Set | None:
         """MEOS function: npointset_make"""
-        _r = npointset_make([x._inner[0] for x in values])
+        _r = npointset_make([x._inner[0] for x in elements(values)])
         return _collection(_r)
 
     def minus(self, np: NPoint) -> pymeos.Set | None:
