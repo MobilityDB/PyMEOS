@@ -32,6 +32,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias, warn_deprecated
+from .._elements import elements
 from ..geometry import gserialized_to_shapely_geometry
 
 __all__ = [
@@ -204,7 +205,8 @@ class Set:
         """Aggregate extent: MEOS set_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = set_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = set_extent_transfn(_state, _v._inner)
         _r = _state
         return _collection(_r)
 
@@ -377,7 +379,8 @@ class Set:
         """Aggregate setUnion: MEOS set_union_transfn over the values, then set_union_finalfn"""
         _state = None
         for _v in values:
-            _state = set_union_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = set_union_transfn(_state, _v._inner)
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
@@ -408,7 +411,8 @@ class Set:
         """Aggregate tCount: MEOS tstzset_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tstzset_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tstzset_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -578,7 +582,8 @@ class Span:
         """Aggregate extent: MEOS span_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = span_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = span_extent_transfn(_state, _v._inner)
         _r = _state
         return _collection(_r)
 
@@ -737,7 +742,8 @@ class Span:
         """Aggregate spanUnion: MEOS span_union_transfn over the values, then spanset_union_finalfn"""
         _state = None
         for _v in values:
-            _state = span_union_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = span_union_transfn(_state, _v._inner)
         _r = spanset_union_finalfn(_state)
         return _collection(_r)
 
@@ -746,7 +752,8 @@ class Span:
         """Aggregate tCount: MEOS tstzspan_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tstzspan_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tstzspan_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -924,7 +931,8 @@ class SpanSet:
         """Aggregate extent: MEOS spanset_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = spanset_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = spanset_extent_transfn(_state, _v._inner)
         _r = _state
         return _collection(_r)
 
@@ -1009,7 +1017,7 @@ class SpanSet:
     @staticmethod
     def make(spans: list[Span]) -> SpanSet | None:
         """MEOS function: spanset_make"""
-        _r = spanset_make([x._inner[0] for x in spans])
+        _r = spanset_make([x._inner[0] for x in elements(spans)])
         return _collection(_r)
 
     def mem_size(self) -> int:
@@ -1131,7 +1139,8 @@ class SpanSet:
         """Aggregate spansetUnion: MEOS spanset_union_transfn over the values, then spanset_union_finalfn"""
         _state = None
         for _v in values:
-            _state = spanset_union_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = spanset_union_transfn(_state, _v._inner)
         _r = spanset_union_finalfn(_state)
         return _collection(_r)
 
@@ -1157,7 +1166,8 @@ class SpanSet:
         """Aggregate tCount: MEOS tstzspanset_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tstzspanset_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tstzspanset_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -1316,16 +1326,18 @@ class BigIntSet(Set):
     @staticmethod
     def extent(values: list[int] | list[Set]) -> Span | None:
         """MEOS functions: bigint_extent_transfn, set_extent_transfn"""
-        if all(isinstance(_v, (int, float)) for _v in values):
+        if all(_v is None or isinstance(_v, (int, float)) for _v in values):
             _state = None
             for _v in values:
-                _state = bigint_extent_transfn(_state, _v)
+                if _v is not None:
+                    _state = bigint_extent_transfn(_state, _v)
             _r = _state
             return _collection(_r)
-        if all(isinstance(_v, Set) for _v in values):
+        if all(_v is None or isinstance(_v, Set) for _v in values):
             _state = None
             for _v in values:
-                _state = set_extent_transfn(_state, _v._inner)
+                if _v is not None:
+                    _state = set_extent_transfn(_state, _v._inner)
             _r = _state
             return _collection(_r)
         raise TypeError(f"extent of BigIntSet takes no {type(values).__name__}")
@@ -1371,7 +1383,7 @@ class BigIntSet(Set):
     @staticmethod
     def make(values: list[int]) -> Set | None:
         """MEOS function: bigintset_make"""
-        _r = bigintset_make(values)
+        _r = bigintset_make(elements(values))
         return _collection(_r)
 
     def minus(self, i: int | Set | Span | SpanSet) -> Set | SpanSet | None:
@@ -1457,16 +1469,18 @@ class BigIntSet(Set):
     @staticmethod
     def set_union_agg(values: list[int] | list[Set]) -> Set | None:
         """MEOS functions: bigint_union_transfn, set_union_transfn"""
-        if all(isinstance(_v, (int, float)) for _v in values):
+        if all(_v is None or isinstance(_v, (int, float)) for _v in values):
             _state = None
             for _v in values:
-                _state = bigint_union_transfn(_state, _v)
+                if _v is not None:
+                    _state = bigint_union_transfn(_state, _v)
             _r = set_union_finalfn(_state)
             return _collection(_r)
-        if all(isinstance(_v, Set) for _v in values):
+        if all(_v is None or isinstance(_v, Set) for _v in values):
             _state = None
             for _v in values:
-                _state = set_union_transfn(_state, _v._inner)
+                if _v is not None:
+                    _state = set_union_transfn(_state, _v._inner)
             _r = set_union_finalfn(_state)
             return _collection(_r)
         raise TypeError(f"set_union_agg of BigIntSet takes no {type(values).__name__}")
@@ -2289,16 +2303,18 @@ class DateSet(Set):
     @staticmethod
     def extent(values: list[date] | list[Set]) -> Span | None:
         """MEOS functions: date_extent_transfn, set_extent_transfn"""
-        if all(isinstance(_v, date) for _v in values):
+        if all(_v is None or isinstance(_v, date) for _v in values):
             _state = None
             for _v in values:
-                _state = date_extent_transfn(_state, (date_in(_v) if isinstance(_v, str) else date_to_date_adt(_v)))
+                if _v is not None:
+                    _state = date_extent_transfn(_state, (date_in(_v) if isinstance(_v, str) else date_to_date_adt(_v)))
             _r = _state
             return _collection(_r)
-        if all(isinstance(_v, Set) for _v in values):
+        if all(_v is None or isinstance(_v, Set) for _v in values):
             _state = None
             for _v in values:
-                _state = set_extent_transfn(_state, _v._inner)
+                if _v is not None:
+                    _state = set_extent_transfn(_state, _v._inner)
             _r = _state
             return _collection(_r)
         raise TypeError(f"extent of DateSet takes no {type(values).__name__}")
@@ -2334,7 +2350,7 @@ class DateSet(Set):
     @staticmethod
     def make(values: list[date]) -> Set | None:
         """MEOS function: dateset_make"""
-        _r = dateset_make([(date_in(x) if isinstance(x, str) else date_to_date_adt(x)) for x in values])
+        _r = dateset_make([(date_in(x) if isinstance(x, str) else date_to_date_adt(x)) for x in elements(values)])
         return _collection(_r)
 
     def minus(self, d: date | Set | Span | SpanSet) -> Set | SpanSet | None:
@@ -2408,16 +2424,18 @@ class DateSet(Set):
     @staticmethod
     def set_union_agg(values: list[date] | list[Set]) -> Set | None:
         """MEOS functions: date_union_transfn, set_union_transfn"""
-        if all(isinstance(_v, date) for _v in values):
+        if all(_v is None or isinstance(_v, date) for _v in values):
             _state = None
             for _v in values:
-                _state = date_union_transfn(_state, (date_in(_v) if isinstance(_v, str) else date_to_date_adt(_v)))
+                if _v is not None:
+                    _state = date_union_transfn(_state, (date_in(_v) if isinstance(_v, str) else date_to_date_adt(_v)))
             _r = set_union_finalfn(_state)
             return _collection(_r)
-        if all(isinstance(_v, Set) for _v in values):
+        if all(_v is None or isinstance(_v, Set) for _v in values):
             _state = None
             for _v in values:
-                _state = set_union_transfn(_state, _v._inner)
+                if _v is not None:
+                    _state = set_union_transfn(_state, _v._inner)
             _r = set_union_finalfn(_state)
             return _collection(_r)
         raise TypeError(f"set_union_agg of DateSet takes no {type(values).__name__}")
@@ -3261,16 +3279,18 @@ class FloatSet(Set):
     @staticmethod
     def extent(values: list[float] | list[Set]) -> Span | None:
         """MEOS functions: float_extent_transfn, set_extent_transfn"""
-        if all(isinstance(_v, (int, float)) for _v in values):
+        if all(_v is None or isinstance(_v, (int, float)) for _v in values):
             _state = None
             for _v in values:
-                _state = float_extent_transfn(_state, _v)
+                if _v is not None:
+                    _state = float_extent_transfn(_state, _v)
             _r = _state
             return _collection(_r)
-        if all(isinstance(_v, Set) for _v in values):
+        if all(_v is None or isinstance(_v, Set) for _v in values):
             _state = None
             for _v in values:
-                _state = set_extent_transfn(_state, _v._inner)
+                if _v is not None:
+                    _state = set_extent_transfn(_state, _v._inner)
             _r = _state
             return _collection(_r)
         raise TypeError(f"extent of FloatSet takes no {type(values).__name__}")
@@ -3321,7 +3341,7 @@ class FloatSet(Set):
     @staticmethod
     def make(values: list[float]) -> Set | None:
         """MEOS function: floatset_make"""
-        _r = floatset_make(values)
+        _r = floatset_make(elements(values))
         return _collection(_r)
 
     def minus(self, d: float | Set | Span | SpanSet) -> Set | SpanSet | None:
@@ -3398,16 +3418,18 @@ class FloatSet(Set):
     @staticmethod
     def set_union_agg(values: list[float] | list[Set]) -> Set | None:
         """MEOS functions: float_union_transfn, set_union_transfn"""
-        if all(isinstance(_v, (int, float)) for _v in values):
+        if all(_v is None or isinstance(_v, (int, float)) for _v in values):
             _state = None
             for _v in values:
-                _state = float_union_transfn(_state, _v)
+                if _v is not None:
+                    _state = float_union_transfn(_state, _v)
             _r = set_union_finalfn(_state)
             return _collection(_r)
-        if all(isinstance(_v, Set) for _v in values):
+        if all(_v is None or isinstance(_v, Set) for _v in values):
             _state = None
             for _v in values:
-                _state = set_union_transfn(_state, _v._inner)
+                if _v is not None:
+                    _state = set_union_transfn(_state, _v._inner)
             _r = set_union_finalfn(_state)
             return _collection(_r)
         raise TypeError(f"set_union_agg of FloatSet takes no {type(values).__name__}")
@@ -4262,16 +4284,18 @@ class IntSet(Set):
     @staticmethod
     def extent(values: list[int] | list[Set]) -> Span | None:
         """MEOS functions: int_extent_transfn, set_extent_transfn"""
-        if all(isinstance(_v, (int, float)) for _v in values):
+        if all(_v is None or isinstance(_v, (int, float)) for _v in values):
             _state = None
             for _v in values:
-                _state = int_extent_transfn(_state, _v)
+                if _v is not None:
+                    _state = int_extent_transfn(_state, _v)
             _r = _state
             return _collection(_r)
-        if all(isinstance(_v, Set) for _v in values):
+        if all(_v is None or isinstance(_v, Set) for _v in values):
             _state = None
             for _v in values:
-                _state = set_extent_transfn(_state, _v._inner)
+                if _v is not None:
+                    _state = set_extent_transfn(_state, _v._inner)
             _r = _state
             return _collection(_r)
         raise TypeError(f"extent of IntSet takes no {type(values).__name__}")
@@ -4317,7 +4341,7 @@ class IntSet(Set):
     @staticmethod
     def make(values: list[int]) -> Set | None:
         """MEOS function: intset_make"""
-        _r = intset_make(values)
+        _r = intset_make(elements(values))
         return _collection(_r)
 
     def minus(self, i: int | Set | Span | SpanSet) -> Set | SpanSet | None:
@@ -4389,16 +4413,18 @@ class IntSet(Set):
     @staticmethod
     def set_union_agg(values: list[int] | list[Set]) -> Set | None:
         """MEOS functions: int_union_transfn, set_union_transfn"""
-        if all(isinstance(_v, (int, float)) for _v in values):
+        if all(_v is None or isinstance(_v, (int, float)) for _v in values):
             _state = None
             for _v in values:
-                _state = int_union_transfn(_state, _v)
+                if _v is not None:
+                    _state = int_union_transfn(_state, _v)
             _r = set_union_finalfn(_state)
             return _collection(_r)
-        if all(isinstance(_v, Set) for _v in values):
+        if all(_v is None or isinstance(_v, Set) for _v in values):
             _state = None
             for _v in values:
-                _state = set_union_transfn(_state, _v._inner)
+                if _v is not None:
+                    _state = set_union_transfn(_state, _v._inner)
             _r = set_union_finalfn(_state)
             return _collection(_r)
         raise TypeError(f"set_union_agg of IntSet takes no {type(values).__name__}")
@@ -5329,7 +5355,7 @@ class TextSet(Set):
     @staticmethod
     def make(values: list[str]) -> Set | None:
         """MEOS function: textset_make"""
-        _r = textset_make(values)
+        _r = textset_make(elements(values))
         return _collection(_r)
 
     def minus(self, txt: str | Set | Span | SpanSet) -> Set | SpanSet | None:
@@ -5598,18 +5624,20 @@ class TsTzSet(Set):
     @staticmethod
     def extent(values: list[datetime] | list[Set]) -> Span | None:
         """MEOS functions: timestamptz_extent_transfn, set_extent_transfn"""
-        if all(isinstance(_v, datetime) for _v in values):
+        if all(_v is None or isinstance(_v, datetime) for _v in values):
             _state = None
             for _v in values:
-                _state = timestamptz_extent_transfn(
-                    _state, (timestamptz_in(_v, -1) if isinstance(_v, str) else datetime_to_timestamptz(_v))
-                )
+                if _v is not None:
+                    _state = timestamptz_extent_transfn(
+                        _state, (timestamptz_in(_v, -1) if isinstance(_v, str) else datetime_to_timestamptz(_v))
+                    )
             _r = _state
             return _collection(_r)
-        if all(isinstance(_v, Set) for _v in values):
+        if all(_v is None or isinstance(_v, Set) for _v in values):
             _state = None
             for _v in values:
-                _state = set_extent_transfn(_state, _v._inner)
+                if _v is not None:
+                    _state = set_extent_transfn(_state, _v._inner)
             _r = _state
             return _collection(_r)
         raise TypeError(f"extent of TsTzSet takes no {type(values).__name__}")
@@ -5648,7 +5676,7 @@ class TsTzSet(Set):
     def make(values: list[datetime]) -> Set | None:
         """MEOS function: tstzset_make"""
         _r = tstzset_make(
-            [(timestamptz_in(x, -1) if isinstance(x, str) else datetime_to_timestamptz(x)) for x in values]
+            [(timestamptz_in(x, -1) if isinstance(x, str) else datetime_to_timestamptz(x)) for x in elements(values)]
         )
         return _collection(_r)
 
@@ -5725,18 +5753,20 @@ class TsTzSet(Set):
     @staticmethod
     def set_union_agg(values: list[datetime] | list[Set]) -> Set | None:
         """MEOS functions: timestamptz_union_transfn, set_union_transfn"""
-        if all(isinstance(_v, datetime) for _v in values):
+        if all(_v is None or isinstance(_v, datetime) for _v in values):
             _state = None
             for _v in values:
-                _state = timestamptz_union_transfn(
-                    _state, (timestamptz_in(_v, -1) if isinstance(_v, str) else datetime_to_timestamptz(_v))
-                )
+                if _v is not None:
+                    _state = timestamptz_union_transfn(
+                        _state, (timestamptz_in(_v, -1) if isinstance(_v, str) else datetime_to_timestamptz(_v))
+                    )
             _r = set_union_finalfn(_state)
             return _collection(_r)
-        if all(isinstance(_v, Set) for _v in values):
+        if all(_v is None or isinstance(_v, Set) for _v in values):
             _state = None
             for _v in values:
-                _state = set_union_transfn(_state, _v._inner)
+                if _v is not None:
+                    _state = set_union_transfn(_state, _v._inner)
             _r = set_union_finalfn(_state)
             return _collection(_r)
         raise TypeError(f"set_union_agg of TsTzSet takes no {type(values).__name__}")
@@ -5765,18 +5795,20 @@ class TsTzSet(Set):
     @staticmethod
     def t_count(values: list[datetime] | list[Set]) -> pymeos.Temporal | None:
         """MEOS functions: timestamptz_tcount_transfn, tstzset_tcount_transfn"""
-        if all(isinstance(_v, datetime) for _v in values):
+        if all(_v is None or isinstance(_v, datetime) for _v in values):
             _state = None
             for _v in values:
-                _state = timestamptz_tcount_transfn(
-                    _state, (timestamptz_in(_v, -1) if isinstance(_v, str) else datetime_to_timestamptz(_v))
-                )
+                if _v is not None:
+                    _state = timestamptz_tcount_transfn(
+                        _state, (timestamptz_in(_v, -1) if isinstance(_v, str) else datetime_to_timestamptz(_v))
+                    )
             _r = temporal_tagg_finalfn(_state)
             return _temporal(_r)
-        if all(isinstance(_v, Set) for _v in values):
+        if all(_v is None or isinstance(_v, Set) for _v in values):
             _state = None
             for _v in values:
-                _state = tstzset_tcount_transfn(_state, _v._inner)
+                if _v is not None:
+                    _state = tstzset_tcount_transfn(_state, _v._inner)
             _r = temporal_tagg_finalfn(_state)
             return _temporal(_r)
         raise TypeError(f"t_count of TsTzSet takes no {type(values).__name__}")
@@ -7007,7 +7039,9 @@ class GeoSet(SpatialSet):
     @staticmethod
     def make(values: list[shpb.BaseGeometry]) -> Set | None:
         """MEOS function: geoset_make"""
-        _r = geoset_make([(geom_from_ewkt(x) if isinstance(x, str) else geo_to_gserialized(x, False)) for x in values])
+        _r = geoset_make(
+            [(geom_from_ewkt(x) if isinstance(x, str) else geo_to_gserialized(x, False)) for x in elements(values)]
+        )
         return _collection(_r)
 
     def minus(self, gs: shpb.BaseGeometry | Set | Span | SpanSet) -> Set | SpanSet | None:

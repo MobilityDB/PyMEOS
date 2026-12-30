@@ -29,6 +29,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
+from .._elements import elements
 from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
@@ -369,7 +370,7 @@ class H3IndexSet(SpatialSet):
     @staticmethod
     def make(values: list[H3Index]) -> pymeos.Set | None:
         """MEOS function: h3indexset_make"""
-        _r = h3indexset_make([x._inner for x in values])
+        _r = h3indexset_make([x._inner for x in elements(values)])
         return _collection(_r)
 
     def minus(self, cell: H3Index | Set) -> pymeos.Set | None:

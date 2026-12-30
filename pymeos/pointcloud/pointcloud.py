@@ -32,6 +32,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
+from .._elements import elements
 from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
@@ -274,13 +275,13 @@ class PCPatch:
     @staticmethod
     def make(points: list[PCPoint]) -> PCPatch | None:
         """MEOS function: pcpatch_make"""
-        _r = pcpatch_make([x._inner for x in points])
+        _r = pcpatch_make([x._inner for x in elements(points)])
         return _wrap(PCPatch, _r)
 
     @staticmethod
     def make_coords(pcid: int, values: list[float]) -> PCPatch | None:
         """MEOS function: pcpatch_make_coords"""
-        _r = pcpatch_make_coords((int32_in(pcid) if isinstance(pcid, str) else pcid), values)
+        _r = pcpatch_make_coords((int32_in(pcid) if isinstance(pcid, str) else pcid), elements(values))
         return _wrap(PCPatch, _r)
 
     def mem_size(self) -> int:
@@ -322,7 +323,8 @@ class PCPatch:
         """Aggregate setUnion: MEOS pcpatch_union_transfn over the values, then set_union_finalfn"""
         _state = None
         for _v in values:
-            _state = pcpatch_union_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = pcpatch_union_transfn(_state, _v._inner)
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
@@ -632,7 +634,7 @@ class PCPoint:
     @staticmethod
     def make(pcid: int, values: list[float]) -> PCPoint | None:
         """MEOS function: pcpoint_make"""
-        _r = pcpoint_make((int32_in(pcid) if isinstance(pcid, str) else pcid), values)
+        _r = pcpoint_make((int32_in(pcid) if isinstance(pcid, str) else pcid), elements(values))
         return _wrap(PCPoint, _r)
 
     def mem_size(self) -> int:
@@ -659,7 +661,8 @@ class PCPoint:
         """Aggregate setUnion: MEOS pcpoint_union_transfn over the values, then set_union_finalfn"""
         _state = None
         for _v in values:
-            _state = pcpoint_union_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = pcpoint_union_transfn(_state, _v._inner)
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
@@ -737,7 +740,7 @@ class PCSchema:
     @staticmethod
     def from_dims(pcid: int, srid: int, compression: typing.Any, dims: typing.Any) -> PCSchema | None:
         """MEOS function: meos_pc_schema_from_dims"""
-        _r = meos_pc_schema_from_dims(pcid, srid, compression, dims)
+        _r = meos_pc_schema_from_dims(pcid, srid, compression, elements(dims))
         return _wrap(PCSchema, _r)
 
     @staticmethod
@@ -761,7 +764,7 @@ class PCSchema:
             (int32_in(pcid) if isinstance(pcid, str) else pcid),
             (int32_in(srid) if isinstance(srid, str) else srid),
             compression,
-            dims,
+            elements(dims),
         )
         return _r
 
@@ -859,7 +862,7 @@ class PCPatchSet(SpatialSet):
     @staticmethod
     def make(values: list[PCPatch]) -> pymeos.Set | None:
         """MEOS function: pcpatchset_make"""
-        _r = pcpatchset_make([x._inner for x in values])
+        _r = pcpatchset_make([x._inner for x in elements(values)])
         return _collection(_r)
 
     def minus(self, pa: PCPatch) -> pymeos.Set | None:
@@ -965,7 +968,7 @@ class PCPointSet(SpatialSet):
     @staticmethod
     def make(values: list[PCPoint]) -> pymeos.Set | None:
         """MEOS function: pcpointset_make"""
-        _r = pcpointset_make([x._inner for x in values])
+        _r = pcpointset_make([x._inner for x in elements(values)])
         return _collection(_r)
 
     def minus(self, pt: PCPoint) -> pymeos.Set | None:
@@ -1287,7 +1290,8 @@ class TPCBox:
         """Aggregate extent: MEOS tpcbox_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tpcbox_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tpcbox_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(TPCBox, _r)
 

@@ -976,12 +976,13 @@ class Generator:
         unwraps an argument to its _inner; a by-value class, a time and a WKB
         variant as the catalog states them, the variant under the name of the
         byte order it is read from, a geometry as a shapely geometry read as a
-        geography when ``geodetic``, a Python expression, holds."""
+        geography when ``geodetic``, a Python expression, holds. The items of a list
+        are read through #elements of pymeos/_elements.py, which refuses a None one."""
         cls = self.by_value(param)
         if cls and slot.is_list:
             # An array of by-value elements (h3indexset_make's values, typedef H3Index) takes
             # the value each holds, as a list of a held class below takes each _inner
-            expr = f"[x._inner for x in {name}]"
+            expr = f"[x._inner for x in elements({name})]"
             return f"list[{cls}]", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if cls:
             return cls, f"{name}._inner"
@@ -998,23 +999,23 @@ class Generator:
             # as a time argument is taken, its text included, as #element reads each element
             # of a time array
             python, convert = TIME_ARGUMENTS[base[:-1]]
-            return f"list[{python}]", f"[{self.text_or(base[:-1], 'x', f'{convert}(x)')} for x in {name}]"
+            return f"list[{python}]", f"[{self.text_or(base[:-1], 'x', f'{convert}(x)')} for x in elements({name})]"
         element = self.m.class_of_ctype.get(f"{slot.ctype}*") if slot.is_list and slot.raw else None
         if element and not slot.ctype.endswith("*") and (element in self.classes or hasattr(self.m.pymeos, element)):
             # An array of values one after another (spanset_make's Span *) takes the value
             # each element holds, as #element reads such an array by the address of one
-            return f"list[{element}]", f"[x._inner[0] for x in {name}]"
+            return f"list[{element}]", f"[x._inner[0] for x in elements({name})]"
         if slot.is_list and slot.raw and slot.ctype == GEOMETRY:
             # An array of geometries (geoset_make) takes each as a geometry argument is taken,
             # its text included
-            return "list[shpb.BaseGeometry]", f"[{self.geometry('x', geodetic)} for x in {name}]"
+            return "list[shpb.BaseGeometry]", f"[{self.geometry('x', geodetic)} for x in elements({name})]"
         if (param or {}).get("name") == "variant" and sql_type == "text":
             # The SQL function takes the byte order, named as the hand classes name it
             # in as_hexwkb(endian), read through wkb_variant_from_endian(endian)
             return "str", "wkb_variant_from_endian(endian)", "endian"
         cls = self.held(slot)
         if cls and slot.is_list:
-            expr = f"[x._inner for x in {name}]"
+            expr = f"[x._inner for x in elements({name})]"
             return f"list[{cls}]", (f"{expr} if {name} is not None else None" if slot.optional else expr)
         if cls:
             return cls, (f"{name}._inner if {name} is not None else None" if slot.optional else f"{name}._inner")
@@ -1035,6 +1036,9 @@ class Generator:
             # as #enum_text of MEOS.NET's tools/objectgen.py reads it
             expr = f"{text['fromString']}({name})"
             return "str", (f"{expr} if {name} is not None else None" if slot.optional else expr)
+        if slot.is_list:
+            # An array of base values crosses as the list itself, its elements read as they are
+            return self.read_text(sql_type, name, slot.python, f"elements({name})")
         return self.read_text(sql_type, name, slot.python, name)
 
     def geometry(self, name: str, geodetic: str) -> str:
@@ -2030,14 +2034,14 @@ class Generator:
     def type_test(self, ann, var: str) -> str | None:
         """The test #ladder reads an argument's annotation by: an isinstance of the class
         or Python type it names, or, for a list (the values of an aggregate, ``list[Set]``
-        against ``list[datetime]``), the test of its element on every item, which an
-        empty list passes. None when no test tells the annotation apart."""
+        against ``list[datetime]``), the test of its element on every item other than
+        None, a NULL, which an empty list passes. None when no test tells the annotation apart."""
         if isinstance(ann, tuple):
             held = ", ".join(c if c in self.classes else f"pymeos.{c}" for c in ann)
             return f"isinstance({var}, ({held},))"
         if ann.startswith("list[") and ann.endswith("]"):
             item = self.type_test(ann[5:-1], "_v")
-            return f"all({item} for _v in {var})" if item else None
+            return f"all(_v is None or {item} for _v in {var})" if item else None
         if ann in ("int", "float"):
             return f"isinstance({var}, (int, float))"
         if ann in ("bool", "str", "bytes", "date", "datetime", "timedelta", "shpb.BaseGeometry") or ann in self.classes:
@@ -2417,12 +2421,14 @@ class Generator:
     def aggregate_body(m: dict, values: str) -> list[str]:
         """The lines of an aggregate member before its return, which #emit_member and
         #ladder indent: the transition threaded from a NULL state over ``values``,
-        then the final function, or the state itself when the catalog states none."""
+        then the final function, or the state itself when the catalog states none. A None
+        value is a NULL row, which an aggregate of MobilityDB skips."""
         transition, args, final = m["aggregate"]
         return [
             "_state = None",
             f"for _v in {values}:",
-            f"    _state = {transition}({args})",
+            "    if _v is not None:",
+            f"        _state = {transition}({args})",
             f"_r = {final}(_state)" if final else "_r = _state",
         ]
 
@@ -2815,6 +2821,8 @@ class Generator:
         used = [name for name in ("deprecated_alias", "warn_deprecated") if f"{name}(" in text]
         if used:
             out.insert(out.index("import pymeos") + 1, f"from .._deprecated import {', '.join(used)}")
+        if "elements(" in text:
+            out.insert(out.index("import pymeos") + 1, "from .._elements import elements")
         if any("gserialized_to_shapely_geometry(" in line for line in out):
             # The shapely geometry of an answer is PyMEOS's, as #emit_faithful_mixin imports it.
             out.insert(

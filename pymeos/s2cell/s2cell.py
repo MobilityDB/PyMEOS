@@ -29,6 +29,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
+from .._elements import elements
 from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
@@ -456,7 +457,7 @@ class S2CellSet(SpatialSet):
     @staticmethod
     def make(values: list[S2Cell]) -> pymeos.Set | None:
         """MEOS function: s2cellset_make"""
-        _r = s2cellset_make([x._inner for x in values])
+        _r = s2cellset_make([x._inner for x in elements(values)])
         return _collection(_r)
 
     def minus(self, cell: S2Cell | Set) -> pymeos.Set | None:

@@ -33,6 +33,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias, warn_deprecated
+from .._elements import elements
 from ..geometry import gserialized_to_shapely_geometry
 
 __all__ = [
@@ -1360,7 +1361,7 @@ class Temporal:
     @staticmethod
     def merge_array(temparr: list[Temporal]) -> Temporal | None:
         """MEOS function: temporal_merge_array"""
-        _r = temporal_merge_array([x._inner for x in temparr])
+        _r = temporal_merge_array([x._inner for x in elements(temparr)])
         return _temporal(_r)
 
     def merge_each_n_spans(self, elem_count: int) -> list | None:
@@ -1930,7 +1931,7 @@ class TSequence(Temporal):
     ) -> TSequence | None:
         """MEOS function: tsequence_make"""
         _r = tsequence_make(
-            [x._inner for x in instants],
+            [x._inner for x in elements(instants)],
             lower_inc,
             (bool_in(upper_inc) if isinstance(upper_inc, str) else upper_inc),
             interptype_from_string(interp),
@@ -1947,14 +1948,14 @@ class TSequenceSet(Temporal):
     @staticmethod
     def make(sequences: list[TSequence], normalize: bool) -> TSequenceSet | None:
         """MEOS function: tsequenceset_make"""
-        _r = tsequenceset_make([x._inner for x in sequences], normalize)
+        _r = tsequenceset_make([x._inner for x in elements(sequences)], normalize)
         return _temporal(_r)
 
     @staticmethod
     def make_gaps(instants: list[TInstant], interp: str, maxt: timedelta, maxdist: float) -> TSequenceSet | None:
         """MEOS function: tsequenceset_make_gaps"""
         _r = tsequenceset_make_gaps(
-            [x._inner for x in instants],
+            [x._inner for x in elements(instants)],
             interptype_from_string(interp),
             (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
             if maxt is not None
@@ -3286,15 +3287,16 @@ class TBigInt(TNumber):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -3303,7 +3305,8 @@ class TBigInt(TNumber):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -3442,7 +3445,8 @@ class TBigInt(TNumber):
         """Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tnumber_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tnumber_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.TBox, _r)
 
@@ -3476,7 +3480,8 @@ class TBigInt(TNumber):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -3545,7 +3550,8 @@ class TBigInt(TNumber):
         """Aggregate tAvg: MEOS tnumber_tavg_transfn over the values, then tnumber_tavg_finalfn"""
         _state = None
         for _v in values:
-            _state = tnumber_tavg_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tnumber_tavg_transfn(_state, _v._inner)
         _r = tnumber_tavg_finalfn(_state)
         return _temporal(_r)
 
@@ -3554,7 +3560,8 @@ class TBigInt(TNumber):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -3638,7 +3645,8 @@ class TBigInt(TNumber):
         """Aggregate tMax: MEOS tbigint_tmax_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tbigint_tmax_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tbigint_tmax_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -3647,7 +3655,8 @@ class TBigInt(TNumber):
         """Aggregate tMin: MEOS tbigint_tmin_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tbigint_tmin_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tbigint_tmin_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -3691,7 +3700,8 @@ class TBigInt(TNumber):
         """Aggregate tSum: MEOS tbigint_tsum_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tbigint_tsum_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tbigint_tsum_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -3918,11 +3928,12 @@ class TBigInt(TNumber):
         """Aggregate wAvg: MEOS tnumber_wavg_transfn over the values, then tnumber_tavg_finalfn"""
         _state = None
         for _v in values:
-            _state = tnumber_wavg_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = tnumber_wavg_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = tnumber_tavg_finalfn(_state)
         return _temporal(_r)
 
@@ -3931,11 +3942,12 @@ class TBigInt(TNumber):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -3944,11 +3956,12 @@ class TBigInt(TNumber):
         """Aggregate wMax: MEOS tbigint_wmax_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tbigint_wmax_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = tbigint_wmax_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -3957,11 +3970,12 @@ class TBigInt(TNumber):
         """Aggregate wMin: MEOS tbigint_wmin_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tbigint_wmin_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = tbigint_wmin_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -3970,11 +3984,12 @@ class TBigInt(TNumber):
         """Aggregate wSum: MEOS tbigint_wsum_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tbigint_wsum_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = tbigint_wsum_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -4065,15 +4080,16 @@ class TBool(TAlpha):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -4082,7 +4098,8 @@ class TBool(TAlpha):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -4141,7 +4158,8 @@ class TBool(TAlpha):
         """Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = temporal_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_extent_transfn(_state, _v._inner)
         _r = _state
         return _collection(_r)
 
@@ -4170,7 +4188,8 @@ class TBool(TAlpha):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -4199,7 +4218,8 @@ class TBool(TAlpha):
         """Aggregate tAnd: MEOS tbool_tand_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tbool_tand_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tbool_tand_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -4208,7 +4228,8 @@ class TBool(TAlpha):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -4252,7 +4273,8 @@ class TBool(TAlpha):
         """Aggregate tOr: MEOS tbool_tor_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tbool_tor_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tbool_tor_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -4763,15 +4785,16 @@ class TCBuffer(TSpatial):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -4780,7 +4803,8 @@ class TCBuffer(TSpatial):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -5205,7 +5229,8 @@ class TCBuffer(TSpatial):
         """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tspatial_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tspatial_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.STBox, _r)
 
@@ -5252,7 +5277,8 @@ class TCBuffer(TSpatial):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -5396,7 +5422,8 @@ class TCBuffer(TSpatial):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -5802,11 +5829,12 @@ class TCBuffer(TSpatial):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -6046,15 +6074,16 @@ class TFloat(TNumber):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -6063,7 +6092,8 @@ class TFloat(TNumber):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -6229,7 +6259,8 @@ class TFloat(TNumber):
         """Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tnumber_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tnumber_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.TBox, _r)
 
@@ -6278,7 +6309,8 @@ class TFloat(TNumber):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -6318,7 +6350,8 @@ class TFloat(TNumber):
         """Aggregate reachabilityFilterAgg: MEOS temporal_reachability_filter_transfn over the values, then temporal_reachability_filter_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_reachability_filter_transfn(_state, _v._inner, maxspeed)
+            if _v is not None:
+                _state = temporal_reachability_filter_transfn(_state, _v._inner, maxspeed)
         _r = temporal_reachability_filter_finalfn(_state)
         return _temporal(_r)
 
@@ -6366,7 +6399,8 @@ class TFloat(TNumber):
         """Aggregate tAvg: MEOS tnumber_tavg_transfn over the values, then tnumber_tavg_finalfn"""
         _state = None
         for _v in values:
-            _state = tnumber_tavg_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tnumber_tavg_transfn(_state, _v._inner)
         _r = tnumber_tavg_finalfn(_state)
         return _temporal(_r)
 
@@ -6375,7 +6409,8 @@ class TFloat(TNumber):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -6459,7 +6494,8 @@ class TFloat(TNumber):
         """Aggregate tMax: MEOS tfloat_tmax_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tfloat_tmax_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tfloat_tmax_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -6468,7 +6504,8 @@ class TFloat(TNumber):
         """Aggregate tMin: MEOS tfloat_tmin_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tfloat_tmin_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tfloat_tmin_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -6512,7 +6549,8 @@ class TFloat(TNumber):
         """Aggregate tSum: MEOS tfloat_tsum_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tfloat_tsum_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tfloat_tsum_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -6729,11 +6767,12 @@ class TFloat(TNumber):
         """Aggregate wAvg: MEOS tnumber_wavg_transfn over the values, then tnumber_tavg_finalfn"""
         _state = None
         for _v in values:
-            _state = tnumber_wavg_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = tnumber_wavg_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = tnumber_tavg_finalfn(_state)
         return _temporal(_r)
 
@@ -6742,11 +6781,12 @@ class TFloat(TNumber):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -6755,11 +6795,12 @@ class TFloat(TNumber):
         """Aggregate wMax: MEOS tfloat_wmax_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tfloat_wmax_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = tfloat_wmax_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -6768,11 +6809,12 @@ class TFloat(TNumber):
         """Aggregate wMin: MEOS tfloat_wmin_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tfloat_wmin_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = tfloat_wmin_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -6781,11 +6823,12 @@ class TFloat(TNumber):
         """Aggregate wSum: MEOS tfloat_wsum_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tfloat_wsum_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = tfloat_wsum_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -8888,15 +8931,16 @@ class TInt(TNumber):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -8905,7 +8949,8 @@ class TInt(TNumber):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -9044,7 +9089,8 @@ class TInt(TNumber):
         """Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tnumber_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tnumber_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.TBox, _r)
 
@@ -9078,7 +9124,8 @@ class TInt(TNumber):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -9147,7 +9194,8 @@ class TInt(TNumber):
         """Aggregate tAvg: MEOS tnumber_tavg_transfn over the values, then tnumber_tavg_finalfn"""
         _state = None
         for _v in values:
-            _state = tnumber_tavg_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tnumber_tavg_transfn(_state, _v._inner)
         _r = tnumber_tavg_finalfn(_state)
         return _temporal(_r)
 
@@ -9156,7 +9204,8 @@ class TInt(TNumber):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -9240,7 +9289,8 @@ class TInt(TNumber):
         """Aggregate tMax: MEOS tint_tmax_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tint_tmax_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tint_tmax_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -9249,7 +9299,8 @@ class TInt(TNumber):
         """Aggregate tMin: MEOS tint_tmin_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tint_tmin_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tint_tmin_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -9293,7 +9344,8 @@ class TInt(TNumber):
         """Aggregate tSum: MEOS tint_tsum_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tint_tsum_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tint_tsum_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -9505,11 +9557,12 @@ class TInt(TNumber):
         """Aggregate wAvg: MEOS tnumber_wavg_transfn over the values, then tnumber_tavg_finalfn"""
         _state = None
         for _v in values:
-            _state = tnumber_wavg_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = tnumber_wavg_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = tnumber_tavg_finalfn(_state)
         return _temporal(_r)
 
@@ -9518,11 +9571,12 @@ class TInt(TNumber):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -9531,11 +9585,12 @@ class TInt(TNumber):
         """Aggregate wMax: MEOS tint_wmax_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tint_wmax_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = tint_wmax_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -9544,11 +9599,12 @@ class TInt(TNumber):
         """Aggregate wMin: MEOS tint_wmin_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tint_wmin_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = tint_wmin_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -9557,11 +9613,12 @@ class TInt(TNumber):
         """Aggregate wSum: MEOS tint_wsum_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tint_wsum_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = tint_wsum_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -9716,15 +9773,16 @@ class TJsonb(TAlpha):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -9733,7 +9791,8 @@ class TJsonb(TAlpha):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -9770,7 +9829,7 @@ class TJsonb(TAlpha):
 
     def delete_array(self, keys: list[str]) -> Temporal | None:
         """MEOS function: tjsonb_delete_array"""
-        _r = tjsonb_delete_array(self._inner, keys)
+        _r = tjsonb_delete_array(self._inner, elements(keys))
         return _temporal(_r)
 
     def delete_index(self, idx: int) -> Temporal | None:
@@ -9780,7 +9839,7 @@ class TJsonb(TAlpha):
 
     def delete_path(self, path_elems: list[str]) -> Temporal | None:
         """MEOS function: tjsonb_delete_path"""
-        _r = tjsonb_delete_path(self._inner, path_elems)
+        _r = tjsonb_delete_path(self._inner, elements(path_elems))
         return _temporal(_r)
 
     def e_equal(self, jb: Jsonb | Temporal) -> bool | None:
@@ -9847,17 +9906,17 @@ class TJsonb(TAlpha):
 
     def exists_all(self, keys: list[str]) -> Temporal | None:
         """MEOS function: tjsonb_exists_all"""
-        _r = tjsonb_exists_all(self._inner, keys)
+        _r = tjsonb_exists_all(self._inner, elements(keys))
         return _temporal(_r)
 
     def exists_any(self, keys: list[str]) -> Temporal | None:
         """MEOS function: tjsonb_exists_any"""
-        _r = tjsonb_exists_any(self._inner, keys)
+        _r = tjsonb_exists_any(self._inner, elements(keys))
         return _temporal(_r)
 
     def exists_array(self, keys: list[str], any: bool) -> Temporal | None:
         """MEOS function: tjsonb_exists_array"""
-        _r = tjsonb_exists_array(self._inner, keys, any)
+        _r = tjsonb_exists_array(self._inner, elements(keys), any)
         return _temporal(_r)
 
     @staticmethod
@@ -9865,18 +9924,19 @@ class TJsonb(TAlpha):
         """Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = temporal_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_extent_transfn(_state, _v._inner)
         _r = _state
         return _collection(_r)
 
     def extract_path(self, path_elems: list[str], null_handle: str = "use_json_null") -> Temporal | None:
         """MEOS function: tjsonb_extract_path"""
-        _r = tjsonb_extract_path(self._inner, path_elems, nullhandletype_from_string(null_handle))
+        _r = tjsonb_extract_path(self._inner, elements(path_elems), nullhandletype_from_string(null_handle))
         return _temporal(_r)
 
     def extract_path_text(self, path_elems: list[str], null_handle: str = "use_json_null") -> Temporal | None:
         """MEOS function: tjsonb_extract_path_text"""
-        _r = tjsonb_extract_path_text(self._inner, path_elems, nullhandletype_from_string(null_handle))
+        _r = tjsonb_extract_path_text(self._inner, elements(path_elems), nullhandletype_from_string(null_handle))
         return _temporal(_r)
 
     @staticmethod
@@ -9906,7 +9966,8 @@ class TJsonb(TAlpha):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -9972,7 +10033,9 @@ class TJsonb(TAlpha):
         """MEOS function: tjsonb_set"""
         if not isinstance(newjb, pymeos.Jsonb):
             raise TypeError(f"set of TJsonb takes no {type(newjb).__name__}")
-        _r = tjsonb_set(self._inner, keys, newjb._inner, (bool_in(create) if isinstance(create, str) else create))
+        _r = tjsonb_set(
+            self._inner, elements(keys), newjb._inner, (bool_in(create) if isinstance(create, str) else create)
+        )
         return _temporal(_r)
 
     def set_lax(
@@ -9983,7 +10046,7 @@ class TJsonb(TAlpha):
             raise TypeError(f"set_lax of TJsonb takes no {type(newjb).__name__}")
         _r = tjsonb_set_lax(
             self._inner,
-            keys,
+            elements(keys),
             newjb._inner if newjb is not None else None,
             (bool_in(create) if isinstance(create, str) else create),
             null_handle,
@@ -10017,7 +10080,8 @@ class TJsonb(TAlpha):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -10102,7 +10166,9 @@ class TJsonb(TAlpha):
         """MEOS function: tjsonb_insert"""
         if not isinstance(newjb, pymeos.Jsonb):
             raise TypeError(f"tjsonb_insert of TJsonb takes no {type(newjb).__name__}")
-        _r = tjsonb_insert(self._inner, keys, newjb._inner, (bool_in(after) if isinstance(after, str) else after))
+        _r = tjsonb_insert(
+            self._inner, elements(keys), newjb._inner, (bool_in(after) if isinstance(after, str) else after)
+        )
         return _temporal(_r)
 
     def to_tbigint(self, key: str, null_handle: str = "raise_exception") -> Temporal | None:
@@ -10195,11 +10261,12 @@ class TJsonb(TAlpha):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -10303,15 +10370,16 @@ class TNPoint(TSpatial):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -10320,7 +10388,8 @@ class TNPoint(TSpatial):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -10476,7 +10545,8 @@ class TNPoint(TSpatial):
         """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tspatial_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tspatial_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.STBox, _r)
 
@@ -10518,7 +10588,8 @@ class TNPoint(TSpatial):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -10659,7 +10730,8 @@ class TNPoint(TSpatial):
         """Aggregate tCentroid: MEOS tnpoint_tcentroid_transfn over the values, then tpoint_tcentroid_finalfn"""
         _state = None
         for _v in values:
-            _state = tnpoint_tcentroid_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tnpoint_tcentroid_transfn(_state, _v._inner)
         _r = tpoint_tcentroid_finalfn(_state)
         return _temporal(_r)
 
@@ -10668,7 +10740,8 @@ class TNPoint(TSpatial):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -10800,11 +10873,12 @@ class TNPoint(TSpatial):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -10902,15 +10976,16 @@ class TPCPatch(TSpatial):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -10919,7 +10994,8 @@ class TPCPatch(TSpatial):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -11035,7 +11111,8 @@ class TPCPatch(TSpatial):
         """Aggregate extent: MEOS tpc_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tpc_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tpc_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.TPCBox, _r)
 
@@ -11072,7 +11149,8 @@ class TPCPatch(TSpatial):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -11136,7 +11214,8 @@ class TPCPatch(TSpatial):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -11145,7 +11224,8 @@ class TPCPatch(TSpatial):
         """Aggregate tDensity: MEOS tpcpatch_tdensity_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tpcpatch_tdensity_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tpcpatch_tdensity_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -11174,7 +11254,8 @@ class TPCPatch(TSpatial):
         """Aggregate tNumPoints: MEOS tpcpatch_tnum_points_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = tpcpatch_tnum_points_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tpcpatch_tnum_points_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -11261,11 +11342,12 @@ class TPCPatch(TSpatial):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -11363,15 +11445,16 @@ class TPCPoint(TSpatial):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -11380,7 +11463,8 @@ class TPCPoint(TSpatial):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -11520,7 +11604,8 @@ class TPCPoint(TSpatial):
         """Aggregate extent: MEOS tpc_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tpc_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tpc_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.TPCBox, _r)
 
@@ -11577,7 +11662,8 @@ class TPCPoint(TSpatial):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -11619,7 +11705,8 @@ class TPCPoint(TSpatial):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -11726,11 +11813,12 @@ class TPCPoint(TSpatial):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -11837,15 +11925,16 @@ class TPose(TSpatial):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -11854,7 +11943,8 @@ class TPose(TSpatial):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -12023,7 +12113,8 @@ class TPose(TSpatial):
         """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tspatial_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tspatial_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.STBox, _r)
 
@@ -12086,7 +12177,8 @@ class TPose(TSpatial):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -12238,7 +12330,8 @@ class TPose(TSpatial):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -12390,11 +12483,12 @@ class TPose(TSpatial):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -12497,15 +12591,16 @@ class TPoseChain(TSpatial):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -12514,7 +12609,8 @@ class TPoseChain(TSpatial):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -12621,7 +12717,8 @@ class TPoseChain(TSpatial):
         """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tspatial_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tspatial_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.STBox, _r)
 
@@ -12664,7 +12761,8 @@ class TPoseChain(TSpatial):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -12787,7 +12885,8 @@ class TPoseChain(TSpatial):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -12929,11 +13028,12 @@ class TPoseChain(TSpatial):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -13220,15 +13320,16 @@ class TRGeometry(TSpatial):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -13237,7 +13338,8 @@ class TRGeometry(TSpatial):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -13631,7 +13733,8 @@ class TRGeometry(TSpatial):
         """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tspatial_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tspatial_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.STBox, _r)
 
@@ -13683,7 +13786,8 @@ class TRGeometry(TSpatial):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -13907,7 +14011,8 @@ class TRGeometry(TSpatial):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -14255,11 +14360,12 @@ class TRGeometry(TSpatial):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -14500,15 +14606,16 @@ class TText(TAlpha):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -14517,7 +14624,8 @@ class TText(TAlpha):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -14716,7 +14824,8 @@ class TText(TAlpha):
         """Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = temporal_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_extent_transfn(_state, _v._inner)
         _r = _state
         return _collection(_r)
 
@@ -14760,7 +14869,8 @@ class TText(TAlpha):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -14799,7 +14909,8 @@ class TText(TAlpha):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -14883,7 +14994,8 @@ class TText(TAlpha):
         """Aggregate tMax: MEOS ttext_tmax_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = ttext_tmax_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = ttext_tmax_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -14892,7 +15004,8 @@ class TText(TAlpha):
         """Aggregate tMin: MEOS ttext_tmin_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = ttext_tmin_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = ttext_tmin_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -15134,15 +15247,16 @@ class TGeography(TGeo):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -15151,7 +15265,8 @@ class TGeography(TGeo):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -15160,7 +15275,8 @@ class TGeography(TGeo):
         """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tspatial_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tspatial_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.STBox, _r)
 
@@ -15187,7 +15303,8 @@ class TGeography(TGeo):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -15196,7 +15313,8 @@ class TGeography(TGeo):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -15241,11 +15359,12 @@ class TGeography(TGeo):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -15405,15 +15524,16 @@ class TGeometry(TGeo):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -15422,7 +15542,8 @@ class TGeometry(TGeo):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -15565,7 +15686,8 @@ class TGeometry(TGeo):
         """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tspatial_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tspatial_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.STBox, _r)
 
@@ -15592,7 +15714,8 @@ class TGeometry(TGeo):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -15694,7 +15817,8 @@ class TGeometry(TGeo):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -15874,11 +15998,12 @@ class TGeometry(TGeo):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -15962,15 +16087,16 @@ class TH3Index(TCellIndex):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -15979,7 +16105,8 @@ class TH3Index(TCellIndex):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -16127,7 +16254,8 @@ class TH3Index(TCellIndex):
         """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tspatial_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tspatial_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.STBox, _r)
 
@@ -16213,7 +16341,8 @@ class TH3Index(TCellIndex):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -16234,7 +16363,8 @@ class TH3Index(TCellIndex):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -16351,11 +16481,12 @@ class TH3Index(TCellIndex):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -16750,10 +16881,10 @@ class TPoint(TGeo):
     ) -> TSequence | None:
         """MEOS function: tpointseq_make_coords"""
         _r = tpointseq_make_coords(
-            xcoords,
-            ycoords,
-            zcoords,
-            [(timestamptz_in(x, -1) if isinstance(x, str) else datetime_to_timestamptz(x)) for x in times],
+            elements(xcoords),
+            elements(ycoords),
+            elements(zcoords),
+            [(timestamptz_in(x, -1) if isinstance(x, str) else datetime_to_timestamptz(x)) for x in elements(times)],
             srid,
             geodetic,
             lower_inc,
@@ -17016,15 +17147,16 @@ class TQuadbin(TCellIndex):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -17033,7 +17165,8 @@ class TQuadbin(TCellIndex):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -17137,7 +17270,8 @@ class TQuadbin(TCellIndex):
         """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tspatial_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tspatial_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.STBox, _r)
 
@@ -17181,7 +17315,8 @@ class TQuadbin(TCellIndex):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -17202,7 +17337,8 @@ class TQuadbin(TCellIndex):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -17309,11 +17445,12 @@ class TQuadbin(TCellIndex):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -17397,15 +17534,16 @@ class TS2Cell(TCellIndex):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -17414,7 +17552,8 @@ class TS2Cell(TCellIndex):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -17498,7 +17637,8 @@ class TS2Cell(TCellIndex):
         """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tspatial_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tspatial_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.STBox, _r)
 
@@ -17542,7 +17682,8 @@ class TS2Cell(TCellIndex):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -17563,7 +17704,8 @@ class TS2Cell(TCellIndex):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -17670,11 +17812,12 @@ class TS2Cell(TCellIndex):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -17702,15 +17845,16 @@ class TGeogPoint(TPoint):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -17719,7 +17863,8 @@ class TGeogPoint(TPoint):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -17728,7 +17873,8 @@ class TGeogPoint(TPoint):
         """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tspatial_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tspatial_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.STBox, _r)
 
@@ -17775,7 +17921,8 @@ class TGeogPoint(TPoint):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -17797,7 +17944,8 @@ class TGeogPoint(TPoint):
         """Aggregate reachabilityFilterAgg: MEOS temporal_reachability_filter_transfn over the values, then temporal_reachability_filter_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_reachability_filter_transfn(_state, _v._inner, maxspeed)
+            if _v is not None:
+                _state = temporal_reachability_filter_transfn(_state, _v._inner, maxspeed)
         _r = temporal_reachability_filter_finalfn(_state)
         return _temporal(_r)
 
@@ -17888,7 +18036,8 @@ class TGeogPoint(TPoint):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -17960,11 +18109,12 @@ class TGeogPoint(TPoint):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -18101,15 +18251,16 @@ class TGeomPoint(TPoint):
         """Aggregate appendInstant: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tinst_transfn(
-                _state,
-                _v._inner,
-                interp,
-                maxdist,
-                (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
-                if maxt is not None
-                else None,
-            )
+            if _v is not None:
+                _state = temporal_app_tinst_transfn(
+                    _state,
+                    _v._inner,
+                    interp,
+                    maxdist,
+                    (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
+                    if maxt is not None
+                    else None,
+                )
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -18118,7 +18269,8 @@ class TGeomPoint(TPoint):
         """Aggregate appendSequence: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_app_tseq_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_app_tseq_transfn(_state, _v._inner)
         _r = temporal_append_finalfn(_state)
         return _temporal(_r)
 
@@ -18156,7 +18308,8 @@ class TGeomPoint(TPoint):
         """Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tspatial_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tspatial_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(pymeos.STBox, _r)
 
@@ -18196,7 +18349,8 @@ class TGeomPoint(TPoint):
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_merge_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -18218,7 +18372,8 @@ class TGeomPoint(TPoint):
         """Aggregate reachabilityFilterAgg: MEOS temporal_reachability_filter_transfn over the values, then temporal_reachability_filter_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_reachability_filter_transfn(_state, _v._inner, maxspeed)
+            if _v is not None:
+                _state = temporal_reachability_filter_transfn(_state, _v._inner, maxspeed)
         _r = temporal_reachability_filter_finalfn(_state)
         return _temporal(_r)
 
@@ -18309,7 +18464,8 @@ class TGeomPoint(TPoint):
         """Aggregate tCentroid: MEOS tpoint_tcentroid_transfn over the values, then tpoint_tcentroid_finalfn"""
         _state = None
         for _v in values:
-            _state = tpoint_tcentroid_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tpoint_tcentroid_transfn(_state, _v._inner)
         _r = tpoint_tcentroid_finalfn(_state)
         return _temporal(_r)
 
@@ -18318,7 +18474,8 @@ class TGeomPoint(TPoint):
         """Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_tcount_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = temporal_tcount_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -18395,11 +18552,12 @@ class TGeomPoint(TPoint):
         """Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn"""
         _state = None
         for _v in values:
-            _state = temporal_wcount_transfn(
-                _state,
-                _v._inner,
-                (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
-            )
+            if _v is not None:
+                _state = temporal_wcount_transfn(
+                    _state,
+                    _v._inner,
+                    (interval_in(interv, -1) if isinstance(interv, str) else timedelta_to_interval(interv)),
+                )
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
 
@@ -19067,7 +19225,7 @@ class TRGeometrySeq(TRGeometry, TSequence):
                 if isinstance(geom, str)
                 else geo_to_gserialized(geom, geodetic)
             ),
-            [x._inner for x in instants],
+            [x._inner for x in elements(instants)],
             lower_inc,
             upper_inc,
             interptype_from_string(interp),
@@ -19094,7 +19252,7 @@ class TRGeometrySeqSet(TRGeometry, TSequenceSet):
                 if isinstance(geom, str)
                 else geo_to_gserialized(geom, geodetic)
             ),
-            [x._inner for x in sequences],
+            [x._inner for x in elements(sequences)],
             normalize,
         )
         return _temporal(_r)
@@ -19106,7 +19264,7 @@ class TRGeometrySeqSet(TRGeometry, TSequenceSet):
         """MEOS function: trgeometryseqset_make_gaps"""
         _r = trgeometryseqset_make_gaps(
             (geom_from_ewkt(geom) if isinstance(geom, str) else geo_to_gserialized(geom, False)),
-            [x._inner for x in instants],
+            [x._inner for x in elements(instants)],
             interptype_from_string(interp),
             (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
             if maxt is not None
@@ -19181,7 +19339,7 @@ class TGeographySeq(TGeography, TSequence):
     ) -> TSequence | None:
         """MEOS function: tsequence_make"""
         _r = tsequence_make(
-            [x._inner for x in instants],
+            [x._inner for x in elements(instants)],
             lower_inc,
             (bool_in(upper_inc) if isinstance(upper_inc, str) else upper_inc),
             interptype_from_string(interp),
@@ -19198,7 +19356,7 @@ class TGeographySeqSet(TGeography, TSequenceSet):
     @staticmethod
     def make(sequences: list[TSequence], normalize: bool) -> TSequenceSet | None:
         """MEOS function: tsequenceset_make"""
-        _r = tsequenceset_make([x._inner for x in sequences], normalize)
+        _r = tsequenceset_make([x._inner for x in elements(sequences)], normalize)
         return _temporal(_r)
 
 
@@ -19219,7 +19377,7 @@ class TGeometrySeq(TGeometry, TSequence):
     ) -> TSequence | None:
         """MEOS function: tsequence_make"""
         _r = tsequence_make(
-            [x._inner for x in instants],
+            [x._inner for x in elements(instants)],
             lower_inc,
             (bool_in(upper_inc) if isinstance(upper_inc, str) else upper_inc),
             interptype_from_string(interp),
@@ -19236,7 +19394,7 @@ class TGeometrySeqSet(TGeometry, TSequenceSet):
     @staticmethod
     def make(sequences: list[TSequence], normalize: bool) -> TSequenceSet | None:
         """MEOS function: tsequenceset_make"""
-        _r = tsequenceset_make([x._inner for x in sequences], normalize)
+        _r = tsequenceset_make([x._inner for x in elements(sequences)], normalize)
         return _temporal(_r)
 
 
@@ -19285,8 +19443,8 @@ class TH3IndexSeq(TH3Index, TSequence):
     def make(values: list[H3Index], times: list[datetime], lower_inc: bool, upper_inc: bool) -> TSequence | None:
         """MEOS function: th3indexseq_make"""
         _r = th3indexseq_make(
-            [x._inner for x in values],
-            [(timestamptz_in(x, -1) if isinstance(x, str) else datetime_to_timestamptz(x)) for x in times],
+            [x._inner for x in elements(values)],
+            [(timestamptz_in(x, -1) if isinstance(x, str) else datetime_to_timestamptz(x)) for x in elements(times)],
             lower_inc,
             upper_inc,
         )
@@ -19311,7 +19469,7 @@ class TH3IndexSeqSet(TH3Index, TSequenceSet):
     @staticmethod
     def make(sequences: list[TSequence]) -> TSequenceSet | None:
         """MEOS function: th3indexseqset_make"""
-        _r = th3indexseqset_make([x._inner for x in sequences])
+        _r = th3indexseqset_make([x._inner for x in elements(sequences)])
         return _temporal(_r)
 
 
@@ -19360,8 +19518,8 @@ class TQuadbinSeq(TQuadbin, TSequence):
     def make(values: list[Quadbin], times: list[datetime], lower_inc: bool, upper_inc: bool) -> TSequence | None:
         """MEOS function: tquadbinseq_make"""
         _r = tquadbinseq_make(
-            [x._inner for x in values],
-            [(timestamptz_in(x, -1) if isinstance(x, str) else datetime_to_timestamptz(x)) for x in times],
+            [x._inner for x in elements(values)],
+            [(timestamptz_in(x, -1) if isinstance(x, str) else datetime_to_timestamptz(x)) for x in elements(times)],
             lower_inc,
             upper_inc,
         )
@@ -19386,7 +19544,7 @@ class TQuadbinSeqSet(TQuadbin, TSequenceSet):
     @staticmethod
     def make(sequences: list[TSequence]) -> TSequenceSet | None:
         """MEOS function: tquadbinseqset_make"""
-        _r = tquadbinseqset_make([x._inner for x in sequences])
+        _r = tquadbinseqset_make([x._inner for x in elements(sequences)])
         return _temporal(_r)
 
 
@@ -19435,8 +19593,8 @@ class TS2CellSeq(TS2Cell, TSequence):
     def make(values: list[S2Cell], times: list[datetime], lower_inc: bool, upper_inc: bool) -> TSequence | None:
         """MEOS function: ts2cellseq_make"""
         _r = ts2cellseq_make(
-            [x._inner for x in values],
-            [(timestamptz_in(x, -1) if isinstance(x, str) else datetime_to_timestamptz(x)) for x in times],
+            [x._inner for x in elements(values)],
+            [(timestamptz_in(x, -1) if isinstance(x, str) else datetime_to_timestamptz(x)) for x in elements(times)],
             lower_inc,
             upper_inc,
         )
@@ -19461,7 +19619,7 @@ class TS2CellSeqSet(TS2Cell, TSequenceSet):
     @staticmethod
     def make(sequences: list[TSequence]) -> TSequenceSet | None:
         """MEOS function: ts2cellseqset_make"""
-        _r = ts2cellseqset_make([x._inner for x in sequences])
+        _r = ts2cellseqset_make([x._inner for x in elements(sequences)])
         return _temporal(_r)
 
 
@@ -19482,7 +19640,7 @@ class TGeogPointSeq(TGeogPoint, TSequence):
     ) -> TSequence | None:
         """MEOS function: tsequence_make"""
         _r = tsequence_make(
-            [x._inner for x in instants],
+            [x._inner for x in elements(instants)],
             lower_inc,
             (bool_in(upper_inc) if isinstance(upper_inc, str) else upper_inc),
             interptype_from_string(interp),
@@ -19499,7 +19657,7 @@ class TGeogPointSeqSet(TGeogPoint, TSequenceSet):
     @staticmethod
     def make(sequences: list[TSequence], normalize: bool) -> TSequenceSet | None:
         """MEOS function: tsequenceset_make"""
-        _r = tsequenceset_make([x._inner for x in sequences], normalize)
+        _r = tsequenceset_make([x._inner for x in elements(sequences)], normalize)
         return _temporal(_r)
 
 
@@ -19520,7 +19678,7 @@ class TGeomPointSeq(TGeomPoint, TSequence):
     ) -> TSequence | None:
         """MEOS function: tsequence_make"""
         _r = tsequence_make(
-            [x._inner for x in instants],
+            [x._inner for x in elements(instants)],
             lower_inc,
             (bool_in(upper_inc) if isinstance(upper_inc, str) else upper_inc),
             interptype_from_string(interp),
@@ -19537,7 +19695,7 @@ class TGeomPointSeqSet(TGeomPoint, TSequenceSet):
     @staticmethod
     def make(sequences: list[TSequence], normalize: bool) -> TSequenceSet | None:
         """MEOS function: tsequenceset_make"""
-        _r = tsequenceset_make([x._inner for x in sequences], normalize)
+        _r = tsequenceset_make([x._inner for x in elements(sequences)], normalize)
         return _temporal(_r)
 
 

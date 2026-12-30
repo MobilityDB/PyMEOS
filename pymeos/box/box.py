@@ -512,7 +512,8 @@ class STBox:
         """Aggregate extent: MEOS stbox_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = stbox_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = stbox_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(STBox, _r)
 
@@ -1598,7 +1599,8 @@ class TBox:
         """Aggregate extent: MEOS tbox_extent_transfn over the values, its state the answer"""
         _state = None
         for _v in values:
-            _state = tbox_extent_transfn(_state, _v._inner)
+            if _v is not None:
+                _state = tbox_extent_transfn(_state, _v._inner)
         _r = _state
         return _wrap(TBox, _r)
 
