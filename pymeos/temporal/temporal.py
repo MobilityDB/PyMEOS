@@ -10160,13 +10160,11 @@ class TJsonb(TAlpha):
             return _temporal(_r)
         raise TypeError(f"tjsonb_contains of TJsonb takes no {type(jb).__name__}")
 
-    def tjsonb_insert(self, keys: list[str], newjb: Jsonb, after: bool = False) -> Temporal | None:
+    def tjsonb_insert(self, keys: list[str | None], newjb: Jsonb, after: bool = False) -> Temporal | None:
         """MEOS function: tjsonb_insert"""
         if not isinstance(newjb, pymeos.Jsonb):
             raise TypeError(f"tjsonb_insert of TJsonb takes no {type(newjb).__name__}")
-        _r = tjsonb_insert(
-            self._inner, elements(keys), newjb._inner, (bool_in(after) if isinstance(after, str) else after)
-        )
+        _r = tjsonb_insert(self._inner, keys, newjb._inner, (bool_in(after) if isinstance(after, str) else after))
         return _temporal(_r)
 
     def to_tbigint(self, key: str, null_handle: str = "raise_exception") -> Temporal | None:

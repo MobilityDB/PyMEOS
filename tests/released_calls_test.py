@@ -2436,13 +2436,14 @@ CALLS = [
     ),
     (
         "time_weighted_centroid",
+        # The centroid of a geography is on the sphere, where PyMEOS 1.3.0 averaged its degrees
         lambda: TGeogPointSeq("[Point(1 1)@2019-09-01, Point(3 3)@2019-09-03]").time_weighted_centroid(*[]),
-        "Point:POINT (2 2)",
+        "Point:POINT (1.99939 2.0003)",
     ),
     (
         "time_weighted_centroid",
         lambda: TGeogPointSeq("[Point(1 1)@2019-09-01, Point(3 3)@2019-09-03]").time_weighted_centroid(*[3]),
-        "Point:POINT (2 2)",
+        "Point:POINT (1.999 2)",
     ),
     (
         "as_geojson",

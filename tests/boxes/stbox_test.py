@@ -268,21 +268,21 @@ class TestSTBoxConstructors(TestSTBox):
             ),
             (
                 TGeogPointInst("Point(1 1)@2019-09-01"),
-                "SRID=4326;GEODSTBOX XT(((0,0),(2,2)),[2019-09-01 00:00:00+00, 2019-09-01 00:00:00+00])",
+                "SRID=4326;GEODSTBOX XT(((0.999990955,0.999990956),(1.000009045,1.000009044)),[2019-09-01 00:00:00+00, 2019-09-01 00:00:00+00])",
             ),
             (
                 TGeogPointSeq("{Point(1 1)@2019-09-01, Point(2 2)@2019-09-02}"),
-                "SRID=4326;GEODSTBOX XT(((0,0),(3,3)),[2019-09-01 00:00:00+00, 2019-09-02 00:00:00+00])",
+                "SRID=4326;GEODSTBOX XT(((0.999990951,0.999990956),(2.000009049,2.000009044)),[2019-09-01 00:00:00+00, 2019-09-02 00:00:00+00])",
             ),
             (
                 TGeogPointSeq("[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02]"),
-                "SRID=4326;GEODSTBOX XT(((0,0),(3,3)),[2019-09-01 00:00:00+00, 2019-09-02 00:00:00+00])",
+                "SRID=4326;GEODSTBOX XT(((0.999990951,0.999990956),(2.000009049,2.000009044)),[2019-09-01 00:00:00+00, 2019-09-02 00:00:00+00])",
             ),
             (
                 TGeogPointSeqSet(
                     "{[Point(1 1)@2019-09-01, Point(2 2)@2019-09-02],[Point(1 1)@2019-09-03, Point(1 1)@2019-09-05]}"
                 ),
-                "SRID=4326;GEODSTBOX XT(((0,0),(3,3)),[2019-09-01 00:00:00+00, 2019-09-05 00:00:00+00])",
+                "SRID=4326;GEODSTBOX XT(((0.999990951,0.999990956),(2.000009049,2.000009044)),[2019-09-01 00:00:00+00, 2019-09-05 00:00:00+00])",
             ),
         ],
         ids=[
@@ -297,9 +297,10 @@ class TestSTBoxConstructors(TestSTBox):
         ],
     )
     def test_from_tpoint_expand_space_constructor(self, tpoint, expected):
+        # The box of a geography expands by metres, the one of a geometry by its units
         stb = tpoint.to_stbox().expand_space(1)
         assert isinstance(stb, STBox)
-        assert stb.as_ewkt() == expected
+        assert stb.as_ewkt(9) == expected
 
     @pytest.mark.parametrize(
         "stbox, expected",
