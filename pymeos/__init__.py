@@ -282,6 +282,18 @@ from .temporal import (
     TTextSeq,
     TTextSeqSet,
 )
+from .value import (
+    IndexNeighbor,
+    MeosArray,
+    NDStats,
+    RTree,
+    RTreeNNCursor,
+    SkipList,
+    SpanStats,
+    SPNNCursor,
+    SPTree,
+    TemporalStats,
+)
 from .version import pymeos_full_version, pymeos_version
 
 __all__ = [
@@ -552,6 +564,16 @@ __all__ = [
     "TimeTText",
     "TimeTgeog",
     "TimeTgeom",
+    "MeosArray",
+    "NDStats",
+    "RTree",
+    "RTreeNNCursor",
+    "SPNNCursor",
+    "SPTree",
+    "SkipList",
+    "SpanStats",
+    "TemporalStats",
+    "IndexNeighbor",
     "pymeos_version",
     "pymeos_full_version",
 ]

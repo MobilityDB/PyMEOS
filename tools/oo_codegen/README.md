@@ -14,6 +14,10 @@ exports:
   MEOS temporal value by its type and subtype;
 - `COLLECTION`: the sets, spans and span sets;
 - `BOX`: TBox and STBox;
+- `VALUE`: the other values MEOS answers by a pointer: the indexes RTree and
+  SPTree and the walks of their nearest neighbors, the statistics SpanStats,
+  TemporalStats and NDStats, the state of an aggregate, SkipList, and MeosArray,
+  the array an index search fills;
 - the families after 1.3: `JSON`, `POINTCLOUD`, `RASTER`, `CBUFFER`, `H3`,
   `NPOINT`, `POSE`, `QUADBIN`, `S2CELL`.
 

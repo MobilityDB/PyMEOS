@@ -190,12 +190,14 @@ RENAMED = {
 }
 
 # The families of the core classes no family conditions, each the object-model
-# companion whose nodes it emits: the sets, spans and span sets, and the boxes.
+# companion whose nodes it emits: the sets, spans and span sets, the boxes, and the
+# other values MEOS answers by a pointer, its indexes and its statistics among them.
 # A node of one of them that a family conditions (NPointSet, TPCBox) belongs to
 # that family, as #family_classes reads it
 CORE_FAMILIES = {
     "COLLECTION": "Collection",
     "BOX": "Box",
+    "VALUE": "Value",
 }
 
 # The suffix of a concrete temporal class per template subtype, as SUBTYPE_SUFFIX of MEOS.NET's
@@ -647,12 +649,14 @@ class Model:
         """The catalog's parameters of a function, those pymeos_cffi takes: all but its
         out parameters and the length of an array it takes as a list (the count of
         dateset_make, which PyMEOS-CFFI's #apply_input_arrays derives for a public
-        function from shape.inputArrays), when as many as the names it exports."""
+        function from shape.inputArrays), when as many as the names it exports. An out
+        parameter pymeos_cffi takes is one the caller makes and the function fills (the
+        array of rtree_search_stbox)."""
         f = self.functions.get(fname)
         if f is None:
             return None
         shape = f.get("shape") or {}
-        out = set(shape.get("outParams") or [])
+        out = set(shape.get("outParams") or []) - set(self.signature(fname)[1])
         if f.get("api") == "public":
             out |= {
                 a["lengthFrom"]["name"]
@@ -874,22 +878,30 @@ class Model:
     def family_classes(self, family: str) -> list[str]:
         """The classes of a family, read off the catalog as #_family_of reads a
         function's family: the Value companion nodes the family conditions, or,
-        for COLLECTION, the concrete sets, spans and span sets no family
-        conditions, or, for TEMPORAL, #temporal_classes."""
+        for a family of #CORE_FAMILIES, the nodes of its companion no family
+        conditions (the concrete sets, spans and span sets for COLLECTION), or,
+        for TEMPORAL, #temporal_classes. A text and a geometry have no class,
+        since they cross as Python values (#CONVERTED_ELEMENTS)."""
         if family == "TEMPORAL":
             return self.temporal_classes()[0]
         if family in CORE_FAMILIES:
             nodes = self.companion_nodes(CORE_FAMILIES[family])
             # Each parent before its children, as #emit declares a class after its base
             return sorted(
-                (cls for cls, n in nodes.items() if not n.get("conditional") and n.get("kind") != "root"),
+                (
+                    cls
+                    for cls, n in nodes.items()
+                    if not n.get("conditional")
+                    and n.get("kind") != "root"
+                    and clean(self.om["classes"].get(cls, {}).get("cType") or "") + "*" not in CONVERTED_ELEMENTS
+                ),
                 key=lambda cls: (nodes[cls].get("depth", 0), cls),
             )
         nodes = self.om["companions"]["Value"]["nodes"]
         values = sorted(cls for cls, node in nodes.items() if node.get("conditional") == family)
         # The sets and the boxes the family conditions follow its values, as
         # MEOS.NET's Model reads the nodes of every companion
-        for companion in CORE_FAMILIES.values():
+        for companion in ("Collection", "Box"):
             nodes = self.companion_nodes(companion)
             values += sorted(
                 (cls for cls, n in nodes.items() if n.get("conditional") == family),
@@ -903,13 +915,13 @@ class Model:
         return {cls: n for cls, n in (node.get("nodes") or node).items() if isinstance(n, dict)}
 
     def parent(self, cls: str) -> str | None:
-        """The parent the catalog names for a class, in a companion of #CORE_FAMILIES
-        or the Value companion, as #family_classes reads their nodes; for a class
-        of the temporal lattice its first base (#temporal_classes)."""
+        """The parent the catalog names for a class, in a companion of #CORE_FAMILIES,
+        as #family_classes reads their nodes; for a class of the temporal lattice its
+        first base (#temporal_classes)."""
         temporal = self.temporal_classes()[1]
         if cls in temporal:
             return (temporal[cls] or [None])[0]
-        for companion in (*CORE_FAMILIES.values(), "Value"):
+        for companion in CORE_FAMILIES.values():
             node = self.companion_nodes(companion).get(cls)
             if node:
                 return node.get("parent")
@@ -1459,6 +1471,33 @@ class Generator:
             ann = narrow if narrow in self.classes else f"pymeos.{narrow}"
         return ann, expr
 
+    def record(self, entry: dict, hints, fname: str) -> tuple[str, str] | None:
+        """(expression over ``_r``, annotation) of a member answering a record the object
+        model states (``record``: the IndexNeighbor of rtree_nn_cursor_next), each field
+        the result or the out parameter it names, as #rows answers the record of one row.
+        A ``bool`` result no field reads says whether there is a record."""
+        out = ((self.m.functions.get(fname) or {}).get("shape") or {}).get("outParams") or []
+        parts = typing.get_args(hints.get("return"))
+        if len(parts) != len(out) + 1:
+            return None
+        rec = entry["record"]["name"]
+        fields, exprs = [], []
+        for f in entry["record"]["fields"]:
+            at = 0 if f.get("result") else 1 + out.index(f["param"])
+            # An out parameter MEOS may leave unwritten is one pymeos_cffi may answer None,
+            # which a record that is there does not hold
+            hint = next(iter(a for a in typing.get_args(parts[at]) if a is not type(None)), None)
+            slot = Slot(parts[at] if typing.get_origin(parts[at]) is typing.Annotated else hint)
+            python = SCALAR_ELEMENTS.get(slot.ctype)
+            if python is None:
+                return None
+            fields.append((self.field_name(f["name"]), python))
+            exprs.append(f"_r[{at}]")
+        self.records[rec] = (fields, fname)
+        whole = any(f.get("result") for f in entry["record"]["fields"])
+        make = f"{rec}({', '.join(exprs)})"
+        return (make, rec) if whole else (f"{make} if _r[0] else None", f"{rec} | None")
+
     def rows(self, cls: str, entry: dict, hints, fname: str, receiver: int) -> tuple[str, str] | None:
         """(expression over ``_r``, annotation) of a member answering the rows of a
         function, as the catalog's signatures over the class state them: a list of records,
@@ -1691,7 +1730,9 @@ class Generator:
             if params[i][2] is None:
                 params[:i] = [(n, t, None) for n, t, _ in params[:i]]
                 break
-        if self.has_rows(fname):
+        if entry.get("record"):
+            ret = self.record(entry, hints, fname)
+        elif self.has_rows(fname):
             # The arrays MEOS answers in step are the columns of rows (#rows)
             ret = self.rows(cls, entry, hints, fname, at if receiver is not None else -1)
             if ret is None:
@@ -1721,6 +1762,12 @@ class Generator:
             "doc": f"MEOS function: {fname}",
             "pairOf": entry.get("pairOf"),  # the operation a pair of #with_pair_names is named after
             "classflag": classflag,  # the geodetic flag the class answers when not given
+            # A call that frees its receiver leaves it the NULL MEOS refuses (rtree_free)
+            "frees": receiver is not None
+            and any(
+                p["name"] == receiver and p.get("ownership") == "freed"
+                for p in (self.m.functions.get(fname) or {}).get("params") or []
+            ),
         }
 
     def name(self, entry: dict) -> str:
@@ -2528,6 +2575,8 @@ class Generator:
         else:
             lines += self.guards(cls, m["name"], m["params"], m["args"], "        ")
             lines.append(f"        _r = {m['call']}")
+        if m.get("frees"):
+            lines.append("        self._inner = _ffi.NULL")
         lines.append(f"        return {m['answer']}")
         return lines
 
@@ -2794,7 +2843,9 @@ class Generator:
             at = out.index("def _wrap(cls, inner):")
             records = []
             for rec, (fields, of) in sorted(self.records.items()):
-                records += ["", f"class {rec}(typing.NamedTuple):", f'    """A row of ``{of}``."""', ""]
+                # A record the object model states has its own doc (#record)
+                said = (self.m.om.get("records") or {}).get(rec, {}).get("doc") or f"A row of ``{of}``."
+                records += ["", f"class {rec}(typing.NamedTuple):", f'    """{said}"""', ""]
                 records += [f"    {name}: {ann}" for name, ann in fields] + ["", ""]
             out[at:at] = records[1:]
             out[out.index(f"__all__ = {self.classes!r}")] = f"__all__ = {self.classes + sorted(self.records)!r}"

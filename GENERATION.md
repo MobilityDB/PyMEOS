@@ -10,7 +10,8 @@ writes it, and how PyMEOS meets each part of it.
 
 - `tools/oo_codegen/classgen.py` writes the object layer, the classes of each MEOS family as one
   module of the package, `pymeos/<family>/<family>.py`: the temporal lattice (`TEMPORAL`), the sets,
-  spans and span sets (`COLLECTION`), `TBox` and `STBox` (`BOX`), and the families after 1.3 (`JSON`,
+  spans and span sets (`COLLECTION`), `TBox` and `STBox` (`BOX`), the indexes, the statistics and the
+  arrays of MEOS (`VALUE`), and the families after 1.3 (`JSON`,
   `POINTCLOUD`, `RASTER`, `CBUFFER`, `H3`, `NPOINT`, `POSE`, `QUADBIN`, `S2CELL`); with `--factory` it
   writes `pymeos/factory.py`. Beside each module it writes the `__init__.py` of its package, which
   exports what the module exports and answers the 1.3.0 names of the package through
@@ -23,7 +24,7 @@ writes it, and how PyMEOS meets each part of it.
   each imported from the package or module that answers it. `tools/oo_codegen/README.md` describes
   it and its options.
 - `tools/refresh.conf` lists the families in the order the package regenerates them (`GEN_CMD`) and
-  the 35 files they write (`GEN_PATHS`). The test workflow derives the catalog from the MobilityDB
+  the 38 files they write (`GEN_PATHS`). The test workflow derives the catalog from the MobilityDB
   branch the package version names, as PyMEOS-CFFI does, and stages it at `tools/meos-idl.json`
   (`CATALOG_DEST`), where the generator and pytest read it.
   `.github/workflows/meos-surface-refresh.yml` runs `GEN_CMD` daily against the catalog of MobilityDB

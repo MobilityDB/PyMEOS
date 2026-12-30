@@ -1831,6 +1831,11 @@ class Temporal:
         _r = temporal_timestamptz_n(self._inner, (int32_in(n) if isinstance(n, str) else n))
         return timestamptz_to_datetime(_r) if _r is not None else None
 
+    def to_taggstate(self) -> pymeos.SkipList | None:
+        """MEOS function: temporal_to_taggstate"""
+        _r = temporal_to_taggstate(self._inner)
+        return _wrap(pymeos.SkipList, _r)
+
     def to_tstzspan(self) -> pymeos.Span | None:
         """MEOS function: temporal_to_tstzspan"""
         _r = temporal_to_tstzspan(self._inner)

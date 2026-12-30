@@ -73,6 +73,7 @@ class GeneratedClasses(unittest.TestCase):
         "QUADBIN",
         "RASTER",
         "S2CELL",
+        "VALUE",
     ]
 
     def test_committed_matches_generator(self):
