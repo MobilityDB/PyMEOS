@@ -259,9 +259,9 @@ class Jsonb:
         _r = jsonb_delete(self._inner, key)
         return _wrap(Jsonb, _r)
 
-    def delete_array(self, keys_elems: list[str]) -> Jsonb | None:
+    def delete_array(self, keys_elems: list[str | None]) -> Jsonb | None:
         """MEOS function: jsonb_delete_array"""
-        _r = jsonb_delete_array(self._inner, elements(keys_elems))
+        _r = jsonb_delete_array(self._inner, keys_elems)
         return _wrap(Jsonb, _r)
 
     def delete_index(self, idx: int) -> Jsonb | None:
@@ -269,9 +269,9 @@ class Jsonb:
         _r = jsonb_delete_index(self._inner, (int32_in(idx) if isinstance(idx, str) else idx))
         return _wrap(Jsonb, _r)
 
-    def delete_path(self, path_elems: list[str]) -> Jsonb | None:
+    def delete_path(self, path_elems: list[str | None]) -> Jsonb | None:
         """MEOS function: jsonb_delete_path"""
-        _r = jsonb_delete_path(self._inner, elements(path_elems))
+        _r = jsonb_delete_path(self._inner, path_elems)
         return _wrap(Jsonb, _r)
 
     def e_equal(self, temp: Temporal) -> bool | None:
@@ -332,19 +332,19 @@ class Jsonb:
         _r = jsonb_exists(self._inner, key)
         return _r
 
-    def exists_array(self, keys_elems: list[str], any: bool) -> bool:
+    def exists_array(self, keys_elems: list[str | None], any: bool) -> bool:
         """MEOS function: jsonb_exists_array"""
-        _r = jsonb_exists_array(self._inner, elements(keys_elems), any)
+        _r = jsonb_exists_array(self._inner, keys_elems, any)
         return _r
 
-    def extract_path(self, path_elems: list[str]) -> Jsonb | None:
+    def extract_path(self, path_elems: list[str | None]) -> Jsonb | None:
         """MEOS function: jsonb_extract_path"""
-        _r = jsonb_extract_path(self._inner, elements(path_elems))
+        _r = jsonb_extract_path(self._inner, path_elems)
         return _wrap(Jsonb, _r)
 
-    def extract_path_text(self, path_elems: list[str]) -> str:
+    def extract_path_text(self, path_elems: list[str | None]) -> str:
         """MEOS function: jsonb_extract_path_text"""
-        _r = jsonb_extract_path_text(self._inner, elements(path_elems))
+        _r = jsonb_extract_path_text(self._inner, path_elems)
         return _r
 
     @staticmethod
@@ -383,13 +383,11 @@ class Jsonb:
         _r = jsonb_in(string)
         return _wrap(Jsonb, _r)
 
-    def insert(self, path_elems: list[str], newjb: Jsonb, after: bool = False) -> Jsonb | None:
+    def insert(self, path_elems: list[str | None], newjb: Jsonb, after: bool = False) -> Jsonb | None:
         """MEOS function: jsonb_insert"""
         if not isinstance(newjb, Jsonb):
             raise TypeError(f"insert of Jsonb takes no {type(newjb).__name__}")
-        _r = jsonb_insert(
-            self._inner, elements(path_elems), newjb._inner, (bool_in(after) if isinstance(after, str) else after)
-        )
+        _r = jsonb_insert(self._inner, path_elems, newjb._inner, (bool_in(after) if isinstance(after, str) else after))
         return _wrap(Jsonb, _r)
 
     def intersection(self, s: Set) -> pymeos.Set | None:
@@ -414,15 +412,15 @@ class Jsonb:
         return _r
 
     @staticmethod
-    def make(keys_vals: list[str]) -> Jsonb | None:
+    def make(keys_vals: list[str | None]) -> Jsonb | None:
         """MEOS function: jsonb_make"""
-        _r = jsonb_make(elements(keys_vals))
+        _r = jsonb_make(keys_vals)
         return _wrap(Jsonb, _r)
 
     @staticmethod
-    def make_two_arg(keys: list[str], values: list[str]) -> Jsonb | None:
+    def make_two_arg(keys: list[str], values: list[str | None]) -> Jsonb | None:
         """MEOS function: jsonb_make_two_arg"""
-        _r = jsonb_make_two_arg(elements(keys), elements(values))
+        _r = jsonb_make_two_arg(elements(keys), values)
         return _wrap(Jsonb, _r)
 
     def mem_size(self) -> int:
@@ -514,13 +512,11 @@ class Jsonb:
         _r = jsonb_pretty(self._inner)
         return _r
 
-    def set(self, path_elems: list[str], newjb: Jsonb, create: bool = True) -> Jsonb | None:
+    def set(self, path_elems: list[str | None], newjb: Jsonb, create: bool = True) -> Jsonb | None:
         """MEOS function: jsonb_set"""
         if not isinstance(newjb, Jsonb):
             raise TypeError(f"set of Jsonb takes no {type(newjb).__name__}")
-        _r = jsonb_set(
-            self._inner, elements(path_elems), newjb._inner, (bool_in(create) if isinstance(create, str) else create)
-        )
+        _r = jsonb_set(self._inner, path_elems, newjb._inner, (bool_in(create) if isinstance(create, str) else create))
         return _wrap(Jsonb, _r)
 
     def set_concat(self, s: Set) -> pymeos.Set | None:
@@ -531,14 +527,14 @@ class Jsonb:
         return _collection(_r)
 
     def set_lax(
-        self, path_elems: list[str], newjb: Jsonb, create: bool = True, handle_null: str = "use_json_null"
+        self, path_elems: list[str | None], newjb: Jsonb, create: bool = True, handle_null: str = "use_json_null"
     ) -> Jsonb | None:
         """MEOS function: jsonb_set_lax"""
         if not isinstance(newjb, Jsonb) and newjb is not None:
             raise TypeError(f"set_lax of Jsonb takes no {type(newjb).__name__}")
         _r = jsonb_set_lax(
             self._inner,
-            elements(path_elems),
+            path_elems,
             newjb._inner if newjb is not None else None,
             (bool_in(create) if isinstance(create, str) else create),
             handle_null,
@@ -738,9 +734,9 @@ class JsonbSet(Set):
         _r = jsonbset_delete(self._inner, key)
         return _collection(_r)
 
-    def delete_array(self, keys: list[str]) -> pymeos.Set | None:
+    def delete_array(self, keys: list[str | None]) -> pymeos.Set | None:
         """MEOS function: jsonbset_delete_array"""
-        _r = jsonbset_delete_array(self._inner, elements(keys))
+        _r = jsonbset_delete_array(self._inner, keys)
         return _collection(_r)
 
     def delete_index(self, idx: int) -> pymeos.Set | None:
@@ -748,9 +744,9 @@ class JsonbSet(Set):
         _r = jsonbset_delete_index(self._inner, (int32_in(idx) if isinstance(idx, str) else idx))
         return _collection(_r)
 
-    def delete_path(self, path_elems: list[str]) -> pymeos.Set | None:
+    def delete_path(self, path_elems: list[str | None]) -> pymeos.Set | None:
         """MEOS function: jsonbset_delete_path"""
-        _r = jsonbset_delete_path(self._inner, elements(path_elems))
+        _r = jsonbset_delete_path(self._inner, path_elems)
         return _collection(_r)
 
     def end_value(self) -> Jsonb | None:
@@ -763,19 +759,19 @@ class JsonbSet(Set):
         _r = jsonbset_exists(self._inner, key)
         return [_r[0][i] for i in range(_r[1])] if _r[0] is not None else None
 
-    def exists_array(self, keys: list[str], any: bool) -> list[bool] | None:
+    def exists_array(self, keys: list[str | None], any: bool) -> list[bool] | None:
         """MEOS function: jsonbset_exists_array"""
-        _r = jsonbset_exists_array(self._inner, elements(keys), any)
+        _r = jsonbset_exists_array(self._inner, keys, any)
         return [_r[0][i] for i in range(_r[1])] if _r[0] is not None else None
 
-    def extract_path(self, path_elems: list[str], null_handle: str = "use_json_null") -> pymeos.Set | None:
+    def extract_path(self, path_elems: list[str | None], null_handle: str = "use_json_null") -> pymeos.Set | None:
         """MEOS function: jsonbset_extract_path"""
-        _r = jsonbset_extract_path(self._inner, elements(path_elems), nullhandletype_from_string(null_handle))
+        _r = jsonbset_extract_path(self._inner, path_elems, nullhandletype_from_string(null_handle))
         return _collection(_r)
 
-    def extract_path_text(self, path_elems: list[str], null_handle: str = "use_json_null") -> pymeos.Set | None:
+    def extract_path_text(self, path_elems: list[str | None], null_handle: str = "use_json_null") -> pymeos.Set | None:
         """MEOS function: jsonbset_extract_path_text"""
-        _r = jsonbset_extract_path_text(self._inner, elements(path_elems), nullhandletype_from_string(null_handle))
+        _r = jsonbset_extract_path_text(self._inner, path_elems, nullhandletype_from_string(null_handle))
         return _collection(_r)
 
     @staticmethod
@@ -784,12 +780,12 @@ class JsonbSet(Set):
         _r = jsonbset_in(string)
         return _collection(_r)
 
-    def insert(self, path_elems: list[str], newjb: Jsonb, after: bool = False) -> pymeos.Set | None:
+    def insert(self, path_elems: list[str | None], newjb: Jsonb, after: bool = False) -> pymeos.Set | None:
         """MEOS function: jsonbset_insert"""
         if not isinstance(newjb, Jsonb):
             raise TypeError(f"insert of JsonbSet takes no {type(newjb).__name__}")
         _r = jsonbset_insert(
-            self._inner, elements(path_elems), newjb._inner, (bool_in(after) if isinstance(after, str) else after)
+            self._inner, path_elems, newjb._inner, (bool_in(after) if isinstance(after, str) else after)
         )
         return _collection(_r)
 
@@ -864,24 +860,22 @@ class JsonbSet(Set):
         _r = jsonbset_pretty(self._inner)
         return _collection(_r)
 
-    def set(self, keys: list[str], newjb: Jsonb, create: bool = True) -> pymeos.Set | None:
+    def set(self, keys: list[str | None], newjb: Jsonb, create: bool = True) -> pymeos.Set | None:
         """MEOS function: jsonbset_set"""
         if not isinstance(newjb, Jsonb):
             raise TypeError(f"set of JsonbSet takes no {type(newjb).__name__}")
-        _r = jsonbset_set(
-            self._inner, elements(keys), newjb._inner, (bool_in(create) if isinstance(create, str) else create)
-        )
+        _r = jsonbset_set(self._inner, keys, newjb._inner, (bool_in(create) if isinstance(create, str) else create))
         return _collection(_r)
 
     def set_lax(
-        self, keys: list[str], newjb: Jsonb, create: bool = True, null_handle: str = "use_json_null"
+        self, keys: list[str | None], newjb: Jsonb, create: bool = True, null_handle: str = "use_json_null"
     ) -> pymeos.Set | None:
         """MEOS function: jsonbset_set_lax"""
         if not isinstance(newjb, Jsonb) and newjb is not None:
             raise TypeError(f"set_lax of JsonbSet takes no {type(newjb).__name__}")
         _r = jsonbset_set_lax(
             self._inner,
-            elements(keys),
+            keys,
             newjb._inner if newjb is not None else None,
             (bool_in(create) if isinstance(create, str) else create),
             null_handle,

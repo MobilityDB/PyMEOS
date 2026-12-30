@@ -9827,9 +9827,9 @@ class TJsonb(TAlpha):
         _r = tjsonb_delete(self._inner, key)
         return _temporal(_r)
 
-    def delete_array(self, keys: list[str]) -> Temporal | None:
+    def delete_array(self, keys: list[str | None]) -> Temporal | None:
         """MEOS function: tjsonb_delete_array"""
-        _r = tjsonb_delete_array(self._inner, elements(keys))
+        _r = tjsonb_delete_array(self._inner, keys)
         return _temporal(_r)
 
     def delete_index(self, idx: int) -> Temporal | None:
@@ -9837,9 +9837,9 @@ class TJsonb(TAlpha):
         _r = tjsonb_delete_index(self._inner, (int32_in(idx) if isinstance(idx, str) else idx))
         return _temporal(_r)
 
-    def delete_path(self, path_elems: list[str]) -> Temporal | None:
+    def delete_path(self, path_elems: list[str | None]) -> Temporal | None:
         """MEOS function: tjsonb_delete_path"""
-        _r = tjsonb_delete_path(self._inner, elements(path_elems))
+        _r = tjsonb_delete_path(self._inner, path_elems)
         return _temporal(_r)
 
     def e_equal(self, jb: Jsonb | Temporal) -> bool | None:
@@ -9904,19 +9904,19 @@ class TJsonb(TAlpha):
         _r = tjsonb_exists(self._inner, key)
         return _temporal(_r)
 
-    def exists_all(self, keys: list[str]) -> Temporal | None:
+    def exists_all(self, keys: list[str | None]) -> Temporal | None:
         """MEOS function: tjsonb_exists_all"""
-        _r = tjsonb_exists_all(self._inner, elements(keys))
+        _r = tjsonb_exists_all(self._inner, keys)
         return _temporal(_r)
 
-    def exists_any(self, keys: list[str]) -> Temporal | None:
+    def exists_any(self, keys: list[str | None]) -> Temporal | None:
         """MEOS function: tjsonb_exists_any"""
-        _r = tjsonb_exists_any(self._inner, elements(keys))
+        _r = tjsonb_exists_any(self._inner, keys)
         return _temporal(_r)
 
-    def exists_array(self, keys: list[str], any: bool) -> Temporal | None:
+    def exists_array(self, keys: list[str | None], any: bool) -> Temporal | None:
         """MEOS function: tjsonb_exists_array"""
-        _r = tjsonb_exists_array(self._inner, elements(keys), any)
+        _r = tjsonb_exists_array(self._inner, keys, any)
         return _temporal(_r)
 
     @staticmethod
@@ -9929,14 +9929,14 @@ class TJsonb(TAlpha):
         _r = _state
         return _collection(_r)
 
-    def extract_path(self, path_elems: list[str], null_handle: str = "use_json_null") -> Temporal | None:
+    def extract_path(self, path_elems: list[str | None], null_handle: str = "use_json_null") -> Temporal | None:
         """MEOS function: tjsonb_extract_path"""
-        _r = tjsonb_extract_path(self._inner, elements(path_elems), nullhandletype_from_string(null_handle))
+        _r = tjsonb_extract_path(self._inner, path_elems, nullhandletype_from_string(null_handle))
         return _temporal(_r)
 
-    def extract_path_text(self, path_elems: list[str], null_handle: str = "use_json_null") -> Temporal | None:
+    def extract_path_text(self, path_elems: list[str | None], null_handle: str = "use_json_null") -> Temporal | None:
         """MEOS function: tjsonb_extract_path_text"""
-        _r = tjsonb_extract_path_text(self._inner, elements(path_elems), nullhandletype_from_string(null_handle))
+        _r = tjsonb_extract_path_text(self._inner, path_elems, nullhandletype_from_string(null_handle))
         return _temporal(_r)
 
     @staticmethod
@@ -10029,24 +10029,22 @@ class TJsonb(TAlpha):
         _r = tjsonb_pretty(self._inner)
         return _temporal(_r)
 
-    def set(self, keys: list[str], newjb: Jsonb, create: bool = True) -> Temporal | None:
+    def set(self, keys: list[str | None], newjb: Jsonb, create: bool = True) -> Temporal | None:
         """MEOS function: tjsonb_set"""
         if not isinstance(newjb, pymeos.Jsonb):
             raise TypeError(f"set of TJsonb takes no {type(newjb).__name__}")
-        _r = tjsonb_set(
-            self._inner, elements(keys), newjb._inner, (bool_in(create) if isinstance(create, str) else create)
-        )
+        _r = tjsonb_set(self._inner, keys, newjb._inner, (bool_in(create) if isinstance(create, str) else create))
         return _temporal(_r)
 
     def set_lax(
-        self, keys: list[str], newjb: Jsonb, create: bool = True, null_handle: str = "use_json_null"
+        self, keys: list[str | None], newjb: Jsonb, create: bool = True, null_handle: str = "use_json_null"
     ) -> Temporal | None:
         """MEOS function: tjsonb_set_lax"""
         if not isinstance(newjb, pymeos.Jsonb) and newjb is not None:
             raise TypeError(f"set_lax of TJsonb takes no {type(newjb).__name__}")
         _r = tjsonb_set_lax(
             self._inner,
-            elements(keys),
+            keys,
             newjb._inner if newjb is not None else None,
             (bool_in(create) if isinstance(create, str) else create),
             null_handle,
