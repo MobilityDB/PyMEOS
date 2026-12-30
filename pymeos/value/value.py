@@ -170,20 +170,26 @@ class NDStats:
 
     def joinsel(self, time1: TemporalStats, oper: str, space2: NDStats, time2: TemporalStats) -> float:
         """MEOS function: tspatial_stats_joinsel"""
-        if not isinstance(time1, TemporalStats):
+        if not isinstance(time1, TemporalStats) and time1 is not None:
             raise TypeError(f"joinsel of NDStats takes no {type(time1).__name__}")
-        if not isinstance(space2, NDStats):
+        if not isinstance(space2, NDStats) and space2 is not None:
             raise TypeError(f"joinsel of NDStats takes no {type(space2).__name__}")
-        if not isinstance(time2, TemporalStats):
+        if not isinstance(time2, TemporalStats) and time2 is not None:
             raise TypeError(f"joinsel of NDStats takes no {type(time2).__name__}")
-        _r = tspatial_stats_joinsel(self._inner, time1._inner, meosoper_from_string(oper), space2._inner, time2._inner)
+        _r = tspatial_stats_joinsel(
+            self._inner,
+            time1._inner if time1 is not None else None,
+            meosoper_from_string(oper),
+            space2._inner if space2 is not None else None,
+            time2._inner if time2 is not None else None,
+        )
         return _r
 
     def joinsel_geo(self, oper: str, stats2: NDStats) -> float:
         """MEOS function: geo_stats_joinsel"""
-        if not isinstance(stats2, NDStats):
+        if not isinstance(stats2, NDStats) and stats2 is not None:
             raise TypeError(f"joinsel_geo of NDStats takes no {type(stats2).__name__}")
-        _r = geo_stats_joinsel(self._inner, meosoper_from_string(oper), stats2._inner)
+        _r = geo_stats_joinsel(self._inner, meosoper_from_string(oper), stats2._inner if stats2 is not None else None)
         return _r
 
     @staticmethod
@@ -210,18 +216,23 @@ class NDStats:
 
     def sel(self, time: TemporalStats, oper: str, bbox: STBox) -> float:
         """MEOS function: tspatial_stats_sel"""
-        if not isinstance(time, TemporalStats):
+        if not isinstance(time, TemporalStats) and time is not None:
             raise TypeError(f"sel of NDStats takes no {type(time).__name__}")
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"sel of NDStats takes no {type(bbox).__name__}")
-        _r = tspatial_stats_sel(self._inner, time._inner, meosoper_from_string(oper), bbox._inner)
+        _r = tspatial_stats_sel(
+            self._inner,
+            time._inner if time is not None else None,
+            meosoper_from_string(oper),
+            bbox._inner if bbox is not None else None,
+        )
         return _r
 
     def sel_geo(self, oper: str, bbox: STBox) -> float:
         """MEOS function: geo_stats_sel"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"sel_geo of NDStats takes no {type(bbox).__name__}")
-        _r = geo_stats_sel(self._inner, meosoper_from_string(oper), bbox._inner)
+        _r = geo_stats_sel(self._inner, meosoper_from_string(oper), bbox._inner if bbox is not None else None)
         return _r
 
     def serialize(self) -> bytes:
@@ -304,53 +315,58 @@ class RTree:
 
     def insert_span(self, bbox: Span, id: int) -> bool:
         """MEOS function: rtree_insert_span"""
-        if not isinstance(bbox, pymeos.Span):
+        if not isinstance(bbox, pymeos.Span) and bbox is not None:
             raise TypeError(f"insert_span of RTree takes no {type(bbox).__name__}")
-        _r = rtree_insert_span(self._inner, bbox._inner, id)
+        _r = rtree_insert_span(self._inner, bbox._inner if bbox is not None else None, id)
         return _r
 
     def insert_stbox(self, bbox: STBox, id: int) -> bool:
         """MEOS function: rtree_insert_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"insert_stbox of RTree takes no {type(bbox).__name__}")
-        _r = rtree_insert_stbox(self._inner, bbox._inner, id)
+        _r = rtree_insert_stbox(self._inner, bbox._inner if bbox is not None else None, id)
         return _r
 
     def insert_tbox(self, bbox: TBox, id: int) -> bool:
         """MEOS function: rtree_insert_tbox"""
-        if not isinstance(bbox, pymeos.TBox):
+        if not isinstance(bbox, pymeos.TBox) and bbox is not None:
             raise TypeError(f"insert_tbox of RTree takes no {type(bbox).__name__}")
-        _r = rtree_insert_tbox(self._inner, bbox._inner, id)
+        _r = rtree_insert_tbox(self._inner, bbox._inner if bbox is not None else None, id)
         return _r
 
     def insert_temporal(self, temp: Temporal, id: int) -> bool:
         """MEOS function: rtree_insert_temporal"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"insert_temporal of RTree takes no {type(temp).__name__}")
-        _r = rtree_insert_temporal(self._inner, temp._inner, id)
+        _r = rtree_insert_temporal(self._inner, temp._inner if temp is not None else None, id)
         return _r
 
     def insert_temporal_split(self, temp: Temporal, id: int, maxboxes: int) -> bool:
         """MEOS function: rtree_insert_temporal_split"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"insert_temporal_split of RTree takes no {type(temp).__name__}")
-        _r = rtree_insert_temporal_split(self._inner, temp._inner, id, maxboxes)
+        _r = rtree_insert_temporal_split(self._inner, temp._inner if temp is not None else None, id, maxboxes)
         return _r
 
     def insert_tpcbox(self, bbox: TPCBox, id: int) -> bool:
         """MEOS function: rtree_insert_tpcbox"""
-        if not isinstance(bbox, pymeos.TPCBox):
+        if not isinstance(bbox, pymeos.TPCBox) and bbox is not None:
             raise TypeError(f"insert_tpcbox of RTree takes no {type(bbox).__name__}")
-        _r = rtree_insert_tpcbox(self._inner, bbox._inner, id)
+        _r = rtree_insert_tpcbox(self._inner, bbox._inner if bbox is not None else None, id)
         return _r
 
     def join(self, rtree2: RTree, op: str, result: MeosArray) -> int:
         """MEOS function: rtree_join"""
-        if not isinstance(rtree2, RTree):
+        if not isinstance(rtree2, RTree) and rtree2 is not None:
             raise TypeError(f"join of RTree takes no {type(rtree2).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"join of RTree takes no {type(result).__name__}")
-        _r = rtree_join(self._inner, rtree2._inner, indexsearchop_from_string(op), result._inner)
+        _r = rtree_join(
+            self._inner,
+            rtree2._inner if rtree2 is not None else None,
+            indexsearchop_from_string(op),
+            result._inner if result is not None else None,
+        )
         return _r
 
     def load_span(self, boxes: list[Span], ids: list[int]) -> bool:
@@ -385,58 +401,87 @@ class RTree:
 
     def search_span(self, op: str, query: Span, result: MeosArray) -> int:
         """MEOS function: rtree_search_span"""
-        if not isinstance(query, pymeos.Span):
+        if not isinstance(query, pymeos.Span) and query is not None:
             raise TypeError(f"search_span of RTree takes no {type(query).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"search_span of RTree takes no {type(result).__name__}")
-        _r = rtree_search_span(self._inner, indexsearchop_from_string(op), query._inner, result._inner)
+        _r = rtree_search_span(
+            self._inner,
+            indexsearchop_from_string(op),
+            query._inner if query is not None else None,
+            result._inner if result is not None else None,
+        )
         return _r
 
     def search_stbox(self, op: str, query: STBox, result: MeosArray) -> int:
         """MEOS function: rtree_search_stbox"""
-        if not isinstance(query, pymeos.STBox):
+        if not isinstance(query, pymeos.STBox) and query is not None:
             raise TypeError(f"search_stbox of RTree takes no {type(query).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"search_stbox of RTree takes no {type(result).__name__}")
-        _r = rtree_search_stbox(self._inner, indexsearchop_from_string(op), query._inner, result._inner)
+        _r = rtree_search_stbox(
+            self._inner,
+            indexsearchop_from_string(op),
+            query._inner if query is not None else None,
+            result._inner if result is not None else None,
+        )
         return _r
 
     def search_tbox(self, op: str, query: TBox, result: MeosArray) -> int:
         """MEOS function: rtree_search_tbox"""
-        if not isinstance(query, pymeos.TBox):
+        if not isinstance(query, pymeos.TBox) and query is not None:
             raise TypeError(f"search_tbox of RTree takes no {type(query).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"search_tbox of RTree takes no {type(result).__name__}")
-        _r = rtree_search_tbox(self._inner, indexsearchop_from_string(op), query._inner, result._inner)
+        _r = rtree_search_tbox(
+            self._inner,
+            indexsearchop_from_string(op),
+            query._inner if query is not None else None,
+            result._inner if result is not None else None,
+        )
         return _r
 
     def search_temporal(self, op: str, temp: Temporal, result: MeosArray) -> int:
         """MEOS function: rtree_search_temporal"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"search_temporal of RTree takes no {type(temp).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"search_temporal of RTree takes no {type(result).__name__}")
-        _r = rtree_search_temporal(self._inner, indexsearchop_from_string(op), temp._inner, result._inner)
+        _r = rtree_search_temporal(
+            self._inner,
+            indexsearchop_from_string(op),
+            temp._inner if temp is not None else None,
+            result._inner if result is not None else None,
+        )
         return _r
 
     def search_temporal_dedup(self, op: str, temp: Temporal, maxboxes: int, result: MeosArray) -> int:
         """MEOS function: rtree_search_temporal_dedup"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"search_temporal_dedup of RTree takes no {type(temp).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"search_temporal_dedup of RTree takes no {type(result).__name__}")
         _r = rtree_search_temporal_dedup(
-            self._inner, indexsearchop_from_string(op), temp._inner, maxboxes, result._inner
+            self._inner,
+            indexsearchop_from_string(op),
+            temp._inner if temp is not None else None,
+            maxboxes,
+            result._inner if result is not None else None,
         )
         return _r
 
     def search_tpcbox(self, op: str, query: TPCBox, result: MeosArray) -> int:
         """MEOS function: rtree_search_tpcbox"""
-        if not isinstance(query, pymeos.TPCBox):
+        if not isinstance(query, pymeos.TPCBox) and query is not None:
             raise TypeError(f"search_tpcbox of RTree takes no {type(query).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"search_tpcbox of RTree takes no {type(result).__name__}")
-        _r = rtree_search_tpcbox(self._inner, indexsearchop_from_string(op), query._inner, result._inner)
+        _r = rtree_search_tpcbox(
+            self._inner,
+            indexsearchop_from_string(op),
+            query._inner if query is not None else None,
+            result._inner if result is not None else None,
+        )
         return _r
 
 
@@ -462,41 +507,49 @@ class RTreeNNCursor:
     @staticmethod
     def open_span(rtree: RTree, query: Span) -> RTreeNNCursor | None:
         """MEOS function: rtree_nn_cursor_open_span"""
-        if not isinstance(rtree, RTree):
+        if not isinstance(rtree, RTree) and rtree is not None:
             raise TypeError(f"open_span of RTreeNNCursor takes no {type(rtree).__name__}")
-        if not isinstance(query, pymeos.Span):
+        if not isinstance(query, pymeos.Span) and query is not None:
             raise TypeError(f"open_span of RTreeNNCursor takes no {type(query).__name__}")
-        _r = rtree_nn_cursor_open_span(rtree._inner, query._inner)
+        _r = rtree_nn_cursor_open_span(
+            rtree._inner if rtree is not None else None, query._inner if query is not None else None
+        )
         return _wrap(RTreeNNCursor, _r)
 
     @staticmethod
     def open_stbox(rtree: RTree, query: STBox) -> RTreeNNCursor | None:
         """MEOS function: rtree_nn_cursor_open_stbox"""
-        if not isinstance(rtree, RTree):
+        if not isinstance(rtree, RTree) and rtree is not None:
             raise TypeError(f"open_stbox of RTreeNNCursor takes no {type(rtree).__name__}")
-        if not isinstance(query, pymeos.STBox):
+        if not isinstance(query, pymeos.STBox) and query is not None:
             raise TypeError(f"open_stbox of RTreeNNCursor takes no {type(query).__name__}")
-        _r = rtree_nn_cursor_open_stbox(rtree._inner, query._inner)
+        _r = rtree_nn_cursor_open_stbox(
+            rtree._inner if rtree is not None else None, query._inner if query is not None else None
+        )
         return _wrap(RTreeNNCursor, _r)
 
     @staticmethod
     def open_tbox(rtree: RTree, query: TBox) -> RTreeNNCursor | None:
         """MEOS function: rtree_nn_cursor_open_tbox"""
-        if not isinstance(rtree, RTree):
+        if not isinstance(rtree, RTree) and rtree is not None:
             raise TypeError(f"open_tbox of RTreeNNCursor takes no {type(rtree).__name__}")
-        if not isinstance(query, pymeos.TBox):
+        if not isinstance(query, pymeos.TBox) and query is not None:
             raise TypeError(f"open_tbox of RTreeNNCursor takes no {type(query).__name__}")
-        _r = rtree_nn_cursor_open_tbox(rtree._inner, query._inner)
+        _r = rtree_nn_cursor_open_tbox(
+            rtree._inner if rtree is not None else None, query._inner if query is not None else None
+        )
         return _wrap(RTreeNNCursor, _r)
 
     @staticmethod
     def open_tpcbox(rtree: RTree, query: TPCBox) -> RTreeNNCursor | None:
         """MEOS function: rtree_nn_cursor_open_tpcbox"""
-        if not isinstance(rtree, RTree):
+        if not isinstance(rtree, RTree) and rtree is not None:
             raise TypeError(f"open_tpcbox of RTreeNNCursor takes no {type(rtree).__name__}")
-        if not isinstance(query, pymeos.TPCBox):
+        if not isinstance(query, pymeos.TPCBox) and query is not None:
             raise TypeError(f"open_tpcbox of RTreeNNCursor takes no {type(query).__name__}")
-        _r = rtree_nn_cursor_open_tpcbox(rtree._inner, query._inner)
+        _r = rtree_nn_cursor_open_tpcbox(
+            rtree._inner if rtree is not None else None, query._inner if query is not None else None
+        )
         return _wrap(RTreeNNCursor, _r)
 
 
@@ -522,41 +575,49 @@ class SPNNCursor:
     @staticmethod
     def open_span(sptree: SPTree, query: Span) -> SPNNCursor | None:
         """MEOS function: sptree_nn_cursor_open_span"""
-        if not isinstance(sptree, SPTree):
+        if not isinstance(sptree, SPTree) and sptree is not None:
             raise TypeError(f"open_span of SPNNCursor takes no {type(sptree).__name__}")
-        if not isinstance(query, pymeos.Span):
+        if not isinstance(query, pymeos.Span) and query is not None:
             raise TypeError(f"open_span of SPNNCursor takes no {type(query).__name__}")
-        _r = sptree_nn_cursor_open_span(sptree._inner, query._inner)
+        _r = sptree_nn_cursor_open_span(
+            sptree._inner if sptree is not None else None, query._inner if query is not None else None
+        )
         return _wrap(SPNNCursor, _r)
 
     @staticmethod
     def open_stbox(sptree: SPTree, query: STBox) -> SPNNCursor | None:
         """MEOS function: sptree_nn_cursor_open_stbox"""
-        if not isinstance(sptree, SPTree):
+        if not isinstance(sptree, SPTree) and sptree is not None:
             raise TypeError(f"open_stbox of SPNNCursor takes no {type(sptree).__name__}")
-        if not isinstance(query, pymeos.STBox):
+        if not isinstance(query, pymeos.STBox) and query is not None:
             raise TypeError(f"open_stbox of SPNNCursor takes no {type(query).__name__}")
-        _r = sptree_nn_cursor_open_stbox(sptree._inner, query._inner)
+        _r = sptree_nn_cursor_open_stbox(
+            sptree._inner if sptree is not None else None, query._inner if query is not None else None
+        )
         return _wrap(SPNNCursor, _r)
 
     @staticmethod
     def open_tbox(sptree: SPTree, query: TBox) -> SPNNCursor | None:
         """MEOS function: sptree_nn_cursor_open_tbox"""
-        if not isinstance(sptree, SPTree):
+        if not isinstance(sptree, SPTree) and sptree is not None:
             raise TypeError(f"open_tbox of SPNNCursor takes no {type(sptree).__name__}")
-        if not isinstance(query, pymeos.TBox):
+        if not isinstance(query, pymeos.TBox) and query is not None:
             raise TypeError(f"open_tbox of SPNNCursor takes no {type(query).__name__}")
-        _r = sptree_nn_cursor_open_tbox(sptree._inner, query._inner)
+        _r = sptree_nn_cursor_open_tbox(
+            sptree._inner if sptree is not None else None, query._inner if query is not None else None
+        )
         return _wrap(SPNNCursor, _r)
 
     @staticmethod
     def open_tpcbox(sptree: SPTree, query: TPCBox) -> SPNNCursor | None:
         """MEOS function: sptree_nn_cursor_open_tpcbox"""
-        if not isinstance(sptree, SPTree):
+        if not isinstance(sptree, SPTree) and sptree is not None:
             raise TypeError(f"open_tpcbox of SPNNCursor takes no {type(sptree).__name__}")
-        if not isinstance(query, pymeos.TPCBox):
+        if not isinstance(query, pymeos.TPCBox) and query is not None:
             raise TypeError(f"open_tpcbox of SPNNCursor takes no {type(query).__name__}")
-        _r = sptree_nn_cursor_open_tpcbox(sptree._inner, query._inner)
+        _r = sptree_nn_cursor_open_tpcbox(
+            sptree._inner if sptree is not None else None, query._inner if query is not None else None
+        )
         return _wrap(SPNNCursor, _r)
 
 
@@ -629,53 +690,58 @@ class SPTree:
 
     def insert_span(self, bbox: Span, id: int) -> bool:
         """MEOS function: sptree_insert_span"""
-        if not isinstance(bbox, pymeos.Span):
+        if not isinstance(bbox, pymeos.Span) and bbox is not None:
             raise TypeError(f"insert_span of SPTree takes no {type(bbox).__name__}")
-        _r = sptree_insert_span(self._inner, bbox._inner, id)
+        _r = sptree_insert_span(self._inner, bbox._inner if bbox is not None else None, id)
         return _r
 
     def insert_stbox(self, bbox: STBox, id: int) -> bool:
         """MEOS function: sptree_insert_stbox"""
-        if not isinstance(bbox, pymeos.STBox):
+        if not isinstance(bbox, pymeos.STBox) and bbox is not None:
             raise TypeError(f"insert_stbox of SPTree takes no {type(bbox).__name__}")
-        _r = sptree_insert_stbox(self._inner, bbox._inner, id)
+        _r = sptree_insert_stbox(self._inner, bbox._inner if bbox is not None else None, id)
         return _r
 
     def insert_tbox(self, bbox: TBox, id: int) -> bool:
         """MEOS function: sptree_insert_tbox"""
-        if not isinstance(bbox, pymeos.TBox):
+        if not isinstance(bbox, pymeos.TBox) and bbox is not None:
             raise TypeError(f"insert_tbox of SPTree takes no {type(bbox).__name__}")
-        _r = sptree_insert_tbox(self._inner, bbox._inner, id)
+        _r = sptree_insert_tbox(self._inner, bbox._inner if bbox is not None else None, id)
         return _r
 
     def insert_temporal(self, temp: Temporal, id: int) -> bool:
         """MEOS function: sptree_insert_temporal"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"insert_temporal of SPTree takes no {type(temp).__name__}")
-        _r = sptree_insert_temporal(self._inner, temp._inner, id)
+        _r = sptree_insert_temporal(self._inner, temp._inner if temp is not None else None, id)
         return _r
 
     def insert_temporal_split(self, temp: Temporal, id: int, maxboxes: int) -> bool:
         """MEOS function: sptree_insert_temporal_split"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"insert_temporal_split of SPTree takes no {type(temp).__name__}")
-        _r = sptree_insert_temporal_split(self._inner, temp._inner, id, maxboxes)
+        _r = sptree_insert_temporal_split(self._inner, temp._inner if temp is not None else None, id, maxboxes)
         return _r
 
     def insert_tpcbox(self, bbox: TPCBox, id: int) -> bool:
         """MEOS function: sptree_insert_tpcbox"""
-        if not isinstance(bbox, pymeos.TPCBox):
+        if not isinstance(bbox, pymeos.TPCBox) and bbox is not None:
             raise TypeError(f"insert_tpcbox of SPTree takes no {type(bbox).__name__}")
-        _r = sptree_insert_tpcbox(self._inner, bbox._inner, id)
+        _r = sptree_insert_tpcbox(self._inner, bbox._inner if bbox is not None else None, id)
         return _r
 
     def join(self, sptree2: SPTree, op: str, result: MeosArray) -> int:
         """MEOS function: sptree_join"""
-        if not isinstance(sptree2, SPTree):
+        if not isinstance(sptree2, SPTree) and sptree2 is not None:
             raise TypeError(f"join of SPTree takes no {type(sptree2).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"join of SPTree takes no {type(result).__name__}")
-        _r = sptree_join(self._inner, sptree2._inner, indexsearchop_from_string(op), result._inner)
+        _r = sptree_join(
+            self._inner,
+            sptree2._inner if sptree2 is not None else None,
+            indexsearchop_from_string(op),
+            result._inner if result is not None else None,
+        )
         return _r
 
     def load_span(self, boxes: list[Span], ids: list[int]) -> bool:
@@ -710,58 +776,87 @@ class SPTree:
 
     def search_span(self, op: str, query: Span, result: MeosArray) -> int:
         """MEOS function: sptree_search_span"""
-        if not isinstance(query, pymeos.Span):
+        if not isinstance(query, pymeos.Span) and query is not None:
             raise TypeError(f"search_span of SPTree takes no {type(query).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"search_span of SPTree takes no {type(result).__name__}")
-        _r = sptree_search_span(self._inner, indexsearchop_from_string(op), query._inner, result._inner)
+        _r = sptree_search_span(
+            self._inner,
+            indexsearchop_from_string(op),
+            query._inner if query is not None else None,
+            result._inner if result is not None else None,
+        )
         return _r
 
     def search_stbox(self, op: str, query: STBox, result: MeosArray) -> int:
         """MEOS function: sptree_search_stbox"""
-        if not isinstance(query, pymeos.STBox):
+        if not isinstance(query, pymeos.STBox) and query is not None:
             raise TypeError(f"search_stbox of SPTree takes no {type(query).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"search_stbox of SPTree takes no {type(result).__name__}")
-        _r = sptree_search_stbox(self._inner, indexsearchop_from_string(op), query._inner, result._inner)
+        _r = sptree_search_stbox(
+            self._inner,
+            indexsearchop_from_string(op),
+            query._inner if query is not None else None,
+            result._inner if result is not None else None,
+        )
         return _r
 
     def search_tbox(self, op: str, query: TBox, result: MeosArray) -> int:
         """MEOS function: sptree_search_tbox"""
-        if not isinstance(query, pymeos.TBox):
+        if not isinstance(query, pymeos.TBox) and query is not None:
             raise TypeError(f"search_tbox of SPTree takes no {type(query).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"search_tbox of SPTree takes no {type(result).__name__}")
-        _r = sptree_search_tbox(self._inner, indexsearchop_from_string(op), query._inner, result._inner)
+        _r = sptree_search_tbox(
+            self._inner,
+            indexsearchop_from_string(op),
+            query._inner if query is not None else None,
+            result._inner if result is not None else None,
+        )
         return _r
 
     def search_temporal(self, op: str, temp: Temporal, result: MeosArray) -> int:
         """MEOS function: sptree_search_temporal"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"search_temporal of SPTree takes no {type(temp).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"search_temporal of SPTree takes no {type(result).__name__}")
-        _r = sptree_search_temporal(self._inner, indexsearchop_from_string(op), temp._inner, result._inner)
+        _r = sptree_search_temporal(
+            self._inner,
+            indexsearchop_from_string(op),
+            temp._inner if temp is not None else None,
+            result._inner if result is not None else None,
+        )
         return _r
 
     def search_temporal_dedup(self, op: str, temp: Temporal, maxboxes: int, result: MeosArray) -> int:
         """MEOS function: sptree_search_temporal_dedup"""
-        if not isinstance(temp, pymeos.Temporal):
+        if not isinstance(temp, pymeos.Temporal) and temp is not None:
             raise TypeError(f"search_temporal_dedup of SPTree takes no {type(temp).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"search_temporal_dedup of SPTree takes no {type(result).__name__}")
         _r = sptree_search_temporal_dedup(
-            self._inner, indexsearchop_from_string(op), temp._inner, maxboxes, result._inner
+            self._inner,
+            indexsearchop_from_string(op),
+            temp._inner if temp is not None else None,
+            maxboxes,
+            result._inner if result is not None else None,
         )
         return _r
 
     def search_tpcbox(self, op: str, query: TPCBox, result: MeosArray) -> int:
         """MEOS function: sptree_search_tpcbox"""
-        if not isinstance(query, pymeos.TPCBox):
+        if not isinstance(query, pymeos.TPCBox) and query is not None:
             raise TypeError(f"search_tpcbox of SPTree takes no {type(query).__name__}")
-        if not isinstance(result, MeosArray):
+        if not isinstance(result, MeosArray) and result is not None:
             raise TypeError(f"search_tpcbox of SPTree takes no {type(result).__name__}")
-        _r = sptree_search_tpcbox(self._inner, indexsearchop_from_string(op), query._inner, result._inner)
+        _r = sptree_search_tpcbox(
+            self._inner,
+            indexsearchop_from_string(op),
+            query._inner if query is not None else None,
+            result._inner if result is not None else None,
+        )
         return _r
 
 
@@ -818,9 +913,9 @@ class SpanStats:
 
     def joinsel(self, oper: str, stats2: SpanStats) -> float:
         """MEOS function: span_stats_joinsel"""
-        if not isinstance(stats2, SpanStats):
+        if not isinstance(stats2, SpanStats) and stats2 is not None:
             raise TypeError(f"joinsel of SpanStats takes no {type(stats2).__name__}")
-        _r = span_stats_joinsel(self._inner, meosoper_from_string(oper), stats2._inner)
+        _r = span_stats_joinsel(self._inner, meosoper_from_string(oper), stats2._inner if stats2 is not None else None)
         return _r
 
     def lengths(self) -> list[float] | None:
@@ -836,9 +931,9 @@ class SpanStats:
 
     def sel(self, oper: str, s: Span) -> float:
         """MEOS function: span_stats_sel"""
-        if not isinstance(s, pymeos.Span):
+        if not isinstance(s, pymeos.Span) and s is not None:
             raise TypeError(f"sel of SpanStats takes no {type(s).__name__}")
-        _r = span_stats_sel(self._inner, meosoper_from_string(oper), s._inner)
+        _r = span_stats_sel(self._inner, meosoper_from_string(oper), s._inner if s is not None else None)
         return _r
 
     def serialize(self) -> bytes:
@@ -869,9 +964,11 @@ class TemporalStats:
 
     def joinsel(self, oper: str, stats2: TemporalStats) -> float:
         """MEOS function: temporal_stats_joinsel"""
-        if not isinstance(stats2, TemporalStats):
+        if not isinstance(stats2, TemporalStats) and stats2 is not None:
             raise TypeError(f"joinsel of TemporalStats takes no {type(stats2).__name__}")
-        _r = temporal_stats_joinsel(self._inner, meosoper_from_string(oper), stats2._inner)
+        _r = temporal_stats_joinsel(
+            self._inner, meosoper_from_string(oper), stats2._inner if stats2 is not None else None
+        )
         return _r
 
     @staticmethod
@@ -882,9 +979,9 @@ class TemporalStats:
 
     def sel(self, oper: str, bbox: TBox) -> float:
         """MEOS function: temporal_stats_sel"""
-        if not isinstance(bbox, pymeos.TBox):
+        if not isinstance(bbox, pymeos.TBox) and bbox is not None:
             raise TypeError(f"sel of TemporalStats takes no {type(bbox).__name__}")
-        _r = temporal_stats_sel(self._inner, meosoper_from_string(oper), bbox._inner)
+        _r = temporal_stats_sel(self._inner, meosoper_from_string(oper), bbox._inner if bbox is not None else None)
         return _r
 
     def serialize(self) -> bytes:
