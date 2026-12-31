@@ -156,6 +156,7 @@ from .temporal import (
     Occurrences,
     PCPatchTsTzSpanSet,
     PCPointTsTzSpanSet,
+    PointCoords,
     PointTGeo,
     PointTGeogPoint,
     PointTimeTGeo,
@@ -283,6 +284,7 @@ from .temporal import (
     TTextSeqSet,
 )
 from .value import (
+    HistogramCells,
     IndexNeighbor,
     MeosArray,
     NDStats,
@@ -529,6 +531,7 @@ __all__ = [
     "Occurrences",
     "PCPatchTsTzSpanSet",
     "PCPointTsTzSpanSet",
+    "PointCoords",
     "PointTGeo",
     "PointTGeogPoint",
     "PointTPoint",
@@ -573,6 +576,7 @@ __all__ = [
     "SkipList",
     "SpanStats",
     "TemporalStats",
+    "HistogramCells",
     "IndexNeighbor",
     "pymeos_version",
     "pymeos_full_version",

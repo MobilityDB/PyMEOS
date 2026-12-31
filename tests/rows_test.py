@@ -27,6 +27,7 @@ from pymeos import (
     IntTsTzSpanSet,
     Jsonb,
     JsonbEach,
+    PointCoords,
     Pose,
     Quaternion,
     STBox,
@@ -96,5 +97,6 @@ class TestRows(TestPyMEOS):
         days = [datetime(2001, 1, d, tzinfo=timezone.utc) for d in (1, 2)]
         for start, end, z in (("Point(1 2)", "Point(3 4)", []), ("Point Z(1 2 3)", "Point Z(3 4 6)", [3, 6])):
             trip = TGeomPointSeq(f"[{start}@2001-01-01 00:00:00+00, {end}@2001-01-02 00:00:00+00]")
-            xcoords, ycoords, zcoords, times = trip.coords()
-            assert (xcoords, ycoords, zcoords, times) == ([1, 3], [2, 4], z, days)
+            coords = trip.coords()
+            assert isinstance(coords, PointCoords)
+            assert (coords.xcoords, coords.ycoords, coords.zcoords, coords.times) == ([1, 3], [2, 4], z, days)

@@ -149,6 +149,7 @@ __all__ = [
     "Occurrences",
     "PCPatchTsTzSpanSet",
     "PCPointTsTzSpanSet",
+    "PointCoords",
     "PointTGeo",
     "PointTGeogPoint",
     "PointTPoint",
@@ -342,6 +343,15 @@ class PCPointTsTzSpanSet(typing.NamedTuple):
 
     value: pymeos.PCPoint
     time: pymeos.TsTzSpanSet
+
+
+class PointCoords(typing.NamedTuple):
+    """The instants of a temporal point as parallel arrays: the x, y and z coordinates and the timestamps, no z coordinates for a point without Z."""
+
+    xcoords: list[float]
+    ycoords: list[float]
+    zcoords: list[float]
+    times: list[datetime]
 
 
 class PointTGeo(typing.NamedTuple):
@@ -17289,11 +17299,11 @@ class TPoint(TGeo):
         )
         return _temporal(_r)
 
-    def coords(self) -> tuple[list[float], list[float], list[float], list[datetime]] | None:
+    def coords(self) -> PointCoords | None:
         """MEOS function: tpoint_coords"""
         _r = tpoint_coords(self._inner)
         return (
-            (
+            PointCoords(
                 [_r[0][i] for i in range(_r[-1])],
                 [_r[1][i] for i in range(_r[-1] if _r[1] else 0)],
                 [_r[2][i] for i in range(_r[-1] if _r[2] else 0)],

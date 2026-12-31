@@ -42,8 +42,16 @@ __all__ = [
     "SkipList",
     "SpanStats",
     "TemporalStats",
+    "HistogramCells",
     "IndexNeighbor",
 ]
+
+
+class HistogramCells(typing.NamedTuple):
+    """The cells of the histogram of spatial statistics as parallel arrays: the box of each cell and its value."""
+
+    boxes: list
+    values: list[float]
 
 
 class IndexNeighbor(typing.NamedTuple):
@@ -159,11 +167,11 @@ class NDStats:
         self._inner = _ffi.NULL
         return None
 
-    def histogram(self) -> tuple[list, list[float]] | None:
+    def histogram(self) -> HistogramCells | None:
         """MEOS function: tspatial_stats_histogram"""
         _r = tspatial_stats_histogram(self._inner)
         return (
-            (
+            HistogramCells(
                 [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[-1])],
                 [_r[1][i] for i in range(_r[-1] if _r[1] else 0)],
             )
