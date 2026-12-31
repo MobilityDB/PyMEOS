@@ -21,7 +21,7 @@
 
 import pytest
 
-from pymeos import BandStats, Raster
+from pymeos import BandStats, GeomVal, PixelAsPoints, Raster, ValueCount
 from tests.conftest import TestPyMEOS
 
 
@@ -96,3 +96,48 @@ class TestRaster(TestPyMEOS):
         writer every GDAL MEOS links carries."""
         tile = Raster.make_empty(2, 2, 0, 2, 1, -1, 0, 0, 3857).add_band(1, "8BUI", 7, 0, False)
         assert tile.as_tiff(["TILED=NO"], 3857)[:2] in (b"II", b"MM")
+
+
+class TestRasterBlocks(TestPyMEOS):
+    """The rows a raster answers and the blocks of pixels it takes, as blocks_test.go of
+    GoMEOS tests them"""
+
+    @staticmethod
+    def grid(value):
+        """A raster of three columns and two rows holding ``value``, as #tiles builds its own"""
+        return Raster.make_empty(3, 2, 0, 2, 1, -1, 0, 0, 3857).add_band(1, "64BF", value, -9999, True)
+
+    @staticmethod
+    def pixels(raster):
+        """The value of each pixel holding data, by its column and row, as #pixels of GoMEOS's"""
+        return {(p.x, p.y): p.val for p in raster.pixel_as_points(1, True)}
+
+    def test_a_block_sets_its_pixels(self):
+        tile = self.grid(0).set_values(1, 1, 1, [[1.5, None, 3.5], [4.5, 5.5, 6.5]])
+        assert self.pixels(tile) == {(1, 1): 1.5, (3, 1): 3.5, (1, 2): 4.5, (2, 2): 5.5, (3, 2): 6.5}
+
+    def test_a_block_leaves_pixels_unset(self):
+        # A None flag sets its pixel, as a False one does
+        noset = [[None, True, False], [False, None, True]]
+        tile = self.grid(7).set_values(1, 1, 1, [[1, 2, 3], [4, 5, 6]], noset)
+        assert self.pixels(tile) == {(1, 1): 1, (2, 1): 7, (3, 1): 3, (1, 2): 4, (2, 2): 5, (3, 2): 7}
+
+    @pytest.mark.parametrize("values", [None, [], [[]], [[1, 2], [3]]])
+    def test_a_block_of_uneven_rows_is_refused(self, values):
+        with pytest.raises(ValueError, match="values"):
+            self.grid(0).set_values(1, 1, 1, values)
+
+    def test_a_pixel_is_a_row_with_its_point(self):
+        rows = self.grid(7).pixel_as_points()
+        assert [type(r) for r in rows] == [PixelAsPoints] * 6
+        assert (rows[0].geom.x, rows[0].geom.y, rows[0].val, rows[0].x, rows[0].y) == (0, 2, 7, 1, 1)
+
+    def test_the_pixels_of_one_value_are_one_polygon(self):
+        (row,) = self.grid(7).dump_as_polygons()
+        assert isinstance(row, GeomVal)
+        assert (row.geom.geom_type, row.geom.bounds, row.val) == ("Polygon", (0, 0, 3, 2), 7)
+
+    def test_the_values_are_counted(self):
+        tile = self.grid(7).set_values(1, 1, 1, [[1, 1, 2]])
+        assert sorted(tile.value_count()) == [ValueCount(1, 2), ValueCount(2, 1), ValueCount(7, 3)]
+        assert tile.value_count(1, True, [1, 9], 0) == [ValueCount(1, 2), ValueCount(9, 0)]

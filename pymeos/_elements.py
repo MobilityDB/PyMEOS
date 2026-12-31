@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import weakref
 from collections.abc import Sequence
-from typing import TypeVar
+from typing import NamedTuple, TypeVar
 
 from pymeos_cffi.functions import _ffi
 
@@ -39,6 +39,33 @@ def elements(values: Sequence[T] | None) -> Sequence[T] | None:
     if values is not None and any(value is None for value in values):
         raise TypeError("null array element not allowed in this context")
     return values
+
+
+class Block(NamedTuple):
+    """A block of values as MEOS reads it: its elements row by row, the flag of each None
+    one, and its rows and columns"""
+
+    values: list | None
+    nulls: list[bool] | None
+    height: int
+    width: int
+
+
+def block(name: str, rows: Sequence[Sequence[T | None]] | None, null: T, optional: bool = False) -> Block:
+    """The block of the rows a caller states as one list each, as #Block of GoMEOS lays one
+    out: a None element is a NULL, which passes the value ``null`` and sets its flag. The
+    rows hold the same number of elements, and a None block is one the call goes without
+    where MEOS accepts it (``optional``)."""
+    if rows is None and optional:
+        return Block(None, None, 0, 0)
+    if not rows or not rows[0]:
+        raise ValueError(f"{name} is a block of one row or more, each of one element or more")
+    width = len(rows[0])
+    for row in rows:
+        if len(row) != width:
+            raise ValueError(f"the rows of {name} hold the same number of elements, not {width} and {len(row)}")
+    values = [null if value is None else value for row in rows for value in row]
+    return Block(values, [value is None for row in rows for value in row], len(rows), width)
 
 
 def element_at(block: _ffi.CData, i: int) -> _ffi.CData:

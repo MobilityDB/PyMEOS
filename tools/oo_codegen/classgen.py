@@ -148,7 +148,7 @@ def with_pair_names(om: dict) -> dict:
 
 # The C types of an array element read as the Python value CFFI gives on
 # indexing, as the hand classes read `values[i]` of tint_values.
-SCALAR_ELEMENTS = {"int32_t": "int", "int64_t": "int", "double": "float", "bool": "bool"}
+SCALAR_ELEMENTS = {"int32_t": "int", "int64_t": "int", "uint32_t": "int", "double": "float", "bool": "bool"}
 
 # The fixed-width type each spelling of an integer C type names, the one key
 # #clean reads a slot's width by: C's int is the int32 of PostgreSQL's c.h, which
@@ -620,6 +620,10 @@ class Model:
         self.pymeos = pymeos
         self.om = with_pair_names(with_readable_names(idl["objectModel"]))
         self.functions = {f["name"]: f for f in idl["functions"]}
+        # The C type of each field of a struct, by the names the catalog gives both
+        self.struct_fields = {
+            s["name"]: {f["name"]: clean(f["cType"]) for f in s.get("fields") or []} for s in idl["structs"]
+        }
         # A C type several classes share (Temporal for TInt, TFloat, ...) names
         # the class of its own name, the one the others descend from.
         self.class_of_ctype = {}
@@ -1360,13 +1364,13 @@ class Generator:
     def row_name(self, f: dict, sig: dict) -> str:
         """The name of the record a row of the signature is: its SQL type (``ret``), each
         word spelled as the class of that name spells it (``int_tstzspanset`` is
-        IntTsTzSpanSet), else the SQL name of the function when the type is ``record``
+        IntTsTzSpanSet) or the struct (``geomval`` is GeomVal), else the SQL name of the function when the type is ``record``
         (``jsonbEach`` is JsonbEach)."""
         ret = sig.get("ret") or "record"
         if ret == "record":
             n = self.sql_fn(f, sig)
             return n[:1].upper() + n[1:]
-        spelled = {c.lower(): c for c in [*self.m.om["classes"], *self.m.om["lattice"]]}
+        spelled = {c.lower(): c for c in [*self.m.struct_fields, *self.m.om["classes"], *self.m.om["lattice"]]}
         return "".join(spelled.get(w, w[:1].upper() + w[1:]) for w in ret.split("_"))
 
     @staticmethod
@@ -1435,6 +1439,12 @@ class Generator:
                 slot.is_list, slot.boxed = False, False
             if not (slot.ctype and slot.ctype.endswith("*")):
                 return None
+            struct = self.m.struct_fields.get(slot.ctype[:-1])
+            if k == 0 and struct and f"{slot.ctype[:-1]}*" not in self.m.class_of_ctype:
+                # An array of structs no class holds (raster_dump_as_polygons's GeomVal) is
+                # read by the fields its columns name (#row_column)
+                items.append({"slot": slot, "fields": struct, "array": True})
+                continue
             one = self.element(slot, f"_r[{k}][i]")
             if one is None:
                 return None
@@ -1457,6 +1467,16 @@ class Generator:
         if src == "ordinal":
             return "int", "i + 1" if ret_set else "1"
         if "field" in col:
+            # A field of the struct in row ``i`` (the ``val`` of a GeomVal), read as an element
+            # of an array of its C type is, as #blockFields of MEOS.js reads one
+            ctype = items[0].get("fields", {}).get(col["field"]) if src == "return" and ret_set else None
+            if ctype is None:
+                return None
+            slot = copy.copy(items[0]["slot"])
+            slot.ctype = f"{ctype}*"
+            one = self.element(slot, f"_r[0][i].{col['field']}")
+            return (self.element_annotation(ctype), one) if one is not None else None
+        if any("fields" in it for it in items):
             return None
         if src == "return":
             item = items[0]
@@ -1658,6 +1678,40 @@ class Generator:
         module emits by its name, a class of the PyMEOS core by ``pymeos.<name>``."""
         return f"{cls} | None" if cls in self.classes else f"pymeos.{cls} | None"
 
+    def blocks(self, fname: str) -> tuple[dict[str, dict], dict[str, tuple[str, str]]]:
+        """The blocks of values a function takes, as #blocks of GoMEOS's tools/objectgen.py
+        reads them: an array the catalog lays out (``sqlSignatures[].inputShape``) with rows
+        or columns is one list of rows to the caller, and to MEOS its elements row by row,
+        its rows, its columns and either its NULL flags or the value a NULL element passes
+        (``raster_set_values`` takes the pixels of a block and the pixels it leaves). Answers
+        the blocks by the parameter holding their elements and, by parameter, the block each
+        part is of and the field of #block of pymeos/_elements.py stating it."""
+        blocks: dict[str, dict] = {}
+        parts: dict[str, tuple[str, str]] = {}
+        for sig in (self.m.functions.get(fname) or {}).get("sqlSignatures") or []:
+            for lay in (sig.get("inputShape") or {}).values():
+                if not (lay.get("rows") or lay.get("columns")):
+                    continue
+                name = lay["values"]
+                blocks[name] = {"null": lay.get("nullElement"), "signature": sig}
+                parts[name] = (name, "values")
+                for part, field in (("rows", "height"), ("columns", "width"), ("nulls", "nulls")):
+                    if lay.get(part):
+                        parts[lay[part]] = (name, field)
+        return blocks, parts
+
+    def block_argument(self, name: str, hint, field: str, block: str, null: str | None, first: bool) -> str:
+        """The expression of one part of a block (#blocks): the block is laid out by the first
+        part the call reads and held under its name for the others."""
+        slot = Slot(hint)
+        held = f"_{block}"
+        optional = ", optional=True" if null is not None else ""
+        read = f"({held} := block({block!r}, {block}, {(null or '0').capitalize()}{optional}))" if first else held
+        if field == "values" and not slot.is_list:
+            # An array pymeos_cffi takes by its pointer (raster_set_values's noset)
+            return f"_ffi.new('{slot.ctype[:-1]}[]', {held}.values) if {read}.values else None"
+        return f"{read}.{field}"
+
     def member(self, cls: str, entry: dict) -> dict | None:
         """One method or operator of the object model, as #emit_faithful_mixin
         writes one member: the receiver is the argument of the class's own type,
@@ -1688,6 +1742,15 @@ class Generator:
             if len(rets) == 1 and sql_types[at] is not None and sql_types[at] not in rets:
                 receiver = None
         params, args = [], []
+        blocks, parts = self.blocks(fname)
+        whole = [n for n in names if n not in parts or n in blocks]
+        laid = next((b["signature"] for b in blocks.values()), {})
+        if blocks and len(laid["args"]) == len(whole):
+            # The SQL signature takes each block as one argument
+            stated = dict(zip(whole, zip(laid["args"], laid["argDefaults"], strict=True), strict=True))
+            sql_types = [stated.get(n, (None, None))[0] for n in names]
+            sql_defaults = [stated.get(n, (None, None))[1] for n in names]
+        held_blocks = set()
         # The one operand of an operator is the other value, as the hand classes name it (cmp(other))
         operand = "operator" in (entry.get("ooSugar") or []) and receiver is not None and len(names) == 2
         flag = None
@@ -1697,6 +1760,19 @@ class Generator:
         ):
             if name == receiver:
                 args.append("self._inner")
+                continue
+            if name in parts:
+                of, field = parts[name]
+                null = blocks[of]["null"]
+                args.append(self.block_argument(name, hints.get(name), field, of, null, of not in held_blocks))
+                if of not in held_blocks:
+                    held_blocks.add(of)
+                    item = SCALAR_ELEMENTS[
+                        clean(next(s for n, s in zip(names, slots, strict=True) if n == of)["cType"])[:-1]
+                    ]
+                    rows = f"list[list[{item} | None]]"
+                    default = "None" if sql_defaults[names.index(of)] == "NULL" else None
+                    params.append((of, f"{rows} | None" if null is not None else rows, default, whole.index(of)))
                 continue
             # A geometry is a geography where the SQL function takes only one; where it
             # takes either, one when the temporal receiver is geodetic (tgeogpoint pairs a
@@ -1751,6 +1827,10 @@ class Generator:
                 default = repr(sql_default[1:-1])
             params.append((arg[2] if len(arg) > 2 else name, arg[0], default))
             args.append(arg[1])
+        if blocks:
+            # A block stands where SQL takes it, not where the call first reads a part of it
+            at_of = {n: k for k, n in enumerate(whole)}
+            params = [p[:3] for p in sorted(params, key=lambda p: at_of[p[0]])]
         # The flag of a temporal class defaults to the class's own answer, geodetic where every
         # value of the class is (#_geodetic_class: TGeogPointInst.make makes a geography, as
         # the receiver of a member decides above), so the member reads its class; a value of
@@ -2921,7 +3001,7 @@ class Generator:
         used = [name for name in ("deprecated_alias", "warn_deprecated") if f"{name}(" in text]
         if used:
             out.insert(out.index("import pymeos") + 1, f"from .._deprecated import {', '.join(used)}")
-        used = [name for name in ("element_at", "elements") if f"{name}(" in text]
+        used = [name for name in ("block", "element_at", "elements") if re.search(rf"\b{name}\(", text)]
         if used:
             out.insert(out.index("import pymeos") + 1, f"from .._elements import {', '.join(used)}")
         if any("gserialized_to_shapely_geometry(" in line for line in out):

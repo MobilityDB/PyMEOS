@@ -131,7 +131,7 @@ from .npoint import NPoint, NPointSet, NSegment
 from .pointcloud import PCPatch, PCPatchSet, PCPoint, PCPointSet, PCSchema, TPCBox
 from .pose import Pose, PoseChain, PoseChainSet, PoseSet, Quaternion, Ypr
 from .quadbin import Quadbin, QuadbinSet
-from .raster import BandStats, RaQuet, Raster
+from .raster import BandStats, GeomVal, PixelAsPoints, RaQuet, Raster, ValueCount
 from .s2cell import S2Cell, S2CellSet
 from .temporal import (
     BigintTsTzSpanSet,
@@ -282,6 +282,7 @@ from .temporal import (
     TTextInst,
     TTextSeq,
     TTextSeqSet,
+    Warp,
 )
 from .value import (
     HistogramCells,
@@ -445,6 +446,9 @@ __all__ = [
     "BandStats",
     "RaQuet",
     "Raster",
+    "GeomVal",
+    "PixelAsPoints",
+    "ValueCount",
     "S2Cell",
     "S2CellSet",
     "TAlpha",
@@ -567,6 +571,7 @@ __all__ = [
     "TimeTText",
     "TimeTgeog",
     "TimeTgeom",
+    "Warp",
     "MeosArray",
     "NDStats",
     "RTree",
