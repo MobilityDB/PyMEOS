@@ -2026,7 +2026,7 @@ class TSequence(Temporal):
         """MEOS function: tsequence_make"""
         _r = tsequence_make(
             [x._inner for x in elements(instants)],
-            lower_inc,
+            (bool_in(lower_inc) if isinstance(lower_inc, str) else lower_inc),
             (bool_in(upper_inc) if isinstance(upper_inc, str) else upper_inc),
             interptype_from_string(interp),
             normalize,
@@ -2054,7 +2054,7 @@ class TSequenceSet(Temporal):
             (interval_in(maxt, -1) if isinstance(maxt, str) else timedelta_to_interval(maxt))
             if maxt is not None
             else None,
-            maxdist,
+            (float8_in(maxdist) if isinstance(maxdist, str) else maxdist),
         )
         return _temporal(_r)
 
@@ -20196,7 +20196,7 @@ class TGeographySeq(TGeography, TSequence):
         """MEOS function: tsequence_make"""
         _r = tsequence_make(
             [x._inner for x in elements(instants)],
-            lower_inc,
+            (bool_in(lower_inc) if isinstance(lower_inc, str) else lower_inc),
             (bool_in(upper_inc) if isinstance(upper_inc, str) else upper_inc),
             interptype_from_string(interp),
             normalize,
@@ -20234,7 +20234,7 @@ class TGeometrySeq(TGeometry, TSequence):
         """MEOS function: tsequence_make"""
         _r = tsequence_make(
             [x._inner for x in elements(instants)],
-            lower_inc,
+            (bool_in(lower_inc) if isinstance(lower_inc, str) else lower_inc),
             (bool_in(upper_inc) if isinstance(upper_inc, str) else upper_inc),
             interptype_from_string(interp),
             normalize,
@@ -20497,7 +20497,7 @@ class TGeogPointSeq(TGeogPoint, TSequence):
         """MEOS function: tsequence_make"""
         _r = tsequence_make(
             [x._inner for x in elements(instants)],
-            lower_inc,
+            (bool_in(lower_inc) if isinstance(lower_inc, str) else lower_inc),
             (bool_in(upper_inc) if isinstance(upper_inc, str) else upper_inc),
             interptype_from_string(interp),
             normalize,
@@ -20535,7 +20535,7 @@ class TGeomPointSeq(TGeomPoint, TSequence):
         """MEOS function: tsequence_make"""
         _r = tsequence_make(
             [x._inner for x in elements(instants)],
-            lower_inc,
+            (bool_in(lower_inc) if isinstance(lower_inc, str) else lower_inc),
             (bool_in(upper_inc) if isinstance(upper_inc, str) else upper_inc),
             interptype_from_string(interp),
             normalize,

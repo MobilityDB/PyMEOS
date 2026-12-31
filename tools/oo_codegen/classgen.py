@@ -670,13 +670,27 @@ class Model:
         params = [p for p in f["params"] if p["name"] not in out]
         return params if len(params) == count else None
 
+    def in_c_order(self, f: dict, sig: dict, values: list, names: list[str]) -> list:
+        """What a SQL signature states of each argument (``args``, ``argDefaults``), in the
+        order of the C parameters ``names``. The catalog states the parameter each SQL
+        argument is where the two orders differ (``sqlArgParams``, of the signature or of
+        every signature of the function): ``eraster_value`` takes the band before the span
+        and ``eValue`` after it, with a default."""
+        order = sig.get("sqlArgParams") or (f.get("shape") or {}).get("sqlArgParams")
+        if not order or len(order) != len(values) or sorted(order) != sorted(names):
+            return values
+        stated = dict(zip(order, values, strict=True))
+        return [stated[n] for n in names]
+
     def sql_arguments(self, fname: str, count: int) -> tuple[list, list]:
         """The SQL types and defaults of a function's arguments, from its SQL signature
         of as many arguments as it takes."""
         f = self.functions.get(fname) or {}
         for sig in f.get("sqlSignatures") or []:
             if len(sig.get("args") or []) == count:
-                defaults = list(sig.get("argDefaults") or [None] * count)
+                slots = [p["name"] for p in (self.slots(fname, count) or [])]
+                types = self.in_c_order(f, sig, list(sig["args"]), slots)
+                defaults = self.in_c_order(f, sig, list(sig.get("argDefaults") or [None] * count), slots)
                 # An argument a shorter SQL signature binds (spaceTiles(stbox, float, ...)
                 # binds ysize and zsize to 0) is the literal it binds when not given, as
                 # long as every argument after it has a default too
@@ -690,7 +704,7 @@ class Model:
                         if names[i] not in bound:
                             break
                         defaults[i] = bound[names[i]]
-                return sig["args"], defaults
+                return types, defaults
         # A parameter every SQL wrapper binds (shape.boundArgs: union_stbox_stbox's strict
         # is true in stboxUnion) takes the literal bound as its default, the others the
         # SQL signature without it, as #sql_literal reads a SQL default
@@ -710,6 +724,9 @@ class Model:
                 if len(args) != count - len(bound):
                     continue
                 defaults = list(sig.get("argDefaults") or [None] * len(args))
+                free = [p["name"] for p in params if p["name"] not in bound]
+                args = self.in_c_order(f, sig, args, free)
+                defaults = self.in_c_order(f, sig, defaults, free)
                 types, values = [], []
                 for p in params:
                     if p["name"] in bound:
