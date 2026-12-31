@@ -17076,6 +17076,11 @@ class TH3Index(TCellIndex):
         _r = th3index_to_tgeogpoint(self._inner)
         return _temporal(_r)
 
+    def to_tgeometry(self) -> Temporal | None:
+        """MEOS function: th3index_to_tgeometry"""
+        _r = th3index_to_tgeometry(self._inner)
+        return _temporal(_r)
+
     def to_tgeompoint(self) -> Temporal | None:
         """MEOS function: th3index_to_tgeompoint"""
         _r = th3index_to_tgeompoint(self._inner)
@@ -18098,6 +18103,11 @@ class TQuadbin(TCellIndex):
         _r = tquadbin_to_tgeogpoint(self._inner)
         return _temporal(_r)
 
+    def to_tgeography(self) -> Temporal | None:
+        """MEOS function: tquadbin_to_tgeography"""
+        _r = tquadbin_to_tgeography(self._inner)
+        return _temporal(_r)
+
     def unnest(self) -> list[QuadbinTsTzSpanSet] | None:
         """MEOS function: tquadbin_unnest"""
         _r = tquadbin_unnest(self._inner)
@@ -18462,6 +18472,11 @@ class TS2Cell(TCellIndex):
     def to_tbigint(self) -> Temporal | None:
         """MEOS function: ts2cell_to_tbigint"""
         _r = ts2cell_to_tbigint(self._inner)
+        return _temporal(_r)
+
+    def to_tgeometry(self) -> Temporal | None:
+        """MEOS function: ts2cell_to_tgeometry"""
+        _r = ts2cell_to_tgeometry(self._inner)
         return _temporal(_r)
 
     def to_tgeompoint(self) -> Temporal | None:
