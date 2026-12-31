@@ -1225,8 +1225,31 @@ class Generator:
         """(expression over ``_r``, annotation) of an array answer beside the parallel
         arrays it fills (shape.outputArrays: the bins of tfloat_value_split), as
         #map_tuple_return of MEOS.NET's tools/objectgen.py reads them: a tuple of
-        the answered array, then each filled one in the catalog's order, each a list
-        read as #array reads one over the one count."""
+        the answered array, then each filled one in the catalog's order (#array_items).
+        A filled array flagging the absent elements of the answered one
+        (``arrayShape.nulls``: the nodata pixels of dumpValues) is read into it, a flagged
+        element None, as the arrays of values MEOS takes hold one."""
+        items = self.array_items(hints, entry)
+        if items is None:
+            return None
+        parts, annotations = zip(*items, strict=True)
+        flags = {(s.get("arrayShape") or {}).get("nulls") for s in entry.get("sqlSignatures") or []}
+        if [a["param"] for a in entry["shape"]["outputArrays"]] == [*(flags - {None})]:
+            one = parts[0].removeprefix("[").removesuffix(" for i in range(_r[-1])]")
+            return (
+                f"[None if _r[1] and _r[1][i] else {one} for i in range(_r[-1])] if _r[0] is not None else None",
+                f"{annotations[0][:-1]} | None] | None",
+            )
+        return (
+            f"({', '.join(parts)}) if _r[0] is not None else None",
+            f"tuple[{', '.join(annotations)}] | None",
+        )
+
+    def array_items(self, hints: tuple, entry: dict) -> list[tuple[str, str]] | None:
+        """(expression over ``_r``, annotation) of the array a function answers, then of each
+        one it fills in the catalog's order, each a list read as #array reads one over the one
+        count. An array MEOS leaves NULL (the z coordinates of a point without Z) is an empty
+        list."""
         shape = entry.get("shape") or {}
         outputs = shape.get("outputArrays") or []
         if not (shape.get("arrayReturn") and outputs) or len(hints) != len(outputs) + 2:
@@ -1241,13 +1264,14 @@ class Generator:
         filled = [clean(params.get(a["param"], {}).get("canonical") or "")[:-1] for a in outputs]
         for k, hint in enumerate(hints[:-1]):
             slot = Slot(hint)
+            count = f"_r[-1] if _r[{k}] else 0" if k > 0 else "_r[-1]"
             if k > 0:
                 param = params.get(outputs[k - 1]["param"])
                 held = self.by_value(param)
                 if held:
                     # A filled array of by-value elements (th3index_unnest's H3Index values)
                     # is a list of each held in its class, as #returned reads h3indexset_values
-                    parts.append(f"[{self.answer(None, f'_r[{k}][i]', param)} for i in range(_r[-1])]")
+                    parts.append(f"[{self.answer(None, f'_r[{k}][i]', param)} for i in range({count})]")
                     annotations.append(f"list[{held}]" if held in self.classes else f"list[pymeos.{held}]")
                     continue
                 slot = copy.copy(slot)
@@ -1273,11 +1297,8 @@ class Generator:
                 annotations.append(f"list[pymeos.{cls}]")
             else:
                 annotations.append("list")
-            parts.append(f"[{one} for i in range(_r[-1])]")
-        return (
-            f"({', '.join(parts)}) if _r[0] is not None else None",
-            f"tuple[{', '.join(annotations)}] | None",
-        )
+            parts.append(f"[{one} for i in range({count})]")
+        return list(zip(parts, annotations, strict=True))
 
     # -- rows ---------------------------------------------------------------
 
@@ -1475,9 +1496,20 @@ class Generator:
         """(expression over ``_r``, annotation) of a member answering a record the object
         model states (``record``: the IndexNeighbor of rtree_nn_cursor_next), each field
         the result or the out parameter it names, as #rows answers the record of one row.
-        A ``bool`` result no field reads says whether there is a record."""
-        out = ((self.m.functions.get(fname) or {}).get("shape") or {}).get("outParams") or []
+        A ``bool`` result no field reads says whether there is a record. The fields of a
+        function answering parallel arrays (the PointCoords of tpoint_coords) are the lists
+        #array_items reads."""
+        f = self.m.functions.get(fname) or {}
+        out = (f.get("shape") or {}).get("outParams") or []
         parts = typing.get_args(hints.get("return"))
+        items = self.array_items(parts, f)
+        if items is not None:
+            at = [None, *(a["param"] for a in f["shape"]["outputArrays"])]
+            read = [items[at.index(x.get("param"))] for x in entry["record"]["fields"]]
+            rec = entry["record"]["name"]
+            names = [self.field_name(x["name"]) for x in entry["record"]["fields"]]
+            self.records[rec] = ([(n, a) for n, (_, a) in zip(names, read, strict=True)], fname)
+            return f"{rec}({', '.join(e for e, _ in read)}) if _r[0] is not None else None", f"{rec} | None"
         if len(parts) != len(out) + 1:
             return None
         rec = entry["record"]["name"]

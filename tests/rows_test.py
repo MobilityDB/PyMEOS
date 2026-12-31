@@ -90,3 +90,11 @@ class TestRows(TestPyMEOS):
         assert row.geom.geom_type == "LineString"
         assert len(row.times) == 2
         assert row.times == sorted(row.times)
+
+    def test_the_instants_of_a_point_are_parallel_lists(self):
+        # A point without Z has no z coordinates, as #ExampleTPoint_Coords of GoMEOS reads them
+        days = [datetime(2001, 1, d, tzinfo=timezone.utc) for d in (1, 2)]
+        for start, end, z in (("Point(1 2)", "Point(3 4)", []), ("Point Z(1 2 3)", "Point Z(3 4 6)", [3, 6])):
+            trip = TGeomPointSeq(f"[{start}@2001-01-01 00:00:00+00, {end}@2001-01-02 00:00:00+00]")
+            xcoords, ycoords, zcoords, times = trip.coords()
+            assert (xcoords, ycoords, zcoords, times) == ([1, 3], [2, 4], z, days)

@@ -163,7 +163,10 @@ class NDStats:
         """MEOS function: tspatial_stats_histogram"""
         _r = tspatial_stats_histogram(self._inner)
         return (
-            ([_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[-1])], [_r[1][i] for i in range(_r[-1])])
+            (
+                [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[-1])],
+                [_r[1][i] for i in range(_r[-1] if _r[1] else 0)],
+            )
             if _r[0] is not None
             else None
         )
