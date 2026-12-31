@@ -5218,6 +5218,26 @@ class SpatialSet(Set):
         _r = spatialset_srid(self._inner)
         return _r
 
+    def to_geog(self) -> shpb.BaseGeometry | None:
+        """MEOS function: spatialset_to_geog"""
+        _r = spatialset_to_geog(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def to_geography(self) -> shpb.BaseGeometry | None:
+        """MEOS function: spatialset_to_geog"""
+        _r = spatialset_to_geog(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def to_geom(self) -> shpb.BaseGeometry | None:
+        """MEOS function: spatialset_to_geom"""
+        _r = spatialset_to_geom(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def to_geometry(self) -> shpb.BaseGeometry | None:
+        """MEOS function: spatialset_to_geom"""
+        _r = spatialset_to_geom(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
     def to_stbox(self) -> pymeos.STBox | None:
         """MEOS function: spatialset_to_stbox"""
         _r = spatialset_to_stbox(self._inner)
