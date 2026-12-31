@@ -30,7 +30,7 @@ from pymeos_cffi.functions import _ffi
 
 import pymeos
 
-from .._elements import elements
+from .._elements import element_at, elements
 
 __all__ = [
     "MeosArray",
@@ -172,7 +172,7 @@ class NDStats:
         _r = tspatial_stats_histogram(self._inner)
         return (
             HistogramCells(
-                [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[-1])],
+                [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[-1])],
                 [_r[1][i] for i in range(_r[-1] if _r[1] else 0)],
             )
             if _r[0] is not None
@@ -908,7 +908,7 @@ class SpanStats:
     def bounds(self) -> list | None:
         """MEOS function: span_stats_bounds"""
         _r = span_stats_bounds(self._inner)
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     @staticmethod
     def deserialize(bytes: bytes) -> SpanStats | None:

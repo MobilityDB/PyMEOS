@@ -32,7 +32,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias, warn_deprecated
-from .._elements import elements
+from .._elements import element_at, elements
 from ..geometry import gserialized_to_shapely_geometry
 
 __all__ = [
@@ -302,19 +302,19 @@ class Set:
         _r = set_merge_each_n_spans(
             self._inner, (int32_in(elems_per_span) if isinstance(elems_per_span, str) else elems_per_span)
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def merge_n_spans(self, span_count: int) -> list | None:
         """MEOS function: set_merge_n_spans"""
         _r = set_merge_n_spans(self._inner, (int32_in(span_count) if isinstance(span_count, str) else span_count))
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def merge_query_spans(self, query: Span) -> list | None:
         """MEOS function: set_merge_query_spans"""
         if not isinstance(query, Span) and query is not None:
             raise TypeError(f"merge_query_spans of Set takes no {type(query).__name__}")
         _r = set_merge_query_spans(self._inner, query._inner if query is not None else None)
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def minus(self, s2: Set | Span | SpanSet) -> Set | SpanSet | None:
         """MEOS functions: minus_set_set, minus_set_span, minus_set_spanset"""
@@ -392,19 +392,19 @@ class Set:
     def spans(self) -> list | None:
         """MEOS function: set_spans"""
         _r = set_spans(self._inner)
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def split_each_n_spans(self, elems_per_span: int) -> list | None:
         """MEOS function: set_split_each_n_spans"""
         _r = set_split_each_n_spans(
             self._inner, (int32_in(elems_per_span) if isinstance(elems_per_span, str) else elems_per_span)
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def split_n_spans(self, span_count: int) -> list | None:
         """MEOS function: set_split_n_spans"""
         _r = set_split_n_spans(self._inner, (int32_in(span_count) if isinstance(span_count, str) else span_count))
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     @staticmethod
     def t_count(values: list[Set]) -> pymeos.Temporal | None:
@@ -1030,19 +1030,19 @@ class SpanSet:
         _r = spanset_merge_each_n_spans(
             self._inner, (int32_in(elems_per_span) if isinstance(elems_per_span, str) else elems_per_span)
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def merge_n_spans(self, span_count: int) -> list | None:
         """MEOS function: spanset_merge_n_spans"""
         _r = spanset_merge_n_spans(self._inner, (int32_in(span_count) if isinstance(span_count, str) else span_count))
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def merge_query_spans(self, query: Span) -> list | None:
         """MEOS function: spanset_merge_query_spans"""
         if not isinstance(query, Span) and query is not None:
             raise TypeError(f"merge_query_spans of SpanSet takes no {type(query).__name__}")
         _r = spanset_merge_query_spans(self._inner, query._inner if query is not None else None)
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def minus(self, set: Set | Span | SpanSet) -> SpanSet | None:
         """MEOS functions: minus_spanset_set, minus_spanset_span, minus_spanset_spanset"""
@@ -1132,7 +1132,7 @@ class SpanSet:
     def spans(self) -> list | None:
         """MEOS function: spanset_spans"""
         _r = spanset_spans(self._inner)
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     @staticmethod
     def spanset_union_agg(values: list[SpanSet]) -> SpanSet | None:
@@ -1149,12 +1149,12 @@ class SpanSet:
         _r = spanset_split_each_n_spans(
             self._inner, (int32_in(elems_per_span) if isinstance(elems_per_span, str) else elems_per_span)
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def split_n_spans(self, span_count: int) -> list | None:
         """MEOS function: spanset_split_n_spans"""
         _r = spanset_split_n_spans(self._inner, (int32_in(span_count) if isinstance(span_count, str) else span_count))
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def start_span(self) -> Span | None:
         """MEOS function: spanset_start_span"""
@@ -1644,7 +1644,7 @@ class BigIntSpan(Span):
             (int64_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def contains(self, i: int | Span | SpanSet) -> bool:
         """MEOS functions: contains_span_bigint, contains_span_span, contains_span_spanset"""
@@ -1976,7 +1976,7 @@ class BigIntSpanSet(SpanSet):
             (int64_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def contains(self, i: int | Span | SpanSet) -> bool:
         """MEOS functions: contains_spanset_bigint, contains_spanset_span, contains_spanset_spanset"""
@@ -2660,7 +2660,7 @@ class DateSpan(Span):
             (date_in(torigin) if isinstance(torigin, str) else date_to_date_adt(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def contains(self, d: date | Span | SpanSet) -> bool:
         """MEOS functions: contains_span_date, contains_span_span, contains_span_spanset"""
@@ -2994,7 +2994,7 @@ class DateSpanSet(SpanSet):
             (date_in(torigin) if isinstance(torigin, str) else date_to_date_adt(torigin)),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def contains(self, d: date | Span | SpanSet) -> bool:
         """MEOS functions: contains_spanset_date, contains_spanset_span, contains_spanset_spanset"""
@@ -3640,7 +3640,7 @@ class FloatSpan(Span):
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def ceil(self) -> Span | None:
         """MEOS function: floatspan_ceil"""
@@ -3997,7 +3997,7 @@ class FloatSpanSet(SpanSet):
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def ceil(self) -> SpanSet | None:
         """MEOS function: floatspanset_ceil"""
@@ -4645,7 +4645,7 @@ class IntSpan(Span):
             (int32_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def contains(self, i: int | Span | SpanSet) -> bool:
         """MEOS functions: contains_span_int, contains_span_span, contains_span_spanset"""
@@ -4975,7 +4975,7 @@ class IntSpanSet(SpanSet):
             (int32_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def contains(self, i: int | Span | SpanSet) -> bool:
         """MEOS functions: contains_spanset_int, contains_spanset_span, contains_spanset_spanset"""
@@ -6158,7 +6158,7 @@ class TsTzSpan(Span):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def contained(self, bbox: TBox | Temporal | STBox | Span | SpanSet) -> bool:
         """MEOS functions: contained_tstzspan_tbox, contained_tstzspan_temporal, contained_tstzspan_stbox, contained_span_span, contained_span_spanset"""
@@ -6712,7 +6712,7 @@ class TsTzSpanSet(SpanSet):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def contained(self, bbox: TBox | Temporal | STBox | Span | SpanSet) -> bool:
         """MEOS functions: contained_tstzspanset_tbox, contained_tstzspanset_temporal, contained_tstzspanset_stbox, contained_spanset_span, contained_spanset_spanset"""

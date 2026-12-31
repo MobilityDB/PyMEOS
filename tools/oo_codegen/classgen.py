@@ -1185,10 +1185,11 @@ class Generator:
         if not ctype.endswith("*"):
             if f"{ctype}*" in self.m.class_of_ctype and expr.endswith("[i]"):
                 # Values one after another in one block (spanset_spans) are each the
-                # address of one, as MEOS.NET's ReleaseTests read spanset_spans
+                # address of one, holding the block (#element_at of pymeos/_elements.py),
+                # as MEOS.NET's ReleaseTests read spanset_spans
                 one = copy.copy(slot)
                 one.ctype, one.is_list = f"{ctype}*", False
-                return self.answer(one, f"({expr[:-3]} + i)")
+                return self.answer(one, f"element_at({expr[:-3]}, i)")
             # A Datum states no type to read it as.
             return None
         one = copy.copy(slot)
@@ -2920,8 +2921,9 @@ class Generator:
         used = [name for name in ("deprecated_alias", "warn_deprecated") if f"{name}(" in text]
         if used:
             out.insert(out.index("import pymeos") + 1, f"from .._deprecated import {', '.join(used)}")
-        if "elements(" in text:
-            out.insert(out.index("import pymeos") + 1, "from .._elements import elements")
+        used = [name for name in ("element_at", "elements") if f"{name}(" in text]
+        if used:
+            out.insert(out.index("import pymeos") + 1, f"from .._elements import {', '.join(used)}")
         if any("gserialized_to_shapely_geometry(" in line for line in out):
             # The shapely geometry of an answer is PyMEOS's, as #emit_faithful_mixin imports it.
             out.insert(

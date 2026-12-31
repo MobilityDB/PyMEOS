@@ -33,7 +33,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias, warn_deprecated
-from .._elements import elements
+from .._elements import element_at, elements
 from ..geometry import gserialized_to_shapely_geometry
 
 __all__ = [
@@ -1399,19 +1399,19 @@ class Temporal:
         _r = temporal_merge_each_n_spans(
             self._inner, (int32_in(elem_count) if isinstance(elem_count, str) else elem_count)
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def merge_n_spans(self, span_count: int) -> list | None:
         """MEOS function: temporal_merge_n_spans"""
         _r = temporal_merge_n_spans(self._inner, (int32_in(span_count) if isinstance(span_count, str) else span_count))
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def merge_query_spans(self, query: Span) -> list | None:
         """MEOS function: temporal_merge_query_spans"""
         if not isinstance(query, pymeos.Span) and query is not None:
             raise TypeError(f"merge_query_spans of Temporal takes no {type(query).__name__}")
         _r = temporal_merge_query_spans(self._inner, query._inner if query is not None else None)
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def min_dist_simplify(self, dist: float) -> Temporal | None:
         """MEOS function: temporal_min_dist_simplify"""
@@ -1682,19 +1682,19 @@ class Temporal:
     def spans(self) -> list | None:
         """MEOS function: temporal_spans"""
         _r = temporal_spans(self._inner)
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def split_each_n_spans(self, elem_count: int) -> list | None:
         """MEOS function: temporal_split_each_n_spans"""
         _r = temporal_split_each_n_spans(
             self._inner, (int32_in(elem_count) if isinstance(elem_count, str) else elem_count)
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def split_n_spans(self, span_count: int) -> list | None:
         """MEOS function: temporal_split_n_spans"""
         _r = temporal_split_n_spans(self._inner, (int32_in(span_count) if isinstance(span_count, str) else span_count))
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def start_instant(self) -> TInstant | None:
         """MEOS function: temporal_start_instant"""
@@ -1829,7 +1829,7 @@ class Temporal:
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def timestamps(self) -> list[datetime] | None:
         """MEOS function: temporal_timestamps"""
@@ -2487,19 +2487,19 @@ class TNumber(Temporal):
         _r = tnumber_merge_each_n_tboxes(
             self._inner, (int32_in(elem_count) if isinstance(elem_count, str) else elem_count)
         )
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def merge_n_tboxes(self, box_count: int) -> list | None:
         """MEOS function: tnumber_merge_n_tboxes"""
         _r = tnumber_merge_n_tboxes(self._inner, (int32_in(box_count) if isinstance(box_count, str) else box_count))
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def merge_query_tboxes(self, query: TBox) -> list | None:
         """MEOS function: tnumber_merge_query_tboxes"""
         if not isinstance(query, pymeos.TBox) and query is not None:
             raise TypeError(f"merge_query_tboxes of TNumber takes no {type(query).__name__}")
         _r = tnumber_merge_query_tboxes(self._inner, query._inner if query is not None else None)
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def minus_span(self, span: Span) -> Temporal | None:
         """MEOS function: tnumber_minus_span"""
@@ -2650,12 +2650,12 @@ class TNumber(Temporal):
         _r = tnumber_split_each_n_tboxes(
             self._inner, (int32_in(elem_count) if isinstance(elem_count, str) else elem_count)
         )
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def split_n_tboxes(self, box_count: int) -> list | None:
         """MEOS function: tnumber_split_n_tboxes"""
         _r = tnumber_split_n_tboxes(self._inner, (int32_in(box_count) if isinstance(box_count, str) else box_count))
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def t_add(self, tnumber2: Temporal) -> Temporal | None:
         """MEOS function: add_tnumber_tnumber"""
@@ -2695,7 +2695,7 @@ class TNumber(Temporal):
     def tboxes(self) -> list | None:
         """MEOS function: tnumber_tboxes"""
         _r = tnumber_tboxes(self._inner)
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def to_span(self) -> pymeos.Span | None:
         """MEOS function: tnumber_to_span"""
@@ -3854,7 +3854,7 @@ class TBigInt(TNumber):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def time_split(
         self, duration: timedelta, torigin: datetime = "-infinity", border_inc: bool = True, zone: str = "UTC"
@@ -3925,7 +3925,7 @@ class TBigInt(TNumber):
             (int64_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def value_boxes(self, vsize: int, vorigin: int = 0, border_inc: bool = True) -> list | None:
         """MEOS function: tbigint_value_boxes"""
@@ -3935,7 +3935,7 @@ class TBigInt(TNumber):
             (int64_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def value_n(self, n: int) -> int | None:
         """MEOS function: tbigint_value_n"""
@@ -3973,7 +3973,7 @@ class TBigInt(TNumber):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def value_time_split(
         self,
@@ -6848,7 +6848,7 @@ class TFloat(TNumber):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def time_split(
         self, duration: timedelta, torigin: datetime = "-infinity", border_inc: bool = True, zone: str = "UTC"
@@ -6904,7 +6904,7 @@ class TFloat(TNumber):
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def value_boxes(self, vsize: float, vorigin: float = 0.0, border_inc: bool = True) -> list | None:
         """MEOS function: tfloat_value_boxes"""
@@ -6914,7 +6914,7 @@ class TFloat(TNumber):
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def value_n(self, n: int) -> float | None:
         """MEOS function: tfloat_value_n"""
@@ -6952,7 +6952,7 @@ class TFloat(TNumber):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def value_time_split(
         self,
@@ -8311,19 +8311,19 @@ class TGeo(TSpatial):
         _r = tgeo_merge_each_n_stboxes(
             self._inner, (int32_in(elem_count) if isinstance(elem_count, str) else elem_count)
         )
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def merge_n_stboxes(self, box_count: int) -> list | None:
         """MEOS function: tgeo_merge_n_stboxes"""
         _r = tgeo_merge_n_stboxes(self._inner, (int32_in(box_count) if isinstance(box_count, str) else box_count))
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def merge_query_stboxes(self, query: STBox) -> list | None:
         """MEOS function: tgeo_merge_query_stboxes"""
         if not isinstance(query, pymeos.STBox) and query is not None:
             raise TypeError(f"merge_query_stboxes of TGeo takes no {type(query).__name__}")
         _r = tgeo_merge_query_stboxes(self._inner, query._inner if query is not None else None)
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def minus_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tgeo_minus_geom"""
@@ -8513,7 +8513,7 @@ class TGeo(TSpatial):
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def space_time_boxes(
         self,
@@ -8544,7 +8544,7 @@ class TGeo(TSpatial):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def space_time_volume(self, spheroid: bool = True) -> float | None:
         """MEOS function: tgeo_space_time_volume"""
@@ -8556,12 +8556,12 @@ class TGeo(TSpatial):
         _r = tgeo_split_each_n_stboxes(
             self._inner, (int32_in(elem_count) if isinstance(elem_count, str) else elem_count)
         )
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def split_n_stboxes(self, box_count: int) -> list | None:
         """MEOS function: tgeo_split_n_stboxes"""
         _r = tgeo_split_n_stboxes(self._inner, (int32_in(box_count) if isinstance(box_count, str) else box_count))
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def start_value(self) -> shpb.BaseGeometry | None:
         """MEOS function: tgeo_start_value"""
@@ -8571,7 +8571,7 @@ class TGeo(TSpatial):
     def stboxes(self) -> list | None:
         """MEOS function: tgeo_stboxes"""
         _r = tgeo_stboxes(self._inner)
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     @staticmethod
     def t_contains(gs: shpb.BaseGeometry, temp: Temporal) -> Temporal | None:
@@ -9064,7 +9064,7 @@ class TGeo(TSpatial):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def translate(self, deltax: float, deltay: float, deltaz: float = 0) -> Temporal | None:
         """MEOS function: tgeo_translate"""
@@ -9787,7 +9787,7 @@ class TInt(TNumber):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def time_split(
         self, duration: timedelta, torigin: datetime = "-infinity", border_inc: bool = True, zone: str = "UTC"
@@ -9843,7 +9843,7 @@ class TInt(TNumber):
             (int32_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_collection(_r[0] + i) for i in range(_r[1])] if _r[0] is not None else None
+        return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def value_boxes(self, vsize: int, vorigin: int = 0, border_inc: bool = True) -> list | None:
         """MEOS function: tint_value_boxes"""
@@ -9853,7 +9853,7 @@ class TInt(TNumber):
             (int32_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def value_n(self, n: int) -> int | None:
         """MEOS function: tint_value_n"""
@@ -9891,7 +9891,7 @@ class TInt(TNumber):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [_wrap(pymeos.TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def value_time_split(
         self,
@@ -14334,19 +14334,19 @@ class TRGeometry(TSpatial):
         _r = trgeometry_merge_each_n_stboxes(
             self._inner, (int32_in(elem_count) if isinstance(elem_count, str) else elem_count)
         )
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def merge_n_stboxes(self, box_count: int) -> list | None:
         """MEOS function: trgeometry_merge_n_stboxes"""
         _r = trgeometry_merge_n_stboxes(self._inner, (int32_in(box_count) if isinstance(box_count, str) else box_count))
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def merge_query_stboxes(self, query: STBox) -> list | None:
         """MEOS function: trgeometry_merge_query_stboxes"""
         if not isinstance(query, pymeos.STBox) and query is not None:
             raise TypeError(f"merge_query_stboxes of TRGeometry takes no {type(query).__name__}")
         _r = trgeometry_merge_query_stboxes(self._inner, query._inner if query is not None else None)
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def minus_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: trgeometry_minus_geom"""
@@ -14488,7 +14488,7 @@ class TRGeometry(TSpatial):
             (bool_in(bitmatrix) if isinstance(bitmatrix, str) else bitmatrix),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def space_time_boxes(
         self,
@@ -14519,7 +14519,7 @@ class TRGeometry(TSpatial):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def space_time_volume(self) -> float | None:
         """MEOS function: trgeometry_space_time_volume"""
@@ -14536,12 +14536,12 @@ class TRGeometry(TSpatial):
         _r = trgeometry_split_each_n_stboxes(
             self._inner, (int32_in(elem_count) if isinstance(elem_count, str) else elem_count)
         )
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def split_n_stboxes(self, box_count: int) -> list | None:
         """MEOS function: trgeometry_split_n_stboxes"""
         _r = trgeometry_split_n_stboxes(self._inner, (int32_in(box_count) if isinstance(box_count, str) else box_count))
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def start_value(self) -> shpb.BaseGeometry | None:
         """MEOS function: trgeometry_start_value"""
@@ -14551,7 +14551,7 @@ class TRGeometry(TSpatial):
     def stboxes(self) -> list | None:
         """MEOS function: trgeometry_stboxes"""
         _r = trgeometry_stboxes(self._inner)
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     @staticmethod
     def t_count(values: list[TRGeometry]) -> Temporal | None:
@@ -14827,7 +14827,7 @@ class TRGeometry(TSpatial):
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [_wrap(pymeos.STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def time_split(
         self, duration: timedelta, torigin: datetime = "-infinity", border_inc: bool = True, zone: str = "UTC"
