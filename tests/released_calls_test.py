@@ -1180,12 +1180,14 @@ CALLS = [
         ),
         "float:313424.65220079315",
     ),
+    # The two points meet at 00:00:52.675318: PyMEOS 1.3.0 answers their distance 0.0107 seconds
+    # before, 0.0275 meters
     (
         "nearest_approach_distance",
         lambda: TGeogPointSeq("[Point(1 1)@2019-09-01, Point(3 3)@2019-09-03]").nearest_approach_distance(
             *[TGeogPointSeq("[Point(3 1)@2019-09-01, Point(1 3)@2019-09-03]")]
         ),
-        "float:0.027529533947162316",
+        "float:0",
     ),
     (
         "distance",
@@ -1209,7 +1211,7 @@ CALLS = [
         lambda: TGeogPointSeq("[Point(1 1)@2019-09-01, Point(3 3)@2019-09-03]").distance(
             *[TGeogPointSeq("[Point(3 1)@2019-09-01, Point(1 3)@2019-09-03]")]
         ),
-        "TFloatSeq:[222605.29609673537@2019-09-01 00:00:00+00, 0.027529533947162@2019-09-02 00:00:52.664627+00, 222335.87009153757@2019-09-03 00:00:00+00]",
+        "TFloatSeq:[222605.29609673537@2019-09-01 00:00:00+00, 0@2019-09-02 00:00:52.675318+00, 222335.87009153757@2019-09-03 00:00:00+00]",
     ),
     (
         "is_above",
