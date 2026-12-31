@@ -19,7 +19,10 @@
 # AN "AS IS" BASIS, AND UNIVERSITE LIBRE DE BRUXELLES HAS NO OBLIGATIONS TO
 # PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
+import gc
 from datetime import datetime, timedelta, timezone
+
+from pymeos_cffi.functions import _ffi
 
 from pymeos import (
     GeomTimes,
@@ -40,6 +43,7 @@ from pymeos import (
     TIntSeq,
     TsTzSpanSet,
 )
+from pymeos._elements import element_at
 from tests.conftest import TestPyMEOS
 
 
@@ -100,3 +104,20 @@ class TestRows(TestPyMEOS):
             coords = trip.coords()
             assert isinstance(coords, PointCoords)
             assert (coords.xcoords, coords.ycoords, coords.zcoords, coords.times) == ([1, 3], [2, 4], z, days)
+
+    def test_an_element_holds_the_array_it_stands_in(self):
+        # The array is released once its last element is, as #TheValuesOfOneBlockShareItsOwner of
+        # the ReleaseTests of MEOS.NET reads it
+        released = []
+        block = _ffi.gc(_ffi.new("Span[]", 3), lambda _: released.append(True))
+        held = [element_at(block, i) for i in range(3)]
+        assert [e - block for e in held] == [0, 1, 2]
+        del block
+        gc.collect()
+        assert released == []
+        del held[1:]
+        gc.collect()
+        assert released == []
+        held.clear()
+        gc.collect()
+        assert released == [True]

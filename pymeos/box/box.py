@@ -32,6 +32,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
+from .._elements import element_at
 from ..geometry import gserialized_to_shapely_geometry
 
 __all__ = ["STBox", "TBox", "IndexSTBox", "IndexTBox"]
@@ -1089,7 +1090,7 @@ class STBox:
     def quad_split(self) -> list | None:
         """MEOS function: stbox_quad_split"""
         _r = stbox_quad_split(self._inner)
-        return [_wrap(STBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def right(self, box2: STBox | Temporal) -> bool:
         """MEOS functions: right_stbox_stbox, right_stbox_tspatial"""
@@ -1184,7 +1185,9 @@ class STBox:
             else None,
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [IndexSTBox(i + 1, _wrap(STBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
+        return (
+            [IndexSTBox(i + 1, _wrap(STBox, element_at(_r[0], i))) for i in range(_r[1])] if _r[0] is not None else None
+        )
 
     def space_time_tiles(
         self,
@@ -1213,7 +1216,9 @@ class STBox:
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [IndexSTBox(i + 1, _wrap(STBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
+        return (
+            [IndexSTBox(i + 1, _wrap(STBox, element_at(_r[0], i))) for i in range(_r[1])] if _r[0] is not None else None
+        )
 
     def spatial_distance(self, box2: STBox) -> float:
         """MEOS function: stbox_spatial_distance"""
@@ -1260,7 +1265,9 @@ class STBox:
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [IndexSTBox(i + 1, _wrap(STBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
+        return (
+            [IndexSTBox(i + 1, _wrap(STBox, element_at(_r[0], i))) for i in range(_r[1])] if _r[0] is not None else None
+        )
 
     def to_geo(self) -> shpb.BaseGeometry | None:
         """MEOS function: stbox_to_geo"""
@@ -2179,7 +2186,9 @@ class TBox:
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [IndexTBox(i + 1, _wrap(TBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
+        return (
+            [IndexTBox(i + 1, _wrap(TBox, element_at(_r[0], i))) for i in range(_r[1])] if _r[0] is not None else None
+        )
 
     def time_tiles_bigint(self, duration: timedelta, torigin: datetime, border_inc: bool, zone: str) -> list | None:
         """MEOS function: tbigintbox_time_tiles"""
@@ -2192,7 +2201,7 @@ class TBox:
             border_inc,
             zone,
         )
-        return [_wrap(TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def time_tiles_float(self, duration: timedelta, torigin: datetime, border_inc: bool, zone: str) -> list | None:
         """MEOS function: tfloatbox_time_tiles"""
@@ -2205,7 +2214,7 @@ class TBox:
             border_inc,
             zone,
         )
-        return [_wrap(TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def time_tiles_int(self, duration: timedelta, torigin: datetime, border_inc: bool, zone: str) -> list | None:
         """MEOS function: tintbox_time_tiles"""
@@ -2218,7 +2227,7 @@ class TBox:
             border_inc,
             zone,
         )
-        return [_wrap(TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
+        return [_wrap(TBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def to_bigintspan(self) -> pymeos.Span | None:
         """MEOS function: tbox_to_bigintspan"""
@@ -2260,7 +2269,9 @@ class TBox:
             (int64_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [IndexTBox(i + 1, _wrap(TBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
+        return (
+            [IndexTBox(i + 1, _wrap(TBox, element_at(_r[0], i))) for i in range(_r[1])] if _r[0] is not None else None
+        )
 
     def value_tiles_float(self, vsize: float, vorigin: float = 0.0, border_inc: bool = True) -> list[IndexTBox] | None:
         """MEOS function: tfloatbox_value_tiles"""
@@ -2270,7 +2281,9 @@ class TBox:
             (float8_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [IndexTBox(i + 1, _wrap(TBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
+        return (
+            [IndexTBox(i + 1, _wrap(TBox, element_at(_r[0], i))) for i in range(_r[1])] if _r[0] is not None else None
+        )
 
     def value_tiles_int(self, vsize: int, vorigin: int = 0, border_inc: bool = True) -> list[IndexTBox] | None:
         """MEOS function: tintbox_value_tiles"""
@@ -2280,7 +2293,9 @@ class TBox:
             (int32_in(vorigin) if isinstance(vorigin, str) else vorigin),
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
         )
-        return [IndexTBox(i + 1, _wrap(TBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
+        return (
+            [IndexTBox(i + 1, _wrap(TBox, element_at(_r[0], i))) for i in range(_r[1])] if _r[0] is not None else None
+        )
 
     def value_time_tiles_bigint(
         self,
@@ -2303,7 +2318,9 @@ class TBox:
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [IndexTBox(i + 1, _wrap(TBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
+        return (
+            [IndexTBox(i + 1, _wrap(TBox, element_at(_r[0], i))) for i in range(_r[1])] if _r[0] is not None else None
+        )
 
     def value_time_tiles_float(
         self,
@@ -2326,7 +2343,9 @@ class TBox:
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [IndexTBox(i + 1, _wrap(TBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
+        return (
+            [IndexTBox(i + 1, _wrap(TBox, element_at(_r[0], i))) for i in range(_r[1])] if _r[0] is not None else None
+        )
 
     def value_time_tiles_int(
         self,
@@ -2349,7 +2368,9 @@ class TBox:
             (bool_in(border_inc) if isinstance(border_inc, str) else border_inc),
             zone,
         )
-        return [IndexTBox(i + 1, _wrap(TBox, (_r[0] + i))) for i in range(_r[1])] if _r[0] is not None else None
+        return (
+            [IndexTBox(i + 1, _wrap(TBox, element_at(_r[0], i))) for i in range(_r[1])] if _r[0] is not None else None
+        )
 
     def x_max(self) -> float | None:
         """MEOS function: tbox_xmax"""
