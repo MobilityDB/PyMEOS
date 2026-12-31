@@ -6002,6 +6002,16 @@ class TCBuffer(TSpatial):
         _r = tcbuffer_to_tgeompoint(self._inner)
         return _temporal(_r)
 
+    def to_geomeas(self) -> shpb.BaseGeometry | None:
+        """MEOS function: tcbuffer_to_geomeas"""
+        _r = tcbuffer_to_geomeas(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def to_geometry(self) -> shpb.BaseGeometry | None:
+        """MEOS function: tcbuffer_to_geomeas"""
+        _r = tcbuffer_to_geomeas(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
     def to_tfloat(self) -> Temporal | None:
         """MEOS function: tcbuffer_to_tfloat"""
         _r = tcbuffer_to_tfloat(self._inner)
@@ -9095,6 +9105,21 @@ class TGeo(TSpatial):
             zone,
         )
         return [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
+
+    def to_geography(self) -> shpb.BaseGeometry | None:
+        """MEOS function: tgeo_to_geomeas"""
+        _r = tgeo_to_geomeas(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def to_geomeas(self) -> shpb.BaseGeometry | None:
+        """MEOS function: tgeo_to_geomeas"""
+        _r = tgeo_to_geomeas(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
+
+    def to_geometry(self) -> shpb.BaseGeometry | None:
+        """MEOS function: tgeo_to_geomeas"""
+        _r = tgeo_to_geomeas(self._inner)
+        return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
     def translate(self, deltax: float, deltay: float, deltaz: float = 0) -> Temporal | None:
         """MEOS function: tgeo_translate"""
