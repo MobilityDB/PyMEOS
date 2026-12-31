@@ -42,6 +42,7 @@ from pymeos import (
     TimeTFloat,
     TIntSeq,
     TsTzSpanSet,
+    Warp,
 )
 from pymeos._elements import element_at
 from tests.conftest import TestPyMEOS
@@ -104,6 +105,14 @@ class TestRows(TestPyMEOS):
             coords = trip.coords()
             assert isinstance(coords, PointCoords)
             assert (coords.xcoords, coords.ycoords, coords.zcoords, coords.times) == ([1, 3], [2, 4], z, days)
+
+    def test_a_warping_path_is_a_list_of_pairs(self):
+        # The instants each step of the path pairs, as MobilityDB's dynTimeWarpPath answers them
+        first = TFloatSeq("[1@2001-01-01, 5@2001-01-02, 3@2001-01-03]")
+        second = TFloatSeq("[1@2001-01-01, 3@2001-01-03]")
+        for path in (first.dyn_time_warp_path(second), first.frechet_distance_path(second)):
+            assert {type(w) for w in path} == {Warp}
+            assert sorted([path[0], path[-1]]) == [Warp(0, 0), Warp(2, 1)]
 
     def test_an_element_holds_the_array_it_stands_in(self):
         # The array is released once its last element is, as #TheValuesOfOneBlockShareItsOwner of

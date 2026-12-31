@@ -185,6 +185,7 @@ __all__ = [
     "TimeTText",
     "TimeTgeog",
     "TimeTgeom",
+    "Warp",
 ]
 
 
@@ -600,6 +601,13 @@ class TimeTgeom(typing.NamedTuple):
 
     time: datetime
     tgeom: TGeometry
+
+
+class Warp(typing.NamedTuple):
+    """A row of ``warp``."""
+
+    i: int
+    j: int
 
 
 def _wrap(cls, inner):
@@ -1104,6 +1112,17 @@ class Temporal:
         )
         return _r
 
+    def dyn_time_warp_path(self, temp2: Temporal, spheroid: bool = True) -> list[Warp] | None:
+        """MEOS function: temporal_dyn_time_warp_path"""
+        if not isinstance(temp2, Temporal) and temp2 is not None:
+            raise TypeError(f"dyn_time_warp_path of Temporal takes no {type(temp2).__name__}")
+        _r = temporal_dyn_time_warp_path(
+            self._inner,
+            temp2._inner if temp2 is not None else None,
+            (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
+        )
+        return [Warp(_r[0][i].i, _r[0][i].j) for i in range(_r[1])] if _r[0] is not None else None
+
     def e_equal(self, temp2: Temporal) -> bool | None:
         """MEOS function: ever_eq_temporal_temporal"""
         if not isinstance(temp2, Temporal) and temp2 is not None:
@@ -1245,6 +1264,17 @@ class Temporal:
             (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
         )
         return _r
+
+    def frechet_distance_path(self, temp2: Temporal, spheroid: bool = True) -> list[Warp] | None:
+        """MEOS function: temporal_frechet_distance_path"""
+        if not isinstance(temp2, Temporal) and temp2 is not None:
+            raise TypeError(f"frechet_distance_path of Temporal takes no {type(temp2).__name__}")
+        _r = temporal_frechet_distance_path(
+            self._inner,
+            temp2._inner if temp2 is not None else None,
+            (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
+        )
+        return [Warp(_r[0][i].i, _r[0][i].j) for i in range(_r[1])] if _r[0] is not None else None
 
     @staticmethod
     def from_binary(wkb: bytes) -> Temporal | None:

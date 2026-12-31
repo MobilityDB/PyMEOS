@@ -31,9 +31,33 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
-from .._elements import elements
+from .._elements import block, elements
+from ..geometry import gserialized_to_shapely_geometry
 
-__all__ = ["BandStats", "RaQuet", "Raster"]
+__all__ = ["BandStats", "RaQuet", "Raster", "GeomVal", "PixelAsPoints", "ValueCount"]
+
+
+class GeomVal(typing.NamedTuple):
+    """A row of ``geomval``."""
+
+    geom: shpb.BaseGeometry
+    val: float
+
+
+class PixelAsPoints(typing.NamedTuple):
+    """A row of ``pixelAsPoints``."""
+
+    geom: shpb.BaseGeometry
+    val: float
+    x: int
+    y: int
+
+
+class ValueCount(typing.NamedTuple):
+    """A row of ``valueCount``."""
+
+    value: float
+    count: int
 
 
 def _wrap(cls, inner):
@@ -742,6 +766,19 @@ class Raster:
         _r = div_float_raster((float8_in(self) if isinstance(self, str) else self), d._inner if d is not None else None)
         return _wrap(Raster, _r)
 
+    def dump_as_polygons(self, band: int = 1, exclude_nodata: bool = True) -> list[GeomVal] | None:
+        """MEOS function: raster_dump_as_polygons"""
+        _r = raster_dump_as_polygons(
+            self._inner,
+            (int32_in(band) if isinstance(band, str) else band),
+            (bool_in(exclude_nodata) if isinstance(exclude_nodata, str) else exclude_nodata),
+        )
+        return (
+            [GeomVal(gserialized_to_shapely_geometry(_r[0][i].geom), _r[0][i].val) for i in range(_r[1])]
+            if _r[0] is not None
+            else None
+        )
+
     def dump_values(self, band: int, exclude_nodata: bool = True) -> list[float | None] | None:
         """MEOS function: raster_dump_values"""
         _r = raster_dump_values(
@@ -1127,6 +1164,22 @@ class Raster:
         _r = raster_num_bands(self._inner)
         return _r
 
+    def pixel_as_points(self, band: int = 1, exclude_nodata: bool = True) -> list[PixelAsPoints] | None:
+        """MEOS function: raster_pixel_as_points"""
+        _r = raster_pixel_as_points(
+            self._inner,
+            (int32_in(band) if isinstance(band, str) else band),
+            (bool_in(exclude_nodata) if isinstance(exclude_nodata, str) else exclude_nodata),
+        )
+        return (
+            [
+                PixelAsPoints(gserialized_to_shapely_geometry(_r[0][i].geom), _r[0][i].value, _r[0][i].x, _r[0][i].y)
+                for i in range(_r[1])
+            ]
+            if _r[0] is not None
+            else None
+        )
+
     @staticmethod
     def raster_union(values: list[Raster], band: int, uniontype: typing.Any) -> Raster | None:
         """Aggregate rasterUnion: MEOS raster_union_transfn over the values, then raster_union_finalfn"""
@@ -1181,6 +1234,34 @@ class Raster:
         """MEOS function: raster_scale_y"""
         _r = raster_scale_y(self._inner)
         return _r
+
+    def set_values(
+        self,
+        band: int,
+        x: int,
+        y: int,
+        values: list[list[float | None]],
+        noset: list[list[bool | None]] | None = None,
+        keepnodata: bool = False,
+    ) -> Raster | None:
+        """MEOS function: raster_set_values"""
+        _r = raster_set_values(
+            self._inner,
+            (int32_in(band) if isinstance(band, str) else band),
+            (int32_in(x) if isinstance(x, str) else x),
+            (int32_in(y) if isinstance(y, str) else y),
+            (_values := block("values", values, 0)).width,
+            _values.height,
+            _values.values,
+            _values.nulls,
+            _ffi.new("bool[]", _noset.values)
+            if (_noset := block("noset", noset, False, optional=True)).values
+            else None,
+            _noset.width,
+            _noset.height,
+            (bool_in(keepnodata) if isinstance(keepnodata, str) else keepnodata),
+        )
+        return _wrap(Raster, _r)
 
     def skew_x(self) -> float:
         """MEOS function: raster_skew_x"""
@@ -1524,6 +1605,19 @@ class Raster:
             resample,
         )
         return _temporal(_r)
+
+    def value_count(
+        self, band: int = 1, exclude_nodata: bool = True, searchvalues: list[float] = None, roundto: float = 0
+    ) -> list[ValueCount] | None:
+        """MEOS function: raster_value_count"""
+        _r = raster_value_count(
+            self._inner,
+            (int32_in(band) if isinstance(band, str) else band),
+            (bool_in(exclude_nodata) if isinstance(exclude_nodata, str) else exclude_nodata),
+            elements(searchvalues),
+            (float8_in(roundto) if isinstance(roundto, str) else roundto),
+        )
+        return [ValueCount(_r[0][i].value, _r[0][i].count) for i in range(_r[1])] if _r[0] is not None else None
 
     @staticmethod
     def value_gdal(traj: Temporal, path: str, band: int = 1) -> pymeos.Temporal | None:
