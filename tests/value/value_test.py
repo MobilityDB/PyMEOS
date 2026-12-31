@@ -28,6 +28,7 @@ import shapely
 import pymeos
 from pymeos import (
     FloatSpan,
+    HistogramCells,
     IndexNeighbor,
     MeosArray,
     MeosException,
@@ -191,9 +192,10 @@ class TestStats(TestPyMEOS):
         points = [TGeomPointInst(f"Point({x!r} {y!r})@2001-01-01") for x, y in at]
         stats, time = NDStats.make(points, 100), TemporalStats.make(points, 100)
         assert stats.sel(time, "&&", box) == pytest.approx(share, abs=0.05)
-        cells, values = stats.histogram()
-        assert len(cells) == len(values)
-        assert sum(values) == pytest.approx(COUNT)
+        cells = stats.histogram()
+        assert isinstance(cells, HistogramCells)
+        assert len(cells.boxes) == len(cells.values)
+        assert sum(cells.values) == pytest.approx(COUNT)
 
     def test_statistics_cross_as_bytes(self):
         stats = self._spans(1)[1]
