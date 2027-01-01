@@ -23,7 +23,6 @@ from copy import copy
 from datetime import datetime, timezone
 
 import pytest
-from pymeos_cffi import MeosInvalidArgValueException
 from shapely import Point, Polygon
 
 from pymeos import (
@@ -184,15 +183,15 @@ class TestTRgeometrySpatialRelationships(TestTRgeometry):
     far_trs = TRGeometry.from_geometry_tpose(
         geometry, TPoseSeq("[Pose(Point(100 100), 0)@2019-09-01, Pose(Point(101 101), 0)@2019-09-02]")
     )
-    # A body in linear motion moves and turns between its poses: intersects,
-    # disjoint and within distance read that motion, while contains, covers and
-    # touches refuse it and read the body at the same poses held with step
-    # interpolation; the assertions are those of #TestTCbufferSpatialRelationships.
+    # A body in linear motion moves and turns between its poses, and every
+    # relationship reads that motion; trs_step holds the same poses with step
+    # interpolation. The assertions are those of #TestTCbufferSpatialRelationships.
     trs_step = TRGeometry.from_geometry_tpose(
         geometry, TPoseSeq("Interp=Step;[Pose(Point(1 1), 0.5)@2019-09-01, Pose(Point(2 2), 0.3)@2019-09-02]")
     )
 
     def test_ever_relationships(self):
+        assert self.trs.e_covers(self.far) is False
         assert self.trs_step.e_covers(self.far) is False
         assert self.trs.e_disjoint(self.far) is True
         assert self.trs.e_disjoint(self.far_trs) is True
@@ -200,10 +199,12 @@ class TestTRgeometrySpatialRelationships(TestTRgeometry):
         assert self.trs.e_dwithin(self.far_trs, 1000.0) is True
         assert self.trs.ever_intersects(self.around) is True
         assert self.trs.ever_intersects(self.far_trs) is False
+        assert self.trs.ever_touches(self.far) is False
         assert self.trs_step.ever_touches(self.far) is False
 
     # The always twin of #test_ever_relationships.
     def test_always_relationships(self):
+        assert self.trs.a_covers(self.far) is False
         assert self.trs_step.a_covers(self.far) is False
         assert self.trs.a_disjoint(self.far) is True
         assert self.trs.a_disjoint(self.far_trs) is True
@@ -211,6 +212,7 @@ class TestTRgeometrySpatialRelationships(TestTRgeometry):
         assert self.trs.a_dwithin(self.far_trs, 1000.0) is True
         assert self.trs.always_intersects(self.around) is True
         assert self.trs.always_intersects(self.far_trs) is False
+        assert self.trs.always_touches(self.far) is False
         assert self.trs_step.always_touches(self.far) is False
 
     # The arms of #test_ever_relationships whose container is a geometry:
@@ -219,8 +221,9 @@ class TestTRgeometrySpatialRelationships(TestTRgeometry):
         assert TRGeometry.e_contains(self.around, self.trs_step) is True
         assert TRGeometry.e_covers(self.around, self.trs_step) is True
         assert TRGeometry.e_covers(self.far, self.trs_step) is False
-        with pytest.raises(MeosInvalidArgValueException):
-            TRGeometry.e_contains(self.around, self.trs)
+        assert TRGeometry.e_contains(self.around, self.trs) is True
+        assert TRGeometry.e_covers(self.around, self.trs) is True
+        assert TRGeometry.e_covers(self.far, self.trs) is False
 
     # The always twin of #test_ever_contained_in_geometry:
     # acontains_geo_trgeometry and acovers_geo_trgeometry.
@@ -228,8 +231,9 @@ class TestTRgeometrySpatialRelationships(TestTRgeometry):
         assert TRGeometry.a_contains(self.around, self.trs_step) is True
         assert TRGeometry.a_covers(self.around, self.trs_step) is True
         assert TRGeometry.a_covers(self.far, self.trs_step) is False
-        with pytest.raises(MeosInvalidArgValueException):
-            TRGeometry.a_contains(self.around, self.trs)
+        assert TRGeometry.a_contains(self.around, self.trs) is True
+        assert TRGeometry.a_covers(self.around, self.trs) is True
+        assert TRGeometry.a_covers(self.far, self.trs) is False
 
 
 class TestTRgeometryRestrictions(TestTRgeometry):
