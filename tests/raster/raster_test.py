@@ -90,6 +90,19 @@ class TestRaster(TestPyMEOS):
         with pytest.raises(TypeError):
             tile.sub("0.5")
 
+    def test_an_argument_takes_the_default_of_its_own_sql_argument(self):
+        """SQL takes the band last, with a default, and C before the span: the span has no
+        default, and a trajectory over the first of #tiles, whose pixels hold 1, reads it."""
+        import inspect
+
+        from pymeos import FloatSpan, TGeomPoint
+
+        assert inspect.signature(Raster.e_value).parameters["vspan"].default is inspect.Parameter.empty
+        tile = self.tiles()[0]
+        traj = TGeomPoint("SRID=3857;[Point(0.5 0.5)@2000-01-01, Point(1.5 1.5)@2000-01-02]")
+        assert Raster.e_value(traj, tile, 1, FloatSpan("[1, 2]")) is True
+        assert Raster.a_value(traj, tile, 1, FloatSpan("[2, 3]")) is False
+
     def test_a_writer_takes_its_options(self):
         """A writer of the raster takes its creation options as a list, built as
         #test_statistics_of_a_band_span_the_tiles builds its tiles; GTiff is the

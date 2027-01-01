@@ -458,7 +458,7 @@ class Raster:
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def a_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> bool | None:
+    def a_value(traj: Temporal, rast: Raster, band: int, vspan: Span) -> bool | None:
         """MEOS function: araster_value"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"a_value of Raster takes no {type(traj).__name__}")
@@ -469,27 +469,28 @@ class Raster:
         _r = araster_value(
             traj._inner if traj is not None else None,
             rast._inner if rast is not None else None,
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             vspan._inner if vspan is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def a_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> bool | None:
+    def a_value_gdal(traj: Temporal, path: str, band: int, vspan: Span) -> bool | None:
         """MEOS function: araster_value_gdal"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"a_value_gdal of Raster takes no {type(traj).__name__}")
         if not isinstance(vspan, pymeos.Span) and vspan is not None:
             raise TypeError(f"a_value_gdal of Raster takes no {type(vspan).__name__}")
         _r = araster_value_gdal(
-            traj._inner if traj is not None else None, path, band, vspan._inner if vspan is not None else None
+            traj._inner if traj is not None else None,
+            path,
+            (int32_in(band) if isinstance(band, str) else band),
+            vspan._inner if vspan is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def a_value_series(
-        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span = 1
-    ) -> bool | None:
+    def a_value_series(traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span) -> bool | None:
         """MEOS function: araster_value_series"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"a_value_series of Raster takes no {type(traj).__name__}")
@@ -499,7 +500,7 @@ class Raster:
             traj._inner if traj is not None else None,
             [x._inner for x in elements(rasts)],
             [x._inner[0] for x in elements(spans)],
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             vspan._inner if vspan is not None else None,
         )
         return None if _r < 0 else _r > 0
@@ -579,7 +580,7 @@ class Raster:
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def always_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> bool | None:
+    def always_value(traj: Temporal, rast: Raster, band: int, vspan: Span) -> bool | None:
         """MEOS function: araster_value"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"always_value of Raster takes no {type(traj).__name__}")
@@ -590,26 +591,29 @@ class Raster:
         _r = araster_value(
             traj._inner if traj is not None else None,
             rast._inner if rast is not None else None,
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             vspan._inner if vspan is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def always_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> bool | None:
+    def always_value_gdal(traj: Temporal, path: str, band: int, vspan: Span) -> bool | None:
         """MEOS function: araster_value_gdal"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"always_value_gdal of Raster takes no {type(traj).__name__}")
         if not isinstance(vspan, pymeos.Span) and vspan is not None:
             raise TypeError(f"always_value_gdal of Raster takes no {type(vspan).__name__}")
         _r = araster_value_gdal(
-            traj._inner if traj is not None else None, path, band, vspan._inner if vspan is not None else None
+            traj._inner if traj is not None else None,
+            path,
+            (int32_in(band) if isinstance(band, str) else band),
+            vspan._inner if vspan is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
     def always_value_series(
-        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span = 1
+        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span
     ) -> bool | None:
         """MEOS function: araster_value_series"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
@@ -620,7 +624,7 @@ class Raster:
             traj._inner if traj is not None else None,
             [x._inner for x in elements(rasts)],
             [x._inner[0] for x in elements(spans)],
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             vspan._inner if vspan is not None else None,
         )
         return None if _r < 0 else _r > 0
@@ -661,7 +665,7 @@ class Raster:
         return _r
 
     @staticmethod
-    def at_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> pymeos.Temporal | None:
+    def at_value(traj: Temporal, rast: Raster, band: int, vspan: Span) -> pymeos.Temporal | None:
         """MEOS function: raster_at_value"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"at_value of Raster takes no {type(traj).__name__}")
@@ -672,26 +676,29 @@ class Raster:
         _r = raster_at_value(
             traj._inner if traj is not None else None,
             rast._inner if rast is not None else None,
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             vspan._inner if vspan is not None else None,
         )
         return _temporal(_r)
 
     @staticmethod
-    def at_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> pymeos.Temporal | None:
+    def at_value_gdal(traj: Temporal, path: str, band: int, vspan: Span) -> pymeos.Temporal | None:
         """MEOS function: raster_at_value_gdal"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"at_value_gdal of Raster takes no {type(traj).__name__}")
         if not isinstance(vspan, pymeos.Span) and vspan is not None:
             raise TypeError(f"at_value_gdal of Raster takes no {type(vspan).__name__}")
         _r = raster_at_value_gdal(
-            traj._inner if traj is not None else None, path, band, vspan._inner if vspan is not None else None
+            traj._inner if traj is not None else None,
+            path,
+            (int32_in(band) if isinstance(band, str) else band),
+            vspan._inner if vspan is not None else None,
         )
         return _temporal(_r)
 
     @staticmethod
     def at_value_series(
-        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span = 1
+        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span
     ) -> pymeos.Temporal | None:
         """MEOS function: raster_at_value_series"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
@@ -702,7 +709,7 @@ class Raster:
             traj._inner if traj is not None else None,
             [x._inner for x in elements(rasts)],
             [x._inner[0] for x in elements(spans)],
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             vspan._inner if vspan is not None else None,
         )
         return _temporal(_r)
@@ -834,7 +841,7 @@ class Raster:
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def e_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> bool | None:
+    def e_value(traj: Temporal, rast: Raster, band: int, vspan: Span) -> bool | None:
         """MEOS function: eraster_value"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"e_value of Raster takes no {type(traj).__name__}")
@@ -845,27 +852,28 @@ class Raster:
         _r = eraster_value(
             traj._inner if traj is not None else None,
             rast._inner if rast is not None else None,
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             vspan._inner if vspan is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def e_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> bool | None:
+    def e_value_gdal(traj: Temporal, path: str, band: int, vspan: Span) -> bool | None:
         """MEOS function: eraster_value_gdal"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"e_value_gdal of Raster takes no {type(traj).__name__}")
         if not isinstance(vspan, pymeos.Span) and vspan is not None:
             raise TypeError(f"e_value_gdal of Raster takes no {type(vspan).__name__}")
         _r = eraster_value_gdal(
-            traj._inner if traj is not None else None, path, band, vspan._inner if vspan is not None else None
+            traj._inner if traj is not None else None,
+            path,
+            (int32_in(band) if isinstance(band, str) else band),
+            vspan._inner if vspan is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def e_value_series(
-        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span = 1
-    ) -> bool | None:
+    def e_value_series(traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span) -> bool | None:
         """MEOS function: eraster_value_series"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"e_value_series of Raster takes no {type(traj).__name__}")
@@ -875,7 +883,7 @@ class Raster:
             traj._inner if traj is not None else None,
             [x._inner for x in elements(rasts)],
             [x._inner[0] for x in elements(spans)],
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             vspan._inner if vspan is not None else None,
         )
         return None if _r < 0 else _r > 0
@@ -926,7 +934,7 @@ class Raster:
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def ever_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> bool | None:
+    def ever_value(traj: Temporal, rast: Raster, band: int, vspan: Span) -> bool | None:
         """MEOS function: eraster_value"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"ever_value of Raster takes no {type(traj).__name__}")
@@ -937,26 +945,29 @@ class Raster:
         _r = eraster_value(
             traj._inner if traj is not None else None,
             rast._inner if rast is not None else None,
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             vspan._inner if vspan is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
-    def ever_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> bool | None:
+    def ever_value_gdal(traj: Temporal, path: str, band: int, vspan: Span) -> bool | None:
         """MEOS function: eraster_value_gdal"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"ever_value_gdal of Raster takes no {type(traj).__name__}")
         if not isinstance(vspan, pymeos.Span) and vspan is not None:
             raise TypeError(f"ever_value_gdal of Raster takes no {type(vspan).__name__}")
         _r = eraster_value_gdal(
-            traj._inner if traj is not None else None, path, band, vspan._inner if vspan is not None else None
+            traj._inner if traj is not None else None,
+            path,
+            (int32_in(band) if isinstance(band, str) else band),
+            vspan._inner if vspan is not None else None,
         )
         return None if _r < 0 else _r > 0
 
     @staticmethod
     def ever_value_series(
-        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span = 1
+        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span
     ) -> bool | None:
         """MEOS function: eraster_value_series"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
@@ -967,7 +978,7 @@ class Raster:
             traj._inner if traj is not None else None,
             [x._inner for x in elements(rasts)],
             [x._inner[0] for x in elements(spans)],
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             vspan._inner if vspan is not None else None,
         )
         return None if _r < 0 else _r > 0
@@ -1096,7 +1107,7 @@ class Raster:
         return _r
 
     @staticmethod
-    def minus_value(traj: Temporal, rast: Raster, band: int, vspan: Span = 1) -> pymeos.Temporal | None:
+    def minus_value(traj: Temporal, rast: Raster, band: int, vspan: Span) -> pymeos.Temporal | None:
         """MEOS function: raster_minus_value"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"minus_value of Raster takes no {type(traj).__name__}")
@@ -1107,26 +1118,29 @@ class Raster:
         _r = raster_minus_value(
             traj._inner if traj is not None else None,
             rast._inner if rast is not None else None,
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             vspan._inner if vspan is not None else None,
         )
         return _temporal(_r)
 
     @staticmethod
-    def minus_value_gdal(traj: Temporal, path: str, band: int, vspan: Span = 1) -> pymeos.Temporal | None:
+    def minus_value_gdal(traj: Temporal, path: str, band: int, vspan: Span) -> pymeos.Temporal | None:
         """MEOS function: raster_minus_value_gdal"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
             raise TypeError(f"minus_value_gdal of Raster takes no {type(traj).__name__}")
         if not isinstance(vspan, pymeos.Span) and vspan is not None:
             raise TypeError(f"minus_value_gdal of Raster takes no {type(vspan).__name__}")
         _r = raster_minus_value_gdal(
-            traj._inner if traj is not None else None, path, band, vspan._inner if vspan is not None else None
+            traj._inner if traj is not None else None,
+            path,
+            (int32_in(band) if isinstance(band, str) else band),
+            vspan._inner if vspan is not None else None,
         )
         return _temporal(_r)
 
     @staticmethod
     def minus_value_series(
-        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span = 1
+        traj: Temporal, rasts: list[Raster], spans: list[Span], band: int, vspan: Span
     ) -> pymeos.Temporal | None:
         """MEOS function: raster_minus_value_series"""
         if not isinstance(traj, pymeos.Temporal) and traj is not None:
@@ -1137,7 +1151,7 @@ class Raster:
             traj._inner if traj is not None else None,
             [x._inner for x in elements(rasts)],
             [x._inner[0] for x in elements(spans)],
-            band,
+            (int32_in(band) if isinstance(band, str) else band),
             vspan._inner if vspan is not None else None,
         )
         return _temporal(_r)
