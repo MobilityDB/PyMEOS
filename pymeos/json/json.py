@@ -129,6 +129,12 @@ class Jsonb:
     def __init__(self, *, _inner):
         self._inner = _inner
 
+    def __str__(self):
+        return self.as_text()
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}({self})"
+
     def __eq__(self, other):
         return self.eq(other) if isinstance(other, Jsonb) else NotImplemented
 
@@ -216,6 +222,11 @@ class Jsonb:
     def array_length(self) -> int:
         """MEOS function: jsonb_array_length"""
         _r = jsonb_array_length(self._inner)
+        return _r
+
+    def as_text(self) -> str:
+        """MEOS function: jsonb_out"""
+        _r = jsonb_out(self._inner)
         return _r
 
     def cmp(self, other: Jsonb) -> int:
@@ -377,12 +388,6 @@ class Jsonb:
         _r = jsonb_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
-    @staticmethod
-    def in_(string: str) -> Jsonb | None:
-        """MEOS function: jsonb_in"""
-        _r = jsonb_in(string)
-        return _wrap(Jsonb, _r)
-
     def insert(self, path_elems: list[str | None], newjb: Jsonb, after: bool = False) -> Jsonb | None:
         """MEOS function: jsonb_insert"""
         if not isinstance(newjb, Jsonb) and newjb is not None:
@@ -461,11 +466,6 @@ class Jsonb:
         """MEOS function: jsonb_object_keys"""
         _r = jsonb_object_keys(self._inner)
         return [text_to_cstring(_r[0][i]) for i in range(_r[1])] if _r[0] is not None else None
-
-    def out(self) -> str:
-        """MEOS function: jsonb_out"""
-        _r = jsonb_out(self._inner)
-        return _r
 
     def path_exists(self, jp: JsonPath, vars: Jsonb, silent: bool, tz: bool) -> bool | None:
         """MEOS function: jsonb_path_exists"""

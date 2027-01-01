@@ -609,11 +609,6 @@ class CBuffer:
         _r = cbuffer_ne(self._inner, other._inner if other is not None else None)
         return _r
 
-    def out(self, maxdd: int) -> str:
-        """MEOS function: cbuffer_out"""
-        _r = cbuffer_out(self._inner, maxdd)
-        return _r
-
     def point(self) -> shpb.BaseGeometry | None:
         """MEOS function: cbuffer_point"""
         _r = cbuffer_point(self._inner)

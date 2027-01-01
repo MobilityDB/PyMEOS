@@ -54,8 +54,8 @@ class TestNullElements(TestPyMEOS):
             make(values)
 
     def test_a_null_value_of_an_object_is_the_json_null(self):
-        assert Jsonb.make_two_arg(["a", "b"], ["1", None]).out() == '{"a": "1", "b": null}'
-        assert Jsonb.make(["a", "1", "b", None]).out() == '{"a": "1", "b": null}'
+        assert Jsonb.make_two_arg(["a", "b"], ["1", None]).as_text() == '{"a": "1", "b": null}'
+        assert Jsonb.make(["a", "1", "b", None]).as_text() == '{"a": "1", "b": null}'
 
     def test_a_null_row_is_skipped(self):
         values = [TFloatInst("1@2000-01-01"), None, TFloatInst("3@2000-01-01")]

@@ -14462,11 +14462,6 @@ class TRGeometry(TSpatial):
             return _temporal(_r)
         raise TypeError(f"nai of TRGeometry takes no {type(gs).__name__}")
 
-    def out(self, maxdd: int) -> str:
-        """MEOS function: trgeometry_out"""
-        _r = trgeometry_out(self._inner, maxdd)
-        return _r
-
     def pitch(self) -> Temporal | None:
         """MEOS function: trgeometry_pitch"""
         _r = trgeometry_pitch(self._inner)

@@ -68,6 +68,12 @@ class TestPointCloud(TestPyMEOS):
         assert point.get_dim("Y") == 2.0
         assert point.as_hexwkb() == PCPOINT_HEX
 
+    def test_text(self):
+        point, patch = PCPoint.from_hexwkb(PCPOINT_HEX), PCPatch.from_hexwkb(PCPATCH_HEX)
+        assert PCPoint.from_text(point.as_text(15)).eq(point)
+        assert PCPoint(string=point.as_text(15)).eq(point)
+        assert PCPatch.from_text(patch.as_text(15)).as_hexwkb() == PCPATCH_HEX
+
     def test_patch(self):
         patch = PCPatch.from_hexwkb(PCPATCH_HEX)
         assert patch.num_points() == 2

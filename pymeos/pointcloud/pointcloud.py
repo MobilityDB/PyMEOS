@@ -67,8 +67,45 @@ class PCPatch:
 
     _mobilitydb_name = "pcpatch"
 
-    def __init__(self, *, _inner):
-        self._inner = _inner
+    def __init__(
+        self,
+        string: str | None = None,
+        *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
+        points: list[PCPoint] | None = None,
+        pcid: int | None = None,
+        values: list[float] | None = None,
+        _inner=None,
+    ):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {
+            k: v
+            for k, v in {"wkb": wkb, "hexwkb": hexwkb, "points": points, "pcid": pcid, "values": values}.items()
+            if v is not None
+        }
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = pcpatch_hex_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = PCPatch.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = PCPatch.from_hexwkb(**_kw)._inner
+        elif {"points"} <= _kw.keys() <= {"points"}:
+            self._inner = PCPatch.make(**_kw)._inner
+        elif {"pcid", "values"} <= _kw.keys() <= {"pcid", "values"}:
+            self._inner = PCPatch.make_coords(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of PCPatch takes the keywords {', '.join(_kw)}")
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return PCPatch(string=value) if value else None
 
     def __eq__(self, other):
         return self.eq(other) if isinstance(other, PCPatch) else NotImplemented
@@ -145,6 +182,11 @@ class PCPatch:
         _r = pcpatch_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
+    def as_text(self, maxdd: int) -> str:
+        """MEOS function: pcpatch_hex_out"""
+        _r = pcpatch_hex_out(self._inner, maxdd)
+        return _r
+
     def cmp(self, other: PCPatch) -> int:
         """MEOS function: pcpatch_cmp"""
         if not isinstance(other, PCPatch) and other is not None:
@@ -211,6 +253,12 @@ class PCPatch:
         _r = pcpatch_from_hexwkb(hexwkb)
         return _wrap(PCPatch, _r)
 
+    @staticmethod
+    def from_text(string: str) -> PCPatch | None:
+        """MEOS function: pcpatch_hex_in"""
+        _r = pcpatch_hex_in(string)
+        return _wrap(PCPatch, _r)
+
     def ge(self, other: PCPatch) -> bool:
         """MEOS function: pcpatch_ge"""
         if not isinstance(other, PCPatch) and other is not None:
@@ -238,17 +286,6 @@ class PCPatch:
     def hash_extended(self, seed: int) -> int:
         """MEOS function: pcpatch_hash_extended"""
         _r = pcpatch_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
-        return _r
-
-    @staticmethod
-    def hex_in(string: str) -> PCPatch | None:
-        """MEOS function: pcpatch_hex_in"""
-        _r = pcpatch_hex_in(string)
-        return _wrap(PCPatch, _r)
-
-    def hex_out(self, maxdd: int) -> str:
-        """MEOS function: pcpatch_hex_out"""
-        _r = pcpatch_hex_out(self._inner, maxdd)
         return _r
 
     def intersection(self, s: Set) -> pymeos.Set | None:
@@ -406,8 +443,38 @@ class PCPoint:
 
     _mobilitydb_name = "pcpoint"
 
-    def __init__(self, *, _inner):
-        self._inner = _inner
+    def __init__(
+        self,
+        string: str | None = None,
+        *,
+        wkb: bytes | None = None,
+        hexwkb: str | None = None,
+        pcid: int | None = None,
+        values: list[float] | None = None,
+        _inner=None,
+    ):
+        """The value a text writes, the value a constructor makes of the keywords
+        given, or the value around a MEOS one."""
+        _kw = {k: v for k, v in {"wkb": wkb, "hexwkb": hexwkb, "pcid": pcid, "values": values}.items() if v is not None}
+        if (string is not None) + (_inner is not None) + bool(_kw) != 1:
+            raise ValueError("Either string, _inner or the keywords of a constructor must be given")
+        if _inner is not None:
+            self._inner = _inner
+        elif string is not None:
+            self._inner = pcpoint_hex_in(string)
+        elif {"wkb"} <= _kw.keys() <= {"wkb"}:
+            self._inner = PCPoint.from_binary(**_kw)._inner
+        elif {"hexwkb"} <= _kw.keys() <= {"hexwkb"}:
+            self._inner = PCPoint.from_hexwkb(**_kw)._inner
+        elif {"pcid", "values"} <= _kw.keys() <= {"pcid", "values"}:
+            self._inner = PCPoint.make(**_kw)._inner
+        else:
+            raise ValueError(f"No constructor of PCPoint takes the keywords {', '.join(_kw)}")
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return PCPoint(string=value) if value else None
 
     def __eq__(self, other):
         return self.eq(other) if isinstance(other, PCPoint) else NotImplemented
@@ -484,6 +551,11 @@ class PCPoint:
         _r = pcpoint_as_hexwkb(self._inner, wkb_variant_from_endian(endian))
         return _r
 
+    def as_text(self, maxdd: int) -> str:
+        """MEOS function: pcpoint_hex_out"""
+        _r = pcpoint_hex_out(self._inner, maxdd)
+        return _r
+
     def cmp(self, other: PCPoint) -> int:
         """MEOS function: pcpoint_cmp"""
         if not isinstance(other, PCPoint) and other is not None:
@@ -550,6 +622,12 @@ class PCPoint:
         _r = pcpoint_from_hexwkb(hexwkb)
         return _wrap(PCPoint, _r)
 
+    @staticmethod
+    def from_text(string: str) -> PCPoint | None:
+        """MEOS function: pcpoint_hex_in"""
+        _r = pcpoint_hex_in(string)
+        return _wrap(PCPoint, _r)
+
     def ge(self, other: PCPoint) -> bool:
         """MEOS function: pcpoint_ge"""
         if not isinstance(other, PCPoint) and other is not None:
@@ -597,17 +675,6 @@ class PCPoint:
     def hash_extended(self, seed: int) -> int:
         """MEOS function: pcpoint_hash_extended"""
         _r = pcpoint_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
-        return _r
-
-    @staticmethod
-    def hex_in(string: str) -> PCPoint | None:
-        """MEOS function: pcpoint_hex_in"""
-        _r = pcpoint_hex_in(string)
-        return _wrap(PCPoint, _r)
-
-    def hex_out(self, maxdd: int) -> str:
-        """MEOS function: pcpoint_hex_out"""
-        _r = pcpoint_hex_out(self._inner, maxdd)
         return _r
 
     def intersection(self, s: Set) -> pymeos.Set | None:

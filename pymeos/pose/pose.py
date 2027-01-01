@@ -435,12 +435,6 @@ class Pose:
         _r = pose_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
         return _r
 
-    @staticmethod
-    def in_(string: str) -> Pose | None:
-        """MEOS function: pose_in"""
-        _r = pose_in(string)
-        return _wrap(Pose, _r)
-
     def intersection(self, s: Set) -> pymeos.Set | None:
         """MEOS function: intersection_pose_set"""
         if not isinstance(s, pymeos.Set) and s is not None:
@@ -574,11 +568,6 @@ class Pose:
         """MEOS function: pose_normalize"""
         _r = pose_normalize(self._inner)
         return _wrap(Pose, _r)
-
-    def out(self, maxdd: int) -> str:
-        """MEOS function: pose_out"""
-        _r = pose_out(self._inner, maxdd)
-        return _r
 
     def pitch(self) -> float:
         """MEOS function: pose_pitch"""
@@ -1046,11 +1035,6 @@ class PoseChain:
     def num_poses(self) -> int:
         """MEOS function: posechain_num_poses"""
         _r = posechain_num_poses(self._inner)
-        return _r
-
-    def out(self, maxdd: int) -> str:
-        """MEOS function: posechain_out"""
-        _r = posechain_out(self._inner, maxdd)
         return _r
 
     def pose_n(self, n: int) -> Pose | None:

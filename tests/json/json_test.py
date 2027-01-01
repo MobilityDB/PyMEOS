@@ -30,42 +30,42 @@ class TestJsonb(TestPyMEOS):
 
     @staticmethod
     def doc():
-        return Jsonb.in_('{"a": 1, "b": [1, 2]}')
+        return Jsonb.from_text('{"a": 1, "b": [1, 2]}')
 
     def test_text_round_trip(self):
-        assert self.doc().out() == '{"a": 1, "b": [1, 2]}'
+        assert self.doc().as_text() == '{"a": 1, "b": [1, 2]}'
 
     def test_fields_and_elements(self):
         doc = self.doc()
         assert doc.object_field_text("a") == "1"
         assert doc.object_field("b").array_length() == 2
-        assert doc.object_field("b").array_element(1).out() == "2"
+        assert doc.object_field("b").array_element(1).as_text() == "2"
 
     def test_containment_and_keys(self):
         doc = self.doc()
-        assert doc.contains(Jsonb.in_('{"a": 1}'))
-        assert not doc.contains(Jsonb.in_('{"a": 2}'))
+        assert doc.contains(Jsonb.from_text('{"a": 1}'))
+        assert not doc.contains(Jsonb.from_text('{"a": 2}'))
         assert doc.exists("b")
         assert not doc.exists("c")
 
     def test_concat_and_delete(self):
         doc = self.doc()
-        assert doc.concat(Jsonb.in_('{"c": 3}')).out() == '{"a": 1, "b": [1, 2], "c": 3}'
-        assert doc.delete("a").out() == '{"b": [1, 2]}'
+        assert doc.concat(Jsonb.from_text('{"c": 3}')).as_text() == '{"a": 1, "b": [1, 2], "c": 3}'
+        assert doc.delete("a").as_text() == '{"b": [1, 2]}'
 
     def test_equality_ignores_key_order(self):
-        assert self.doc().eq(Jsonb.in_('{"b": [1, 2], "a": 1}'))
-        assert self.doc().lt(Jsonb.in_('{"a": 1, "b": [1, 3]}'))
+        assert self.doc().eq(Jsonb.from_text('{"b": [1, 2], "a": 1}'))
+        assert self.doc().lt(Jsonb.from_text('{"a": 1, "b": [1, 3]}'))
 
     def test_path_query(self):
-        first = self.doc().path_query_first(JsonPath("$.b[1]"), Jsonb.in_("{}"), False, False)
-        assert first.out() == "2"
-        assert self.doc().path_exists(JsonPath("$.a"), Jsonb.in_("{}"), False, False)
+        first = self.doc().path_query_first(JsonPath("$.b[1]"), Jsonb.from_text("{}"), False, False)
+        assert first.as_text() == "2"
+        assert self.doc().path_exists(JsonPath("$.a"), Jsonb.from_text("{}"), False, False)
 
     def test_arrays_of_answers(self):
         doc = self.doc()
         assert doc.object_keys() == ["a", "b"]
-        assert [e.out() for e in doc.object_field("b").array_elements()] == ["1", "2"]
-        assert Jsonb.in_('["x", 1]').array_elements_text() == ["x", "1"]
-        found = doc.path_query_all(JsonPath("$.b[*]"), Jsonb.in_("{}"), False, False)
-        assert [e.out() for e in found] == ["1", "2"]
+        assert [e.as_text() for e in doc.object_field("b").array_elements()] == ["1", "2"]
+        assert Jsonb.from_text('["x", 1]').array_elements_text() == ["x", "1"]
+        found = doc.path_query_all(JsonPath("$.b[*]"), Jsonb.from_text("{}"), False, False)
+        assert [e.as_text() for e in found] == ["1", "2"]
