@@ -3522,6 +3522,9 @@ def main() -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     write_module(path, gen.emit())
     write_module(path.parent / "__init__.py", package_module(args.family))
+    # the root names the classes of every family and the next family is written importing it, so it
+    # follows the classes this one exports, one of which the catalog may leave out
+    write_module(ROOT / "pymeos" / "__init__.py", root_package(released_modules()))
     print(f"{path.relative_to(ROOT)}: {len(gen.classes)} classes, {len(gen.deferred)} members left out")
     for cls, member, why in gen.deferred:
         print(f"  {cls}.{member}: {why}")
