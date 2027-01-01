@@ -365,6 +365,11 @@ class PCPatch:
         _r = set_union_finalfn(_state)
         return _collection(_r)
 
+    def srid(self) -> int:
+        """MEOS function: pcpatch_srid"""
+        _r = pcpatch_srid(self._inner)
+        return _r
+
     def t_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_pcpatch_tpcpatch"""
         if not isinstance(temp, pymeos.Temporal) and temp is not None:
@@ -732,6 +737,11 @@ class PCPoint:
                 _state = pcpoint_union_transfn(_state, _v._inner)
         _r = set_union_finalfn(_state)
         return _collection(_r)
+
+    def srid(self) -> int:
+        """MEOS function: pcpoint_srid"""
+        _r = pcpoint_srid(self._inner)
+        return _r
 
     def t_equal(self, temp: Temporal) -> pymeos.Temporal | None:
         """MEOS function: teq_pcpoint_tpcpoint"""

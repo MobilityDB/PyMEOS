@@ -1214,12 +1214,15 @@ class PoseChainSet(SpatialSet):
         _r = contains_set_posechain(self._inner, pc._inner if pc is not None else None)
         return _r
 
-    def distance(self, s2: Set) -> float:
-        """MEOS function: distance_posechainset_posechainset"""
-        if not isinstance(s2, pymeos.Set) and s2 is not None:
-            raise TypeError(f"distance of PoseChainSet takes no {type(s2).__name__}")
-        _r = distance_posechainset_posechainset(self._inner, s2._inner if s2 is not None else None)
-        return _r
+    def distance(self, pc: PoseChain | Set) -> float:
+        """MEOS functions: distance_set_posechain, distance_posechainset_posechainset"""
+        if isinstance(pc, PoseChain):
+            _r = distance_set_posechain(self._inner, pc._inner)
+            return _r
+        if isinstance(pc, pymeos.Set):
+            _r = distance_posechainset_posechainset(self._inner, pc._inner)
+            return _r
+        raise TypeError(f"distance of PoseChainSet takes no {type(pc).__name__}")
 
     def end_value(self) -> PoseChain | None:
         """MEOS function: posechainset_end_value"""
@@ -1327,12 +1330,15 @@ class PoseSet(SpatialSet):
         _r = contains_set_pose(self._inner, pose._inner if pose is not None else None)
         return _r
 
-    def distance(self, s2: Set) -> float:
-        """MEOS function: distance_poseset_poseset"""
-        if not isinstance(s2, pymeos.Set) and s2 is not None:
-            raise TypeError(f"distance of PoseSet takes no {type(s2).__name__}")
-        _r = distance_poseset_poseset(self._inner, s2._inner if s2 is not None else None)
-        return _r
+    def distance(self, pose: Pose | Set) -> float:
+        """MEOS functions: distance_set_pose, distance_poseset_poseset"""
+        if isinstance(pose, Pose):
+            _r = distance_set_pose(self._inner, pose._inner)
+            return _r
+        if isinstance(pose, pymeos.Set):
+            _r = distance_poseset_poseset(self._inner, pose._inner)
+            return _r
+        raise TypeError(f"distance of PoseSet takes no {type(pose).__name__}")
 
     def end_value(self) -> Pose | None:
         """MEOS function: poseset_end_value"""

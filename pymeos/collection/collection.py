@@ -738,6 +738,16 @@ class Span:
         return _r
 
     @staticmethod
+    def span_stats(values: list[Span], nbins: int) -> pymeos.SpanStats | None:
+        """Aggregate spanStats: MEOS span_stats_transfn over the values, then span_stats_finalfn"""
+        _state = None
+        for _v in values:
+            if _v is not None:
+                _state = span_stats_transfn(_state, _v._inner, nbins)
+        _r = span_stats_finalfn(_state)
+        return _wrap(pymeos.SpanStats, _r)
+
+    @staticmethod
     def span_union_agg(values: list[Span]) -> SpanSet | None:
         """Aggregate spanUnion: MEOS span_union_transfn over the values, then spanset_union_finalfn"""
         _state = None

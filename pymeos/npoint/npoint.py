@@ -809,12 +809,15 @@ class NPointSet(SpatialSet):
         _r = contains_set_npoint(self._inner, np._inner if np is not None else None)
         return _r
 
-    def distance(self, s2: Set) -> float:
-        """MEOS function: distance_npointset_npointset"""
-        if not isinstance(s2, pymeos.Set) and s2 is not None:
-            raise TypeError(f"distance of NPointSet takes no {type(s2).__name__}")
-        _r = distance_npointset_npointset(self._inner, s2._inner if s2 is not None else None)
-        return _r
+    def distance(self, np: NPoint | Set) -> float:
+        """MEOS functions: distance_set_npoint, distance_npointset_npointset"""
+        if isinstance(np, NPoint):
+            _r = distance_set_npoint(self._inner, np._inner)
+            return _r
+        if isinstance(np, pymeos.Set):
+            _r = distance_npointset_npointset(self._inner, np._inner)
+            return _r
+        raise TypeError(f"distance of NPointSet takes no {type(np).__name__}")
 
     def end_value(self) -> NPoint | None:
         """MEOS function: npointset_end_value"""
