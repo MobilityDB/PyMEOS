@@ -1636,6 +1636,17 @@ class Raster:
         )
         return [ValueCount(_r[0][i].value, _r[0][i].count) for i in range(_r[1])] if _r[0] is not None else None
 
+    def value_count_value(self, band: int, exclude_nodata: bool, searchvalue: float, roundto: float = 0) -> int:
+        """MEOS function: raster_value_count_value"""
+        _r = raster_value_count_value(
+            self._inner,
+            (int32_in(band) if isinstance(band, str) else band),
+            (bool_in(exclude_nodata) if isinstance(exclude_nodata, str) else exclude_nodata),
+            (float8_in(searchvalue) if isinstance(searchvalue, str) else searchvalue),
+            (float8_in(roundto) if isinstance(roundto, str) else roundto),
+        )
+        return _r
+
     @staticmethod
     def value_gdal(traj: Temporal, path: str, band: int = 1) -> pymeos.Temporal | None:
         """MEOS function: raster_value_gdal"""
@@ -1645,6 +1656,17 @@ class Raster:
             traj._inner if traj is not None else None, path, (int32_in(band) if isinstance(band, str) else band)
         )
         return _temporal(_r)
+
+    def value_percent_value(self, band: int, exclude_nodata: bool, searchvalue: float, roundto: float = 0) -> float:
+        """MEOS function: raster_value_percent_value"""
+        _r = raster_value_percent_value(
+            self._inner,
+            (int32_in(band) if isinstance(band, str) else band),
+            (bool_in(exclude_nodata) if isinstance(exclude_nodata, str) else exclude_nodata),
+            (float8_in(searchvalue) if isinstance(searchvalue, str) else searchvalue),
+            (float8_in(roundto) if isinstance(roundto, str) else roundto),
+        )
+        return _r
 
     @staticmethod
     def value_series(traj: Temporal, rasts: list[Raster], spans: list[Span], band: int = 1) -> pymeos.Temporal | None:

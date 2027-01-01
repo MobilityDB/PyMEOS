@@ -216,7 +216,14 @@ class STBox:
         if isinstance(temp, (pymeos.TCBuffer,)):
             _r = always_overlaps_stbox_tcbuffer(self._inner, temp._inner)
             return None if _r < 0 else _r > 0
-        if isinstance(temp, (pymeos.TQuadbin,)):
+        if isinstance(
+            temp,
+            (
+                pymeos.TH3Index,
+                pymeos.TQuadbin,
+                pymeos.TS2Cell,
+            ),
+        ):
             _r = always_overlaps_stbox_tcellindex(self._inner, temp._inner)
             return None if _r < 0 else _r > 0
         if isinstance(temp, (pymeos.TNPoint,)):
@@ -291,7 +298,14 @@ class STBox:
         if isinstance(temp, (pymeos.TCBuffer,)):
             _r = always_overlaps_stbox_tcbuffer(self._inner, temp._inner)
             return None if _r < 0 else _r > 0
-        if isinstance(temp, (pymeos.TQuadbin,)):
+        if isinstance(
+            temp,
+            (
+                pymeos.TH3Index,
+                pymeos.TQuadbin,
+                pymeos.TS2Cell,
+            ),
+        ):
             _r = always_overlaps_stbox_tcellindex(self._inner, temp._inner)
             return None if _r < 0 else _r > 0
         if isinstance(temp, (pymeos.TNPoint,)):
@@ -439,7 +453,14 @@ class STBox:
         if isinstance(temp, (pymeos.TCBuffer,)):
             _r = ever_overlaps_stbox_tcbuffer(self._inner, temp._inner)
             return None if _r < 0 else _r > 0
-        if isinstance(temp, (pymeos.TQuadbin,)):
+        if isinstance(
+            temp,
+            (
+                pymeos.TH3Index,
+                pymeos.TQuadbin,
+                pymeos.TS2Cell,
+            ),
+        ):
             _r = ever_overlaps_stbox_tcellindex(self._inner, temp._inner)
             return None if _r < 0 else _r > 0
         if isinstance(temp, (pymeos.TNPoint,)):
@@ -479,7 +500,14 @@ class STBox:
         if isinstance(temp, (pymeos.TCBuffer,)):
             _r = ever_overlaps_stbox_tcbuffer(self._inner, temp._inner)
             return None if _r < 0 else _r > 0
-        if isinstance(temp, (pymeos.TQuadbin,)):
+        if isinstance(
+            temp,
+            (
+                pymeos.TH3Index,
+                pymeos.TQuadbin,
+                pymeos.TS2Cell,
+            ),
+        ):
             _r = ever_overlaps_stbox_tcellindex(self._inner, temp._inner)
             return None if _r < 0 else _r > 0
         if isinstance(temp, (pymeos.TNPoint,)):

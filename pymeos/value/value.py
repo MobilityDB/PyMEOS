@@ -42,9 +42,17 @@ __all__ = [
     "SkipList",
     "SpanStats",
     "TemporalStats",
+    "GeoStatsHistogram",
     "HistogramCells",
     "IndexNeighbor",
 ]
+
+
+class GeoStatsHistogram(typing.NamedTuple):
+    """A row of ``geoStatsHistogram``."""
+
+    cell: typing.Any
+    value: float
 
 
 class HistogramCells(typing.NamedTuple):
@@ -175,6 +183,15 @@ class NDStats:
                 [_wrap(pymeos.STBox, element_at(_r[0], i)) for i in range(_r[-1])],
                 [_r[1][i] for i in range(_r[-1] if _r[1] else 0)],
             )
+            if _r[0] is not None
+            else None
+        )
+
+    def histogram_geo(self) -> list[GeoStatsHistogram] | None:
+        """MEOS function: geo_stats_histogram"""
+        _r = geo_stats_histogram(self._inner)
+        return (
+            [GeoStatsHistogram(_wrap(pymeos.STBox, element_at(_r[0], i)), _r[1][i]) for i in range(_r[2])]
             if _r[0] is not None
             else None
         )

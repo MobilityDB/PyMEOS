@@ -866,12 +866,15 @@ class CBufferSet(SpatialSet):
         _r = contains_set_cbuffer(self._inner, cb._inner if cb is not None else None)
         return _r
 
-    def distance(self, s2: Set) -> float:
-        """MEOS function: distance_cbufferset_cbufferset"""
-        if not isinstance(s2, pymeos.Set) and s2 is not None:
-            raise TypeError(f"distance of CBufferSet takes no {type(s2).__name__}")
-        _r = distance_cbufferset_cbufferset(self._inner, s2._inner if s2 is not None else None)
-        return _r
+    def distance(self, cb: CBuffer | Set) -> float:
+        """MEOS functions: distance_set_cbuffer, distance_cbufferset_cbufferset"""
+        if isinstance(cb, CBuffer):
+            _r = distance_set_cbuffer(self._inner, cb._inner)
+            return _r
+        if isinstance(cb, pymeos.Set):
+            _r = distance_cbufferset_cbufferset(self._inner, cb._inner)
+            return _r
+        raise TypeError(f"distance of CBufferSet takes no {type(cb).__name__}")
 
     def end_value(self) -> CBuffer | None:
         """MEOS function: cbufferset_end_value"""

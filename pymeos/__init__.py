@@ -157,6 +157,7 @@ from .temporal import (
     PCPatchTsTzSpanSet,
     PCPointTsTzSpanSet,
     PointCoords,
+    Points,
     PointTGeo,
     PointTGeogPoint,
     PointTimeTGeo,
@@ -285,6 +286,7 @@ from .temporal import (
     Warp,
 )
 from .value import (
+    GeoStatsHistogram,
     HistogramCells,
     IndexNeighbor,
     MeosArray,
@@ -542,6 +544,7 @@ __all__ = [
     "PointTimeTGeo",
     "PointTimeTGeogPoint",
     "PointTimeTPoint",
+    "Points",
     "PoseChainTsTzSpanSet",
     "PoseTsTzSpanSet",
     "QuadbinTGeogPoint",
@@ -581,6 +584,7 @@ __all__ = [
     "SkipList",
     "SpanStats",
     "TemporalStats",
+    "GeoStatsHistogram",
     "HistogramCells",
     "IndexNeighbor",
     "pymeos_version",
