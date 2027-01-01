@@ -397,11 +397,6 @@ class NPoint:
         _r = npoint_ne(self._inner, other._inner if other is not None else None)
         return _r
 
-    def out(self, maxdd: int) -> str:
-        """MEOS function: npoint_out"""
-        _r = npoint_out(self._inner, maxdd)
-        return _r
-
     def position(self) -> float:
         """MEOS function: npoint_position"""
         _r = npoint_position(self._inner)
@@ -715,11 +710,6 @@ class NSegment:
         if not isinstance(other, NSegment) and other is not None:
             raise TypeError(f"ne of NSegment takes no {type(other).__name__}")
         _r = nsegment_ne(self._inner, other._inner if other is not None else None)
-        return _r
-
-    def out(self, maxdd: int) -> str:
-        """MEOS function: nsegment_out"""
-        _r = nsegment_out(self._inner, maxdd)
         return _r
 
     def round(self, maxdd: int = 0) -> NSegment | None:

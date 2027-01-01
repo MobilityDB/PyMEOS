@@ -74,11 +74,11 @@ class TestRows(TestPyMEOS):
         assert rows[2].temp == TFloatSeq("[3@2024-12-08]")
 
     def test_each_answers_the_keys_with_their_values(self):
-        doc = Jsonb.in_('{"a": 1, "b": "x"}')
+        doc = Jsonb.from_text('{"a": 1, "b": "x"}')
         rows = doc.each()
         assert [type(r) for r in rows] == [JsonbEach, JsonbEach]
         assert [r.key for r in rows] == ["a", "b"]
-        assert rows[0].value.out() == "1"
+        assert rows[0].value.as_text() == "1"
         assert [r.value for r in doc.each_text()] == ["1", "x"]
 
     def test_the_tiles_are_numbered_from_one(self):

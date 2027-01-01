@@ -86,11 +86,30 @@ class BandStats:
 
     __slots__ = ["_inner"]
 
-    def __init__(self, *, _inner):
-        self._inner = _inner
+    def __init__(self, string: str | None = None, *, _inner=None):
+        """The value a text writes, or the value around a MEOS one."""
+        if (string is None) == (_inner is None):
+            raise ValueError("Either string or _inner must be given")
+        self._inner = _inner if _inner is not None else bandstats_in(string)
+
+    @staticmethod
+    def read_from_cursor(value, _=None):
+        """The value a database cursor reads, None for SQL NULL."""
+        return BandStats(string=value) if value else None
+
+    def __str__(self):
+        return self.as_text()
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}({self})"
 
     def __copy__(self):
         return self.copy()
+
+    def as_text(self) -> str:
+        """MEOS function: bandstats_out"""
+        _r = bandstats_out(self._inner)
+        return _r
 
     def copy(self) -> BandStats | None:
         """MEOS function: bandstats_copy"""
@@ -103,7 +122,7 @@ class BandStats:
         return _r
 
     @staticmethod
-    def in_(string: str) -> BandStats | None:
+    def from_text(string: str) -> BandStats | None:
         """MEOS function: bandstats_in"""
         _r = bandstats_in(string)
         return _wrap(BandStats, _r)
@@ -121,11 +140,6 @@ class BandStats:
     def min(self) -> float | None:
         """MEOS function: bandstats_min"""
         _r = bandstats_min(self._inner)
-        return _r
-
-    def out(self) -> str:
-        """MEOS function: bandstats_out"""
-        _r = bandstats_out(self._inner)
         return _r
 
     def stddev(self) -> float | None:
@@ -275,12 +289,6 @@ class RaQuet:
         _r = raquet_height(self._inner)
         return _r
 
-    @staticmethod
-    def in_(string: str) -> RaQuet | None:
-        """MEOS function: raquet_in"""
-        _r = raquet_in(string)
-        return _wrap(RaQuet, _r)
-
     def le(self, other: RaQuet) -> bool:
         """MEOS function: raquet_le"""
         if not isinstance(other, RaQuet) and other is not None:
@@ -315,11 +323,6 @@ class RaQuet:
         if not isinstance(other, RaQuet) and other is not None:
             raise TypeError(f"ne of RaQuet takes no {type(other).__name__}")
         _r = raquet_ne(self._inner, other._inner if other is not None else None)
-        return _r
-
-    def out(self) -> str:
-        """MEOS function: raquet_out"""
-        _r = raquet_out(self._inner)
         return _r
 
     def pixels(self) -> bytes:

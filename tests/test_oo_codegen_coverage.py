@@ -92,6 +92,23 @@ class GeneratedClasses(unittest.TestCase):
                     f"{path.name} is not the generator's output: run classgen.py --family {family}",
                 )
 
+    def test_no_member_is_named_by_its_role(self):
+        """A reader or writer has the portable name of its format (#format_name), never the
+        role the object model names it by."""
+        import pymeos_cffi
+
+        import pymeos
+
+        roles = {clg.snake(role) for role in clg.ROLE_NAMES} | {"in_"}
+        idl = _idl()
+        for family in self.FAMILIES:
+            gen = clg.Generator(clg.Model(idl, pymeos_cffi, pymeos), family)
+            gen.emit()
+            self.assertTrue(gen.classes)
+            for cls in gen.classes:
+                with self.subTest(cls=cls):
+                    self.assertEqual(roles & set(gen.class_members(cls)), set())
+
     def test_committed_package_matches_generator(self):
         """The __init__.py of each family's package is #package_module's output, as
         #test_committed_matches_generator checks the module beside it."""

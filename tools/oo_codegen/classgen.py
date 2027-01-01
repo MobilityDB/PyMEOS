@@ -513,6 +513,27 @@ RENAMED_IN = [
 # The annotations of an argument crossing as a Python value rather than a class of the package
 PYTHON_ARGUMENTS = ("bool", "str", "bytes", "int", "float", "date", "datetime", "timedelta", "shpb.BaseGeometry")
 
+# The roles the object model names a reader and a writer of a type by, each with the verb of
+# its portable names and the keys of typeEncodings naming its functions by SQL type and by C type
+ROLE_NAMES = {
+    "in": ("from", "readers", "decoders"),
+    "hexIn": ("from", "readers", "decoders"),
+    "out": ("as", "writers", "encoders"),
+    "hexOut": ("as", "writers", "encoders"),
+}
+
+# The portable spelling of each encoding of typeEncodings, in the order a function serving
+# several is named by: geomset_in reads the text and the EWKT, so it is from_text
+FORMATS = {
+    "text": "text",
+    "ewkt": "ewkt",
+    "wkb": "binary",
+    "hexwkb": "hexwkb",
+    "ewkb": "ewkb",
+    "hexewkb": "hexewkb",
+    "mfjson": "mfjson",
+}
+
 # The comparisons a class answers as Python's operators, by the name of the
 # member answering each
 OPERATORS = {"eq": "__eq__", "ne": "__ne__", "lt": "__lt__", "le": "__le__", "gt": "__gt__", "ge": "__ge__"}
@@ -1922,7 +1943,25 @@ class Generator:
                 return "as_" + written[0][2:].lower()
             if entry.get("role") == "constructor" and any(n.endswith("FromText") for n in sqlfns):
                 return "from_text"
+        if entry["ooName"] in ROLE_NAMES:
+            return self.format_name(entry)
         return snake(entry["ooName"])
+
+    def format_name(self, entry: dict) -> str | None:
+        """The portable name of a reader or writer the object model names by its role
+        (#ROLE_NAMES), as #take_portable_names of MEOS.NET's tools/objectgen.py gives it:
+        the one of the first format, in the order of #FORMATS, the catalog's typeEncodings
+        reads or writes with its function for any type (``pcpoint_hex_in`` is ``from_text``),
+        and None where it serves none: pose_out writes the PostgreSQL wire form, which
+        ``Pose.from_text`` reads."""
+        verb, by_type, by_class = ROLE_NAMES[entry["ooName"]]
+        encodings = (self.m.idl.get("typeEncodings") or {}).values()
+        for form, spelling in FORMATS.items():
+            for enc in encodings:
+                typed = ((enc.get(by_type) or {}).get(form) or {}).values()
+                if entry["function"] in typed or (enc.get(by_class) or {}).get(form) == entry["function"]:
+                    return f"{verb}_{spelling}"
+        return None
 
     def reader_names(self, entry: dict) -> list[str]:
         """The names of a reader under each SQL function it backs, as #name reads the
@@ -2792,8 +2831,14 @@ class Generator:
         # The members a class above hands down, each answering the rows its own signatures
         # name (#rows)
         handed = self.handed.get(cls, [])
-        for entry in (spec.get("methods") or []) + (spec.get("operators") or []) + foreign + handed:
+        entries = (spec.get("methods") or []) + (spec.get("operators") or []) + foreign + handed
+        # A reader or writer the object model names by its role comes last: it takes a portable
+        # name (#format_name) no other member has (Jsonb.from_text is jsonb_from_text, which
+        # reads what jsonb_in reads), and leaves the class where it serves no portable format
+        for entry in sorted(entries, key=lambda e: e["ooName"] in ROLE_NAMES):
             if entry.get("ooExclude"):
+                continue
+            if entry["ooName"] in ROLE_NAMES and (self.name(entry) is None or self.name(entry) in members):
                 continue
             m = self.member(cls, entry)
             if m:
