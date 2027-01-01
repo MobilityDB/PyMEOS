@@ -287,7 +287,6 @@ from .temporal import (
 )
 from .value import (
     GeoStatsHistogram,
-    HistogramCells,
     IndexNeighbor,
     MeosArray,
     NDStats,
@@ -298,6 +297,7 @@ from .value import (
     SPNNCursor,
     SPTree,
     TemporalStats,
+    TspatialStatsHistogram,
 )
 from .version import pymeos_full_version, pymeos_version
 
@@ -585,8 +585,8 @@ __all__ = [
     "SpanStats",
     "TemporalStats",
     "GeoStatsHistogram",
-    "HistogramCells",
     "IndexNeighbor",
+    "TspatialStatsHistogram",
     "pymeos_version",
     "pymeos_full_version",
 ]
