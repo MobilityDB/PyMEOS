@@ -479,8 +479,8 @@ class Pose:
 
     @staticmethod
     def make2d(x: float, y: float, theta: float, geodetic: bool = False, srid: int = 0) -> Pose | None:
-        """MEOS function: pose_make_2d"""
-        _r = pose_make_2d(
+        """MEOS function: pose_make2d"""
+        _r = pose_make2d(
             (float8_in(x) if isinstance(x, str) else x),
             (float8_in(y) if isinstance(y, str) else y),
             (float8_in(theta) if isinstance(theta, str) else theta),
@@ -493,8 +493,8 @@ class Pose:
     def make3d(
         x: float, y: float, z: float, W: float, X: float, Y: float, Z: float, geodetic: bool = False, srid: int = 0
     ) -> Pose | None:
-        """MEOS function: pose_make_3d"""
-        _r = pose_make_3d(
+        """MEOS function: pose_make3d"""
+        _r = pose_make3d(
             (float8_in(x) if isinstance(x, str) else x),
             (float8_in(y) if isinstance(y, str) else y),
             (float8_in(z) if isinstance(z, str) else z),
