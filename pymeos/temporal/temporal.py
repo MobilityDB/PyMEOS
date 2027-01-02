@@ -2997,78 +2997,6 @@ class TSpatial(Temporal):
             return _r
         raise TypeError(f"contains of TSpatial takes no {type(bbox).__name__}")
 
-    @staticmethod
-    def e_dwithin(gs: shpb.BaseGeometry, temp: Temporal, dist: float, spheroid: bool = True) -> bool | None:
-        """MEOS function: edwithin_geo_tgeo"""
-        if not isinstance(temp, Temporal) and temp is not None:
-            raise TypeError(f"e_dwithin of TSpatial takes no {type(temp).__name__}")
-        _r = edwithin_geo_tgeo(
-            (
-                (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
-                if isinstance(gs, str)
-                else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            )
-            if gs is not None
-            else None,
-            temp._inner if temp is not None else None,
-            (float8_in(dist) if isinstance(dist, str) else dist),
-            (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
-        )
-        return None if _r < 0 else _r > 0
-
-    @staticmethod
-    def e_intersects(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
-        """MEOS function: eintersects_geo_tgeo"""
-        if not isinstance(temp, Temporal) and temp is not None:
-            raise TypeError(f"e_intersects of TSpatial takes no {type(temp).__name__}")
-        _r = eintersects_geo_tgeo(
-            (
-                (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
-                if isinstance(gs, str)
-                else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            )
-            if gs is not None
-            else None,
-            temp._inner if temp is not None else None,
-        )
-        return None if _r < 0 else _r > 0
-
-    @staticmethod
-    def ever_dwithin(gs: shpb.BaseGeometry, temp: Temporal, dist: float, spheroid: bool = True) -> bool | None:
-        """MEOS function: edwithin_geo_tgeo"""
-        if not isinstance(temp, Temporal) and temp is not None:
-            raise TypeError(f"ever_dwithin of TSpatial takes no {type(temp).__name__}")
-        _r = edwithin_geo_tgeo(
-            (
-                (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
-                if isinstance(gs, str)
-                else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            )
-            if gs is not None
-            else None,
-            temp._inner if temp is not None else None,
-            (float8_in(dist) if isinstance(dist, str) else dist),
-            (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
-        )
-        return None if _r < 0 else _r > 0
-
-    @staticmethod
-    def ever_intersects(gs: shpb.BaseGeometry, temp: Temporal) -> bool | None:
-        """MEOS function: eintersects_geo_tgeo"""
-        if not isinstance(temp, Temporal) and temp is not None:
-            raise TypeError(f"ever_intersects of TSpatial takes no {type(temp).__name__}")
-        _r = eintersects_geo_tgeo(
-            (
-                (geog_from_ewkt(gs) if tgeodetic_type(temp._inner.temptype) else geom_from_ewkt(gs))
-                if isinstance(gs, str)
-                else geo_to_gserialized(gs, tgeodetic_type(temp._inner.temptype))
-            )
-            if gs is not None
-            else None,
-            temp._inner if temp is not None else None,
-        )
-        return None if _r < 0 else _r > 0
-
     def front(self, bbox: STBox | Temporal) -> bool:
         """MEOS functions: front_tspatial_stbox, front_tspatial_tspatial"""
         if isinstance(bbox, pymeos.STBox):
@@ -5170,7 +5098,7 @@ class TCBuffer(TSpatial):
         raise TypeError(f"e_equal of TCBuffer takes no {type(cb).__name__}")
 
     def e_intersects(self, gs: shpb.BaseGeometry | CBuffer | Temporal) -> bool | None:
-        """MEOS functions: eintersects_tcbuffer_geo, eintersects_tcbuffer_cbuffer, eintersects_tcbuffer_tcbuffer, eintersects_geo_tcbuffer, eintersects_geo_tgeo"""
+        """MEOS functions: eintersects_tcbuffer_geo, eintersects_tcbuffer_cbuffer, eintersects_tcbuffer_tcbuffer, eintersects_geo_tcbuffer"""
         if isinstance(self, TCBuffer):
             if isinstance(gs, shpb.BaseGeometry):
                 _r = eintersects_tcbuffer_geo(
@@ -5184,27 +5112,15 @@ class TCBuffer(TSpatial):
                 _r = eintersects_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"e_intersects of TCBuffer takes no {type(gs).__name__}")
-        if isinstance(gs, (TCBuffer,)):
-            _r = eintersects_geo_tcbuffer(
-                (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
-                if self is not None
-                else None,
-                gs._inner,
-            )
-            return None if _r < 0 else _r > 0
-        if isinstance(gs, Temporal):
-            _r = eintersects_geo_tgeo(
-                (
-                    (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
-                    if isinstance(self, str)
-                    else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-                )
-                if self is not None
-                else None,
-                gs._inner,
-            )
-            return None if _r < 0 else _r > 0
-        raise TypeError(f"e_intersects of TCBuffer takes no {type(self).__name__}")
+        if not isinstance(gs, Temporal) and gs is not None:
+            raise TypeError(f"e_intersects of TCBuffer takes no {type(gs).__name__}")
+        _r = eintersects_geo_tcbuffer(
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
+        )
+        return None if _r < 0 else _r > 0
 
     def e_not_equal(self, cb: CBuffer | Temporal) -> bool | None:
         """MEOS functions: ever_ne_tcbuffer_cbuffer, ever_ne_tcbuffer_tcbuffer, ever_ne_temporal_temporal"""
@@ -5383,7 +5299,7 @@ class TCBuffer(TSpatial):
         raise TypeError(f"ever_equal of TCBuffer takes no {type(cb).__name__}")
 
     def ever_intersects(self, gs: shpb.BaseGeometry | CBuffer | Temporal) -> bool | None:
-        """MEOS functions: eintersects_tcbuffer_geo, eintersects_tcbuffer_cbuffer, eintersects_tcbuffer_tcbuffer, eintersects_geo_tcbuffer, eintersects_geo_tgeo"""
+        """MEOS functions: eintersects_tcbuffer_geo, eintersects_tcbuffer_cbuffer, eintersects_tcbuffer_tcbuffer, eintersects_geo_tcbuffer"""
         if isinstance(self, TCBuffer):
             if isinstance(gs, shpb.BaseGeometry):
                 _r = eintersects_tcbuffer_geo(
@@ -5397,27 +5313,15 @@ class TCBuffer(TSpatial):
                 _r = eintersects_tcbuffer_tcbuffer(self._inner, gs._inner)
                 return None if _r < 0 else _r > 0
             raise TypeError(f"ever_intersects of TCBuffer takes no {type(gs).__name__}")
-        if isinstance(gs, (TCBuffer,)):
-            _r = eintersects_geo_tcbuffer(
-                (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
-                if self is not None
-                else None,
-                gs._inner,
-            )
-            return None if _r < 0 else _r > 0
-        if isinstance(gs, Temporal):
-            _r = eintersects_geo_tgeo(
-                (
-                    (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
-                    if isinstance(self, str)
-                    else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-                )
-                if self is not None
-                else None,
-                gs._inner,
-            )
-            return None if _r < 0 else _r > 0
-        raise TypeError(f"ever_intersects of TCBuffer takes no {type(self).__name__}")
+        if not isinstance(gs, Temporal) and gs is not None:
+            raise TypeError(f"ever_intersects of TCBuffer takes no {type(gs).__name__}")
+        _r = eintersects_geo_tcbuffer(
+            (geom_from_ewkt(self) if isinstance(self, str) else geo_to_gserialized(self, False))
+            if self is not None
+            else None,
+            gs._inner if gs is not None else None,
+        )
+        return None if _r < 0 else _r > 0
 
     def ever_not_equal(self, cb: CBuffer | Temporal) -> bool | None:
         """MEOS functions: ever_ne_tcbuffer_cbuffer, ever_ne_tcbuffer_tcbuffer, ever_ne_temporal_temporal"""
@@ -11677,29 +11581,13 @@ class TPCPatch(TSpatial):
             return None if _r < 0 else _r > 0
         raise TypeError(f"e_equal of TPCPatch takes no {type(pa).__name__}")
 
-    def e_intersects(self, gs: shpb.BaseGeometry | Temporal) -> bool | None:
-        """MEOS functions: eintersects_tpcpatch_geo, eintersects_geo_tgeo"""
-        if isinstance(self, TPCPatch):
-            _r = eintersects_tpcpatch_geo(
-                self._inner,
-                (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
-                if gs is not None
-                else None,
-            )
-            return _r
-        if not isinstance(gs, Temporal) and gs is not None:
-            raise TypeError(f"e_intersects of TPCPatch takes no {type(gs).__name__}")
-        _r = eintersects_geo_tgeo(
-            (
-                (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
-                if isinstance(self, str)
-                else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            )
-            if self is not None
-            else None,
-            gs._inner if gs is not None else None,
+    def e_intersects(self, gs: shpb.BaseGeometry) -> bool:
+        """MEOS function: eintersects_tpcpatch_geo"""
+        _r = eintersects_tpcpatch_geo(
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
-        return None if _r < 0 else _r > 0
+        return _r
 
     def e_not_equal(self, pa: PCPatch | Temporal) -> bool | None:
         """MEOS functions: ever_ne_tpcpatch_pcpatch, ever_ne_tpcpatch_tpcpatch, ever_ne_temporal_temporal"""
@@ -11747,29 +11635,13 @@ class TPCPatch(TSpatial):
             return None if _r < 0 else _r > 0
         raise TypeError(f"ever_equal of TPCPatch takes no {type(pa).__name__}")
 
-    def ever_intersects(self, gs: shpb.BaseGeometry | Temporal) -> bool | None:
-        """MEOS functions: eintersects_tpcpatch_geo, eintersects_geo_tgeo"""
-        if isinstance(self, TPCPatch):
-            _r = eintersects_tpcpatch_geo(
-                self._inner,
-                (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
-                if gs is not None
-                else None,
-            )
-            return _r
-        if not isinstance(gs, Temporal) and gs is not None:
-            raise TypeError(f"ever_intersects of TPCPatch takes no {type(gs).__name__}")
-        _r = eintersects_geo_tgeo(
-            (
-                (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
-                if isinstance(self, str)
-                else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            )
-            if self is not None
-            else None,
-            gs._inner if gs is not None else None,
+    def ever_intersects(self, gs: shpb.BaseGeometry) -> bool:
+        """MEOS function: eintersects_tpcpatch_geo"""
+        _r = eintersects_tpcpatch_geo(
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
-        return None if _r < 0 else _r > 0
+        return _r
 
     def ever_not_equal(self, pa: PCPatch | Temporal) -> bool | None:
         """MEOS functions: ever_ne_tpcpatch_pcpatch, ever_ne_tpcpatch_tpcpatch, ever_ne_temporal_temporal"""
@@ -12232,29 +12104,13 @@ class TPCPoint(TSpatial):
             return None if _r < 0 else _r > 0
         raise TypeError(f"e_equal of TPCPoint takes no {type(pt).__name__}")
 
-    def e_intersects(self, gs: shpb.BaseGeometry | Temporal) -> bool | None:
-        """MEOS functions: eintersects_tpcpoint_geo, eintersects_geo_tgeo"""
-        if isinstance(self, TPCPoint):
-            _r = eintersects_tpcpoint_geo(
-                self._inner,
-                (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
-                if gs is not None
-                else None,
-            )
-            return _r
-        if not isinstance(gs, Temporal) and gs is not None:
-            raise TypeError(f"e_intersects of TPCPoint takes no {type(gs).__name__}")
-        _r = eintersects_geo_tgeo(
-            (
-                (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
-                if isinstance(self, str)
-                else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            )
-            if self is not None
-            else None,
-            gs._inner if gs is not None else None,
+    def e_intersects(self, gs: shpb.BaseGeometry) -> bool:
+        """MEOS function: eintersects_tpcpoint_geo"""
+        _r = eintersects_tpcpoint_geo(
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
-        return None if _r < 0 else _r > 0
+        return _r
 
     def e_not_equal(self, pt: PCPoint | Temporal) -> bool | None:
         """MEOS functions: ever_ne_tpcpoint_pcpoint, ever_ne_tpcpoint_tpcpoint, ever_ne_temporal_temporal"""
@@ -12297,29 +12153,13 @@ class TPCPoint(TSpatial):
             return None if _r < 0 else _r > 0
         raise TypeError(f"ever_equal of TPCPoint takes no {type(pt).__name__}")
 
-    def ever_intersects(self, gs: shpb.BaseGeometry | Temporal) -> bool | None:
-        """MEOS functions: eintersects_tpcpoint_geo, eintersects_geo_tgeo"""
-        if isinstance(self, TPCPoint):
-            _r = eintersects_tpcpoint_geo(
-                self._inner,
-                (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
-                if gs is not None
-                else None,
-            )
-            return _r
-        if not isinstance(gs, Temporal) and gs is not None:
-            raise TypeError(f"ever_intersects of TPCPoint takes no {type(gs).__name__}")
-        _r = eintersects_geo_tgeo(
-            (
-                (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
-                if isinstance(self, str)
-                else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
-            )
-            if self is not None
-            else None,
-            gs._inner if gs is not None else None,
+    def ever_intersects(self, gs: shpb.BaseGeometry) -> bool:
+        """MEOS function: eintersects_tpcpoint_geo"""
+        _r = eintersects_tpcpoint_geo(
+            self._inner,
+            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
         )
-        return None if _r < 0 else _r > 0
+        return _r
 
     def ever_not_equal(self, pt: PCPoint | Temporal) -> bool | None:
         """MEOS functions: ever_ne_tpcpoint_pcpoint, ever_ne_tpcpoint_tpcpoint, ever_ne_temporal_temporal"""
@@ -14380,41 +14220,21 @@ class TRGeometry(TSpatial):
             return None if _r < 0 else _r > 0
         raise TypeError(f"e_disjoint of TRGeometry takes no {type(gs).__name__}")
 
-    def e_dwithin(self, gs: shpb.BaseGeometry | Temporal, dist: float, spheroid: bool = True) -> bool | None:
-        """MEOS functions: edwithin_trgeometry_geo, edwithin_trgeometry_trgeometry, edwithin_geo_tgeo"""
-        if isinstance(self, TRGeometry):
-            if isinstance(gs, shpb.BaseGeometry):
-                if spheroid is not True:
-                    raise TypeError("e_dwithin of TRGeometry takes no spheroid with this operand")
-                _r = edwithin_trgeometry_geo(
-                    self._inner,
-                    (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)),
-                    (float8_in(dist) if isinstance(dist, str) else dist),
-                )
-                return None if _r < 0 else _r > 0
-            if isinstance(gs, Temporal):
-                if spheroid is not True:
-                    raise TypeError("e_dwithin of TRGeometry takes no spheroid with this operand")
-                _r = edwithin_trgeometry_trgeometry(
-                    self._inner, gs._inner, (float8_in(dist) if isinstance(dist, str) else dist)
-                )
-                return None if _r < 0 else _r > 0
-            raise TypeError(f"e_dwithin of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal) and gs is not None:
-            raise TypeError(f"e_dwithin of TRGeometry takes no {type(gs).__name__}")
-        _r = edwithin_geo_tgeo(
-            (
-                (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
-                if isinstance(self, str)
-                else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
+    def e_dwithin(self, gs: shpb.BaseGeometry | Temporal, dist: float) -> bool | None:
+        """MEOS functions: edwithin_trgeometry_geo, edwithin_trgeometry_trgeometry"""
+        if isinstance(gs, shpb.BaseGeometry):
+            _r = edwithin_trgeometry_geo(
+                self._inner,
+                (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)),
+                (float8_in(dist) if isinstance(dist, str) else dist),
             )
-            if self is not None
-            else None,
-            gs._inner if gs is not None else None,
-            (float8_in(dist) if isinstance(dist, str) else dist),
-            (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
-        )
-        return None if _r < 0 else _r > 0
+            return None if _r < 0 else _r > 0
+        if isinstance(gs, Temporal):
+            _r = edwithin_trgeometry_trgeometry(
+                self._inner, gs._inner, (float8_in(dist) if isinstance(dist, str) else dist)
+            )
+            return None if _r < 0 else _r > 0
+        raise TypeError(f"e_dwithin of TRGeometry takes no {type(gs).__name__}")
 
     def e_equal(self, gs: shpb.BaseGeometry | Temporal) -> bool | None:
         """MEOS functions: ever_eq_trgeometry_geo, ever_eq_trgeometry_trgeometry, ever_eq_geo_trgeometry, ever_eq_temporal_temporal"""
@@ -14442,30 +14262,16 @@ class TRGeometry(TSpatial):
         return None if _r < 0 else _r > 0
 
     def e_intersects(self, gs: shpb.BaseGeometry | Temporal) -> bool | None:
-        """MEOS functions: eintersects_trgeometry_geo, eintersects_trgeometry_trgeometry, eintersects_geo_tgeo"""
-        if isinstance(self, TRGeometry):
-            if isinstance(gs, shpb.BaseGeometry):
-                _r = eintersects_trgeometry_geo(
-                    self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
-                )
-                return None if _r < 0 else _r > 0
-            if isinstance(gs, Temporal):
-                _r = eintersects_trgeometry_trgeometry(self._inner, gs._inner)
-                return None if _r < 0 else _r > 0
-            raise TypeError(f"e_intersects of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal) and gs is not None:
-            raise TypeError(f"e_intersects of TRGeometry takes no {type(gs).__name__}")
-        _r = eintersects_geo_tgeo(
-            (
-                (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
-                if isinstance(self, str)
-                else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
+        """MEOS functions: eintersects_trgeometry_geo, eintersects_trgeometry_trgeometry"""
+        if isinstance(gs, shpb.BaseGeometry):
+            _r = eintersects_trgeometry_geo(
+                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
             )
-            if self is not None
-            else None,
-            gs._inner if gs is not None else None,
-        )
-        return None if _r < 0 else _r > 0
+            return None if _r < 0 else _r > 0
+        if isinstance(gs, Temporal):
+            _r = eintersects_trgeometry_trgeometry(self._inner, gs._inner)
+            return None if _r < 0 else _r > 0
+        raise TypeError(f"e_intersects of TRGeometry takes no {type(gs).__name__}")
 
     def e_not_equal(self, gs: shpb.BaseGeometry | Temporal) -> bool | None:
         """MEOS functions: ever_ne_trgeometry_geo, ever_ne_trgeometry_trgeometry, ever_ne_geo_trgeometry, ever_ne_temporal_temporal"""
@@ -14575,41 +14381,21 @@ class TRGeometry(TSpatial):
             return None if _r < 0 else _r > 0
         raise TypeError(f"ever_disjoint of TRGeometry takes no {type(gs).__name__}")
 
-    def ever_dwithin(self, gs: shpb.BaseGeometry | Temporal, dist: float, spheroid: bool = True) -> bool | None:
-        """MEOS functions: edwithin_trgeometry_geo, edwithin_trgeometry_trgeometry, edwithin_geo_tgeo"""
-        if isinstance(self, TRGeometry):
-            if isinstance(gs, shpb.BaseGeometry):
-                if spheroid is not True:
-                    raise TypeError("ever_dwithin of TRGeometry takes no spheroid with this operand")
-                _r = edwithin_trgeometry_geo(
-                    self._inner,
-                    (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)),
-                    (float8_in(dist) if isinstance(dist, str) else dist),
-                )
-                return None if _r < 0 else _r > 0
-            if isinstance(gs, Temporal):
-                if spheroid is not True:
-                    raise TypeError("ever_dwithin of TRGeometry takes no spheroid with this operand")
-                _r = edwithin_trgeometry_trgeometry(
-                    self._inner, gs._inner, (float8_in(dist) if isinstance(dist, str) else dist)
-                )
-                return None if _r < 0 else _r > 0
-            raise TypeError(f"ever_dwithin of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal) and gs is not None:
-            raise TypeError(f"ever_dwithin of TRGeometry takes no {type(gs).__name__}")
-        _r = edwithin_geo_tgeo(
-            (
-                (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
-                if isinstance(self, str)
-                else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
+    def ever_dwithin(self, gs: shpb.BaseGeometry | Temporal, dist: float) -> bool | None:
+        """MEOS functions: edwithin_trgeometry_geo, edwithin_trgeometry_trgeometry"""
+        if isinstance(gs, shpb.BaseGeometry):
+            _r = edwithin_trgeometry_geo(
+                self._inner,
+                (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)),
+                (float8_in(dist) if isinstance(dist, str) else dist),
             )
-            if self is not None
-            else None,
-            gs._inner if gs is not None else None,
-            (float8_in(dist) if isinstance(dist, str) else dist),
-            (bool_in(spheroid) if isinstance(spheroid, str) else spheroid),
-        )
-        return None if _r < 0 else _r > 0
+            return None if _r < 0 else _r > 0
+        if isinstance(gs, Temporal):
+            _r = edwithin_trgeometry_trgeometry(
+                self._inner, gs._inner, (float8_in(dist) if isinstance(dist, str) else dist)
+            )
+            return None if _r < 0 else _r > 0
+        raise TypeError(f"ever_dwithin of TRGeometry takes no {type(gs).__name__}")
 
     def ever_equal(self, gs: shpb.BaseGeometry | Temporal) -> bool | None:
         """MEOS functions: ever_eq_trgeometry_geo, ever_eq_trgeometry_trgeometry, ever_eq_geo_trgeometry, ever_eq_temporal_temporal"""
@@ -14637,30 +14423,16 @@ class TRGeometry(TSpatial):
         return None if _r < 0 else _r > 0
 
     def ever_intersects(self, gs: shpb.BaseGeometry | Temporal) -> bool | None:
-        """MEOS functions: eintersects_trgeometry_geo, eintersects_trgeometry_trgeometry, eintersects_geo_tgeo"""
-        if isinstance(self, TRGeometry):
-            if isinstance(gs, shpb.BaseGeometry):
-                _r = eintersects_trgeometry_geo(
-                    self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
-                )
-                return None if _r < 0 else _r > 0
-            if isinstance(gs, Temporal):
-                _r = eintersects_trgeometry_trgeometry(self._inner, gs._inner)
-                return None if _r < 0 else _r > 0
-            raise TypeError(f"ever_intersects of TRGeometry takes no {type(gs).__name__}")
-        if not isinstance(gs, Temporal) and gs is not None:
-            raise TypeError(f"ever_intersects of TRGeometry takes no {type(gs).__name__}")
-        _r = eintersects_geo_tgeo(
-            (
-                (geog_from_ewkt(self) if tgeodetic_type(gs._inner.temptype) else geom_from_ewkt(self))
-                if isinstance(self, str)
-                else geo_to_gserialized(self, tgeodetic_type(gs._inner.temptype))
+        """MEOS functions: eintersects_trgeometry_geo, eintersects_trgeometry_trgeometry"""
+        if isinstance(gs, shpb.BaseGeometry):
+            _r = eintersects_trgeometry_geo(
+                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
             )
-            if self is not None
-            else None,
-            gs._inner if gs is not None else None,
-        )
-        return None if _r < 0 else _r > 0
+            return None if _r < 0 else _r > 0
+        if isinstance(gs, Temporal):
+            _r = eintersects_trgeometry_trgeometry(self._inner, gs._inner)
+            return None if _r < 0 else _r > 0
+        raise TypeError(f"ever_intersects of TRGeometry takes no {type(gs).__name__}")
 
     def ever_not_equal(self, gs: shpb.BaseGeometry | Temporal) -> bool | None:
         """MEOS functions: ever_ne_trgeometry_geo, ever_ne_trgeometry_trgeometry, ever_ne_geo_trgeometry, ever_ne_temporal_temporal"""
