@@ -29,7 +29,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
-from .._elements import elements
+from .._elements import elements, string
 from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
@@ -193,6 +193,14 @@ class NPoint:
         _r = npoint_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
+    @staticmethod
+    def as_ewkt_array(nparr: list[NPoint], maxdd: int = 15) -> list[str] | None:
+        """MEOS function: npointarr_as_ewkt"""
+        _r = npointarr_as_ewkt(
+            [x._inner for x in elements(nparr)], (int32_in(maxdd) if isinstance(maxdd, str) else maxdd)
+        )
+        return [string(_r[i]) for i in range(len(nparr))] if _r is not None else None
+
     def as_hexewkb(self, endian: str = "") -> str:
         """MEOS function: npoint_as_hexewkb"""
         _r = npoint_as_hexewkb(self._inner, wkb_variant_from_endian(endian))
@@ -207,6 +215,14 @@ class NPoint:
         """MEOS function: npoint_as_text"""
         _r = npoint_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
+
+    @staticmethod
+    def as_text_array(nparr: list[NPoint], maxdd: int = 15) -> list[str] | None:
+        """MEOS function: npointarr_as_text"""
+        _r = npointarr_as_text(
+            [x._inner for x in elements(nparr)], (int32_in(maxdd) if isinstance(maxdd, str) else maxdd)
+        )
+        return [string(_r[i]) for i in range(len(nparr))] if _r is not None else None
 
     def cmp(self, other: NPoint) -> int:
         """MEOS function: npoint_cmp"""

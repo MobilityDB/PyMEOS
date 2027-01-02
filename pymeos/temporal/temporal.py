@@ -33,7 +33,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias, warn_deprecated
-from .._elements import element_at, elements
+from .._elements import element_at, elements, string
 from ..geometry import gserialized_to_shapely_geometry
 
 __all__ = [
@@ -920,6 +920,12 @@ class Temporal:
         """MEOS function: temporal_out"""
         _r = temporal_out(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
+
+    @staticmethod
+    def as_text_array(temparr: list[Temporal], maxdd: int = 15) -> list[str] | None:
+        """MEOS function: temparr_out"""
+        _r = temparr_out([x._inner for x in elements(temparr)], (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
+        return [string(_r[i]) for i in range(len(temparr))] if _r is not None else None
 
     def as_tinstant(self) -> TInstant | None:
         """MEOS function: temporal_as_tinstant"""
@@ -2897,6 +2903,14 @@ class TSpatial(Temporal):
         _r = tspatial_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
+    @staticmethod
+    def as_ewkt_array(temparr: list[Temporal], maxdd: int = 15) -> list[str] | None:
+        """MEOS function: tspatialarr_as_ewkt"""
+        _r = tspatialarr_as_ewkt(
+            [x._inner for x in elements(temparr)], (int32_in(maxdd) if isinstance(maxdd, str) else maxdd)
+        )
+        return [string(_r[i]) for i in range(len(temparr))] if _r is not None else None
+
     def as_hexewkb(self, endian: str = "") -> str:
         """MEOS function: tspatial_as_hexewkb"""
         _r = tspatial_as_hexewkb(self._inner, wkb_variant_from_endian(endian))
@@ -2906,6 +2920,14 @@ class TSpatial(Temporal):
         """MEOS function: tspatial_as_text"""
         _r = tspatial_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
+
+    @staticmethod
+    def as_text_array(temparr: list[Temporal], maxdd: int = 15) -> list[str] | None:
+        """MEOS function: tspatialarr_as_text"""
+        _r = tspatialarr_as_text(
+            [x._inner for x in elements(temparr)], (int32_in(maxdd) if isinstance(maxdd, str) else maxdd)
+        )
+        return [string(_r[i]) for i in range(len(temparr))] if _r is not None else None
 
     def back(self, bbox: STBox | Temporal) -> bool:
         """MEOS functions: back_tspatial_stbox, back_tspatial_tspatial"""
@@ -13404,6 +13426,14 @@ class TPoseChain(TSpatial):
     def as_geo_pose(self, maxdd: int = 15) -> str:
         """MEOS function: tposechain_as_geopose"""
         _r = tposechain_as_geopose(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
+        return _r
+
+    @staticmethod
+    def as_geo_pose_array(temparr: list[Temporal], maxdd: int = 15) -> str:
+        """MEOS function: tposechainarr_as_geopose"""
+        _r = tposechainarr_as_geopose(
+            [x._inner for x in elements(temparr)], (int32_in(maxdd) if isinstance(maxdd, str) else maxdd)
+        )
         return _r
 
     def at_stbox(self, bbox: STBox, border_inc: bool = True) -> Temporal | None:

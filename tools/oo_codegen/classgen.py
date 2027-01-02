@@ -167,8 +167,13 @@ INTEGER_WIDTHS = {
 }
 
 # The C types of an array element a pymeos function converts, as the hand
-# classes read text_to_cstring(values[i]) and a geometry through shapely.
-CONVERTED_ELEMENTS = {"text*": "text_to_cstring", "GSERIALIZED*": "gserialized_to_shapely_geometry"}
+# classes read text_to_cstring(values[i]) and a geometry through shapely, and a C
+# string through #string of pymeos/_elements.py.
+CONVERTED_ELEMENTS = {
+    "text*": "text_to_cstring",
+    "GSERIALIZED*": "gserialized_to_shapely_geometry",
+    "char*": "string",
+}
 
 # The C type of a geometry or geography, which crosses as a shapely geometry as an
 # element of CONVERTED_ELEMENTS does
@@ -1238,23 +1243,25 @@ class Generator:
         one.ctype, one.is_list = ctype, False
         return self.answer(one, expr)
 
-    def array(self, hints: tuple) -> tuple[str, str] | None:
+    def array(self, hints: tuple, over: str | None = None) -> tuple[str, str] | None:
         """(expression over ``_r``, annotation) of an answer that is an array
         and its count, as the hand classes read ``elems, count = f(...)`` into
-        ``[... elems[i] ... for i in range(count)]``."""
-        if len(hints) != 2 or Slot(hints[1]).ctype != "int32_t":
+        ``[... elems[i] ... for i in range(count)]``. An array of one element for each
+        value of the argument ``over`` (`tspatialarr_as_text`) is answered without a count."""
+        if over is None and (len(hints) != 2 or Slot(hints[1]).ctype != "int32_t"):
             return None
+        elems, count = ("_r[0]", "_r[1]") if over is None else ("_r", f"len({over})")
         slot = Slot(hints[0])
         if not (slot.raw and slot.ctype and slot.ctype.endswith("*")):
             return None
-        one = self.element(slot, "_r[0][i]")
+        one = self.element(slot, f"{elems}[i]")
         if one is None:
             return None
         ctype = slot.ctype[:-1]
         cls = self.m.class_of_ctype.get(ctype)
         if ctype in SCALAR_ELEMENTS:
             annotation = f"list[{SCALAR_ELEMENTS[ctype]}]"
-        elif ctype == "text*":
+        elif ctype in ("text*", "char*"):
             annotation = "list[str]"
         elif ctype in TIME_ANSWERS:
             annotation = f"list[{TIME_ANSWERS[ctype][0]}]"
@@ -1262,7 +1269,7 @@ class Generator:
             annotation = f"list[{cls}]"
         else:
             annotation = "list"
-        return f"[{one} for i in range(_r[1])] if _r[0] is not None else None", f"{annotation} | None"
+        return f"[{one} for i in range({count})] if {elems} is not None else None", f"{annotation} | None"
 
     def arrays(self, hints: tuple, entry: dict) -> tuple[str, str] | None:
         """(expression over ``_r``, annotation) of an array answer beside the parallel
@@ -1694,6 +1701,11 @@ class Generator:
             if any(p is None for p in parts):
                 return None
             return "(" + ", ".join(parts) + ")", "tuple"
+        # An array as long as an array the function takes
+        length = (shape.get("arrayReturn") or {}).get("lengthFrom") or {}
+        taken = [a["param"] for a in shape.get("inputArrays") or [] if a.get("lengthFrom") == length]
+        if length.get("kind") == "param" and len(taken) == 1:
+            return self.array((ret,), taken[0])
         one = self.answer(ret, "_r")
         if one is None:
             return None
@@ -3063,7 +3075,7 @@ class Generator:
         used = [name for name in ("deprecated_alias", "warn_deprecated") if f"{name}(" in text]
         if used:
             out.insert(out.index("import pymeos") + 1, f"from .._deprecated import {', '.join(used)}")
-        used = [name for name in ("block", "element_at", "elements") if re.search(rf"\b{name}\(", text)]
+        used = [name for name in ("block", "element_at", "elements", "string") if re.search(rf"\b{name}\(", text)]
         if used:
             out.insert(out.index("import pymeos") + 1, f"from .._elements import {', '.join(used)}")
         if any("gserialized_to_shapely_geometry(" in line for line in out):
