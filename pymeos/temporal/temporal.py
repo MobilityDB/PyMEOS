@@ -11422,6 +11422,9 @@ class TPCPatch(TSpatial):
 
     _mobilitydb_name = "tpcpatch"
 
+    def __contains__(self, item):
+        return self.contains(item)
+
     def to_dataframe(self):
         """The instants of the value as a DataFrame indexed by time, the values in the column
         ``value``; a sequence set is also indexed by its sequence."""
@@ -11464,6 +11467,84 @@ class TPCPatch(TSpatial):
             _r = always_overlaps_temporal_temporal(self._inner, bbox._inner)
             return None if _r < 0 else _r > 0
         raise TypeError(f"a_overlaps of TPCPatch takes no {type(bbox).__name__}")
+
+    def above(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: above_tpointcloud_tpcbox, above_tpointcloud_tpointcloud, above_tspatial_stbox, above_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = above_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = above_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = above_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = above_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"above of TPCPatch takes no {type(bbox).__name__}")
+
+    def adjacent(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: adjacent_tpointcloud_tpcbox, adjacent_tpointcloud_tpointcloud, adjacent_tspatial_stbox, adjacent_tspatial_tspatial, adjacent_temporal_tstzspan, adjacent_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = adjacent_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = adjacent_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = adjacent_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = adjacent_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = adjacent_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = adjacent_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"adjacent of TPCPatch takes no {type(bbox).__name__}")
+
+    def after(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: after_tpointcloud_tpcbox, after_tpointcloud_tpointcloud, after_tspatial_stbox, after_tspatial_tspatial, after_temporal_tstzspan, after_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = after_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = after_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = after_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = after_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = after_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = after_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"after of TPCPatch takes no {type(bbox).__name__}")
 
     def always_equal(self, pa: PCPatch | Temporal) -> bool | None:
         """MEOS functions: always_eq_tpcpatch_pcpatch, always_eq_tpcpatch_tpcpatch, always_eq_temporal_temporal"""
@@ -11567,6 +11648,134 @@ class TPCPatch(TSpatial):
             raise TypeError(f"at_value of TPCPatch takes no {type(pa).__name__}")
         _r = tpcpatch_at_value(self._inner, pa._inner if pa is not None else None)
         return _temporal(_r)
+
+    def back(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: back_tpointcloud_tpcbox, back_tpointcloud_tpointcloud, back_tspatial_stbox, back_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = back_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = back_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = back_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = back_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"back of TPCPatch takes no {type(bbox).__name__}")
+
+    def before(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: before_tpointcloud_tpcbox, before_tpointcloud_tpointcloud, before_tspatial_stbox, before_tspatial_tspatial, before_temporal_tstzspan, before_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = before_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = before_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = before_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = before_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = before_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = before_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"before of TPCPatch takes no {type(bbox).__name__}")
+
+    def below(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: below_tpointcloud_tpcbox, below_tpointcloud_tpointcloud, below_tspatial_stbox, below_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = below_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = below_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = below_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = below_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"below of TPCPatch takes no {type(bbox).__name__}")
+
+    def contained(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: contained_tpointcloud_tpcbox, contained_tpointcloud_tpointcloud, contained_tspatial_stbox, contained_tspatial_tspatial, contained_temporal_tstzspan, contained_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = contained_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = contained_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = contained_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = contained_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = contained_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = contained_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"contained of TPCPatch takes no {type(bbox).__name__}")
+
+    def contains(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: contains_tpointcloud_tpcbox, contains_tpointcloud_tpointcloud, contains_tspatial_stbox, contains_tspatial_tspatial, contains_temporal_tstzspan, contains_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = contains_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = contains_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = contains_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = contains_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = contains_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = contains_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"contains of TPCPatch takes no {type(bbox).__name__}")
 
     def e_equal(self, pa: PCPatch | Temporal) -> bool | None:
         """MEOS functions: ever_eq_tpcpatch_pcpatch, ever_eq_tpcpatch_tpcpatch, ever_eq_temporal_temporal"""
@@ -11704,6 +11913,50 @@ class TPCPatch(TSpatial):
         _r = tpcpatch_in(string)
         return _temporal(_r)
 
+    def front(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: front_tpointcloud_tpcbox, front_tpointcloud_tpointcloud, front_tspatial_stbox, front_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = front_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = front_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = front_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = front_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"front of TPCPatch takes no {type(bbox).__name__}")
+
+    def left(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: left_tpointcloud_tpcbox, left_tpointcloud_tpointcloud, left_tspatial_stbox, left_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = left_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = left_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = left_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = left_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"left of TPCPatch takes no {type(bbox).__name__}")
+
     @staticmethod
     def merge_agg(values: list[TPCPatch]) -> Temporal | None:
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
@@ -11713,6 +11966,27 @@ class TPCPatch(TSpatial):
                 _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
+
+    def merge_each_n_tpcboxes(self, elem_count: int) -> list | None:
+        """MEOS function: tpointcloud_merge_each_n_tpcboxes"""
+        _r = tpointcloud_merge_each_n_tpcboxes(
+            self._inner, (int32_in(elem_count) if isinstance(elem_count, str) else elem_count)
+        )
+        return [_wrap(pymeos.TPCBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
+
+    def merge_n_tpcboxes(self, box_count: int) -> list | None:
+        """MEOS function: tpointcloud_merge_n_tpcboxes"""
+        _r = tpointcloud_merge_n_tpcboxes(
+            self._inner, (int32_in(box_count) if isinstance(box_count, str) else box_count)
+        )
+        return [_wrap(pymeos.TPCBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
+
+    def merge_query_tpcboxes(self, query: TPCBox) -> list | None:
+        """MEOS function: tpointcloud_merge_query_tpcboxes"""
+        if not isinstance(query, pymeos.TPCBox) and query is not None:
+            raise TypeError(f"merge_query_tpcboxes of TPCPatch takes no {type(query).__name__}")
+        _r = tpointcloud_merge_query_tpcboxes(self._inner, query._inner if query is not None else None)
+        return [_wrap(pymeos.TPCBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def minus_geometry(self, gs: shpb.BaseGeometry) -> Temporal | None:
         """MEOS function: tpcpatch_minus_geometry"""
@@ -11751,10 +12025,236 @@ class TPCPatch(TSpatial):
         _r = tpcpatch_minus_value(self._inner, pa._inner if pa is not None else None)
         return _temporal(_r)
 
+    def nad(self, bbox: TPCBox | Temporal) -> float | None:
+        """MEOS functions: nad_tpointcloud_tpcbox, nad_tpointcloud_tpointcloud"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = nad_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = nad_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"nad of TPCPatch takes no {type(bbox).__name__}")
+
     def num_points(self) -> int:
         """MEOS function: tpcpatch_num_points"""
         _r = tpcpatch_num_points(self._inner)
         return _r
+
+    def overabove(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: overabove_tpointcloud_tpcbox, overabove_tpointcloud_tpointcloud, overabove_tspatial_stbox, overabove_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overabove_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overabove_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overabove_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overabove_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overabove of TPCPatch takes no {type(bbox).__name__}")
+
+    def overafter(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: overafter_tpointcloud_tpcbox, overafter_tpointcloud_tpointcloud, overafter_tspatial_stbox, overafter_tspatial_tspatial, overafter_temporal_tstzspan, overafter_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overafter_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overafter_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overafter_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overafter_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = overafter_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = overafter_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overafter of TPCPatch takes no {type(bbox).__name__}")
+
+    def overback(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: overback_tpointcloud_tpcbox, overback_tpointcloud_tpointcloud, overback_tspatial_stbox, overback_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overback_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overback_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overback_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overback_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overback of TPCPatch takes no {type(bbox).__name__}")
+
+    def overbefore(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: overbefore_tpointcloud_tpcbox, overbefore_tpointcloud_tpointcloud, overbefore_tspatial_stbox, overbefore_tspatial_tspatial, overbefore_temporal_tstzspan, overbefore_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overbefore_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overbefore_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overbefore_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overbefore_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = overbefore_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = overbefore_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overbefore of TPCPatch takes no {type(bbox).__name__}")
+
+    def overbelow(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: overbelow_tpointcloud_tpcbox, overbelow_tpointcloud_tpointcloud, overbelow_tspatial_stbox, overbelow_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overbelow_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overbelow_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overbelow_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overbelow_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overbelow of TPCPatch takes no {type(bbox).__name__}")
+
+    def overfront(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: overfront_tpointcloud_tpcbox, overfront_tpointcloud_tpointcloud, overfront_tspatial_stbox, overfront_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overfront_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overfront_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overfront_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overfront_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overfront of TPCPatch takes no {type(bbox).__name__}")
+
+    def overlaps(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: overlaps_tpointcloud_tpcbox, overlaps_tpointcloud_tpointcloud, overlaps_tspatial_stbox, overlaps_tspatial_tspatial, overlaps_temporal_tstzspan, overlaps_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overlaps_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overlaps_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overlaps_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overlaps_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = overlaps_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = overlaps_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overlaps of TPCPatch takes no {type(bbox).__name__}")
+
+    def overleft(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: overleft_tpointcloud_tpcbox, overleft_tpointcloud_tpointcloud, overleft_tspatial_stbox, overleft_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overleft_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overleft_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overleft_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overleft_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overleft of TPCPatch takes no {type(bbox).__name__}")
+
+    def overright(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: overright_tpointcloud_tpcbox, overright_tpointcloud_tpointcloud, overright_tspatial_stbox, overright_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overright_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overright_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overright_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overright_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overright of TPCPatch takes no {type(bbox).__name__}")
 
     def pcid(self) -> int:
         """MEOS function: tpcpatch_pcid"""
@@ -11769,6 +12269,70 @@ class TPCPatch(TSpatial):
             if _r[0] is not None
             else None
         )
+
+    def right(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: right_tpointcloud_tpcbox, right_tpointcloud_tpointcloud, right_tspatial_stbox, right_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = right_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = right_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = right_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = right_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"right of TPCPatch takes no {type(bbox).__name__}")
+
+    def same(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: same_tpointcloud_tpcbox, same_tpointcloud_tpointcloud, same_tspatial_stbox, same_tspatial_tspatial, same_temporal_tstzspan, same_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = same_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = same_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = same_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = same_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = same_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = same_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"same of TPCPatch takes no {type(bbox).__name__}")
+
+    def split_each_n_tpcboxes(self, elem_count: int) -> list | None:
+        """MEOS function: tpointcloud_split_each_n_tpcboxes"""
+        _r = tpointcloud_split_each_n_tpcboxes(
+            self._inner, (int32_in(elem_count) if isinstance(elem_count, str) else elem_count)
+        )
+        return [_wrap(pymeos.TPCBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
+
+    def split_n_tpcboxes(self, box_count: int) -> list | None:
+        """MEOS function: tpointcloud_split_n_tpcboxes"""
+        _r = tpointcloud_split_n_tpcboxes(
+            self._inner, (int32_in(box_count) if isinstance(box_count, str) else box_count)
+        )
+        return [_wrap(pymeos.TPCBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def start_num_points(self) -> int:
         """MEOS function: tpcpatch_start_num_points"""
@@ -11899,6 +12463,16 @@ class TPCPatch(TSpatial):
         _r = tpcpatch_to_tgeometry(self._inner)
         return _temporal(_r)
 
+    def tpcboxes(self) -> list | None:
+        """MEOS function: tpointcloud_tpcboxes"""
+        _r = tpointcloud_tpcboxes(self._inner)
+        return [_wrap(pymeos.TPCBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
+
+    def transform(self, pcid: int) -> Temporal | None:
+        """MEOS function: tpointcloud_transform"""
+        _r = tpointcloud_transform(self._inner, (int32_in(pcid) if isinstance(pcid, str) else pcid))
+        return _temporal(_r)
+
     @staticmethod
     def tspatial_stats(values: list[TPCPatch], nbins: int) -> pymeos.NDStats | None:
         """Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn"""
@@ -11964,6 +12538,9 @@ class TPCPoint(TSpatial):
 
     _mobilitydb_name = "tpcpoint"
 
+    def __contains__(self, item):
+        return self.contains(item)
+
     def to_dataframe(self):
         """The instants of the value as a DataFrame indexed by time, the values in the column
         ``value``; a sequence set is also indexed by its sequence."""
@@ -12006,6 +12583,84 @@ class TPCPoint(TSpatial):
             _r = always_overlaps_temporal_temporal(self._inner, bbox._inner)
             return None if _r < 0 else _r > 0
         raise TypeError(f"a_overlaps of TPCPoint takes no {type(bbox).__name__}")
+
+    def above(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: above_tpointcloud_tpcbox, above_tpointcloud_tpointcloud, above_tspatial_stbox, above_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = above_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = above_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = above_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = above_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"above of TPCPoint takes no {type(bbox).__name__}")
+
+    def adjacent(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: adjacent_tpointcloud_tpcbox, adjacent_tpointcloud_tpointcloud, adjacent_tspatial_stbox, adjacent_tspatial_tspatial, adjacent_temporal_tstzspan, adjacent_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = adjacent_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = adjacent_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = adjacent_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = adjacent_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = adjacent_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = adjacent_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"adjacent of TPCPoint takes no {type(bbox).__name__}")
+
+    def after(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: after_tpointcloud_tpcbox, after_tpointcloud_tpointcloud, after_tspatial_stbox, after_tspatial_tspatial, after_temporal_tstzspan, after_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = after_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = after_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = after_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = after_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = after_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = after_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"after of TPCPoint takes no {type(bbox).__name__}")
 
     def always_equal(self, pt: PCPoint | Temporal) -> bool | None:
         """MEOS functions: always_eq_tpcpoint_pcpoint, always_eq_tpcpoint_tpcpoint, always_eq_temporal_temporal"""
@@ -12090,6 +12745,134 @@ class TPCPoint(TSpatial):
             raise TypeError(f"at_value of TPCPoint takes no {type(pt).__name__}")
         _r = tpcpoint_at_value(self._inner, pt._inner if pt is not None else None)
         return _temporal(_r)
+
+    def back(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: back_tpointcloud_tpcbox, back_tpointcloud_tpointcloud, back_tspatial_stbox, back_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = back_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = back_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = back_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = back_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"back of TPCPoint takes no {type(bbox).__name__}")
+
+    def before(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: before_tpointcloud_tpcbox, before_tpointcloud_tpointcloud, before_tspatial_stbox, before_tspatial_tspatial, before_temporal_tstzspan, before_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = before_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = before_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = before_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = before_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = before_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = before_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"before of TPCPoint takes no {type(bbox).__name__}")
+
+    def below(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: below_tpointcloud_tpcbox, below_tpointcloud_tpointcloud, below_tspatial_stbox, below_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = below_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = below_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = below_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = below_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"below of TPCPoint takes no {type(bbox).__name__}")
+
+    def contained(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: contained_tpointcloud_tpcbox, contained_tpointcloud_tpointcloud, contained_tspatial_stbox, contained_tspatial_tspatial, contained_temporal_tstzspan, contained_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = contained_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = contained_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = contained_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = contained_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = contained_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = contained_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"contained of TPCPoint takes no {type(bbox).__name__}")
+
+    def contains(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: contains_tpointcloud_tpcbox, contains_tpointcloud_tpointcloud, contains_tspatial_stbox, contains_tspatial_tspatial, contains_temporal_tstzspan, contains_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = contains_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = contains_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = contains_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = contains_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = contains_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = contains_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"contains of TPCPoint takes no {type(bbox).__name__}")
 
     def e_equal(self, pt: PCPoint | Temporal) -> bool | None:
         """MEOS functions: ever_eq_tpcpoint_pcpoint, ever_eq_tpcpoint_tpcpoint, ever_eq_temporal_temporal"""
@@ -12222,6 +13005,28 @@ class TPCPoint(TSpatial):
         _r = tpcpoint_in(string)
         return _temporal(_r)
 
+    def front(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: front_tpointcloud_tpcbox, front_tpointcloud_tpointcloud, front_tspatial_stbox, front_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = front_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = front_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = front_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = front_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"front of TPCPoint takes no {type(bbox).__name__}")
+
     def get_dim(self, name: str) -> Temporal | None:
         """MEOS function: tpcpoint_get_dim"""
         _r = tpcpoint_get_dim(self._inner, name)
@@ -12242,6 +13047,28 @@ class TPCPoint(TSpatial):
         _r = tpcpoint_get_z(self._inner)
         return _temporal(_r)
 
+    def left(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: left_tpointcloud_tpcbox, left_tpointcloud_tpointcloud, left_tspatial_stbox, left_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = left_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = left_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = left_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = left_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"left of TPCPoint takes no {type(bbox).__name__}")
+
     @staticmethod
     def merge_agg(values: list[TPCPoint]) -> Temporal | None:
         """Aggregate merge: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn"""
@@ -12251,6 +13078,27 @@ class TPCPoint(TSpatial):
                 _state = temporal_merge_transfn(_state, _v._inner)
         _r = temporal_tagg_finalfn(_state)
         return _temporal(_r)
+
+    def merge_each_n_tpcboxes(self, elem_count: int) -> list | None:
+        """MEOS function: tpointcloud_merge_each_n_tpcboxes"""
+        _r = tpointcloud_merge_each_n_tpcboxes(
+            self._inner, (int32_in(elem_count) if isinstance(elem_count, str) else elem_count)
+        )
+        return [_wrap(pymeos.TPCBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
+
+    def merge_n_tpcboxes(self, box_count: int) -> list | None:
+        """MEOS function: tpointcloud_merge_n_tpcboxes"""
+        _r = tpointcloud_merge_n_tpcboxes(
+            self._inner, (int32_in(box_count) if isinstance(box_count, str) else box_count)
+        )
+        return [_wrap(pymeos.TPCBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
+
+    def merge_query_tpcboxes(self, query: TPCBox) -> list | None:
+        """MEOS function: tpointcloud_merge_query_tpcboxes"""
+        if not isinstance(query, pymeos.TPCBox) and query is not None:
+            raise TypeError(f"merge_query_tpcboxes of TPCPoint takes no {type(query).__name__}")
+        _r = tpointcloud_merge_query_tpcboxes(self._inner, query._inner if query is not None else None)
+        return [_wrap(pymeos.TPCBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def minus_tpcbox(self, bbox: TPCBox, border_inc: bool = True) -> Temporal | None:
         """MEOS function: tpcpoint_minus_tpcbox"""
@@ -12270,18 +13118,305 @@ class TPCPoint(TSpatial):
         _r = tpcpoint_minus_value(self._inner, pt._inner if pt is not None else None)
         return _temporal(_r)
 
-    def nad(self, gs: shpb.BaseGeometry) -> float | None:
-        """MEOS function: nad_tpcpoint_geo"""
-        _r = nad_tpcpoint_geo(
-            self._inner,
-            (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False)) if gs is not None else None,
-        )
-        return _r
+    def nad(self, gs: shpb.BaseGeometry | TPCBox | Temporal) -> float | None:
+        """MEOS functions: nad_tpcpoint_geo, nad_tpointcloud_tpcbox, nad_tpointcloud_tpointcloud"""
+        if isinstance(gs, shpb.BaseGeometry):
+            _r = nad_tpcpoint_geo(
+                self._inner, (geom_from_ewkt(gs) if isinstance(gs, str) else geo_to_gserialized(gs, False))
+            )
+            return _r
+        if isinstance(gs, pymeos.TPCBox):
+            _r = nad_tpointcloud_tpcbox(self._inner, gs._inner)
+            return _r
+        if isinstance(gs, Temporal):
+            _r = nad_tpointcloud_tpointcloud(self._inner, gs._inner)
+            return _r
+        raise TypeError(f"nad of TPCPoint takes no {type(gs).__name__}")
+
+    def overabove(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: overabove_tpointcloud_tpcbox, overabove_tpointcloud_tpointcloud, overabove_tspatial_stbox, overabove_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overabove_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overabove_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overabove_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overabove_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overabove of TPCPoint takes no {type(bbox).__name__}")
+
+    def overafter(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: overafter_tpointcloud_tpcbox, overafter_tpointcloud_tpointcloud, overafter_tspatial_stbox, overafter_tspatial_tspatial, overafter_temporal_tstzspan, overafter_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overafter_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overafter_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overafter_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overafter_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = overafter_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = overafter_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overafter of TPCPoint takes no {type(bbox).__name__}")
+
+    def overback(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: overback_tpointcloud_tpcbox, overback_tpointcloud_tpointcloud, overback_tspatial_stbox, overback_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overback_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overback_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overback_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overback_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overback of TPCPoint takes no {type(bbox).__name__}")
+
+    def overbefore(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: overbefore_tpointcloud_tpcbox, overbefore_tpointcloud_tpointcloud, overbefore_tspatial_stbox, overbefore_tspatial_tspatial, overbefore_temporal_tstzspan, overbefore_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overbefore_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overbefore_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overbefore_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overbefore_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = overbefore_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = overbefore_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overbefore of TPCPoint takes no {type(bbox).__name__}")
+
+    def overbelow(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: overbelow_tpointcloud_tpcbox, overbelow_tpointcloud_tpointcloud, overbelow_tspatial_stbox, overbelow_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overbelow_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overbelow_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overbelow_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overbelow_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overbelow of TPCPoint takes no {type(bbox).__name__}")
+
+    def overfront(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: overfront_tpointcloud_tpcbox, overfront_tpointcloud_tpointcloud, overfront_tspatial_stbox, overfront_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overfront_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overfront_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overfront_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overfront_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overfront of TPCPoint takes no {type(bbox).__name__}")
+
+    def overlaps(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: overlaps_tpointcloud_tpcbox, overlaps_tpointcloud_tpointcloud, overlaps_tspatial_stbox, overlaps_tspatial_tspatial, overlaps_temporal_tstzspan, overlaps_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overlaps_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overlaps_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overlaps_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overlaps_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = overlaps_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = overlaps_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overlaps of TPCPoint takes no {type(bbox).__name__}")
+
+    def overleft(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: overleft_tpointcloud_tpcbox, overleft_tpointcloud_tpointcloud, overleft_tspatial_stbox, overleft_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overleft_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overleft_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overleft_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overleft_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overleft of TPCPoint takes no {type(bbox).__name__}")
+
+    def overright(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: overright_tpointcloud_tpcbox, overright_tpointcloud_tpointcloud, overright_tspatial_stbox, overright_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = overright_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = overright_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = overright_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = overright_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overright of TPCPoint takes no {type(bbox).__name__}")
 
     def pcid(self) -> int:
         """MEOS function: tpcpoint_pcid"""
         _r = tpcpoint_pcid(self._inner)
         return _r
+
+    def right(self, bbox: TPCBox | Temporal | STBox) -> bool:
+        """MEOS functions: right_tpointcloud_tpcbox, right_tpointcloud_tpointcloud, right_tspatial_stbox, right_tspatial_tspatial"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = right_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = right_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = right_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = right_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"right of TPCPoint takes no {type(bbox).__name__}")
+
+    def same(self, bbox: TPCBox | Temporal | STBox | Span | SpanSet) -> bool:
+        """MEOS functions: same_tpointcloud_tpcbox, same_tpointcloud_tpointcloud, same_tspatial_stbox, same_tspatial_tspatial, same_temporal_tstzspan, same_temporal_tstzspanset"""
+        if isinstance(bbox, pymeos.TPCBox):
+            _r = same_tpointcloud_tpcbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(
+            bbox,
+            (
+                TPCPatch,
+                TPCPoint,
+            ),
+        ):
+            _r = same_tpointcloud_tpointcloud(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.STBox):
+            _r = same_tspatial_stbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Temporal):
+            _r = same_tspatial_tspatial(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Span):
+            _r = same_temporal_tstzspan(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.SpanSet):
+            _r = same_temporal_tstzspanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"same of TPCPoint takes no {type(bbox).__name__}")
+
+    def split_each_n_tpcboxes(self, elem_count: int) -> list | None:
+        """MEOS function: tpointcloud_split_each_n_tpcboxes"""
+        _r = tpointcloud_split_each_n_tpcboxes(
+            self._inner, (int32_in(elem_count) if isinstance(elem_count, str) else elem_count)
+        )
+        return [_wrap(pymeos.TPCBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
+
+    def split_n_tpcboxes(self, box_count: int) -> list | None:
+        """MEOS function: tpointcloud_split_n_tpcboxes"""
+        _r = tpointcloud_split_n_tpcboxes(
+            self._inner, (int32_in(box_count) if isinstance(box_count, str) else box_count)
+        )
+        return [_wrap(pymeos.TPCBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def start_value(self) -> pymeos.PCPoint | None:
         """MEOS function: tpcpoint_start_value"""
@@ -12375,6 +13510,16 @@ class TPCPoint(TSpatial):
     def to_tgeompoint(self) -> Temporal | None:
         """MEOS function: tpcpoint_to_tgeompoint"""
         _r = tpcpoint_to_tgeompoint(self._inner)
+        return _temporal(_r)
+
+    def tpcboxes(self) -> list | None:
+        """MEOS function: tpointcloud_tpcboxes"""
+        _r = tpointcloud_tpcboxes(self._inner)
+        return [_wrap(pymeos.TPCBox, element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
+
+    def transform(self, pcid: int) -> Temporal | None:
+        """MEOS function: tpointcloud_transform"""
+        _r = tpointcloud_transform(self._inner, (int32_in(pcid) if isinstance(pcid, str) else pcid))
         return _temporal(_r)
 
     @staticmethod
@@ -16086,6 +17231,35 @@ class TText(TAlpha):
             if _r[0] is not None
             else None
         )
+
+    def tjson_array_element(self, idx: int, null_handle: str = "use_json_null") -> Temporal | None:
+        """MEOS function: tjson_array_element"""
+        _r = tjson_array_element(
+            self._inner, (int32_in(idx) if isinstance(idx, str) else idx), nullhandletype_from_string(null_handle)
+        )
+        return _temporal(_r)
+
+    def tjson_array_length(self) -> Temporal | None:
+        """MEOS function: tjson_array_length"""
+        _r = tjson_array_length(self._inner)
+        return _temporal(_r)
+
+    def tjson_extract_path(self, path_elems: list[str | None], null_handle: str = "use_json_null") -> Temporal | None:
+        """MEOS function: tjson_extract_path"""
+        _r = tjson_extract_path(self._inner, path_elems, nullhandletype_from_string(null_handle))
+        return _temporal(_r)
+
+    def tjson_object_field(self, key: str, null_handle: str = "use_json_null") -> Temporal | None:
+        """MEOS function: tjson_object_field"""
+        _r = tjson_object_field(self._inner, key, nullhandletype_from_string(null_handle))
+        return _temporal(_r)
+
+    def tjson_strip_nulls(self, strip_in_arrays: bool = False) -> Temporal | None:
+        """MEOS function: tjson_strip_nulls"""
+        _r = tjson_strip_nulls(
+            self._inner, (bool_in(strip_in_arrays) if isinstance(strip_in_arrays, str) else strip_in_arrays)
+        )
+        return _temporal(_r)
 
     def to_tjsonb(self) -> Temporal | None:
         """MEOS function: ttext_to_tjsonb"""

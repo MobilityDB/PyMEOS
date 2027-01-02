@@ -1417,12 +1417,12 @@ class TestTGeogPointTPointAccessors(TestTGeogPoint):
     @pytest.mark.parametrize(
         "temporal, expected",
         [
-            (tpi, TFloatInst("0.7846@2019-09-01")),
-            (tpds, TFloatSeq("{0.7846@2019-09-01,0.7846@2019-09-02}")),
-            (tps, TFloatSeq("[0.7846@2019-09-01,0.7846@2019-09-02]")),
+            (tpi, TFloatInst("0.7879@2019-09-01")),
+            (tpds, TFloatSeq("{0.7879@2019-09-01,0.7879@2019-09-02}")),
+            (tps, TFloatSeq("[0.7879@2019-09-01,0.7879@2019-09-02]")),
             (
                 tpss,
-                TFloatSeqSet("{[0.7846@2019-09-01,0.7846@2019-09-02],[0.7846@2019-09-03,0.7846@2019-09-05]}"),
+                TFloatSeqSet("{[0.7879@2019-09-01,0.7879@2019-09-02],[0.7879@2019-09-03,0.7879@2019-09-05]}"),
             ),
         ],
         ids=["Instant", "Discrete Sequence", "Sequence", "SequenceSet"],

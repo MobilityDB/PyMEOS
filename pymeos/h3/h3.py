@@ -142,6 +142,11 @@ class H3Index:
         _r = h3index_cell_to_boundary(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
+    def cell_to_children(self, resolution: int) -> pymeos.Set | None:
+        """MEOS function: h3_cell_to_children"""
+        _r = h3_cell_to_children(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
+        return _collection(_r)
+
     def cell_to_cover(self, resolution: int) -> pymeos.Set | None:
         """MEOS function: h3index_cell_to_cover"""
         _r = h3index_cell_to_cover(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
@@ -201,12 +206,44 @@ class H3Index:
         _r = h3index_get_resolution(self._inner)
         return _r
 
+    def grid_disk(self, k: int) -> pymeos.Set | None:
+        """MEOS function: h3_grid_disk"""
+        _r = h3_grid_disk(self._inner, (int32_in(k) if isinstance(k, str) else k))
+        return _collection(_r)
+
     def gt(self, other: H3Index) -> bool:
         """MEOS function: h3index_gt"""
         if not isinstance(other, H3Index):
             raise TypeError(f"gt of H3Index takes no {type(other).__name__}")
         _r = h3index_gt(self._inner, other._inner)
         return _r
+
+    def h3_cell_to_vertexes(self) -> pymeos.Set | None:
+        """MEOS function: h3_cell_to_vertexes"""
+        _r = h3_cell_to_vertexes(self._inner)
+        return _collection(_r)
+
+    def h3_get_icosahedron_faces(self) -> pymeos.Set | None:
+        """MEOS function: h3_get_icosahedron_faces"""
+        _r = h3_get_icosahedron_faces(self._inner)
+        return _collection(_r)
+
+    def h3_grid_path_cells(self, end: H3Index) -> pymeos.Set | None:
+        """MEOS function: h3_grid_path_cells"""
+        if not isinstance(end, H3Index):
+            raise TypeError(f"h3_grid_path_cells of H3Index takes no {type(end).__name__}")
+        _r = h3_grid_path_cells(self._inner, end._inner)
+        return _collection(_r)
+
+    def h3_grid_ring(self, k: int) -> pymeos.Set | None:
+        """MEOS function: h3_grid_ring"""
+        _r = h3_grid_ring(self._inner, (int32_in(k) if isinstance(k, str) else k))
+        return _collection(_r)
+
+    def h3_origin_to_directed_edges(self) -> pymeos.Set | None:
+        """MEOS function: h3_origin_to_directed_edges"""
+        _r = h3_origin_to_directed_edges(self._inner)
+        return _collection(_r)
 
     def hash(self) -> int:
         """MEOS function: h3index_hash"""
@@ -216,6 +253,21 @@ class H3Index:
     def hash_extended(self, seed: int) -> int:
         """MEOS function: h3index_hash_extended"""
         _r = h3index_hash_extended(self._inner, (int64_in(seed) if isinstance(seed, str) else seed))
+        return _r
+
+    def is_valid_cell(self) -> bool:
+        """MEOS function: h3_is_valid_cell"""
+        _r = h3_is_valid_cell(self._inner)
+        return _r
+
+    def is_valid_directed_edge(self) -> bool:
+        """MEOS function: h3_is_valid_directed_edge"""
+        _r = h3_is_valid_directed_edge(self._inner)
+        return _r
+
+    def is_valid_vertex(self) -> bool:
+        """MEOS function: h3_is_valid_vertex"""
+        _r = h3_is_valid_vertex(self._inner)
         return _r
 
     def le(self, other: H3Index) -> bool:
@@ -312,6 +364,11 @@ class H3IndexSet(SpatialSet):
         _r = always_eq_h3indexset_th3index(self._inner, th3idx._inner if th3idx is not None else None)
         return None if _r < 0 else _r > 0
 
+    def compact_cells(self) -> pymeos.Set | None:
+        """MEOS function: h3_compact_cells"""
+        _r = h3_compact_cells(self._inner)
+        return _collection(_r)
+
     def contains(self, cell: H3Index) -> bool:
         """MEOS function: contains_set_h3index"""
         if not isinstance(cell, H3Index):
@@ -391,6 +448,11 @@ class H3IndexSet(SpatialSet):
         """MEOS function: h3indexset_start_value"""
         _r = h3indexset_start_value(self._inner)
         return _wrap(H3Index, _r)
+
+    def uncompact_cells(self, resolution: int) -> pymeos.Set | None:
+        """MEOS function: h3_uncompact_cells"""
+        _r = h3_uncompact_cells(self._inner, (int32_in(resolution) if isinstance(resolution, str) else resolution))
+        return _collection(_r)
 
     def union(self, cell: H3Index) -> pymeos.Set | None:
         """MEOS function: union_set_h3index"""
