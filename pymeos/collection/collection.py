@@ -1625,6 +1625,8 @@ class BigIntSpan(Span):
 
     is_adjacent = deprecated_alias("adjacent")
 
+    is_contained_in = deprecated_alias("contained")
+
     is_left = deprecated_alias("left")
 
     is_over_or_left = deprecated_alias("overleft")
@@ -1633,10 +1635,18 @@ class BigIntSpan(Span):
 
     is_right = deprecated_alias("right")
 
-    def adjacent(self, i: int | Span | SpanSet) -> bool:
-        """MEOS functions: adjacent_span_bigint, adjacent_span_span, adjacent_span_spanset"""
+    is_same = deprecated_alias("same")
+
+    def adjacent(self, i: int | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: adjacent_span_bigint, adjacent_numspan_tbox, adjacent_numspan_tnumber, adjacent_span_span, adjacent_span_spanset"""
         if isinstance(i, (int, float)):
             _r = adjacent_span_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
+            return _r
+        if isinstance(i, pymeos.TBox):
+            _r = adjacent_numspan_tbox(self._inner, i._inner)
+            return _r
+        if isinstance(i, pymeos.Temporal):
+            _r = adjacent_numspan_tnumber(self._inner, i._inner)
             return _r
         if isinstance(i, Span):
             _r = adjacent_span_span(self._inner, i._inner)
@@ -1656,10 +1666,32 @@ class BigIntSpan(Span):
         )
         return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
-    def contains(self, i: int | Span | SpanSet) -> bool:
-        """MEOS functions: contains_span_bigint, contains_span_span, contains_span_spanset"""
+    def contained(self, bbox: TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: contained_numspan_tbox, contained_numspan_tnumber, contained_span_span, contained_span_spanset"""
+        if isinstance(bbox, pymeos.TBox):
+            _r = contained_numspan_tbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Temporal):
+            _r = contained_numspan_tnumber(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Span):
+            _r = contained_span_span(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, SpanSet):
+            _r = contained_span_spanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"contained of BigIntSpan takes no {type(bbox).__name__}")
+
+    def contains(self, i: int | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: contains_span_bigint, contains_numspan_tbox, contains_numspan_tnumber, contains_span_span, contains_span_spanset"""
         if isinstance(i, (int, float)):
             _r = contains_span_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
+            return _r
+        if isinstance(i, pymeos.TBox):
+            _r = contains_numspan_tbox(self._inner, i._inner)
+            return _r
+        if isinstance(i, pymeos.Temporal):
+            _r = contains_numspan_tnumber(self._inner, i._inner)
             return _r
         if isinstance(i, Span):
             _r = contains_span_span(self._inner, i._inner)
@@ -1722,10 +1754,16 @@ class BigIntSpan(Span):
             return _collection(_r)
         raise TypeError(f"intersection of BigIntSpan takes no {type(i).__name__}")
 
-    def left(self, i: int | Span | SpanSet) -> bool:
-        """MEOS functions: left_span_bigint, left_span_span, left_span_spanset"""
+    def left(self, i: int | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: left_span_bigint, left_numspan_tbox, left_numspan_tnumber, left_span_span, left_span_spanset"""
         if isinstance(i, (int, float)):
             _r = left_span_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
+            return _r
+        if isinstance(i, pymeos.TBox):
+            _r = left_numspan_tbox(self._inner, i._inner)
+            return _r
+        if isinstance(i, pymeos.Temporal):
+            _r = left_numspan_tnumber(self._inner, i._inner)
             return _r
         if isinstance(i, Span):
             _r = left_span_span(self._inner, i._inner)
@@ -1779,11 +1817,33 @@ class BigIntSpan(Span):
         _r = nad_bigintspan_tbox(self._inner, bbox._inner if bbox is not None else None)
         return _r
 
-    def overleft(self, i: int | Span | SpanSet) -> bool:
-        """MEOS functions: overleft_bigint_span, overleft_span_bigint, overleft_span_span, overleft_span_spanset"""
+    def overlaps(self, bbox: TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: overlaps_numspan_tbox, overlaps_numspan_tnumber, overlaps_span_span, overlaps_span_spanset"""
+        if isinstance(bbox, pymeos.TBox):
+            _r = overlaps_numspan_tbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Temporal):
+            _r = overlaps_numspan_tnumber(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Span):
+            _r = overlaps_span_span(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, SpanSet):
+            _r = overlaps_span_spanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overlaps of BigIntSpan takes no {type(bbox).__name__}")
+
+    def overleft(self, i: int | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: overleft_bigint_span, overleft_span_bigint, overleft_numspan_tbox, overleft_numspan_tnumber, overleft_span_span, overleft_span_spanset"""
         if isinstance(self, BigIntSpan):
             if isinstance(i, (int, float)):
                 _r = overleft_span_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
+                return _r
+            if isinstance(i, pymeos.TBox):
+                _r = overleft_numspan_tbox(self._inner, i._inner)
+                return _r
+            if isinstance(i, pymeos.Temporal):
+                _r = overleft_numspan_tnumber(self._inner, i._inner)
                 return _r
             if isinstance(i, Span):
                 _r = overleft_span_span(self._inner, i._inner)
@@ -1799,11 +1859,17 @@ class BigIntSpan(Span):
         )
         return _r
 
-    def overright(self, i: int | Span | SpanSet) -> bool:
-        """MEOS functions: overright_bigint_span, overright_span_bigint, overright_span_span, overright_span_spanset"""
+    def overright(self, i: int | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: overright_bigint_span, overright_span_bigint, overright_numspan_tbox, overright_numspan_tnumber, overright_span_span, overright_span_spanset"""
         if isinstance(self, BigIntSpan):
             if isinstance(i, (int, float)):
                 _r = overright_span_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
+                return _r
+            if isinstance(i, pymeos.TBox):
+                _r = overright_numspan_tbox(self._inner, i._inner)
+                return _r
+            if isinstance(i, pymeos.Temporal):
+                _r = overright_numspan_tnumber(self._inner, i._inner)
                 return _r
             if isinstance(i, Span):
                 _r = overright_span_span(self._inner, i._inner)
@@ -1819,10 +1885,16 @@ class BigIntSpan(Span):
         )
         return _r
 
-    def right(self, i: int | Span | SpanSet) -> bool:
-        """MEOS functions: right_span_bigint, right_span_span, right_span_spanset"""
+    def right(self, i: int | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: right_span_bigint, right_numspan_tbox, right_numspan_tnumber, right_span_span, right_span_spanset"""
         if isinstance(i, (int, float)):
             _r = right_span_bigint(self._inner, (int64_in(i) if isinstance(i, str) else i))
+            return _r
+        if isinstance(i, pymeos.TBox):
+            _r = right_numspan_tbox(self._inner, i._inner)
+            return _r
+        if isinstance(i, pymeos.Temporal):
+            _r = right_numspan_tnumber(self._inner, i._inner)
             return _r
         if isinstance(i, Span):
             _r = right_span_span(self._inner, i._inner)
@@ -1831,6 +1903,19 @@ class BigIntSpan(Span):
             _r = right_span_spanset(self._inner, i._inner)
             return _r
         raise TypeError(f"right of BigIntSpan takes no {type(i).__name__}")
+
+    def same(self, bbox: TBox | Temporal | Span) -> bool:
+        """MEOS functions: same_numspan_tbox, same_numspan_tnumber, same_span_span"""
+        if isinstance(bbox, pymeos.TBox):
+            _r = same_numspan_tbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Temporal):
+            _r = same_numspan_tnumber(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Span):
+            _r = same_span_span(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"same of BigIntSpan takes no {type(bbox).__name__}")
 
     def scale(self, width: int) -> Span | None:
         """MEOS function: bigintspan_scale"""
@@ -3621,6 +3706,8 @@ class FloatSpan(Span):
 
     is_adjacent = deprecated_alias("adjacent")
 
+    is_contained_in = deprecated_alias("contained")
+
     is_left = deprecated_alias("left")
 
     is_over_or_left = deprecated_alias("overleft")
@@ -3629,10 +3716,18 @@ class FloatSpan(Span):
 
     is_right = deprecated_alias("right")
 
-    def adjacent(self, d: float | Span | SpanSet) -> bool:
-        """MEOS functions: adjacent_span_float, adjacent_span_span, adjacent_span_spanset"""
+    is_same = deprecated_alias("same")
+
+    def adjacent(self, d: float | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: adjacent_span_float, adjacent_numspan_tbox, adjacent_numspan_tnumber, adjacent_span_span, adjacent_span_spanset"""
         if isinstance(d, (int, float)):
             _r = adjacent_span_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
+            return _r
+        if isinstance(d, pymeos.TBox):
+            _r = adjacent_numspan_tbox(self._inner, d._inner)
+            return _r
+        if isinstance(d, pymeos.Temporal):
+            _r = adjacent_numspan_tnumber(self._inner, d._inner)
             return _r
         if isinstance(d, Span):
             _r = adjacent_span_span(self._inner, d._inner)
@@ -3657,10 +3752,32 @@ class FloatSpan(Span):
         _r = floatspan_ceil(self._inner)
         return _collection(_r)
 
-    def contains(self, d: float | Span | SpanSet) -> bool:
-        """MEOS functions: contains_span_float, contains_span_span, contains_span_spanset"""
+    def contained(self, bbox: TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: contained_numspan_tbox, contained_numspan_tnumber, contained_span_span, contained_span_spanset"""
+        if isinstance(bbox, pymeos.TBox):
+            _r = contained_numspan_tbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Temporal):
+            _r = contained_numspan_tnumber(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Span):
+            _r = contained_span_span(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, SpanSet):
+            _r = contained_span_spanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"contained of FloatSpan takes no {type(bbox).__name__}")
+
+    def contains(self, d: float | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: contains_span_float, contains_numspan_tbox, contains_numspan_tnumber, contains_span_span, contains_span_spanset"""
         if isinstance(d, (int, float)):
             _r = contains_span_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
+            return _r
+        if isinstance(d, pymeos.TBox):
+            _r = contains_numspan_tbox(self._inner, d._inner)
+            return _r
+        if isinstance(d, pymeos.Temporal):
+            _r = contains_numspan_tnumber(self._inner, d._inner)
             return _r
         if isinstance(d, Span):
             _r = contains_span_span(self._inner, d._inner)
@@ -3733,10 +3850,16 @@ class FloatSpan(Span):
             return _collection(_r)
         raise TypeError(f"intersection of FloatSpan takes no {type(d).__name__}")
 
-    def left(self, d: float | Span | SpanSet) -> bool:
-        """MEOS functions: left_span_float, left_span_span, left_span_spanset"""
+    def left(self, d: float | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: left_span_float, left_numspan_tbox, left_numspan_tnumber, left_span_span, left_span_spanset"""
         if isinstance(d, (int, float)):
             _r = left_span_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
+            return _r
+        if isinstance(d, pymeos.TBox):
+            _r = left_numspan_tbox(self._inner, d._inner)
+            return _r
+        if isinstance(d, pymeos.Temporal):
+            _r = left_numspan_tnumber(self._inner, d._inner)
             return _r
         if isinstance(d, Span):
             _r = left_span_span(self._inner, d._inner)
@@ -3790,11 +3913,33 @@ class FloatSpan(Span):
         _r = nad_floatspan_tbox(self._inner, bbox._inner if bbox is not None else None)
         return _r
 
-    def overleft(self, d: float | Span | SpanSet) -> bool:
-        """MEOS functions: overleft_float_span, overleft_span_float, overleft_span_span, overleft_span_spanset"""
+    def overlaps(self, bbox: TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: overlaps_numspan_tbox, overlaps_numspan_tnumber, overlaps_span_span, overlaps_span_spanset"""
+        if isinstance(bbox, pymeos.TBox):
+            _r = overlaps_numspan_tbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Temporal):
+            _r = overlaps_numspan_tnumber(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Span):
+            _r = overlaps_span_span(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, SpanSet):
+            _r = overlaps_span_spanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overlaps of FloatSpan takes no {type(bbox).__name__}")
+
+    def overleft(self, d: float | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: overleft_float_span, overleft_span_float, overleft_numspan_tbox, overleft_numspan_tnumber, overleft_span_span, overleft_span_spanset"""
         if isinstance(self, FloatSpan):
             if isinstance(d, (int, float)):
                 _r = overleft_span_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
+                return _r
+            if isinstance(d, pymeos.TBox):
+                _r = overleft_numspan_tbox(self._inner, d._inner)
+                return _r
+            if isinstance(d, pymeos.Temporal):
+                _r = overleft_numspan_tnumber(self._inner, d._inner)
                 return _r
             if isinstance(d, Span):
                 _r = overleft_span_span(self._inner, d._inner)
@@ -3810,11 +3955,17 @@ class FloatSpan(Span):
         )
         return _r
 
-    def overright(self, d: float | Span | SpanSet) -> bool:
-        """MEOS functions: overright_float_span, overright_span_float, overright_span_span, overright_span_spanset"""
+    def overright(self, d: float | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: overright_float_span, overright_span_float, overright_numspan_tbox, overright_numspan_tnumber, overright_span_span, overright_span_spanset"""
         if isinstance(self, FloatSpan):
             if isinstance(d, (int, float)):
                 _r = overright_span_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
+                return _r
+            if isinstance(d, pymeos.TBox):
+                _r = overright_numspan_tbox(self._inner, d._inner)
+                return _r
+            if isinstance(d, pymeos.Temporal):
+                _r = overright_numspan_tnumber(self._inner, d._inner)
                 return _r
             if isinstance(d, Span):
                 _r = overright_span_span(self._inner, d._inner)
@@ -3835,10 +3986,16 @@ class FloatSpan(Span):
         _r = floatspan_radians(self._inner)
         return _collection(_r)
 
-    def right(self, d: float | Span | SpanSet) -> bool:
-        """MEOS functions: right_span_float, right_span_span, right_span_spanset"""
+    def right(self, d: float | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: right_span_float, right_numspan_tbox, right_numspan_tnumber, right_span_span, right_span_spanset"""
         if isinstance(d, (int, float)):
             _r = right_span_float(self._inner, (float8_in(d) if isinstance(d, str) else d))
+            return _r
+        if isinstance(d, pymeos.TBox):
+            _r = right_numspan_tbox(self._inner, d._inner)
+            return _r
+        if isinstance(d, pymeos.Temporal):
+            _r = right_numspan_tnumber(self._inner, d._inner)
             return _r
         if isinstance(d, Span):
             _r = right_span_span(self._inner, d._inner)
@@ -3852,6 +4009,19 @@ class FloatSpan(Span):
         """MEOS function: floatspan_round"""
         _r = floatspan_round(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _collection(_r)
+
+    def same(self, bbox: TBox | Temporal | Span) -> bool:
+        """MEOS functions: same_numspan_tbox, same_numspan_tnumber, same_span_span"""
+        if isinstance(bbox, pymeos.TBox):
+            _r = same_numspan_tbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Temporal):
+            _r = same_numspan_tnumber(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Span):
+            _r = same_span_span(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"same of FloatSpan takes no {type(bbox).__name__}")
 
     def scale(self, width: float) -> Span | None:
         """MEOS function: floatspan_scale"""
@@ -4626,6 +4796,8 @@ class IntSpan(Span):
 
     is_adjacent = deprecated_alias("adjacent")
 
+    is_contained_in = deprecated_alias("contained")
+
     is_left = deprecated_alias("left")
 
     is_over_or_left = deprecated_alias("overleft")
@@ -4634,10 +4806,18 @@ class IntSpan(Span):
 
     is_right = deprecated_alias("right")
 
-    def adjacent(self, i: int | Span | SpanSet) -> bool:
-        """MEOS functions: adjacent_span_int, adjacent_span_span, adjacent_span_spanset"""
+    is_same = deprecated_alias("same")
+
+    def adjacent(self, i: int | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: adjacent_span_int, adjacent_numspan_tbox, adjacent_numspan_tnumber, adjacent_span_span, adjacent_span_spanset"""
         if isinstance(i, (int, float)):
             _r = adjacent_span_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
+            return _r
+        if isinstance(i, pymeos.TBox):
+            _r = adjacent_numspan_tbox(self._inner, i._inner)
+            return _r
+        if isinstance(i, pymeos.Temporal):
+            _r = adjacent_numspan_tnumber(self._inner, i._inner)
             return _r
         if isinstance(i, Span):
             _r = adjacent_span_span(self._inner, i._inner)
@@ -4657,10 +4837,32 @@ class IntSpan(Span):
         )
         return [_collection(element_at(_r[0], i)) for i in range(_r[1])] if _r[0] is not None else None
 
-    def contains(self, i: int | Span | SpanSet) -> bool:
-        """MEOS functions: contains_span_int, contains_span_span, contains_span_spanset"""
+    def contained(self, bbox: TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: contained_numspan_tbox, contained_numspan_tnumber, contained_span_span, contained_span_spanset"""
+        if isinstance(bbox, pymeos.TBox):
+            _r = contained_numspan_tbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Temporal):
+            _r = contained_numspan_tnumber(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Span):
+            _r = contained_span_span(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, SpanSet):
+            _r = contained_span_spanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"contained of IntSpan takes no {type(bbox).__name__}")
+
+    def contains(self, i: int | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: contains_span_int, contains_numspan_tbox, contains_numspan_tnumber, contains_span_span, contains_span_spanset"""
         if isinstance(i, (int, float)):
             _r = contains_span_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
+            return _r
+        if isinstance(i, pymeos.TBox):
+            _r = contains_numspan_tbox(self._inner, i._inner)
+            return _r
+        if isinstance(i, pymeos.Temporal):
+            _r = contains_numspan_tnumber(self._inner, i._inner)
             return _r
         if isinstance(i, Span):
             _r = contains_span_span(self._inner, i._inner)
@@ -4723,10 +4925,16 @@ class IntSpan(Span):
             return _collection(_r)
         raise TypeError(f"intersection of IntSpan takes no {type(i).__name__}")
 
-    def left(self, i: int | Span | SpanSet) -> bool:
-        """MEOS functions: left_span_int, left_span_span, left_span_spanset"""
+    def left(self, i: int | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: left_span_int, left_numspan_tbox, left_numspan_tnumber, left_span_span, left_span_spanset"""
         if isinstance(i, (int, float)):
             _r = left_span_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
+            return _r
+        if isinstance(i, pymeos.TBox):
+            _r = left_numspan_tbox(self._inner, i._inner)
+            return _r
+        if isinstance(i, pymeos.Temporal):
+            _r = left_numspan_tnumber(self._inner, i._inner)
             return _r
         if isinstance(i, Span):
             _r = left_span_span(self._inner, i._inner)
@@ -4780,11 +4988,33 @@ class IntSpan(Span):
         _r = nad_intspan_tbox(self._inner, bbox._inner if bbox is not None else None)
         return _r
 
-    def overleft(self, i: int | Span | SpanSet) -> bool:
-        """MEOS functions: overleft_int_span, overleft_span_int, overleft_span_span, overleft_span_spanset"""
+    def overlaps(self, bbox: TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: overlaps_numspan_tbox, overlaps_numspan_tnumber, overlaps_span_span, overlaps_span_spanset"""
+        if isinstance(bbox, pymeos.TBox):
+            _r = overlaps_numspan_tbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Temporal):
+            _r = overlaps_numspan_tnumber(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Span):
+            _r = overlaps_span_span(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, SpanSet):
+            _r = overlaps_span_spanset(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"overlaps of IntSpan takes no {type(bbox).__name__}")
+
+    def overleft(self, i: int | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: overleft_int_span, overleft_span_int, overleft_numspan_tbox, overleft_numspan_tnumber, overleft_span_span, overleft_span_spanset"""
         if isinstance(self, IntSpan):
             if isinstance(i, (int, float)):
                 _r = overleft_span_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
+                return _r
+            if isinstance(i, pymeos.TBox):
+                _r = overleft_numspan_tbox(self._inner, i._inner)
+                return _r
+            if isinstance(i, pymeos.Temporal):
+                _r = overleft_numspan_tnumber(self._inner, i._inner)
                 return _r
             if isinstance(i, Span):
                 _r = overleft_span_span(self._inner, i._inner)
@@ -4798,11 +5028,17 @@ class IntSpan(Span):
         _r = overleft_int_span((int32_in(self) if isinstance(self, str) else self), i._inner if i is not None else None)
         return _r
 
-    def overright(self, i: int | Span | SpanSet) -> bool:
-        """MEOS functions: overright_int_span, overright_span_int, overright_span_span, overright_span_spanset"""
+    def overright(self, i: int | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: overright_int_span, overright_span_int, overright_numspan_tbox, overright_numspan_tnumber, overright_span_span, overright_span_spanset"""
         if isinstance(self, IntSpan):
             if isinstance(i, (int, float)):
                 _r = overright_span_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
+                return _r
+            if isinstance(i, pymeos.TBox):
+                _r = overright_numspan_tbox(self._inner, i._inner)
+                return _r
+            if isinstance(i, pymeos.Temporal):
+                _r = overright_numspan_tnumber(self._inner, i._inner)
                 return _r
             if isinstance(i, Span):
                 _r = overright_span_span(self._inner, i._inner)
@@ -4818,10 +5054,16 @@ class IntSpan(Span):
         )
         return _r
 
-    def right(self, i: int | Span | SpanSet) -> bool:
-        """MEOS functions: right_span_int, right_span_span, right_span_spanset"""
+    def right(self, i: int | TBox | Temporal | Span | SpanSet) -> bool:
+        """MEOS functions: right_span_int, right_numspan_tbox, right_numspan_tnumber, right_span_span, right_span_spanset"""
         if isinstance(i, (int, float)):
             _r = right_span_int(self._inner, (int32_in(i) if isinstance(i, str) else i))
+            return _r
+        if isinstance(i, pymeos.TBox):
+            _r = right_numspan_tbox(self._inner, i._inner)
+            return _r
+        if isinstance(i, pymeos.Temporal):
+            _r = right_numspan_tnumber(self._inner, i._inner)
             return _r
         if isinstance(i, Span):
             _r = right_span_span(self._inner, i._inner)
@@ -4830,6 +5072,19 @@ class IntSpan(Span):
             _r = right_span_spanset(self._inner, i._inner)
             return _r
         raise TypeError(f"right of IntSpan takes no {type(i).__name__}")
+
+    def same(self, bbox: TBox | Temporal | Span) -> bool:
+        """MEOS functions: same_numspan_tbox, same_numspan_tnumber, same_span_span"""
+        if isinstance(bbox, pymeos.TBox):
+            _r = same_numspan_tbox(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, pymeos.Temporal):
+            _r = same_numspan_tnumber(self._inner, bbox._inner)
+            return _r
+        if isinstance(bbox, Span):
+            _r = same_span_span(self._inner, bbox._inner)
+            return _r
+        raise TypeError(f"same of IntSpan takes no {type(bbox).__name__}")
 
     def scale(self, width: int) -> Span | None:
         """MEOS function: intspan_scale"""

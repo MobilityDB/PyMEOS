@@ -954,6 +954,11 @@ class PCPatchSet(SpatialSet):
         _r = pcpatchset_start_value(self._inner)
         return _wrap(PCPatch, _r)
 
+    def transform(self, pcid: int) -> pymeos.Set | None:
+        """MEOS function: pointcloudset_transform"""
+        _r = pointcloudset_transform(self._inner, (int32_in(pcid) if isinstance(pcid, str) else pcid))
+        return _collection(_r)
+
     def union(self, pa: PCPatch) -> pymeos.Set | None:
         """MEOS function: union_set_pcpatch"""
         if not isinstance(pa, PCPatch) and pa is not None:
@@ -1059,6 +1064,11 @@ class PCPointSet(SpatialSet):
         """MEOS function: pcpointset_start_value"""
         _r = pcpointset_start_value(self._inner)
         return _wrap(PCPoint, _r)
+
+    def transform(self, pcid: int) -> pymeos.Set | None:
+        """MEOS function: pointcloudset_transform"""
+        _r = pointcloudset_transform(self._inner, (int32_in(pcid) if isinstance(pcid, str) else pcid))
+        return _collection(_r)
 
     def union(self, pt: PCPoint) -> pymeos.Set | None:
         """MEOS function: union_set_pcpoint"""
