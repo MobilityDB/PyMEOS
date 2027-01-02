@@ -31,7 +31,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
-from .._elements import elements
+from .._elements import elements, string
 from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
@@ -262,6 +262,14 @@ class Pose:
         _r = pose_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
+    @staticmethod
+    def as_ewkt_array(posearr: list[Pose], maxdd: int = 15) -> list[str] | None:
+        """MEOS function: posearr_as_ewkt"""
+        _r = posearr_as_ewkt(
+            [x._inner for x in elements(posearr)], (int32_in(maxdd) if isinstance(maxdd, str) else maxdd)
+        )
+        return [string(_r[i]) for i in range(len(posearr))] if _r is not None else None
+
     def as_geo_pose(self, conformance: int = 0, maxdd: int = 15) -> str:
         """MEOS function: pose_as_geopose"""
         _r = pose_as_geopose(
@@ -285,6 +293,14 @@ class Pose:
         """MEOS function: pose_as_text"""
         _r = pose_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
+
+    @staticmethod
+    def as_text_array(posearr: list[Pose], maxdd: int = 15) -> list[str] | None:
+        """MEOS function: posearr_as_text"""
+        _r = posearr_as_text(
+            [x._inner for x in elements(posearr)], (int32_in(maxdd) if isinstance(maxdd, str) else maxdd)
+        )
+        return [string(_r[i]) for i in range(len(posearr))] if _r is not None else None
 
     def cmp(self, other: Pose) -> int:
         """MEOS function: pose_cmp"""
@@ -837,6 +853,14 @@ class PoseChain:
         _r = posechain_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
+    @staticmethod
+    def as_ewkt_array(posechainarr: list[PoseChain], maxdd: int = 15) -> list[str] | None:
+        """MEOS function: posechainarr_as_ewkt"""
+        _r = posechainarr_as_ewkt(
+            [x._inner for x in elements(posechainarr)], (int32_in(maxdd) if isinstance(maxdd, str) else maxdd)
+        )
+        return [string(_r[i]) for i in range(len(posechainarr))] if _r is not None else None
+
     def as_hexewkb(self, endian: str = "") -> str:
         """MEOS function: posechain_as_hexewkb"""
         _r = posechain_as_hexewkb(self._inner, wkb_variant_from_endian(endian))
@@ -851,6 +875,14 @@ class PoseChain:
         """MEOS function: posechain_as_text"""
         _r = posechain_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
+
+    @staticmethod
+    def as_text_array(posechainarr: list[PoseChain], maxdd: int = 15) -> list[str] | None:
+        """MEOS function: posechainarr_as_text"""
+        _r = posechainarr_as_text(
+            [x._inner for x in elements(posechainarr)], (int32_in(maxdd) if isinstance(maxdd, str) else maxdd)
+        )
+        return [string(_r[i]) for i in range(len(posechainarr))] if _r is not None else None
 
     def cmp(self, other: PoseChain) -> int:
         """MEOS function: posechain_cmp"""

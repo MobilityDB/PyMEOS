@@ -77,5 +77,11 @@ def element_at(block: _ffi.CData, i: int) -> _ffi.CData:
     return element
 
 
+def string(value: _ffi.CData) -> str:
+    """The text of an element of an array of C strings MEOS answers, as pymeos_cffi
+    answers a C string alone"""
+    return _ffi.string(value).decode("utf-8")
+
+
 def _release_block(block: _ffi.CData) -> None:
     """Drops the array an element held (#element_at) once the element is collected"""

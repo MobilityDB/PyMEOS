@@ -29,7 +29,7 @@ from pymeos_cffi.functions import _ffi
 import pymeos
 
 from .._deprecated import deprecated_alias
-from .._elements import elements
+from .._elements import elements, string
 from ..collection.collection import SpatialSet
 from ..geometry import gserialized_to_shapely_geometry
 
@@ -281,6 +281,14 @@ class CBuffer:
         _r = cbuffer_as_ewkt(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
 
+    @staticmethod
+    def as_ewkt_array(cbarr: list[CBuffer], maxdd: int = 15) -> list[str] | None:
+        """MEOS function: cbufferarr_as_ewkt"""
+        _r = cbufferarr_as_ewkt(
+            [x._inner for x in elements(cbarr)], (int32_in(maxdd) if isinstance(maxdd, str) else maxdd)
+        )
+        return [string(_r[i]) for i in range(len(cbarr))] if _r is not None else None
+
     def as_hexewkb(self, endian: str = "") -> str:
         """MEOS function: cbuffer_as_hexewkb"""
         _r = cbuffer_as_hexewkb(self._inner, wkb_variant_from_endian(endian))
@@ -295,6 +303,14 @@ class CBuffer:
         """MEOS function: cbuffer_as_text"""
         _r = cbuffer_as_text(self._inner, (int32_in(maxdd) if isinstance(maxdd, str) else maxdd))
         return _r
+
+    @staticmethod
+    def as_text_array(cbarr: list[CBuffer], maxdd: int = 15) -> list[str] | None:
+        """MEOS function: cbufferarr_as_text"""
+        _r = cbufferarr_as_text(
+            [x._inner for x in elements(cbarr)], (int32_in(maxdd) if isinstance(maxdd, str) else maxdd)
+        )
+        return [string(_r[i]) for i in range(len(cbarr))] if _r is not None else None
 
     def cmp(self, other: CBuffer) -> int:
         """MEOS function: cbuffer_cmp"""
